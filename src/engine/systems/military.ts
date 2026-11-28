@@ -204,6 +204,40 @@ function applyGoal(st: GameState, w: War, g: WarGoal, attackersWon: boolean) {
     case 'humiliate':
       if (success && target) { target.prestige -= 15; by.prestige += 10; }
       break;
+    // WARGOAL-02 (V3 reference; original numbers): further demands
+    case 'reparations':
+      // a lump sum now (a year of the loser's revenue at most) and a five-year drain on its revenue
+      if (success && target) { const pay = Math.min(target.treasury, Math.max(0, target.income) * 12 * 0.5); target.treasury -= pay; by.treasury += pay; target.modifiers = (target.modifiers ?? []).filter((m) => m.id !== `reparations_${by.id}`); target.modifiers.push({ id: `reparations_${by.id}`, name_vi: `Bồi thường chiến tranh cho ${by.nameVi}`, name_en: `War reparations to ${by.name}`, start: st.tick, until: st.tick + 60, effects: { tax: -0.08 }, source: w.name }); by.modifiers = (by.modifiers ?? []).filter((m) => m.id !== `reparations_from_${target.id}`); by.modifiers.push({ id: `reparations_from_${target.id}`, name_vi: `Nhận bồi thường từ ${target.nameVi}`, name_en: `Reparations from ${target.name}`, start: st.tick, until: st.tick + 60, effects: { tax: 0.04 }, source: w.name }); }
+      break;
+    case 'treaty_port':
+      // one coastal region (the goal's region) passes to the victor
+      if (success && target) for (const r of g.regions ?? []) { const reg = st.regions[data().regionIndex.get(r)!]; if (reg?.coastal && reg.owner === target.id && target.capital !== r) transferRegion(st, r, g.by, w.name); }
+      if (success && target && target.laws.trade === 'isolationism') setLaw(st, target, 'trade', 'protectionism', `treaty imposed by ${by.name}`);
+      break;
+    case 'regime_change':
+      // the victor installs a government like its own (governance, distribution of power, economy)
+      if (success && target) { for (const grp of ['governance', 'power', 'economy'] as const) if (target.laws[grp] !== by.laws[grp]) setLaw(st, target, grp, by.laws[grp], `regime change by ${by.name}`); target.regimeChangedAt = st.tick; target.legitimacy = clamp(target.legitimacy - 20, 0, 100); addRel(st, target.id, by.id, 30); }
+      break;
+    case 'make_protectorate': case 'make_dominion': case 'make_tributary':
+      if (success && target) makeSubject(st, target.id, g.by, g.type === 'make_protectorate' ? 'protectorate' : g.type === 'make_dominion' ? 'dominion' : 'tributary');
+      break;
+    case 'transfer_subject':
+      if (success && target && g.subject) { const s = st.countries[g.subject]; if (s?.alive && s.overlord === target.id) makeSubject(st, s.id, g.by, s.subjectType ?? 'protectorate'); }
+      break;
+    case 'liberate_subject':
+      if (success && g.subject) { const s = st.countries[g.subject]; if (s?.alive && s.overlord === g.target) { s.overlord = null; s.subjectType = null; delete s.subjectPact; addRel(st, s.id, g.by, 40); log(st, { type: 'state', text: `${s.name} is freed from ${target?.name ?? g.target}.`, textVi: `${s.nameVi} được giải phóng khỏi ${target?.nameVi ?? g.target}.`, actors: [s.id, g.by] }); } }
+      break;
+    case 'cut_down_to_size':
+      // armed forces capped for ten years (army and navy targets halved)
+      if (success && target) { target.army.target = Math.round(target.army.target * 0.5); target.army.manpower = Math.min(target.army.manpower, target.army.target); target.navy.target *= 0.5; target.navy.strength = Math.min(target.navy.strength, target.navy.target); target.modifiers = (target.modifiers ?? []).filter((m) => m.id !== 'cut_down_to_size'); target.modifiers.push({ id: 'cut_down_to_size', name_vi: `Hạn chế quân bị (${by.nameVi})`, name_en: `Armaments limited (${by.name})`, start: st.tick, until: st.tick + 120, effects: { army: -0.25, prestige: -0.05 }, source: w.name }); }
+      break;
+    case 'ban_slavery':
+      if (success && target && target.laws.labor === 'slavery') setLaw(st, target, 'labor', 'free_labor', `abolition imposed by ${by.name}`);
+      break;
+    case 'contain_threat':
+      // the threat loses standing and must keep the peace (truce with the victor for ten years)
+      if (success && target) { target.prestige -= 10; target.infamy = Math.max(0, target.infamy - 10); target.truce = { with: by.id, until: st.tick + 120 }; }
+      break;
   }
   void createNation;
 }
