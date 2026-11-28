@@ -9,6 +9,7 @@ import { constructionMonth } from '../src/engine/systems/economy';
 import { serialize, deserialize, validateGameStateContract } from '../src/engine/save';
 import { companiesMonth, COMPANY_PARAMS } from '../src/engine/systems/companies';
 import type { GameState } from '../src/engine/types';
+import { mod } from '../src/engine/mods';
 
 loadNodeData();
 
@@ -51,9 +52,11 @@ describe('CO-2 company finance', () => {
     const p = s2.constructionProjects.find((x) => x.id === 'test-co-project');
     expect(s2.countries[co.home].privatePool).toBe(pool);
     expect(p).toBeTruthy();
-    expect(p!.invested).toBeCloseTo(cash * 6 / 12, 6);
-    expect(co.cash).toBeCloseTo(cash - p!.invested, 6);
-    expect(co.invested).toBeCloseTo(inv + p!.invested, 6);
+    // the company pays `spend`; the project gains spend × (1 + construction modifiers of the home country)
+    const spend = cash * 6 / 12; const m = mod(s2.countries[co.home], 'construction');
+    expect(p!.invested).toBeCloseTo(spend * (1 + m), 6);
+    expect(co.cash).toBeCloseTo(cash - spend, 6);
+    expect(co.invested).toBeCloseTo(inv + spend, 6);
   });
 
   it('a dissolving company returns its cash to the owners and hands its projects to the private pool', () => {
