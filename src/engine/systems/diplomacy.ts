@@ -6,6 +6,7 @@ import { clamp, getRel, addRel, relKey, log, newId, rand } from '../core';
 import { armyStrength, atWar, navalStrength } from './military';
 import { sharesBorder } from './politics';
 import { coreNationOf } from './population';
+import { nonAggression } from './pacts';
 
 export const allied = (st: GameState, a: string, b: string) => st.treaties.some((t) => t.type === 'alliance' && t.members.includes(a) && t.members.includes(b));
 export const rivals = (st: GameState, a: string, b: string) => st.rivalries.includes(relKey(a, b));
@@ -223,6 +224,7 @@ export function declareWar(st: GameState, attacker: string, defender: string, go
   for (const [x, y] of [[a, dC], [dC, a]] as const) if (x.truce && x.truce.with === y.id && x.truce.until > st.tick) return null;
   // PB-03b defensive cooperation: members of one bloc cannot attack each other
   if (a.bloc && a.bloc === dC.bloc && a.blocMods?.noInternalWar) return null;
+  if (nonAggression(st, attacker, defender)) return null; // TREATY-01
   const sides = warSides(st, attacker, defender, goals);
   const w: War = { id: newId(st, 'war'), name: name ?? `${a.name}–${dC.name} War`, kind, attackers: { leader: attacker, members: sides.attackers }, defenders: { leader: sides.defenderLeader, members: sides.defenders }, goals, start: st.tick, score: 0, occupied: [], battles: 0, exhaustion: { a: 0, d: 0 } };
   a.infamy += sides.infamy * (1 - (a.blocMods?.infamy ?? 0)); // PB-03b aggressive coordination

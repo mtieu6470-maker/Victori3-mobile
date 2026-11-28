@@ -16,6 +16,8 @@ import { ui } from '../game/ui';
 import { UnitedNationsTab } from './UnitedNations';
 import { PowerBlocsTab } from './PowerBlocs';
 import { CrisesTab } from './Crises';
+import { PactList, openPactDialog } from './Pacts';
+import { pactsOf } from '../../engine/systems/pacts';
 import { PLAY, GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 const GOAL_OPTIONS = ['conquer', 'treaty_port', 'reparations', 'force_open_market', 'humiliate', 'subjugate', 'make_protectorate', 'make_tributary', 'regime_change', 'transfer_subject', 'liberate_subject', 'cut_down_to_size', 'ban_slavery', 'contain_threat'];
 
@@ -63,9 +65,10 @@ function Relations({ st }: { st: GameState }) {
 
 function Treaties({ st }: { st: GameState }) {
   const id = viewedId(st); const ts = st.treaties.filter((t) => t.members.includes(id));
-  if (!ts.length) return <div class="pad"><div class="empty">Chưa có hiệp ước nào.</div></div>;
+  if (!ts.length && !pactsOf(st, id).length) return <div class="pad"><div class="empty">Chưa có hiệp ước nào. Chọn một nước › Đề xuất hiệp ước… để soạn hiệp ước có điều khoản.</div></div>;
   return (
     <div class="pad">
+      <PactList st={st} />
       <table class="dt">
         <thead><tr><th>Bên tham gia</th><th class="r">Từ năm</th><th class="r">Căn cứ</th></tr></thead>
         <tbody>
@@ -136,6 +139,7 @@ function CountryActions({ st, target }: { st: GameState; target: string }) {
             ? action('Dỡ bỏ cấm vận', 'Thương mại của họ phục hồi', 'Dỡ bỏ', () => send({ type: 'embargo', target, on: false }, `Dỡ cấm vận ${shortName(st, target)}`))
             : action('Cấm vận', 'Cắt thương mại của họ (cường quốc −8%, nước khác −3%); quan hệ −30', 'Cấm vận', () => send({ type: 'embargo', target, on: true }, `Cấm vận ${shortName(st, target)}`), { danger: true }))}
           {action('Bảo đảm độc lập', 'Ta sẽ tham chiến nếu nước này bị tấn công', 'Bảo đảm', () => send({ type: 'guarantee', target }, `Đã bảo đảm độc lập cho ${shortName(st, target)}`))}
+          {action('Đề xuất hiệp ước…', 'Thương mại, công nghệ, đầu tư, chuyển tiền, phòng thủ, không xâm lược', 'Soạn', () => openPactDialog(st, target))}
           {!atWarWith && action('Tuyên chiến…', 'Xem trước phe tham chiến và mục tiêu', 'Xem xét', () => modals.open(`Tuyên chiến với ${shortName(st, target)}`, () => <WarDialog st={st} target={target} />), { danger: true })}
           {atWarWith && <div class="note">Đang có chiến tranh với nước này — xem Quân sự › Chiến tranh.</div>}
         </Sec>

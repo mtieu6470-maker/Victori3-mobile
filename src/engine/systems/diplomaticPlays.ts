@@ -12,6 +12,7 @@ import type { GameState, WarGoal } from '../types';
 import { armyStrength, atWar, enforceGoal } from './military';
 import { allied, declareWar, greatPowers, powerScore, rivals, warInfamy, warSides } from './diplomacy';
 import { sharesBorder } from './politics';
+import { nonAggression } from './pacts';
 
 export type PlayPhase = 'opening' | 'maneuvering' | 'countdown';
 export interface SwayOffer { to: string; side: 'a' | 'd'; goal: WarGoal; tick: number }
@@ -64,6 +65,7 @@ export function startPlay(st: GameState, initiator: string, target: string, goal
   if (st.wars.some((w) => (w.attackers.members.includes(initiator) && w.defenders.members.includes(target)) || (w.attackers.members.includes(target) && w.defenders.members.includes(initiator)))) return 'Already at war';
   for (const [x, y] of [[a, t], [t, a]] as const) if (x.truce && x.truce.with === y.id && x.truce.until > st.tick) return 'Truce in force';
   if (a.bloc && a.bloc === t.bloc && a.blocMods?.noInternalWar) return 'Same power bloc';
+  if (nonAggression(st, initiator, target)) return 'Non-aggression treaty in force';
   const defLeader = t.overlord && st.countries[t.overlord]?.alive && t.subjectType !== 'tributary' ? t.overlord : target;
   const infamy = warInfamy(st, goals, target);
   a.infamy += infamy * (1 - (a.blocMods?.infamy ?? 0));

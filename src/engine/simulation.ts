@@ -24,6 +24,7 @@ import { diplomaticPlaysMonth } from './systems/diplomaticPlays';
 import { commandersMonth } from './systems/commanders';
 import { igLeadersMonth } from './systems/igLeaders';
 import { governmentMonth } from './systems/government';
+import { pactsMonth } from './systems/pacts';
 import { independenceMonth } from './systems/independence';
 import { subjectsMonth } from './systems/subjects';
 import { powerBlocsMonth } from './systems/powerBlocs';
@@ -82,6 +83,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'diplomacy', run: diplomacyMonth },
   { name: 'league-of-nations', run: leagueMonth },
   { name: 'united-nations', run: unMonth },
+  { name: 'pacts', run: pactsMonth },
   { name: 'diplomatic-plays', run: diplomaticPlaysMonth },
   { name: 'commanders', run: commandersMonth },
   { name: 'military', run: militaryMonth },

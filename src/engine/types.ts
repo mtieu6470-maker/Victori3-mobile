@@ -155,6 +155,8 @@ export interface Country {
   igLeaders?: Partial<Record<IG, import('./systems/igLeaders').IGLeader>>;
   /** POL-03: the interest groups in government, elections. */
   government?: import('./systems/government').Government;
+  /** TREATY-01: modifier contributions of treaty articles (derived). */
+  pactMods?: Record<string, number>;
   /** LAW-CAL-02: tick each political idea (mass_politics, feminism) was adopted — movements need time to grow. */
   ideasSince?: Record<string, number>;
   /** LAW-CAL-01: last tick the country fought (not nominally) in a great war — mass mobilisation. */
@@ -331,6 +333,8 @@ export interface GameState {
   worldWars?: Record<string, { war: string | null; ended: boolean; joined: Record<string, string> }>;
   /** DIPLO-PLAY-01: active diplomatic plays (crises before a war). Absent in older saves. */
   plays?: import('./systems/diplomaticPlays').DiplomaticPlay[];
+  /** TREATY-01: treaties with articles. */
+  pacts?: import('./systems/pacts').Pact[];
   /** DIPLO-UN-01: absent until the UN is founded. */
   un?: UnitedNations;
   counters: Counters;
