@@ -10,6 +10,7 @@ import { Icon } from '../components/icons';
 import { lawUnlocked, LAW_TECH } from '../../engine/laws';
 import { LAW_MODS } from '../../engine/lawsExtended';
 import { IDEOLOGIES, type IGLeader } from '../../engine/systems/igLeaders';
+import { PARTY_VI, coupRisk, revolutionRisk } from '../../engine/systems/government';
 import { leaderTitle } from '../../engine/systems/politics';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
@@ -46,6 +47,7 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
         <Metric label="Dân cực đoan" icon="radical" value={pct(c.radicalism)} d={<span class="dim">tỷ lệ dân số</span>} />
         <Metric label="Nhóm phẫn nộ" icon="people" value={fmt(angry.length)} d={<span class="dim">{angry.length ? angry.map((g) => IG_VI[g]).join(', ') : 'không có'}</span>} />
       </div>
+      <GovernmentSec st={st} c={c} />
       <div class="cols c2">
         <Sec title="Nguyên thủ" icon="crown">
           <div class="kv"><span class="k">Chức danh</span><span class="v">{c.leader.titleVi ?? titleVi(leaderTitle(c))}</span></div>
@@ -70,6 +72,24 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
         <Donut parts={igs.map((g) => ({ label: `${IG_VI[g]}${c.igs[g].approval <= -5 ? ' — phẫn nộ' : c.igs[g].approval >= 5 ? ' — hài lòng' : ''}`, v: c.igs[g].clout, c: IG_COL[g] }))} size={120} center={pct(c.igs[igs[0]].clout)} sub={IG_VI[igs[0]].toUpperCase()} />
       </Sec>
     </div>
+  );
+}
+
+/** POL-03: the interest groups in government, parties and elections, and the risks to the regime. */
+function GovernmentSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const g = c.government; if (!g) return null;
+  const votes = g.votes ? Object.entries(g.votes).sort((a, b) => b[1] - a[1]) : [];
+  const rev = revolutionRisk(c), coupP = coupRisk(st, c);
+  const yrs = (t: number) => `${Math.floor(t / 12) + 1836}`;
+  return (
+    <Sec title="Chính phủ" x={g.elections ? `bầu cử kế tiếp ${yrs(g.nextElection)}` : 'không có bầu cử'} icon="politics">
+      <div class="kv"><span class="k">Nhóm cầm quyền</span><span class="v">{g.igs.map((ig) => IG_VI[ig]).join(', ')} <span class="dim">({pct(g.igs.reduce((s2, ig) => s2 + c.igs[ig].clout, 0))} ảnh hưởng)</span></span></div>
+      {g.party && <div class="kv"><span class="k">Đảng lãnh đạo</span><span class="v">{PARTY_VI[g.party] ?? g.party}</span></div>}
+      {votes.length > 0 && <div style="margin:6px 0"><div class="sub">Kết quả bầu cử {yrs(g.since)}</div>{votes.map(([p, v]) => <div class="gauge" key={p}><span>{PARTY_VI[p] ?? p}</span><Bar frac={v} /><b class="num">{pct(v)}</b></div>)}</div>}
+      <div class="kv"><span class="k">Nguy cơ cách mạng</span><span class={`v num ${rev > 0.01 ? 'neg' : ''}`}>{rev > 0 ? `${fmt(rev * 100, 1)}%/tháng` : 'thấp'}</span></div>
+      <div class="kv"><span class="k">Nguy cơ đảo chính</span><span class={`v num ${coupP > 0 ? 'neg' : ''}`}>{coupP > 0 ? `${fmt(coupP * 100, 1)}%/tháng` : 'thấp'}</span></div>
+      <div class="note">Nhóm trong chính phủ hài lòng hơn (+1,5) và đẩy nhanh cải cách họ ủng hộ; nhóm đối lập kìm lại. {g.elections ? 'Bầu cử 4 năm một lần: phiếu theo ảnh hưởng và thái độ của từng nhóm; đảng của nhóm được tạo từ hệ tư tưởng lãnh đạo.' : 'Không có bầu cử: người cầm quyền dựa vào các nhóm mạnh nhất không chống đối.'} Quân đội bất mãn, mạnh mà bị gạt khỏi chính phủ có thể đảo chính.</div>
+    </Sec>
   );
 }
 

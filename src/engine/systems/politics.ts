@@ -9,6 +9,7 @@ import { regionsOf, bordersOf } from '../cache';
 import { lawUnlocked } from '../laws';
 import { EXT_IG_PREFS, EXT_LAW_GROUPS, lawModsOf } from '../lawsExtended';
 import { ideologyStance } from './igLeaders';
+import { governmentBonus, governmentPush } from './government';
 import { eraWave, overseasColonial } from './independence';
 /** DECOL-03: radicalism added in nationalist overseas colonies by the anti-colonial wave. */
 const colonialRadical = (y: number) => 0.25 * eraWave(y);
@@ -146,7 +147,7 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
   let legitTarget = 0;
   for (const g of IGS) {
     const clout = tot > 0 ? raw[g] / tot : 0;
-    const appr = clamp(igApproval(c, g) + (sol - 0.5) * 6 + (c.warExhaustion > 50 ? -2 : 0) + (g === 'clergy' ? mod(c, 'clergy') : 0) + mod(c, `ig_${g}`), -10, 10);
+    const appr = clamp(igApproval(c, g) + (sol - 0.5) * 6 + (c.warExhaustion > 50 ? -2 : 0) + (g === 'clergy' ? mod(c, 'clergy') : 0) + mod(c, `ig_${g}`) + governmentBonus(c, g), -10, 10);
     c.igs[g] = { clout, approval: init ? appr : c.igs[g].approval * 0.8 + appr * 0.2 };
     legitTarget += clout * c.igs[g].approval;
   }
@@ -205,7 +206,7 @@ export function politicsMonth(st: GameState) {
     // reforms progress monthly with support; strong opposition can stall them
     if (c.reform) {
       const sup = reformSupport(c, c.reform.group, c.reform.value);
-      c.reform.progress += clamp(0.06 + sup * 0.25 + journalMomentum(st, c, c.reform.group, c.reform.value) + SUFFRAGE_MOVEMENT.progress * suffrageMovement(st, c, c.reform.group, c.reform.value) + mod(c, 'reform'), -0.05, 0.25);
+      c.reform.progress += clamp(0.06 + sup * 0.25 + journalMomentum(st, c, c.reform.group, c.reform.value) + SUFFRAGE_MOVEMENT.progress * suffrageMovement(st, c, c.reform.group, c.reform.value) + mod(c, 'reform') + governmentPush(c, c.reform.group, c.reform.value, (ig, laws) => igApproval(c, ig, laws as Country['laws'])), -0.05, 0.25);
       if (c.reform.progress >= 1) { setLaw(st, c, c.reform.group, c.reform.value, 'reform'); c.reform = null; c.legitimacy = clamp(c.legitimacy + 2, 0, 100); }
       else if (c.reform.progress < -0.3 || st.tick - c.reform.startedTick > 48) {
         log(st, { type: 'politics', text: `${c.name}'s reform of ${c.reform.group} failed.`, textVi: `Cải cách ${c.reform.group} của ${c.nameVi} thất bại.`, actors: [c.id] });

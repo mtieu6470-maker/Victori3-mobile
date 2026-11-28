@@ -150,6 +150,8 @@ export interface Country {
   generalSeq?: number;
   /** POL-02: interest-group leaders. */
   igLeaders?: Partial<Record<IG, import('./systems/igLeaders').IGLeader>>;
+  /** POL-03: the interest groups in government, elections. */
+  government?: import('./systems/government').Government;
   /** LAW-CAL-02: tick each political idea (mass_politics, feminism) was adopted — movements need time to grow. */
   ideasSince?: Record<string, number>;
   /** LAW-CAL-01: last tick the country fought (not nominally) in a great war — mass mobilisation. */
