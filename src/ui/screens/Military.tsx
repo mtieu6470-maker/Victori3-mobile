@@ -3,10 +3,11 @@
 // exhaustion, battles, occupation and the actions the engine allows).
 import { useState } from 'preact/hooks';
 import type { GameState, War } from '../../engine/types';
-import { armyStrength, navalStrength } from '../../engine/systems/military';
+import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
+import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { RANK_VI, TRAITS } from '../../engine/systems/commanders';
 import { DOCTRINES, MOBILIZE, armyFactors, unitType } from '../../engine/systems/armyComposition';
-import { Sec, Metric, DBar, Bar, LineChart, useWidth } from '../components/ui';
+import { Sec, Metric, DBar, Bar, LineChart, useWidth, modals } from '../components/ui';
 import { Icon } from '../components/icons';
 import { fmt, pct, compact } from '../i18n/vi';
 import { shortName } from '../game/names';
@@ -133,8 +134,26 @@ function WarCard({ st, w, ours }: { st: GameState; w: War; ours: boolean }) {
         {[...(w.reports ?? [])].reverse().slice(0, 5).map((r, i) => (
           <div class="kv" key={i}><span class="k">Trận {regionName(r.region)} · {1836 + Math.floor(r.tick / 12)}</span><span class="v" style="white-space:normal"><b class={r.winner === 'a' ? 'pos' : 'neg'}>{shortName(st, r.winner === 'a' ? r.att : r.def)} thắng</b> · {r.attGen ?? '—'} vs {r.defGen ?? '—'} · thương vong {compact(r.attLoss)} / {compact(r.defLoss)}</span></div>))}
       </div>}
-      {ours && mine && <div class="btns" style="margin-top:8px"><button class="btn sm" onClick={() => send({ type: 'offer_white_peace', war: w.id }, 'Đã gửi đề nghị hòa trắng')}>Đề nghị hòa trắng</button></div>}
+      {ours && mine && <div class="btns" style="margin-top:8px"><button class="btn sm" onClick={() => send({ type: 'offer_white_peace', war: w.id }, 'Đã gửi đề nghị hòa trắng')}>Đề nghị hòa trắng</button>{!w.scripted && <button class="btn sm" onClick={() => modals.open(`Hòa ước: ${w.name}`, () => <PeaceDialog st={st} w={w} />)}>Đàm phán hòa ước…</button>}</div>}
     </section>
+  );
+}
+/** PEACE-01: choose which war goals the peace enforces; the enemy's answer comes from the engine's own rule. */
+function PeaceDialog({ st, w }: { st: GameState; w: War }) {
+  const me = st.player!; const [sel, setSel] = useState<number[]>([]);
+  const a = peaceAcceptance(st, w, me, sel);
+  const ourSide = (by: string) => (w.attackers.members.includes(by) || w.attackers.leader === by) === w.attackers.members.includes(me);
+  return (
+    <div>
+      <div class="kv"><span class="k">Điểm chiến tranh phe ta</span><span class={`v num ${a.score >= 0 ? 'pos' : 'neg'}`}>{a.score >= 0 ? '+' : ''}{fmt(a.score)}</span></div>
+      {w.goals.map((g, i) => (
+        <label class="row" key={i}><input type="checkbox" checked={sel.includes(i)} onChange={() => setSel(sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i])} />
+          <span class="grow">{ourSide(g.by) ? 'Ta đòi' : 'Ta nhượng'}: {GOAL_NAMES[g.type]?.[0] ?? g.type}{g.regions?.length ? ` (${g.regions.map(regionName).join(', ')})` : ''} <span class="dim">· {shortName(st, g.by)}</span></span>
+          <span class="num">{ourSide(g.by) ? '' : '−'}{fmt(goalPrice(g))}</span></label>))}
+      <div class="kv"><span class="k">Giá yêu cầu (điểm)</span><span class="v num">{fmt(a.price)}</span></div>
+      <div class={`note ${a.accept ? '' : 'warnbox'}`}>{a.accept ? 'Đối phương sẽ chấp nhận các điều khoản này.' : 'Đối phương sẽ từ chối: điểm chiến tranh chưa đủ cho các yêu cầu (hoặc nhượng bộ chưa đủ).'} Mỗi mục tiêu có giá theo điểm chiến tranh; đối phương mệt mỏi nặng chấp nhận dễ hơn.</div>
+      <button class="btn" style="width:100%;margin-top:8px" disabled={!a.accept} onClick={() => void send({ type: 'negotiate_peace', war: w.id, goals: sel }, 'Hòa ước đã ký').then((ok) => { if (ok) modals.close(); })}>Ký hòa ước</button>
+    </div>
   );
 }
 export const MILITARY_TABS: [string, string][] = [['forces', 'Lực lượng'], ['wars', 'Chiến tranh']];

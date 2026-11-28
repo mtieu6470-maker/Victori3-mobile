@@ -16,7 +16,7 @@ import { startReform, reformSupport } from './systems/politics';
 import { availableTechs } from './systems/technology';
 import { declareWar, formAlliance, breakAlliance, declareRivalry, guarantee, improveRelations, joinCustomsUnion, allianceAcceptance, boundSubject } from './systems/diplomacy';
 import { resolvePlayerDecision } from './systems/events';
-import { endWar } from './systems/military';
+import { endWar, negotiatePeace } from './systems/military';
 import { backDown, joinPlay, startPlay, sway } from './systems/diplomaticPlays';
 import { DOCTRINES } from './systems/armyComposition';
 import { breakPact, proposePact, type Article } from './systems/pacts';
@@ -51,6 +51,7 @@ export type Command =
   | { type: 'mobilize'; on: boolean }
   | { type: 'propose_pact'; target: string; articles: Article[]; years: number }
   | { type: 'break_pact'; pact: string }
+  | { type: 'negotiate_peace'; war: string; goals: number[] }
   | { type: 'offer_white_peace'; war: string }
   | { type: 'decide'; pendingId: string; option: string }
   | { type: 'journal'; entry: string; action: 'complete' | 'abandon' }
@@ -99,6 +100,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'set_doctrine': return typeof cmd.doctrine === 'string' && cmd.doctrine in DOCTRINES ? null : 'Unknown doctrine';
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'break_pact': return typeof cmd.pact === 'string' ? null : 'Invalid treaty';
+    case 'negotiate_peace': return typeof cmd.war === 'string' && Array.isArray(cmd.goals) && cmd.goals.every((i) => Number.isInteger(i) && i >= 0) ? null : 'Invalid peace';
     case 'propose_pact': if (!Array.isArray(cmd.articles) || typeof cmd.years !== 'number') return 'Invalid treaty'; break;
     case 'embargo': return typeof cmd.target === 'string' && st.countries[cmd.target] && typeof cmd.on === 'boolean' ? null : 'Invalid embargo';
     case 'bloc_principle': return typeof cmd.group === 'string' && cmd.group in PRINCIPLES && Number.isInteger(cmd.level) ? null : 'Invalid principle';
@@ -173,6 +175,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     }
     case 'set_doctrine': me.army.doctrine = cmd.doctrine === 'balanced' ? undefined : cmd.doctrine; if (!me.army.doctrine) delete me.army.doctrine; return { ok: true };
     case 'propose_pact': { if (!st.countries[cmd.target]) return { ok: false, reason: 'Unknown country' }; const why = proposePact(st, me.id, cmd.target, cmd.articles, cmd.years); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'negotiate_peace': { const w = st.wars.find((x) => x.id === cmd.war); if (!w || !(w.attackers.members.includes(me.id) || w.defenders.members.includes(me.id))) return { ok: false, reason: 'No such war' }; if (w.scripted) return { ok: false, reason: 'This war ends on its historical date' }; return negotiatePeace(st, w, me.id, [...new Set(cmd.goals)].filter((i) => i < w.goals.length)) ? { ok: true } : { ok: false, reason: 'The enemy refuses these terms' }; }
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'mobilize': if (cmd.on) me.army.mobilized = true; else delete me.army.mobilized; return { ok: true };
     case 'play_back_down': { const why = backDown(st, cmd.play, me.id); return why ? { ok: false, reason: why } : { ok: true }; }

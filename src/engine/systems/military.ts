@@ -173,6 +173,37 @@ export function endWar(st: GameState, w: War, winner: 'attackers' | 'defenders' 
   void d; void lead; void tgt; void dateStr;
 }
 
+/**
+ * PEACE-01: negotiated peace (V3 reference: a peace deal enforces some war goals). Each goal has a war-score
+ * price; the other side accepts when the score (or its exhaustion) covers the price of the goals asked or offered.
+ * Original prices.
+ */
+export const GOAL_PRICE: Record<string, number> = { conquer: 20, annex_region: 20, colonize: 15, treaty_port: 15, reparations: 15, humiliate: 10, force_open_market: 15, regime_change: 40, subjugate: 40, make_protectorate: 35, make_dominion: 35, make_tributary: 20, transfer_subject: 25, liberate_subject: 25, cut_down_to_size: 25, ban_slavery: 20, contain_threat: 20, independence: 50, overthrow: 50, unify: 30, liberate: 25 };
+export const goalPrice = (g: WarGoal) => (GOAL_PRICE[g.type] ?? 25) * Math.max(1, g.regions?.length ?? 1);
+/** The other side's answer to a peace that enforces `goals` (indices into w.goals). */
+export function peaceAcceptance(st: GameState, w: War, who: string, goals: number[]): { accept: boolean; price: number; score: number } {
+  const attacker = w.attackers.members.includes(who);
+  const chosen = goals.map((i) => w.goals[i]).filter((g): g is WarGoal => !!g);
+  const ours = chosen.filter((g) => (w.attackers.members.includes(g.by) || w.attackers.leader === g.by) === attacker);
+  const theirs = chosen.filter((g) => !ours.includes(g));
+  const price = ours.reduce((s, g) => s + goalPrice(g), 0) - theirs.reduce((s, g) => s + goalPrice(g), 0);
+  const score = attacker ? w.score : -w.score; // our side's war score
+  const theirEx = attacker ? w.exhaustion.d : w.exhaustion.a;
+  const accept = price <= 0 ? -price >= -score - 5 || theirEx > 70 : score >= price || (theirEx > 60 && score >= price * 0.6);
+  return { accept, price, score };
+}
+/** Conclude a negotiated peace enforcing exactly the chosen goals. */
+export function negotiatePeace(st: GameState, w: War, who: string, goals: number[]): boolean {
+  const a = peaceAcceptance(st, w, who, goals); if (!a.accept) return false;
+  const chosen = new Set(goals);
+  st.wars = st.wars.filter((x) => x !== w);
+  for (const r of st.regions) if (r.controller !== r.owner && (w.attackers.members.includes(r.controller) || w.defenders.members.includes(r.controller))) r.controller = r.owner;
+  w.goals.forEach((g, i) => { if (chosen.has(i)) applyGoal(st, w, g, w.attackers.members.includes(g.by) || w.attackers.leader === g.by); });
+  for (const x of w.attackers.members) for (const y of w.defenders.members) setRel(st, x, y, -30);
+  log(st, { type: 'war', text: `${w.name} ends in a negotiated peace (${chosen.size} of ${w.goals.length} war goals enforced).`, textVi: `${w.name} kết thúc bằng hòa ước (${chosen.size}/${w.goals.length} mục tiêu được thi hành).`, actors: [...w.attackers.members, ...w.defenders.members].slice(0, 6) });
+  return true;
+}
+
 /** DIPLO-PLAY-01: enforce one goal outside a war (a diplomatic play's back-down), as if `attackers` won. */
 export function enforceGoal(st: GameState, name: string, attackers: string[], g: WarGoal, attackersWon: boolean): void {
   const pseudo = { name, attackers: { leader: attackers[0], members: attackers }, defenders: { leader: g.target, members: [g.target] } } as unknown as War;
