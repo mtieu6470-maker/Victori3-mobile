@@ -17,6 +17,7 @@ import { availableTechs } from './systems/technology';
 import { declareWar, formAlliance, breakAlliance, declareRivalry, guarantee, improveRelations, joinCustomsUnion, allianceAcceptance, boundSubject } from './systems/diplomacy';
 import { resolvePlayerDecision } from './systems/events';
 import { endWar } from './systems/military';
+import { backDown, joinPlay, startPlay, sway } from './systems/diplomaticPlays';
 import { clamp, log } from './core';
 import { data } from './data/db';
 import { isReformableLaw } from './laws';
@@ -41,6 +42,9 @@ export type Command =
   | { type: 'guarantee'; target: string }
   | { type: 'join_customs_union'; union: string }
   | { type: 'declare_war'; target: string; goals: WarGoal[] }
+  | { type: 'play_back_down'; play: string }
+  | { type: 'play_sway'; play: string; target: string }
+  | { type: 'play_join'; play: string; side: 'a' | 'd' }
   | { type: 'offer_white_peace'; war: string }
   | { type: 'decide'; pendingId: string; option: string }
   | { type: 'journal'; entry: string; action: 'complete' | 'abandon' }
@@ -85,6 +89,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'movement': return typeof cmd.key === 'string' && ['repress', 'grant_ties', 'grant_dominion', 'grant', 'refuse'].includes(cmd.action) ? null : 'Invalid movement action';
     case 'support_movement': return typeof cmd.key === 'string' && typeof cmd.on === 'boolean' ? null : 'Invalid support';
     case 'story_choice': return typeof cmd.pending === 'string' && typeof cmd.option === 'string' ? null : 'Invalid choice';
+    case 'play_back_down': case 'play_sway': case 'play_join': return typeof cmd.play === 'string' ? null : 'Invalid crisis';
     case 'embargo': return typeof cmd.target === 'string' && st.countries[cmd.target] && typeof cmd.on === 'boolean' ? null : 'Invalid embargo';
     case 'bloc_principle': return typeof cmd.group === 'string' && cmd.group in PRINCIPLES && Number.isInteger(cmd.level) ? null : 'Invalid principle';
     case 'journal': return typeof cmd.entry === 'string' && (cmd.action === 'complete' || cmd.action === 'abandon') ? null : 'Invalid journal action';
@@ -147,7 +152,18 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'declare_rival': declareRivalry(st, me.id, cmd.target); return { ok: true };
     case 'guarantee': guarantee(st, me.id, cmd.target); return { ok: true };
     case 'join_customs_union': return joinCustomsUnion(st, me, cmd.union) ? { ok: true } : { ok: false, reason: 'Cannot join' };
-    case 'declare_war': return declareWar(st, me.id, cmd.target, cmd.goals) ? { ok: true } : { ok: false, reason: 'Invalid war declaration' };
+    case 'declare_war': {
+      // DIPLO-PLAY-01: the player, like the AI, opens a diplomatic play against a state; a placeholder polity is
+      // attacked at once (colonial war)
+      if (!Array.isArray(cmd.goals) || !cmd.goals.length || cmd.goals.some((g) => !g || g.target !== cmd.target)) return { ok: false, reason: 'Invalid war goals' };
+      const goals = cmd.goals.map((g) => ({ ...g, by: me.id }));
+      if (st.countries[cmd.target].decentralized) return declareWar(st, me.id, cmd.target, goals, undefined, 'colonial') ? { ok: true } : { ok: false, reason: 'Invalid war declaration' };
+      const p = startPlay(st, me.id, cmd.target, goals);
+      return typeof p === 'string' ? { ok: false, reason: p } : { ok: true };
+    }
+    case 'play_back_down': { const why = backDown(st, cmd.play, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'play_sway': { if (!st.countries[cmd.target]) return { ok: false, reason: 'Unknown country' }; const why = sway(st, cmd.play, me.id, cmd.target); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'play_join': { if (cmd.side !== 'a' && cmd.side !== 'd') return { ok: false, reason: 'Invalid side' }; const why = joinPlay(st, cmd.play, me.id, cmd.side); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'offer_white_peace': {
       const w = st.wars.find((x) => x.id === cmd.war); if (!w) return { ok: false, reason: 'No such war' };
       const mine = w.attackers.members.includes(me.id) ? 'a' : 'd';

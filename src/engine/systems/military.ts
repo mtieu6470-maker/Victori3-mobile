@@ -160,6 +160,12 @@ export function endWar(st: GameState, w: War, winner: 'attackers' | 'defenders' 
   void d; void lead; void tgt; void dateStr;
 }
 
+/** DIPLO-PLAY-01: enforce one goal outside a war (a diplomatic play's back-down), as if `attackers` won. */
+export function enforceGoal(st: GameState, name: string, attackers: string[], g: WarGoal, attackersWon: boolean): void {
+  const pseudo = { name, attackers: { leader: attackers[0], members: attackers }, defenders: { leader: g.target, members: [g.target] } } as unknown as War;
+  applyGoal(st, pseudo, g, attackersWon);
+}
+
 function applyGoal(st: GameState, w: War, g: WarGoal, attackersWon: boolean) {
   const by = st.countries[g.by]; const target = st.countries[g.target];
   if (!by) return;

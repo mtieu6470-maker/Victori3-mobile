@@ -15,10 +15,13 @@ import { viewedId, canCommand, send, CountryLink, Flag, openCountry, regionName 
 import { ui } from '../game/ui';
 import { UnitedNationsTab } from './UnitedNations';
 import { PowerBlocsTab } from './PowerBlocs';
+import { CrisesTab } from './Crises';
+import { PLAY } from '../../engine/systems/diplomaticPlays';
 
 const TREATY_VI: Record<string, string> = { alliance: 'Liên minh', guarantee: 'Bảo đảm độc lập', customs_union: 'Liên minh thuế quan' };
 
 export function DiplomacyScreen({ st, tab }: { st: GameState; tab: string }) {
+  if (tab === 'crises') return <CrisesTab st={st} />;
   if (tab === 'treaties') return <Treaties st={st} />;
   if (tab === 'subjects') return <Subjects st={st} />;
   if (tab === 'un') return <UnitedNationsTab st={st} />;
@@ -143,7 +146,7 @@ function CountryActions({ st, target }: { st: GameState; target: string }) {
 
 /** Declare-war sheet: sides come from the engine's own warSides() rule; confirmation requires a press-and-hold. */
 function WarDialog({ st, target }: { st: GameState; target: string }) {
-  const me = st.player!; const regs = st.regions.filter((r) => r.owner === target).sort((a, b) => b.pop - a.pop);
+  const me = st.player!; const t = st.countries[target]; const regs = st.regions.filter((r) => r.owner === target).sort((a, b) => b.pop - a.pop);
   const [goal, setGoal] = useState<'conquer' | 'subjugate' | 'force_open_market'>('conquer');
   const [region, setRegion] = useState(regs[0]?.id ?? '');
   const goals = goal === 'conquer' ? [{ by: me, type: 'conquer', target, regions: [region] }] : [{ by: me, type: goal, target }];
@@ -167,11 +170,11 @@ function WarDialog({ st, target }: { st: GameState; target: string }) {
         <div class="hbar" style="height:10px"><i style={`width:${(A / (A + D || 1)) * 100}%;background:var(--info)`} /><i style="flex:1;background:var(--neg)" /></div>
         <div class="kv"><span class="k">Phe ta {compact(A)}</span><span class="v">Đối phương {compact(D)}</span></div>
       </Sec>
-      <div class="note warnbox">Tiếng xấu +{fmt(ws.infamy)}. Quan hệ với các nước phe kia giảm xuống ≤ −60. Không thể hoàn tác; hòa bình cần điểm chiến tranh hoặc đối phương chấp nhận.</div>
+      <div class="note warnbox">Tiếng xấu +{fmt(ws.infamy)}. {t.decentralized ? 'Chiến tranh thuộc địa bắt đầu ngay.' : `Mở một khủng hoảng ngoại giao (${PLAY.openingMonths + PLAY.maneuveringMonths + PLAY.countdownMonths} tháng): các nước chọn phe, ta có thể lôi kéo; nếu ${shortName(st, target)} lùi bước thì ta đạt yêu cầu chính mà không cần đánh, nếu không thì chiến tranh nổ ra.`}</div>
       <button class="btn danger hold" style="width:100%;margin-top:10px" onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}>
-        <span class="fill" style={`width:${prog * 100}%`} />Giữ để tuyên chiến
+        <span class="fill" style={`width:${prog * 100}%`} />{t.decentralized ? 'Giữ để tuyên chiến' : 'Giữ để mở khủng hoảng'}
       </button>
     </div>
   );
 }
-export const DIPLOMACY_TABS: [string, string][] = [['relations', 'Quan hệ'], ['treaties', 'Hiệp ước'], ['subjects', 'Chư hầu & đối thủ'], ['blocs', 'Khối quyền lực'], ['un', 'Liên Hợp Quốc']];
+export const DIPLOMACY_TABS: [string, string][] = [['relations', 'Quan hệ'], ['crises', 'Khủng hoảng'], ['treaties', 'Hiệp ước'], ['subjects', 'Chư hầu & đối thủ'], ['blocs', 'Khối quyền lực'], ['un', 'Liên Hợp Quốc']];

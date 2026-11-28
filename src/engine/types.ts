@@ -313,6 +313,8 @@ export interface GameState {
   regimesApplied?: string[];
   /** WW-01b: progress of the historical world wars (Historical Mode). */
   worldWars?: Record<string, { war: string | null; ended: boolean; joined: Record<string, string> }>;
+  /** DIPLO-PLAY-01: active diplomatic plays (crises before a war). Absent in older saves. */
+  plays?: import('./systems/diplomaticPlays').DiplomaticPlay[];
   /** DIPLO-UN-01: absent until the UN is founded. */
   un?: UnitedNations;
   counters: Counters;

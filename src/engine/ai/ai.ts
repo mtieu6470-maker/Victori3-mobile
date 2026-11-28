@@ -19,6 +19,7 @@ import { allied, allianceAcceptance, declareRivalry, declareWar, formAlliance, g
 import { armyStrength, atWar, enemiesOf, navalStrength } from '../systems/military';
 import { coreNationOf } from '../systems/population';
 import { regionsOf, bordersOf } from '../cache';
+import { inPlay, startPlay } from '../systems/diplomaticPlays';
 
 const LAW_ALTERNATIVES: Record<LawGroup, string[]> = Object.fromEntries(LAW_GROUPS.map((g) => [g, []])) as any;
 LAW_ALTERNATIVES.power = ['autocracy', 'oligarchy', 'census_suffrage', 'universal_male_suffrage', 'universal_suffrage'];
@@ -397,7 +398,7 @@ export function colonialTargetAllowed(st: GameState, c: Country, regionId: strin
 }
 
 function warAI(st: GameState, c: Country) {
-  if (atWar(st, c.id) || c.warExhaustion > 20 || (c.ai.cooldowns.war ?? 0) > st.tick) return;
+  if (atWar(st, c.id) || inPlay(st, c.id) || c.warExhaustion > 20 || (c.ai.cooldowns.war ?? 0) > st.tick) return;
   if (c.overlord && c.subjectType !== 'tributary' && c.subjectType !== 'autonomous_vassal') return;
   const d = data();
   const mine = armyStrength(st, c);
@@ -452,7 +453,9 @@ function warAI(st: GameState, c: Country) {
   }
   const threshold = 0.2 + (1 - c.personality.risk) * 0.35;
   if (best && best.u > threshold) {
-    if (declareWar(st, c.id, best.target, best.goals, undefined, best.kind)) { count(st, 'declare_war', c.id); c.ai.cooldowns.war = st.tick + 24; }
+    // DIPLO-PLAY-01: a war against a state opens a diplomatic play first; colonial wars on placeholder polities do not
+    if (best.kind === 'conquest') { if (typeof startPlay(st, c.id, best.target, best.goals, best.kind) !== 'string') { count(st, 'diplomatic_play', c.id); c.ai.cooldowns.war = st.tick + 24; } else c.ai.cooldowns.war = st.tick + 6; }
+    else if (declareWar(st, c.id, best.target, best.goals, undefined, best.kind)) { count(st, 'declare_war', c.id); c.ai.cooldowns.war = st.tick + 24; }
   } else c.ai.cooldowns.war = st.tick + 6;
   // foreign naval pressure on secluded states (used by opening conditions in both modes)
   if (c.navy.strength * c.navy.quality > 15) for (const tid of cands) { const t = st.countries[tid]; if (t?.laws.trade === 'isolationism') t.foreignPressure = Math.min(2, t.foreignPressure + (c.navy.strength * c.navy.quality) / 200); }
