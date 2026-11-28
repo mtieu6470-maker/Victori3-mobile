@@ -8,6 +8,7 @@ import { coreNationOf } from './population';
 import { regionsOf, bordersOf } from '../cache';
 import { lawUnlocked } from '../laws';
 import { EXT_IG_PREFS, EXT_LAW_GROUPS, lawModsOf } from '../lawsExtended';
+import { ideologyStance } from './igLeaders';
 import { eraWave, overseasColonial } from './independence';
 /** DECOL-03: radicalism added in nationalist overseas colonies by the anti-colonial wave. */
 const colonialRadical = (y: number) => 0.25 * eraWave(y);
@@ -119,6 +120,7 @@ export function igApproval(c: Country, ig: IG, laws = c.laws): number {
   for (const g of LAW_GROUPS) a += pref[laws[g]] ?? 0;
   // LAW-EXT-01: extended laws count relative to the country's starting ones (unchanged 1836 approvals)
   if (c.extLawBase) for (const g of EXT_LAW_GROUPS) a -= pref[c.extLawBase[g]] ?? 0;
+  a += ideologyStance(c, ig, laws as Record<string, string>); // POL-02: the leader's ideology
   return a;
 }
 

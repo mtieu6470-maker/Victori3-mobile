@@ -148,6 +148,8 @@ export interface Country {
   /** MIL-02: generals and the counter that names new ones. */
   generals?: import('./systems/commanders').General[];
   generalSeq?: number;
+  /** POL-02: interest-group leaders. */
+  igLeaders?: Partial<Record<IG, import('./systems/igLeaders').IGLeader>>;
   /** LAW-CAL-02: tick each political idea (mass_politics, feminism) was adopted — movements need time to grow. */
   ideasSince?: Record<string, number>;
   /** LAW-CAL-01: last tick the country fought (not nominally) in a great war — mass mobilisation. */

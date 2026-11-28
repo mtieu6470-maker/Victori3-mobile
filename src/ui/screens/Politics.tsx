@@ -5,10 +5,11 @@ import type { GameState, IG } from '../../engine/types';
 import { IGS } from '../../engine/types';
 import type { LawGroup } from '../../engine/data/dbTypes';
 import { IG_PREFS, igApproval, reformSupport } from '../../engine/systems/politics';
-import { Sec, Metric, Bar, Donut, Mdl, details, useWidth } from '../components/ui';
+import { Sec, Metric, Bar, Donut, Mdl, details, useWidth, Tip } from '../components/ui';
 import { Icon } from '../components/icons';
 import { lawUnlocked, LAW_TECH } from '../../engine/laws';
 import { LAW_MODS } from '../../engine/lawsExtended';
+import { IDEOLOGIES, type IGLeader } from '../../engine/systems/igLeaders';
 import { leaderTitle } from '../../engine/systems/politics';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
@@ -24,6 +25,7 @@ function LawEffects({ v }: { v: string }) {
   const m = LAW_MODS[v]; if (!m || !Object.keys(m).length) return null;
   return <div class="s">{Object.entries(m).map(([k, x]) => { const e = EFFECT_VI[k]; if (!e) return null; const val = x * e[1]; const good = k === 'radicalism' || (k === 'birth' && false) ? val < 0 : val > 0; return <span key={k} class={good ? 'pos' : 'neg'} style="margin-right:10px">{e[0]} {val > 0 ? '+' : '−'}{fmt(Math.abs(val), Math.abs(val) < 1 ? 2 : 1)}{e[2]}</span>; })}</div>;
 }
+const leaderTip = (L: IGLeader) => { const d = IDEOLOGIES[L.ideology]; const e = Object.entries(d?.stance ?? {}); return { title: `${L.name} — ${d?.vi ?? L.ideology}`, lines: [['Ủng hộ', e.filter((x) => x[1] > 0).map((x) => lawVi(x[0])).join(', ') || '—'], ['Phản đối', e.filter((x) => x[1] < 0).map((x) => lawVi(x[0])).join(', ') || '—'], ['Lãnh đạo từ', String(L.since)]] as [string, string][], note: 'Hệ tư tưởng của lãnh đạo thêm lập trường về luật cho cả nhóm; khi lãnh đạo thay, nhóm có thể đổi chiều.' }; };
 const prefsOf = (g: IG) => Object.entries(IG_PREFS[g]).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
 
 export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
@@ -80,7 +82,7 @@ function IGTab({ st }: { st: GameState }) {
         <thead><tr><th>Nhóm lợi ích</th><th>Ảnh hưởng</th><th class="r">Thái độ</th>{wide && <th>Ủng hộ</th>}{wide && <th>Phản đối</th>}</tr></thead>
         <tbody>{igs.map((g) => { const ig = c.igs[g]; const [m, cls] = mood(ig.approval); const p = prefsOf(g); const pro = p.filter((x) => (x[1] ?? 0) > 0).slice(0, 3).map((x) => lawVi(x[0])).join(', ') || '—'; const con = p.filter((x) => (x[1] ?? 0) < 0).slice(-3).map((x) => lawVi(x[0])).join(', ') || '—'; return (
           <tr key={g} style="cursor:default">
-            <td><span class="cell-ic"><span class="sw" style={`background:${IG_COL[g]}`} /><span><div class="nm">{IG_VI[g]}</div>{!wide && <div class="sub" style="white-space:normal">+ {pro} · − {con}</div>}</span></span></td>
+            <td><span class="cell-ic"><span class="sw" style={`background:${IG_COL[g]}`} /><span><div class="nm">{IG_VI[g]}</div>{c.igLeaders?.[g] && <div class="sub"><Tip c={leaderTip(c.igLeaders[g]!)}><span>Lãnh đạo: {c.igLeaders[g]!.name} · <b>{IDEOLOGIES[c.igLeaders[g]!.ideology]?.vi}</b></span></Tip></div>}{!wide && <div class="sub" style="white-space:normal">+ {pro} · − {con}</div>}</span></span></td>
             <td style="min-width:92px"><div class="bal"><span class="bar" style="width:52px"><i style={`width:${ig.clout * 100}%;background:${IG_COL[g]}`} /></span><span class="num">{pct(ig.clout)}</span></div></td>
             <td class="r"><span class={`tag ${cls}`}>{m}</span><div class="sub num">{ig.approval >= 0 ? '+' : '−'}{fmt(Math.abs(ig.approval), 1)}</div></td>
             {wide && <td class="muted" style="white-space:normal;font-size:13px">{pro}</td>}
