@@ -79,6 +79,10 @@ export const PRINCIPLE_VI: Record<string, [string, string]> = {
   aggressive_coordination: ['Phối hợp tấn công', 'Thành viên theo nước đứng đầu vào chiến tranh.'],
   colonial_partnership: ['Đối tác thuộc địa', 'Nước đứng đầu đầu tư vào thành viên, đổi lại lợi thế thương mại.'],
   holy_alliance: ['Liên minh thần thánh', 'Bảo vệ và chiến đấu vì đức tin chung.'],
+  foreign_investment: ['Đầu tư nước ngoài', 'Vốn của khối chảy vào các thành viên; nước đứng đầu được lợi thương mại.'],
+  transportation_network: ['Mạng lưới giao thông', 'Đường sắt và cảng nối các thành viên: thương mại, xây dựng, di cư.'],
+  armaments_standardization: ['Tiêu chuẩn hóa quân bị', 'Vũ khí và huấn luyện chung: quân đội mạnh hơn, sẵn sàng bảo vệ nhau.'],
+  diplomatic_unity: ['Ngoại giao thống nhất', 'Cùng một tiếng nói: ít tiếng xấu hơn, chính danh cao hơn.'],
 };
 
 const pct = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`;

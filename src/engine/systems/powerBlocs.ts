@@ -136,6 +136,17 @@ export const PRINCIPLES: Record<string, { identity: BlocIdentity[] | null; level
     [E('leader', 'trade', 0.05), E('members', 'construction', 0.05)],
     [E('leader', 'trade', 0.08), E('members', 'construction', 0.10)],
     [E('leader', 'trade', 0.10), E('members', 'construction', 0.15), E('members', 'research', 0.10)]] },
+  // PB-04 (owner 2026-11-28: more bloc privileges; V3 reference, original effects)
+  foreign_investment: { identity: ['trade_league', 'sovereign_empire'], levels: [
+    [E('members', 'construction', 0.05), E('leader', 'trade', 0.02)],
+    [E('members', 'construction', 0.08), E('leader', 'trade', 0.04)],
+    [E('members', 'construction', 0.12), E('leader', 'trade', 0.06), E('members', 'research', 0.05)]] },
+  transportation_network: { identity: null, levels: [
+    [E('all', 'trade', 0.03)], [E('all', 'trade', 0.05), E('all', 'construction', 0.03)], [E('all', 'trade', 0.08), E('all', 'construction', 0.05), E('all', 'migration', 0.3)]] },
+  armaments_standardization: { identity: ['military_treaty', 'sovereign_empire', 'ideological_union'], levels: [
+    [E('all', 'army', 0.02)], [E('all', 'army', 0.04), E('all', 'defend', 0.5)], [E('all', 'army', 0.06), E('all', 'defend', 1), E('leader', 'cohesion', -5)]], imposes: { level: 3, groups: ['army'] } },
+  diplomatic_unity: { identity: null, levels: [
+    [E('all', 'infamy', 0.1), E('all', 'legitimacy', 1)], [E('all', 'infamy', 0.15), E('all', 'legitimacy', 2), E('all', 'defend', 0.5)], [E('all', 'infamy', 0.2), E('all', 'legitimacy', 3), E('all', 'defend', 1)]] },
   holy_alliance: { identity: ['religious_convocation'], levels: [
     [E('all', 'defend', 1)], [E('all', 'defend', 1.5), E('members', 'attack', 1)], [E('all', 'defend', 2), E('members', 'attack', 1.5), E('all', 'army', 0.03)]] },
 };
@@ -446,10 +457,10 @@ function aiIdentity(st: GameState, c: Country): BlocIdentity {
   return 'trade_league';
 }
 const AI_PRINCIPLES: Record<BlocIdentity, string[]> = {
-  trade_league: ['internal_trade', 'external_trade', 'advanced_research', 'market_unification', 'shared_construction'],
+  trade_league: ['internal_trade', 'external_trade', 'advanced_research', 'market_unification', 'shared_construction', 'foreign_investment', 'transportation_network'],
   sovereign_empire: ['vassalization', 'exploit_members', 'police_coordination', 'defensive_cooperation', 'internal_trade'],
   ideological_union: ['ideological_alignment', 'creative_legislature', 'police_coordination', 'defensive_cooperation', 'advanced_research'],
-  military_treaty: ['defensive_cooperation', 'aggressive_coordination', 'advanced_research', 'internal_trade', 'police_coordination'],
+  military_treaty: ['defensive_cooperation', 'aggressive_coordination', 'advanced_research', 'internal_trade', 'police_coordination', 'armaments_standardization', 'diplomatic_unity'],
   religious_convocation: ['sacred_civics', 'divine_economics', 'holy_alliance', 'internal_trade', 'creative_legislature'],
 };
 
