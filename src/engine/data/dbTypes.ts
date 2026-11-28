@@ -19,9 +19,13 @@ export interface Fact<T> {
   fallback?: boolean;
 }
 
-export type LawGroup = 'power' | 'governance' | 'economy' | 'trade' | 'labor' | 'church' | 'press' | 'education' | 'army';
+export type LawGroup = 'power' | 'governance' | 'economy' | 'trade' | 'labor' | 'church' | 'press' | 'education' | 'army'
+  // LAW-EXT-01 (src/engine/lawsExtended.ts)
+  | 'taxation' | 'internal_security' | 'policing' | 'bureaucracy' | 'citizenship' | 'migration' | 'colonization' | 'welfare' | 'health' | 'women' | 'children';
 export type Laws = Record<LawGroup, string>;
-export const LAW_GROUPS: LawGroup[] = ['power', 'governance', 'economy', 'trade', 'labor', 'church', 'press', 'education', 'army'];
+/** The original nine law groups (historical data, regime changes and calibration use these). */
+export const CORE_LAW_GROUPS: LawGroup[] = ['power', 'governance', 'economy', 'trade', 'labor', 'church', 'press', 'education', 'army'];
+export const LAW_GROUPS: LawGroup[] = [...CORE_LAW_GROUPS, 'taxation', 'internal_security', 'policing', 'bureaucracy', 'citizenship', 'migration', 'colonization', 'welfare', 'health', 'women', 'children'];
 
 export interface Personality {
   aggression: number; expansionism: number; reformism: number; commerce: number;

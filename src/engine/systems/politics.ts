@@ -7,12 +7,13 @@ import { clamp, chance, log, rand } from '../core';
 import { coreNationOf } from './population';
 import { regionsOf, bordersOf } from '../cache';
 import { lawUnlocked } from '../laws';
+import { EXT_IG_PREFS, EXT_LAW_GROUPS, lawModsOf } from '../lawsExtended';
 import { eraWave, overseasColonial } from './independence';
 /** DECOL-03: radicalism added in nationalist overseas colonies by the anti-colonial wave. */
 const colonialRadical = (y: number) => 0.25 * eraWave(y);
 
 /** Law preferences of interest groups (+ supports, - opposes). Same table in both modes. */
-export const IG_PREFS: Record<IG, Partial<Record<string, number>>> = {
+const CORE_IG_PREFS: Record<IG, Partial<Record<string, number>>> = {
   landowners: { universal_suffrage: -2, one_party_state: -2, command_economy: -3, autocracy: 1, oligarchy: 2, census_suffrage: 0, universal_male_suffrage: -2, traditionalism: 2, mercantilism: 1, laissez_faire: -1, protectionism: 1, free_trade: -1, serfdom: 2, slavery: 1, traditional_tenancy: 1, free_labor: -2, state_religion: 1, censorship: 1, feudal_levies: 1, monarchy: 1, republic: -1 },
   industrialists: { one_party_state: -2, command_economy: -3, universal_suffrage: -1, census_suffrage: 2, autocracy: -1, laissez_faire: 2, interventionism: 1, traditionalism: -2, free_trade: 1, protectionism: 1, isolationism: -2, free_labor: 2, serfdom: -2, slavery: -1, public_schools: 1, limited_press: 1, professional_army: 1 },
   intelligentsia: { universal_suffrage: 2, one_party_state: -2, universal_male_suffrage: 1, census_suffrage: 1, autocracy: -2, theocracy: -2, free_press: 2, censorship: -2, secularism: 2, freedom_of_conscience: 1, state_religion: -1, public_schools: 2, free_labor: 1, slavery: -2, serfdom: -2, republic: 1 },
@@ -22,6 +23,8 @@ export const IG_PREFS: Record<IG, Partial<Record<string, number>>> = {
   rural_folk: { universal_suffrage: 1, command_economy: -1, traditional_tenancy: 1, serfdom: -2, free_labor: 1, protectionism: 1, state_religion: 1, universal_male_suffrage: 1, mass_conscription: -1 },
   trade_unions: { universal_suffrage: 2, command_economy: 2, one_party_state: 1, universal_male_suffrage: 1, free_labor: 1, interventionism: 2, laissez_faire: -1, free_press: 1, public_schools: 1, secularism: 1 },
 };
+/** Core preferences merged with the LAW-EXT-01 stances. */
+export const IG_PREFS: Record<IG, Partial<Record<string, number>>> = Object.fromEntries(Object.entries(CORE_IG_PREFS).map(([ig, p]) => [ig, { ...p, ...(EXT_IG_PREFS[ig] ?? {}) }])) as Record<IG, Partial<Record<string, number>>>;
 
 const POWER_WEIGHTS: Record<string, Record<IG, number>> = {
   autocracy: { landowners: 1.5, industrialists: 0.6, intelligentsia: 0.4, petty_bourgeoisie: 0.5, clergy: 1.2, armed_forces: 2.0, rural_folk: 0.15, trade_unions: 0.05 },
@@ -114,10 +117,13 @@ export function suffrageMovement(st: GameState, c: Country, group: string, value
 export function igApproval(c: Country, ig: IG, laws = c.laws): number {
   let a = 0; const pref = IG_PREFS[ig];
   for (const g of LAW_GROUPS) a += pref[laws[g]] ?? 0;
+  // LAW-EXT-01: extended laws count relative to the country's starting ones (unchanged 1836 approvals)
+  if (c.extLawBase) for (const g of EXT_LAW_GROUPS) a -= pref[c.extLawBase[g]] ?? 0;
   return a;
 }
 
 export function updatePolitics(st: GameState, c: Country, init = false) {
+  c.lawMods = lawModsOf(c.laws); // LAW-EXT-01
   const regs = regionsOf(st, c.id);
   const pop = regs.reduce((s, r) => s + r.pop, 0);
   if (pop <= 0) return;
@@ -185,6 +191,7 @@ export function setLaw(st: GameState, c: Country, group: LawGroup, value: string
   const old = c.laws[group];
   if (old === value) return;
   c.laws[group] = value;
+  c.lawMods = lawModsOf(c.laws);
   c.ai.lawHistory.push({ group, value, tick: st.tick, cause: cause.split(/[\s:(]/)[0], from: old });
   log(st, { type: 'law', text: `${c.name}: ${group} changed from ${old} to ${value} (${cause}).`, textVi: `${c.nameVi}: luật ${group} đổi từ ${old} sang ${value} (${cause}).`, actors: [c.id] });
 }

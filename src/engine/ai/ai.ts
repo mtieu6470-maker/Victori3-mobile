@@ -20,6 +20,7 @@ import { armyStrength, atWar, enemiesOf, navalStrength } from '../systems/milita
 import { coreNationOf } from '../systems/population';
 import { regionsOf, bordersOf } from '../cache';
 import { inPlay, startPlay } from '../systems/diplomaticPlays';
+import { EXT_LAW_GROUPS, EXT_LAWS, isExtGroup } from '../lawsExtended';
 
 const LAW_ALTERNATIVES: Record<LawGroup, string[]> = Object.fromEntries(LAW_GROUPS.map((g) => [g, []])) as any;
 LAW_ALTERNATIVES.power = ['autocracy', 'oligarchy', 'census_suffrage', 'universal_male_suffrage', 'universal_suffrage'];
@@ -31,6 +32,7 @@ LAW_ALTERNATIVES.press = ['censorship', 'limited_press', 'free_press'];
 LAW_ALTERNATIVES.education = ['no_schools', 'religious_schools', 'public_schools'];
 LAW_ALTERNATIVES.army = ['feudal_levies', 'professional_army', 'mass_conscription'];
 LAW_ALTERNATIVES.governance = [];
+for (const g of EXT_LAW_GROUPS) LAW_ALTERNATIVES[g] = [...EXT_LAWS[g]]; // LAW-EXT-01
 
 function stagger(st: GameState, c: Country, period: number) { let h = 0; for (const ch of c.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (st.tick + h) % period === 0; }
 
@@ -210,7 +212,9 @@ export const LAW_MODERNISATION_RANK: Record<LawGroup, Record<string, number>> = 
   education: { no_schools: 0, religious_schools: 1, public_schools: 2 },
   army: { feudal_levies: 0, professional_army: 1, mass_conscription: 2 },
   governance: {},
-} as Record<LawGroup, Record<string, number>>;
+  // LAW-EXT-01: order of EXT_LAWS
+  ...Object.fromEntries(EXT_LAW_GROUPS.map((g) => [g, Object.fromEntries(EXT_LAWS[g].map((v, i) => [v, i]))])),
+} as unknown as Record<LawGroup, Record<string, number>>;
 
 export function isProgressiveStep(group: LawGroup, from: string, to: string): boolean {
   // Fail closed (MSG-054 R2): an unranked value is never treated as progressive. The rank is a
@@ -304,7 +308,10 @@ export function abandonedRecently(st: GameState, c: Country, g: LawGroup, v: str
 export function reformAI(st: GameState, c: Country) {
   if (c.reform) return;
   let best: { g: LawGroup; v: string; u: number } | null = null;
+  // LAW-EXT-01: the core groups keep their calibrated priority; an extended law is taken up only when no core
+  // reform qualifies (and with a small inertia), so the historical law calibration is unchanged in substance.
   for (const g of LAW_GROUPS) {
+    if (isExtGroup(g) && best && best.u > 0.15) break;
     if ((c.ai.cooldowns[`reform:${g}`] ?? 0) > st.tick) continue;
     if (lawReservedByHistory(st, c, g)) continue;
     for (const v of new Set([...LAW_ALTERNATIVES[g], ...journalGoalValues(st, c, g)])) {
@@ -313,7 +320,7 @@ export function reformAI(st: GameState, c: Country) {
       if (abandonedRecently(st, c, g, v)) continue;
       if (g === 'labor' && v === 'slavery') continue;
       if (g === 'labor' && v === 'serfdom' && c.laws.labor !== 'serfdom') continue;
-      const u = reformUtility(st, c, g, v);
+      const u = reformUtility(st, c, g, v) - (isExtGroup(g) ? 0.1 : 0);
       if (!best || u > best.u) best = { g, v, u };
     }
   }

@@ -9,6 +9,7 @@ import { computeEconomy } from './systems/economy';
 import { updatePolitics } from './systems/politics';
 import { sampleYear } from './metrics';
 import { createPopulationState } from './systems/populationCohorts';
+import { EXT_LAW_GROUPS, defaultExtLaws } from './lawsExtended';
 
 export interface NewGameOptions { mode: GameMode; seed: number; player: string | null }
 
@@ -203,6 +204,7 @@ function femaleName(n: string) { return /\b(Princess|Queen|Maria|Isabella|Victor
 function makeCountry(st: GameState, e: EntityRecord): Country {
   const d = data();
   const laws = { ...(e.laws?.value ?? d.db.entities.find((x) => x.kind === 'decentralized')!.laws!.value) };
+  Object.assign(laws, defaultExtLaws(e.id, laws, e.kind === 'decentralized'), laws); // LAW-EXT-01 starting laws
   const hos = e.head_of_state?.value;
   const bornY = hos?.born ? Number(hos.born.slice(0, 4)) : null;
   const decentral = e.kind === 'decentralized';
@@ -235,6 +237,7 @@ function makeCountry(st: GameState, e: EntityRecord): Country {
     claims: [...e.claims], customsUnion: null,
     priorities: e.priorities.map((p) => p.id), foreignPressure: 0, famine: 0,
     stats: { pop, literacy: 0, sol: 0.5, industry: 0 },
+    extLawBase: Object.fromEntries(EXT_LAW_GROUPS.map((g) => [g, laws[g]])),
   };
 }
 

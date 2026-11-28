@@ -8,14 +8,22 @@ import { IG_PREFS, igApproval, reformSupport } from '../../engine/systems/politi
 import { Sec, Metric, Bar, Donut, Mdl, details, useWidth } from '../components/ui';
 import { Icon } from '../components/icons';
 import { lawUnlocked, LAW_TECH } from '../../engine/laws';
+import { LAW_MODS } from '../../engine/lawsExtended';
 import { leaderTitle } from '../../engine/systems/politics';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
 import { ui } from '../game/ui';
 
 const mood = (a: number): [string, string] => (a >= 5 ? ['Hài lòng', 'up'] : a <= -5 ? ['Phẫn nộ', 'down'] : a < -1 ? ['Bất mãn', 'warn'] : ['Trung lập', 'flat']);
-const LAW_COLS: [string, LawGroup[]][] = [['Cơ cấu quyền lực', ['governance', 'power', 'army']], ['Kinh tế', ['economy', 'trade', 'labor']], ['Xã hội', ['church', 'press', 'education']]];
-const LAW_ICON: Record<LawGroup, string> = { governance: 'legitimacy', power: 'politics', army: 'army', economy: 'economy', trade: 'market', labor: 'people', church: 'scroll', press: 'journal', education: 'literacy' };
+const LAW_COLS: [string, LawGroup[]][] = [['Cơ cấu quyền lực', ['governance', 'power', 'bureaucracy', 'internal_security', 'policing', 'army']], ['Kinh tế', ['economy', 'trade', 'taxation', 'labor', 'colonization']], ['Xã hội', ['church', 'press', 'education', 'citizenship', 'migration', 'welfare', 'health', 'women', 'children']]];
+const LAW_ICON: Record<LawGroup, string> = { governance: 'legitimacy', power: 'politics', army: 'army', economy: 'economy', trade: 'market', labor: 'people', church: 'scroll', press: 'journal', education: 'literacy',
+  taxation: 'economy', internal_security: 'radical', policing: 'army', bureaucracy: 'scroll', citizenship: 'people', migration: 'people', colonization: 'flag', welfare: 'people', health: 'people', women: 'people', children: 'literacy' };
+/** LAW-EXT-01: what a law does while in force (engine table LAW_MODS), in plain Vietnamese. */
+const EFFECT_VI: Record<string, [string, number, string]> = { tax: ['Hiệu quả thu thuế', 100, '%'], police: ['Kiềm chế cực đoan', 100, '%'], radicalism: ['Cực đoan', 100, ' điểm'], legitimacy: ['Chính danh', 1, ''], reform: ['Tốc độ cải cách', 100, ' điểm/tháng'], research: ['Tiếp thu công nghệ', 100, '%'], attraction: ['Thu hút nhập cư', 100, '%'], literacy: ['Tăng biết chữ', 100, '%'], birth: ['Tăng dân số', 1000, '‰/năm'], trade: ['Thương mại', 100, '%'], prestige: ['Uy tín', 1, '/tháng'] };
+function LawEffects({ v }: { v: string }) {
+  const m = LAW_MODS[v]; if (!m || !Object.keys(m).length) return null;
+  return <div class="s">{Object.entries(m).map(([k, x]) => { const e = EFFECT_VI[k]; if (!e) return null; const val = x * e[1]; const good = k === 'radicalism' || (k === 'birth' && false) ? val < 0 : val > 0; return <span key={k} class={good ? 'pos' : 'neg'} style="margin-right:10px">{e[0]} {val > 0 ? '+' : '−'}{fmt(Math.abs(val), Math.abs(val) < 1 ? 2 : 1)}{e[2]}</span>; })}</div>;
+}
 const prefsOf = (g: IG) => Object.entries(IG_PREFS[g]).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
 
 export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
@@ -124,6 +132,7 @@ function LawDetail({ st, id, g }: { st: GameState; id: string; g: LawGroup }) {
           <div class={`option${isCur ? ' cur' : ''}`} key={v}>
             <div class="oh"><span class="ot">{lawVi(v)}</span>{isCur ? <span class="tag flat">Hiện hành</span> : <span class={`num ${sup > 0 ? 'pos' : sup < 0 ? 'neg' : 'muted'}`} style="font-weight:600">{sup >= 0 ? '+' : '−'}{fmt(Math.abs(sup), 2)}</span>}</div>
             {!isCur && (movers.length ? <div class="movers">{movers.map(([ig, d]) => <span key={ig} class={d > 0 ? 'pos' : 'neg'}><i class="sw" style={`background:${IG_COL[ig]}`} />{IG_VI[ig]} {d > 0 ? '+' : '−'}{fmt(Math.abs(d), 2)}</span>)}</div> : <div class="s">Không nhóm nào thay đổi thái độ.</div>)}
+            <LawEffects v={v} />
             {!isCur && !lawUnlocked(c, v) && <div class="s">Cần công nghệ: {techName(LAW_TECH[v])}</div>}
             {!isCur && mine && <div style="margin-top:6px"><button class="btn sm" disabled={!!c.reform || !lawUnlocked(c, v)} onClick={() => { void send({ type: 'start_reform', group: g, value: v }, `Bắt đầu cải cách: ${lawVi(v)}`).then((ok) => { if (ok) details.close(); }); }}>Bắt đầu cải cách</button></div>}
           </div>

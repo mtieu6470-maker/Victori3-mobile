@@ -1,6 +1,7 @@
 // Vietnamese UI strings and number formatting. Glossary decisions (see docs/ui/UI_DESIGN_SYSTEM.md §8):
 // "Lớp bản đồ" (never "Lens"), "Chỉ số giá" (1,00 = giá gốc), "¤" = engine currency unit (Maddison 1990 GK$ scale).
 import { REFORMABLE_LAWS } from '../../engine/laws';
+import { EXT_GROUP_VI, EXT_LAW_VI } from '../../engine/lawsExtended';
 import type { LawGroup } from '../../engine/data/dbTypes';
 import type { IG } from '../../engine/types';
 
@@ -14,10 +15,11 @@ export const LAW_VI: Record<string, string> = {
   censorship: 'Kiểm duyệt', limited_press: 'Báo chí hạn chế', free_press: 'Tự do báo chí',
   no_schools: 'Không trường công', religious_schools: 'Trường tôn giáo', public_schools: 'Trường công',
   feudal_levies: 'Quân phong kiến', professional_army: 'Quân chuyên nghiệp', mass_conscription: 'Nghĩa vụ đại trà',
+  ...EXT_LAW_VI,
 };
 /** Reformable law values per group: re-exported from the engine catalogue (single source of truth). */
 export const LAW_OPTIONS = REFORMABLE_LAWS as Record<LawGroup, string[]>;
-export const GROUP_VI: Record<LawGroup, string> = { power: 'Quyền lực', governance: 'Chính thể', economy: 'Kinh tế', trade: 'Thương mại', labor: 'Lao động', church: 'Tôn giáo', press: 'Báo chí', education: 'Giáo dục', army: 'Quân đội' };
+export const GROUP_VI: Record<LawGroup, string> = { power: 'Quyền lực', governance: 'Chính thể', economy: 'Kinh tế', trade: 'Thương mại', labor: 'Lao động', church: 'Tôn giáo', press: 'Báo chí', education: 'Giáo dục', army: 'Quân đội', ...EXT_GROUP_VI };
 export const IG_VI: Record<IG, string> = { landowners: 'Địa chủ', industrialists: 'Nhà công nghiệp', intelligentsia: 'Trí thức', petty_bourgeoisie: 'Tiểu tư sản', clergy: 'Giáo sĩ', armed_forces: 'Quân nhân', rural_folk: 'Nông dân', trade_unions: 'Công đoàn' };
 export const GOOD_VI: Record<string, string> = { grain: 'Lương thực', cash_crops: 'Nông sản hàng hóa', cotton: 'Bông', timber: 'Gỗ', coal: 'Than', iron: 'Sắt', steel: 'Thép', textiles: 'Vải', tools: 'Công cụ', arms: 'Vũ khí', luxury: 'Hàng xa xỉ', opium: 'Thuốc phiện' };
 export const GOOD_GROUP: Record<string, 'agri' | 'raw' | 'ind' | 'cons'> = { grain: 'agri', cash_crops: 'agri', cotton: 'agri', opium: 'agri', timber: 'raw', coal: 'raw', iron: 'raw', steel: 'ind', tools: 'ind', arms: 'ind', textiles: 'cons', luxury: 'cons' };

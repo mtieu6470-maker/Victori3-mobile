@@ -9,6 +9,7 @@ import { hourToDateTime, isValidCampaignHour, monthIndexOfHour, monthStartHour, 
 import { parseSpeedSetting, type SpeedSetting } from './clock/pace';
 import { ENGINE_VERSION } from './version';
 import { data } from './data/db';
+import { ensureExtLaws } from './lawsExtended';
 
 export const SAVE_FORMAT = 'currents-of-history-save';
 export const SAVE_SCHEMA_VERSION = 3;
@@ -245,7 +246,8 @@ export function deserializeWithMeta(text: string): { state: GameState; meta: Sav
   st.industry ??= {};
   validateIndustryState(st);
 
-  const finish = (state: GameState) => { validateGameStateContract(state); return { state, meta }; };
+  // LAW-EXT-01: saves made before the extended law groups get their documented starting values
+  const finish = (state: GameState) => { for (const c of Object.values(state.countries ?? {})) if (c?.laws) ensureExtLaws(c); validateGameStateContract(state); return { state, meta }; };
   if (envelope.version === 1) return finish(migrateV2ToV3(migrateV1ToV2(st)));
 
   if (!st.population) throw new Error(`Save v${envelope.version} is missing its population cohort state`);

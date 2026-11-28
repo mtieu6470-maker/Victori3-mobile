@@ -6,6 +6,7 @@ import { dateStr, log, relKey, setRel, newId } from './core';
 import { updatePolitics } from './systems/politics';
 import { invalidate } from './cache';
 import { setGrowthBase } from './systems/growth';
+import { ensureExtLaws } from './lawsExtended';
 
 export function transferRegion(st: GameState, regionId: string, to: string, cause: string) {
   const d = data();
@@ -76,6 +77,7 @@ export function createNation(st: GameState, nation: string, regionIds: string[],
   };
   delete c.truce; delete c.regimeLaws; delete c.bloc; delete c.blocMods; delete c.subjectPact; delete c.embargoed; delete c.modifiers; delete c.eventMods; // never inherited from the parent country
   if (!template && base) c.laws = { ...base.laws, power: base.laws.power === 'autocracy' ? 'census_suffrage' : base.laws.power };
+  delete c.extLawBase; ensureExtLaws(c); // LAW-EXT-01 (a new state judges from its own starting laws)
   st.countries[id] = c;
   for (const r of regionIds) transferRegion(st, r, id, cause);
   rebaseProductivity(st, c);

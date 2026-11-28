@@ -7,7 +7,7 @@ import path from 'node:path';
 import type {
   HistoricalDB, EntityRecord, RegionRecord, Fact, Quality, Laws, SectionStatus, Personality, StrategicPriority, SourceRef,
 } from '../src/engine/data/dbTypes';
-import { LAW_GROUPS, QUALITY_ORDER } from '../src/engine/data/dbTypes';
+import { CORE_LAW_GROUPS as LAW_GROUPS, QUALITY_ORDER } from '../src/engine/data/dbTypes';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const HD = path.join(ROOT, 'historical_data');
