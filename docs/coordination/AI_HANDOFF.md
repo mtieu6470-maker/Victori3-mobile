@@ -1,3 +1,42 @@
+## 2026-11-28 — V3 depth push (owner: "as varied as Victoria 3"; final week before a ~1-month pause)
+
+All on `ccr-b27f3fb8-epfpd6`. Each slice has tests, and the law, economy and tech calibration tests pass.
+
+- **AI-COL-01** (`ai.ts`): Historical Mode colonial wars only target land the attacker held historically within 10 years. Egypt no longer walks to the Congo and Angola. Historical seed 1 region-owner match in 1914: 86.3% → 88.1%.
+- **DIPLO-PLAY-01** (`systems/diplomaticPlays.ts`, UI Diplomacy › Crises):
+  - Phases: opening (1 month) → maneuvering (2) → countdown (1) → war.
+  - Sway with promised goals inside the theatre of the crisis.
+  - Third parties lean in by `stance()`, an own-interests rule with no strength bandwagoning.
+  - A back-down enforces the primary demand only.
+  - AI wars of conquest open a play first; colonial wars stay direct; the player's `declare_war` opens a play.
+- **LAW-EXT-01** (`lawsExtended.ts`): 11 more law groups, 20 in total.
+  - Effects via `Country.lawMods`.
+  - Interest groups judge extended laws relative to the country's starting ones, so 1836 approvals are unchanged.
+  - The AI takes up extended laws only when no core reform qualifies.
+- **WARGOAL-02**: 14 war goals, primary and secondary (`applyGoal`, `GOAL_INFAMY`, war sheet).
+- **MIL-02** (`systems/commanders.ts`): generals with traits, ranks and battle reports. Deterministic and hash-based, with no RNG draws.
+- **MIL-03** (`systems/armyComposition.ts`): unit types by era and four doctrines, normalised so the balanced mix leaves battles unchanged; mobilisation.
+- **POL-02** (`systems/igLeaders.ts`): interest-group leaders with 20 ideologies, weight 0.5 on approval.
+- **POL-03** (`systems/government.ts`): government, party families, elections every 4 years, government bonus and reform push.
+  - Coups happen in Sandbox and in the player's country only.
+  - Revolution and coup risk shown in the UI.
+- **TREATY-01** (`systems/pacts.ts`): treaties with 8 articles and a 5–25 year term. Breaking early costs relations and infamy; non-aggression blocks wars and plays; AI concludes MFN and technology treaties.
+- **PEACE-01**: negotiated peace that enforces chosen goals, priced in war score.
+- **PB-04**: 4 more bloc principles (21 in total).
+- **LENS-02**: 4 more map layers.
+- **Docs:** `docs/design/V3_UI_SCOPE_CHECKLIST_VI.md` maps the 220 reference topics (ChatGPT mock-ups, not V3 screenshots) to current status. Board **MSG-142** asks ChatGPT for CG-69…CG-75 research.
+- **Tests changed (intended behaviour changes, see commits):**
+  - `modes.test.ts`: the player's war declaration now opens a play.
+  - `companies-finance.test.ts`: accounts for construction modifiers.
+- **Next:**
+  - Buildings and goods expansion; wait for CG-72, since it is deep and calibration-sensitive.
+  - Fronts.
+  - Institutions investment.
+  - Notification centre.
+  - Full test suite on HEAD, mirror push, APK.
+
+---
+
 ## 2026-11-27 — EVT-02 one-shot journal milestones; A1 packs integrated and simulated (MSG-141)
 
 - **Branches:** game branch docs (CG-64, MSG-134) merged into `ccr-b27f3fb8-epfpd6` (docs only, both sides kept; no force-push).
