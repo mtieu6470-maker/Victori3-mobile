@@ -120,7 +120,31 @@ export const LENSES: LensDef[] = [
     color: (r, st) => { const c = st.countries[r.owner]; if (!c || c.decentralized) return UNCLAIMED; const m = st.countries[marketOf(st, c)] ?? c; return mute(m.color); },
     legend: () => [{ color: '#c9b9d6', label: 'Màu = thị trường chung giá' }, { color: UNCLAIMED, label: 'Ngoài thị trường quốc gia' }],
   },
+  // LENS-02 (V3 scope checklist §01, §06, §08): forms of government, radicalism, infamy, power blocs
+  {
+    id: 'government', name: 'Chính thể', desc: 'Hình thức nhà nước theo luật hiện hành: quân chủ chuyên chế, quân chủ lập hiến, cộng hòa, độc tài, độc đảng, thần quyền.',
+    color: (r, st) => { const c = st.countries[r.owner]; if (!c || c.decentralized) return UNCLAIMED; return GOV_COL[govKind(c.laws)] ?? UNCLAIMED; },
+    legend: () => Object.entries(GOV_VI).map(([k, label]) => ({ color: GOV_COL[k], label })),
+  },
+  {
+    id: 'radicalism', name: 'Cực đoan', unit: '% dân số', desc: 'Tỷ lệ dân cực đoan của vùng: nguồn gốc của cách mạng, ly khai và bất ổn.',
+    color: (r) => step(r.radical, [0.05, 0.1, 0.18, 0.28]),
+    legend: () => seqLegend(['< 5%', '5–10%', '10–18%', '18–28%', '≥ 28%']),
+  },
+  {
+    id: 'infamy', name: 'Tiếng xấu', unit: 'điểm tiếng xấu', desc: 'Tiếng xấu của quốc gia sở hữu: càng cao càng dễ bị các nước khác liên kết chống lại.',
+    color: (r, st) => { const c = st.countries[r.owner]; if (!c || c.decentralized) return UNCLAIMED; return step(c.infamy, [5, 12, 25, 40]); },
+    legend: () => seqLegend(['< 5', '5–12', '12–25', '25–40', '≥ 40']),
+  },
+  {
+    id: 'blocs', name: 'Khối quyền lực', desc: 'Mỗi màu là một khối quyền lực (màu nước đứng đầu); nước ngoài khối nhạt màu.',
+    color: (r, st) => { const c = st.countries[r.owner]; if (!c || c.decentralized) return UNCLAIMED; const b = c.bloc ? st.powerBlocs?.[c.bloc] : undefined; return b ? mute(st.countries[b.leader]?.color ?? c.color) : '#e6dcc4'; },
+    legend: () => [{ color: '#c9b9d6', label: 'Màu = nước đứng đầu khối' }, { color: '#e6dcc4', label: 'Không thuộc khối nào' }],
+  },
 ];
+const GOV_VI: Record<string, string> = { absolute: 'Quân chủ chuyên chế', constitutional: 'Quân chủ lập hiến', republic: 'Cộng hòa', dictatorship: 'Độc tài', one_party: 'Nhà nước độc đảng', theocracy: 'Thần quyền' };
+const GOV_COL: Record<string, string> = { absolute: '#b9876a', constitutional: '#d8b878', republic: '#8fb3a0', dictatorship: '#9a7a8a', one_party: '#c4705f', theocracy: '#a894c2' };
+const govKind = (l: Record<string, string>) => l.governance === 'theocracy' || l.power === 'theocracy' ? 'theocracy' : l.power === 'one_party_state' ? 'one_party' : l.governance === 'monarchy' ? (l.power === 'autocracy' ? 'absolute' : 'constitutional') : l.power === 'autocracy' ? 'dictatorship' : 'republic';
 const RES_ORDER = ['gold', 'silv', 'coal', 'iron', 'opium', 'cott', 'cash', 'lux', 'timb', 'live', 'fish', 'grain'];
 const RES_COL: Record<string, string> = { gold: '#e5c35c', silv: '#c8ccd2', coal: '#6d6a66', iron: '#9a7f72', opium: '#c49ab6', cott: '#efe9dc', cash: '#9fbf7d', lux: '#b59bd6', timb: '#7f9f6e', live: '#d6b48b', fish: '#8fb7c9', grain: '#e9dcae' };
 const RES_VI: Record<string, string> = { gold: 'Vàng', silv: 'Bạc', coal: 'Than', iron: 'Sắt', opium: 'Thuốc phiện', cott: 'Bông', cash: 'Cây công nghiệp', lux: 'Hàng xa xỉ', timb: 'Gỗ', live: 'Gia súc', fish: 'Cá', grain: 'Ngũ cốc' };
