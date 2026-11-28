@@ -145,6 +145,9 @@ export interface Country {
   lawMods?: Record<string, number>;
   /** LAW-EXT-01: starting extended laws; interest groups judge later changes relative to them. */
   extLawBase?: Record<string, string>;
+  /** MIL-02: generals and the counter that names new ones. */
+  generals?: import('./systems/commanders').General[];
+  generalSeq?: number;
   /** LAW-CAL-02: tick each political idea (mass_politics, feminism) was adopted — movements need time to grow. */
   ideasSince?: Record<string, number>;
   /** LAW-CAL-01: last tick the country fought (not nominally) in a great war — mass mobilisation. */
@@ -209,6 +212,8 @@ export interface War {
   attackers: WarSide; defenders: WarSide; goals: WarGoal[];
   start: number; score: number; // +100 attackers win, -100 defenders win
   occupied: string[]; battles: number; exhaustion: { a: number; d: number }; historicalSeed?: boolean;
+  /** MIL-02: latest battle reports. */
+  reports?: import('./systems/commanders').BattleReport[];
 }
 
 export interface Treaty { id: string; type: 'alliance' | 'guarantee' | 'customs_union'; members: string[]; leader?: string; start: number; source?: string }

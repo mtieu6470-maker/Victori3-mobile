@@ -4,6 +4,7 @@
 import { useState } from 'preact/hooks';
 import type { GameState, War } from '../../engine/types';
 import { armyStrength, navalStrength } from '../../engine/systems/military';
+import { RANK_VI, TRAITS } from '../../engine/systems/commanders';
 import { Sec, Metric, DBar, Bar, LineChart, useWidth } from '../components/ui';
 import { Icon } from '../components/icons';
 import { fmt, pct, compact } from '../i18n/vi';
@@ -58,6 +59,15 @@ function Forces({ st }: { st: GameState }) {
           <div class="note">Lực lượng tăng hoặc giảm dần về mục tiêu mỗi tháng; chi phí trả từ ngân khố.</div>
         </Sec>
       )}
+      <Sec title="Tướng lĩnh" x={`${c.generals?.length ?? 0} người`} icon="army">
+        {(c.generals ?? []).length ? <table class="dt"><thead><tr><th>Tướng</th><th>Đặc điểm</th><th class="r">Trận (thắng)</th></tr></thead><tbody>
+          {[...(c.generals ?? [])].sort((a, b) => b.rank - a.rank || b.xp - a.xp).map((g) => (
+            <tr key={g.id} style="cursor:default"><td><div class="nm">{g.name}</div><div class="sub">{RANK_VI[g.rank]} · {st.date.y - g.born} tuổi</div></td>
+              <td style="white-space:normal">{g.traits.map((t) => <span key={t} class={`tag ${(TRAITS[t]?.off ?? 0) + (TRAITS[t]?.def ?? 0) >= 0 ? 'up' : 'down'}`} style="margin-right:6px">{TRAITS[t]?.vi ?? t}</span>)}</td>
+              <td class="r num">{g.battles} ({g.wins})</td></tr>))}
+        </tbody></table> : <div class="empty sm">Chưa có tướng.</div>}
+        <div class="note">Số tướng theo quy mô lục quân (1 tướng / 80 nghìn quân, tối đa 8). Tướng giỏi nhất chỉ huy mỗi trận; đặc điểm tăng hiệu quả tấn công hoặc phòng thủ và thay đổi thương vong. Thắng trận tích kinh nghiệm và được thăng cấp.</div>
+      </Sec>
       <Sec title="Các lục quân mạnh nhất" x="sức mạnh hiệu dụng">
         <table class="dt">
           <thead><tr><th>Quốc gia</th><th>Sức mạnh</th>{w >= 420 && <th class="r">Quân số</th>}<th class="r">Tàu</th></tr></thead>
@@ -106,6 +116,10 @@ function WarCard({ st, w, ours }: { st: GameState; w: War; ours: boolean }) {
       <div class="kv"><span class="k">Mục tiêu chiến tranh</span><span class="v" style="white-space:normal">{w.goals.length ? w.goals.map((g, i) => <span key={i}>{i > 0 && '; '}{shortName(st, g.by)}: {GOAL[g.type] ?? g.type.replace(/_/g, ' ')} {shortName(st, g.target)}{g.regions?.length ? ` (${g.regions.slice(0, 3).map(regionName).join(', ')}${g.regions.length > 3 ? '…' : ''})` : ''}</span>) : '—'}</span></div>
       <div class="kv"><span class="k">Thời gian · trận đánh</span><span class="v num">{years} năm {months % 12} tháng · {w.battles} trận</span></div>
       {w.occupied.length > 0 && <div class="kv"><span class="k">Vùng bị chiếm ({w.occupied.length})</span><span class="v links">{w.occupied.slice(0, 8).map((r) => <a key={r} class="lnk" onClick={() => focusRegion(r)}>{regionName(r)}</a>)}{w.occupied.length > 8 ? '…' : ''}</span></div>}
+      {(w.reports ?? []).length > 0 && <div style="margin-top:6px"><div class="sub">Trận đánh gần đây</div>
+        {[...(w.reports ?? [])].reverse().slice(0, 5).map((r, i) => (
+          <div class="kv" key={i}><span class="k">Trận {regionName(r.region)} · {1836 + Math.floor(r.tick / 12)}</span><span class="v" style="white-space:normal"><b class={r.winner === 'a' ? 'pos' : 'neg'}>{shortName(st, r.winner === 'a' ? r.att : r.def)} thắng</b> · {r.attGen ?? '—'} vs {r.defGen ?? '—'} · thương vong {compact(r.attLoss)} / {compact(r.defLoss)}</span></div>))}
+      </div>}
       {ours && mine && <div class="btns" style="margin-top:8px"><button class="btn sm" onClick={() => send({ type: 'offer_white_peace', war: w.id }, 'Đã gửi đề nghị hòa trắng')}>Đề nghị hòa trắng</button></div>}
     </section>
   );

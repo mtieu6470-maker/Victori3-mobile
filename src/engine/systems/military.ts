@@ -7,6 +7,7 @@ import { clamp, log, rand, addRel, setRel, dateStr } from '../core';
 import { techEffect } from './economy';
 import { setLaw } from './politics';
 import { transferRegion, createNation, makeSubject, killCountry } from '../world';
+import { casualtyFactor, generalFactor, leadGeneral, recordBattle } from './commanders';
 
 const ARMY_LAW: Record<string, number> = { feudal_levies: 0.75, professional_army: 1.15, mass_conscription: 1.05 };
 const MOBILIZATION: Record<string, number> = { feudal_levies: 0.02, professional_army: 0.012, mass_conscription: 0.035 };
@@ -98,13 +99,19 @@ function warMonth(st: GameState, w: War) {
     const offC = st.countries[off[0]];
     const tropical = (reg.terrain === 'ju' || reg.terrain === 'sa') && !offC.techs.includes('quinine_prophylaxis') && !st.countries[reg.controller].decentralized ? 1 : (reg.terrain === 'ju' || reg.terrain === 'sa') && !offC.techs.includes('quinine_prophylaxis') ? 0.6 : 1;
     const effO = Math.pow(so * tropical * (1 + techEffect(offC, 'colonial_advantage') * (st.countries[reg.controller].decentralized ? 1 : 0)), 1.4);
-    const effD = Math.pow(sd * terrainDef, 1.4);
-    const win = rand(st) < effO / Math.max(1, effO + effD);
+    // MIL-02: the commanders of both sides (deterministic choice; no extra random draws)
+    const ga = leadGeneral(st, off), gd = leadGeneral(st, dfn);
+    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false), 1.4);
+    const effOg = effO * Math.pow(generalFactor(ga?.g, true), 1.4);
+    const win = rand(st) < effOg / Math.max(1, effOg + effD);
     // casualties
     const engaged = Math.min(so, sd) * 0.08;
-    const cas = (ids: string[], f: number) => { for (const id of ids) { const c = st.countries[id]; const loss = (c.army.manpower / Math.max(1, ids.reduce((s, x) => s + st.countries[x].army.manpower, 0))) * engaged * f; c.army.manpower = Math.max(0, c.army.manpower - loss); const normX = postwarNorm(st) && (w.kind === 'conquest' || w.kind === 'colonial') && w.attackers.members.includes(id) ? POST_1945_NORM.exhaustion : 1; c.warExhaustion = clamp(c.warExhaustion + ((loss / Math.max(1, c.stats.pop)) * 4000 + 0.3) * normX, 0, 100); } };
-    cas(off, win ? 0.6 : 1.2); cas(dfn, win ? 1.2 : 0.6);
+    let lossTotal = 0;
+    const cas = (ids: string[], f: number) => { lossTotal = 0; for (const id of ids) { const c = st.countries[id]; const loss = (c.army.manpower / Math.max(1, ids.reduce((s, x) => s + st.countries[x].army.manpower, 0))) * engaged * f; c.army.manpower = Math.max(0, c.army.manpower - loss); lossTotal += loss; const normX = postwarNorm(st) && (w.kind === 'conquest' || w.kind === 'colonial') && w.attackers.members.includes(id) ? POST_1945_NORM.exhaustion : 1; c.warExhaustion = clamp(c.warExhaustion + ((loss / Math.max(1, c.stats.pop)) * 4000 + 0.3) * normX, 0, 100); } };
+    cas(off, (win ? 0.6 : 1.2) * casualtyFactor(ga?.g)); const offLoss = lossTotal;
+    cas(dfn, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g)); const defLoss = lossTotal;
     w.battles++;
+    recordBattle(st, w, { tick: st.tick, region: reg.id, att: off[0], def: dfn[0], attGen: ga?.g.name, defGen: gd?.g.name, attLoss: Math.round(offLoss), defLoss: Math.round(defLoss), winner: win ? 'a' : 'd' }, ga?.g, gd?.g);
     if (win) {
       reg.controller = off[0];
       reg.devastation = clamp(reg.devastation + 0.08, 0, 0.6);

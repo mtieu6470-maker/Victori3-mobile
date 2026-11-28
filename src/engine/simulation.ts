@@ -21,6 +21,7 @@
 // can prove that neither mode skips or weakens a system.
 import { storyEventsMonth } from './systems/storyEvents';
 import { diplomaticPlaysMonth } from './systems/diplomaticPlays';
+import { commandersMonth } from './systems/commanders';
 import { independenceMonth } from './systems/independence';
 import { subjectsMonth } from './systems/subjects';
 import { powerBlocsMonth } from './systems/powerBlocs';
@@ -78,6 +79,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'league-of-nations', run: leagueMonth },
   { name: 'united-nations', run: unMonth },
   { name: 'diplomatic-plays', run: diplomaticPlaysMonth },
+  { name: 'commanders', run: commandersMonth },
   { name: 'military', run: militaryMonth },
   { name: 'events', run: (st) => eventsMonth(st, (c, id, opts, w) => decideWindow(st, c, id, opts, w)) },
   { name: 'story-events', run: storyEventsMonth },
