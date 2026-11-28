@@ -8,6 +8,7 @@ import { regionsOf } from '../cache';
 import { decideSite, ECONOMY_FLAGS, newSiteOps, siteKey, type SiteOps } from './industry';
 import { activeMethod } from './productionMethods';
 import { opennessFromTariff, TARIFF_EVIDENCE_1836 } from '../data/tradePolicy1836';
+import { armyFactors } from './armyComposition';
 
 export const OPENNESS: Record<string, number> = { isolationism: 0.03, protectionism: 0.3, free_trade: 0.7 };
 const TARIFF: Record<string, number> = { isolationism: 0.35, protectionism: 0.2, free_trade: 0.04 };
@@ -594,7 +595,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   const tariff = (importsValue * (TARIFF[c.laws.trade] ?? 0.2) * (1 + mod(c, 'tariff'))) / 12; // PB-03b bloc external tariff
   c.tariffIncome = tariff;
   const income = tax + tariff;
-  const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12;
+  const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1); // MIL-03
   const navyCost = (c.navy.strength * SHIP_COST) / 12;
   const civil = income * (c.budget.admin + c.budget.education + c.budget.health);
   const plannedConstruction = income * c.budget.construction;

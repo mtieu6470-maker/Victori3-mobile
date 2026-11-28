@@ -94,7 +94,12 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
   if (c.finance !== undefined) numRecord(c.finance, `${path}.finance`);
   strings(c.techs, `${path}.techs`);
   const research = obj(c.research, `${path}.research`); strOrNull(research.current, `${path}.research.current`); num(research.progress, `${path}.research.progress`);
-  numRecord(c.army, `${path}.army`, nonNeg);
+  { // MIL-03: doctrine (string) and mobilised (boolean) are the army's only non-numeric fields
+    const { doctrine, mobilized, ...nums } = obj(c.army, `${path}.army`) as Record<string, unknown>;
+    numRecord(nums, `${path}.army`, nonNeg);
+    if (doctrine !== undefined) str(doctrine, `${path}.army.doctrine`);
+    if (mobilized !== undefined && typeof mobilized !== 'boolean') fail(`${path}.army.mobilized`, 'must be a boolean');
+  }
   numRecord(c.navy, `${path}.navy`, nonNeg);
   if (c.lastWarLost !== null) num(c.lastWarLost, `${path}.lastWarLost`);
   if (c.lastGreatWar !== undefined) num(c.lastGreatWar, `${path}.lastGreatWar`);

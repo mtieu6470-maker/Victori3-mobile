@@ -18,6 +18,7 @@ import { declareWar, formAlliance, breakAlliance, declareRivalry, guarantee, imp
 import { resolvePlayerDecision } from './systems/events';
 import { endWar } from './systems/military';
 import { backDown, joinPlay, startPlay, sway } from './systems/diplomaticPlays';
+import { DOCTRINES } from './systems/armyComposition';
 import { clamp, log } from './core';
 import { data } from './data/db';
 import { isReformableLaw } from './laws';
@@ -45,6 +46,8 @@ export type Command =
   | { type: 'play_back_down'; play: string }
   | { type: 'play_sway'; play: string; target: string }
   | { type: 'play_join'; play: string; side: 'a' | 'd' }
+  | { type: 'set_doctrine'; doctrine: string }
+  | { type: 'mobilize'; on: boolean }
   | { type: 'offer_white_peace'; war: string }
   | { type: 'decide'; pendingId: string; option: string }
   | { type: 'journal'; entry: string; action: 'complete' | 'abandon' }
@@ -90,6 +93,8 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'support_movement': return typeof cmd.key === 'string' && typeof cmd.on === 'boolean' ? null : 'Invalid support';
     case 'story_choice': return typeof cmd.pending === 'string' && typeof cmd.option === 'string' ? null : 'Invalid choice';
     case 'play_back_down': case 'play_sway': case 'play_join': return typeof cmd.play === 'string' ? null : 'Invalid crisis';
+    case 'set_doctrine': return typeof cmd.doctrine === 'string' && cmd.doctrine in DOCTRINES ? null : 'Unknown doctrine';
+    case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'embargo': return typeof cmd.target === 'string' && st.countries[cmd.target] && typeof cmd.on === 'boolean' ? null : 'Invalid embargo';
     case 'bloc_principle': return typeof cmd.group === 'string' && cmd.group in PRINCIPLES && Number.isInteger(cmd.level) ? null : 'Invalid principle';
     case 'journal': return typeof cmd.entry === 'string' && (cmd.action === 'complete' || cmd.action === 'abandon') ? null : 'Invalid journal action';
@@ -161,6 +166,8 @@ export function execute(st: GameState, cmd: Command): CommandResult {
       const p = startPlay(st, me.id, cmd.target, goals);
       return typeof p === 'string' ? { ok: false, reason: p } : { ok: true };
     }
+    case 'set_doctrine': me.army.doctrine = cmd.doctrine === 'balanced' ? undefined : cmd.doctrine; if (!me.army.doctrine) delete me.army.doctrine; return { ok: true };
+    case 'mobilize': if (cmd.on) me.army.mobilized = true; else delete me.army.mobilized; return { ok: true };
     case 'play_back_down': { const why = backDown(st, cmd.play, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'play_sway': { if (!st.countries[cmd.target]) return { ok: false, reason: 'Unknown country' }; const why = sway(st, cmd.play, me.id, cmd.target); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'play_join': { if (cmd.side !== 'a' && cmd.side !== 'd') return { ok: false, reason: 'Invalid side' }; const why = joinPlay(st, cmd.play, me.id, cmd.side); return why ? { ok: false, reason: why } : { ok: true }; }

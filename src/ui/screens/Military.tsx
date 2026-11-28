@@ -5,6 +5,7 @@ import { useState } from 'preact/hooks';
 import type { GameState, War } from '../../engine/types';
 import { armyStrength, navalStrength } from '../../engine/systems/military';
 import { RANK_VI, TRAITS } from '../../engine/systems/commanders';
+import { DOCTRINES, MOBILIZE, armyFactors, unitType } from '../../engine/systems/armyComposition';
 import { Sec, Metric, DBar, Bar, LineChart, useWidth } from '../components/ui';
 import { Icon } from '../components/icons';
 import { fmt, pct, compact } from '../i18n/vi';
@@ -59,6 +60,18 @@ function Forces({ st }: { st: GameState }) {
           <div class="note">Lực lượng tăng hoặc giảm dần về mục tiêu mỗi tháng; chi phí trả từ ngân khố.</div>
         </Sec>
       )}
+      <Sec title="Binh chủng & huy động" x={DOCTRINES[c.army.doctrine ?? 'balanced']?.vi} icon="army">
+        <table class="dt"><thead><tr><th>Binh chủng</th><th>Loại hiện có</th><th class="r">Tỉ lệ</th></tr></thead><tbody>
+          {(['infantry', 'artillery', 'cavalry'] as const).map((a) => <tr key={a} style="cursor:default"><td>{a === 'infantry' ? 'Bộ binh' : a === 'artillery' ? 'Pháo binh' : 'Kỵ binh'}</td><td>{unitType(c, a).vi}</td><td class="r num">{pct((DOCTRINES[c.army.doctrine ?? 'balanced'] ?? DOCTRINES.balanced).mix[a])}</td></tr>)}
+        </tbody></table>
+        {(() => { const f = armyFactors(c); return <div class="kv"><span class="k">Tấn công · phòng thủ · chi phí</span><span class="v num">×{fmt(f.off, 2)} · ×{fmt(f.def, 2)} · ×{fmt(f.cost, 2)}</span></div>; })()}
+        <div class="kv"><span class="k">Huy động</span><span class={`v ${c.army.mobilized ? 'warn' : ''}`}>{c.army.mobilized ? `Đang huy động (sức mạnh ×${MOBILIZE.strength}, chi quân sự ×1,4)` : 'Thời bình'}</span></div>
+        {mine && <div class="btns" style="margin-top:6px;flex-wrap:wrap">
+          {Object.entries(DOCTRINES).map(([k, d]) => <button key={k} class={`btn sm${(c.army.doctrine ?? 'balanced') === k ? ' on' : ''}`} onClick={() => send({ type: 'set_doctrine', doctrine: k }, `Học thuyết: ${d.vi}`)}>{d.vi}</button>)}
+          <button class={`btn sm${c.army.mobilized ? ' danger' : ''}`} onClick={() => send({ type: 'mobilize', on: !c.army.mobilized }, c.army.mobilized ? 'Đã giải ngũ' : 'Đã tổng động viên')}>{c.army.mobilized ? 'Giải ngũ' : 'Tổng động viên'}</button>
+        </div>}
+        <div class="note">Loại đơn vị nâng cấp theo công nghệ (súng trường, súng máy, pháo bắn nhanh, xe tăng…). Pháo binh mạnh cả công lẫn thủ nhưng đắt; kỵ binh đánh mạnh, giữ yếu. Huy động tăng sức mạnh và trần quân số trong khủng hoảng hoặc chiến tranh, đổi lại tốn ngân khố. AI tự huy động khi vào khủng hoảng hoặc chiến tranh.</div>
+      </Sec>
       <Sec title="Tướng lĩnh" x={`${c.generals?.length ?? 0} người`} icon="army">
         {(c.generals ?? []).length ? <table class="dt"><thead><tr><th>Tướng</th><th>Đặc điểm</th><th class="r">Trận (thắng)</th></tr></thead><tbody>
           {[...(c.generals ?? [])].sort((a, b) => b.rank - a.rank || b.xp - a.xp).map((g) => (

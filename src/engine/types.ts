@@ -74,7 +74,10 @@ export interface Leader {
   titleVi?: string; recordUntil?: string;
 }
 
-export interface Army { manpower: number; target: number; quality: number; morale: number; supply: number }
+export interface Army { manpower: number; target: number; quality: number; morale: number; supply: number
+  /** MIL-03: doctrine (composition of arms) and mobilisation. */
+  doctrine?: string; mobilized?: boolean;
+}
 export interface Navy { strength: number; target: number; quality: number }
 
 export interface Budget { military: number; navy: number; admin: number; education: number; health: number; construction: number }

@@ -8,6 +8,7 @@ import { techEffect } from './economy';
 import { setLaw } from './politics';
 import { transferRegion, createNation, makeSubject, killCountry } from '../world';
 import { casualtyFactor, generalFactor, leadGeneral, recordBattle } from './commanders';
+import { MOBILIZE, armyFactors } from './armyComposition';
 
 const ARMY_LAW: Record<string, number> = { feudal_levies: 0.75, professional_army: 1.15, mass_conscription: 1.05 };
 const MOBILIZATION: Record<string, number> = { feudal_levies: 0.02, professional_army: 0.012, mass_conscription: 0.035 };
@@ -20,7 +21,7 @@ export function enemiesOf(st: GameState, id: string): string[] {
 }
 
 export function armyStrength(st: GameState, c: Country): number {
-  return c.army.manpower * c.army.quality * c.army.supply * c.army.morale;
+  return c.army.manpower * c.army.quality * c.army.supply * c.army.morale * (c.army.mobilized ? MOBILIZE.strength : 1);
 }
 export function navalStrength(c: Country) { return c.navy.strength * c.navy.quality * (1 + techEffect(c, 'navy_quality')); }
 
@@ -32,11 +33,14 @@ export function militaryMonth(st: GameState) {
   for (const c of Object.values(st.countries)) {
     if (!c.alive) continue;
     const war = atWar(st, c.id);
+    // MIL-03: AI countries mobilise for a war or a crisis they take part in, and stand down afterwards
+    if (c.id !== st.player) c.army.mobilized = war || (st.plays ?? []).some((p) => p.attackers.includes(c.id) || p.defenders.includes(c.id)) || undefined;
+    if (!c.army.mobilized) delete c.army.mobilized;
     c.army.quality = (ARMY_LAW[c.laws.army] ?? 1) * (1 + techEffect(c, 'army_quality') + mod(c, 'army')) * (c.decentralized ? 0.55 : 1);
     const p = st.marketPrices[c.customsUnion ?? c.id] ?? st.worldPrices;
     c.army.supply = clamp(1.4 - p.arms * 0.35, 0.35, 1);
     c.army.morale = clamp(0.45 + c.legitimacy / 200 - c.warExhaustion / 250, 0.2, 1);
-    const cap = c.stats.pop * (MOBILIZATION[c.laws.army] ?? 0.015) * (war ? 2 : 1);
+    const cap = c.stats.pop * (MOBILIZATION[c.laws.army] ?? 0.015) * (war ? 2 : c.army.mobilized ? MOBILIZE.manpowerCap : 1);
     const target = Math.min(c.army.target, cap);
     c.army.manpower += clamp(target - c.army.manpower, -c.army.manpower * 0.04, Math.max(500, c.stats.pop * 0.002 * (war ? 2 : 1)));
     c.army.manpower = Math.max(0, c.army.manpower);
@@ -101,8 +105,10 @@ function warMonth(st: GameState, w: War) {
     const effO = Math.pow(so * tropical * (1 + techEffect(offC, 'colonial_advantage') * (st.countries[reg.controller].decentralized ? 1 : 0)), 1.4);
     // MIL-02: the commanders of both sides (deterministic choice; no extra random draws)
     const ga = leadGeneral(st, off), gd = leadGeneral(st, dfn);
-    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false), 1.4);
-    const effOg = effO * Math.pow(generalFactor(ga?.g, true), 1.4);
+    // MIL-03: doctrine (normalised: the balanced mix is 1); mobilisation is already in armyStrength
+    const fo = armyFactors(st.countries[off[0]]), fd = armyFactors(st.countries[dfn[0]]);
+    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false) * fd.def, 1.4);
+    const effOg = effO * Math.pow(generalFactor(ga?.g, true) * fo.off, 1.4);
     const win = rand(st) < effOg / Math.max(1, effOg + effD);
     // casualties
     const engaged = Math.min(so, sd) * 0.08;
