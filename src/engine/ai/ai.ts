@@ -379,6 +379,23 @@ export const AMPHIBIOUS = { superiority: 1.2, risk: 0.75 } as const;
 /** Spread of the seeded misjudgement added to each war option's utility in Sandbox Mode (design parameter). */
 export const SANDBOX_WAR_JUDGEMENT_NOISE = 0.5;
 
+/** Years ahead within which a historical owner makes a colonial target legitimate in Historical Mode. */
+export const HISTORICAL_COLONIAL_LOOKAHEAD_YEARS = 10;
+/**
+ * Colonial wars against placeholder polities. Sandbox: any adjacent land. Historical Mode: only land the attacker
+ * (or an equivalent entity) historically held within the lookahead — otherwise every neighbour of uncolonised land
+ * expands unhistorically (Egypt walked from the Sudan to the Congo, Cameroon, the Niger Delta and Angola).
+ */
+export function colonialTargetAllowed(st: GameState, c: Country, regionId: string): boolean {
+  if (st.mode !== 'historical') return true;
+  const d = data();
+  for (let k = 0; k <= HISTORICAL_COLONIAL_LOOKAHEAD_YEARS; k++) {
+    const owner = d.historicalOwner(regionId, `${st.date.y + k}-${String(st.date.m).padStart(2, '0')}-01`);
+    if (owner && d.equivalent(owner, c.id)) return true;
+  }
+  return false;
+}
+
 function warAI(st: GameState, c: Country) {
   if (atWar(st, c.id) || c.warExhaustion > 20 || (c.ai.cooldowns.war ?? 0) > st.tick) return;
   if (c.overlord && c.subjectType !== 'tributary' && c.subjectType !== 'autonomous_vassal') return;
@@ -397,7 +414,7 @@ function warAI(st: GameState, c: Country) {
     if (!reachable.length) continue;
     // goal regions: claimed, same nation, historically prioritised, or (vs decentralized) adjacent land
     const myNation = coreNationOf(st, c);
-    const goalRegs = reachable.filter((r) => c.claims.includes(r.id) || d.cultureNation.get(r.culture) === myNation || historicalBias(st, c, 'war_region', r.id) > 0 || t.decentralized).slice(0, 3);
+    const goalRegs = reachable.filter((r) => c.claims.includes(r.id) || d.cultureNation.get(r.culture) === myNation || historicalBias(st, c, 'war_region', r.id) > 0 || (t.decentralized && colonialTargetAllowed(st, c, r.id))).slice(0, 3);
     let goals: WarGoal[] = goalRegs.length ? [{ by: c.id, type: t.decentralized ? 'colonize' : 'conquer', target: tid, regions: goalRegs.map((r) => r.id) }] : [];
     let value = goalRegs.reduce((s, r) => s + Math.sqrt(r.pop / 1e5) * 0.3 + (c.claims.includes(r.id) ? 0.6 : 0) + (d.cultureNation.get(r.culture) === myNation ? 0.8 : 0) + historicalBias(st, c, 'war_region', r.id) * 1.5 + (r.res.length * 0.05), 0);
     const om = historicalBias(st, c, 'war_open_market', tid);
