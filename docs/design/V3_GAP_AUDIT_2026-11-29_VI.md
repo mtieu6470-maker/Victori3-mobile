@@ -12,8 +12,10 @@ Mức ưu tiên: **P1** làm trước, **P3** làm sau cùng.
 1. **Số tàu phình to (P1).**
    - Ví dụ: năm 1914, Anh có khoảng 108.000 "tàu".
    - Nguyên nhân: AI đặt mục tiêu hải quân theo thu nhập, trong khi giá một tàu (`SHIP_COST`) cố định suốt 190 năm.
-   - Hướng sửa: giá tàu tăng theo lớp tàu và thời kỳ (`SHIP_CLASSES`), hoặc hiển thị "trọng tải" thay cho số tàu.
-   - Việc này đổi cân chỉnh hải chiến, nên phải so sánh mô phỏng Lịch sử 1914 trước và sau khi sửa.
+   - Ngay từ 1836, mục tiêu AI của Anh đã khoảng 7.000 trong khi hạm đội khởi đầu là 117. "Số tàu" thực chất là vốn đầu tư chia cho 150.000.
+   - Con số này dùng trong nhiều chỗ: nhu cầu thép, sức mạnh quốc gia, ngưỡng sự kiện và AI. Đổi đơn vị là phải cân chỉnh lại toàn bộ.
+   - **Đã làm (2026-11-29):** giao diện gọi đúng là "quy mô hạm đội", tức chỉ số theo vốn đầu tư, và hiện lớp tàu theo công nghệ.
+   - **Còn lại:** đổi sang số tàu thật theo lớp tàu, có cân chỉnh lại (Opus; so sánh mô phỏng 1914 và kinh tế thép).
 2. **Mô phỏng chậm dần (P1).**
    - Trên Node: 1,5 giây mỗi năm game (năm 1840), lên 5,6 giây (năm 2026). File lưu tăng từ 5 MB lên 10,5 MB.
    - Ở tốc độ 12 giờ/giây vẫn còn dư, nhưng trên điện thoại cần đo thật và tìm điểm nóng (profile).
