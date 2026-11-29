@@ -9,6 +9,7 @@ import { setLaw } from './politics';
 import { transferRegion, createNation, makeSubject, killCountry } from '../world';
 import { casualtyFactor, generalFactor, leadGeneral, recordBattle } from './commanders';
 import { MOBILIZE, armyFactors } from './armyComposition';
+import { ORDER, orderOf } from './fronts';
 
 const ARMY_LAW: Record<string, number> = { feudal_levies: 0.75, professional_army: 1.15, mass_conscription: 1.05 };
 const MOBILIZATION: Record<string, number> = { feudal_levies: 0.02, professional_army: 0.012, mass_conscription: 0.035 };
@@ -82,9 +83,20 @@ function warMonth(st: GameState, w: War) {
   const A = sideStrength(st, actA, enemyCount), D = sideStrength(st, actD, enemyCount);
   const navA = actA.reduce((s, m) => s + navalStrength(st.countries[m]), 0);
   const navD = actD.reduce((s, m) => s + navalStrength(st.countries[m]), 0);
+  // FRONT-01: AI war leaders in Sandbox order an advance when clearly stronger, a defence when clearly weaker
+  // (Historical Mode AI keeps the balanced order, so its calibration is unchanged)
+  if (st.mode === 'sandbox') for (const side of ['a', 'd'] as const) {
+    const leader = side === 'a' ? w.attackers.leader : w.defenders.leader; if (leader === st.player) continue;
+    const r = side === 'a' ? A / Math.max(1, D) : D / Math.max(1, A);
+    const o = r > 1.4 ? 'advance' : r < 0.7 ? 'defend' : undefined;
+    if (o) (w.orders ??= {})[side] = o; else if (w.orders) delete w.orders[side];
+  }
   const battles = 1 + Math.min(2, Math.floor(Math.min(A, D) / 150000));
   for (let b = 0; b < battles; b++) {
-    const attackerTurn = rand(st) < A / Math.max(1, A + D);
+    // FRONT-01: front orders shift the initiative (balanced/balanced = the original rule, same draws)
+    const oA = ORDER[orderOf(w, 'a')], oD = ORDER[orderOf(w, 'd')];
+    const attackerTurn = rand(st) < (A * oA.initiative) / Math.max(1, A * oA.initiative + D * oD.initiative);
+    const oOff = attackerTurn ? oA : oD, oDef = attackerTurn ? oD : oA;
     const off = attackerTurn ? actA : actD, dfn = attackerTurn ? actD : actA;
     if (!off.length || !dfn.length) continue;
     const so = attackerTurn ? A : D, sd = attackerTurn ? D : A;
@@ -107,15 +119,15 @@ function warMonth(st: GameState, w: War) {
     const ga = leadGeneral(st, off), gd = leadGeneral(st, dfn);
     // MIL-03: doctrine (normalised: the balanced mix is 1); mobilisation is already in armyStrength
     const fo = armyFactors(st.countries[off[0]]), fd = armyFactors(st.countries[dfn[0]]);
-    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false) * fd.def, 1.4);
-    const effOg = effO * Math.pow(generalFactor(ga?.g, true) * fo.off, 1.4);
+    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false) * fd.def * oDef.defence, 1.4);
+    const effOg = effO * Math.pow(generalFactor(ga?.g, true) * fo.off * oOff.attack, 1.4);
     const win = rand(st) < effOg / Math.max(1, effOg + effD);
     // casualties
     const engaged = Math.min(so, sd) * 0.08;
     let lossTotal = 0;
     const cas = (ids: string[], f: number) => { lossTotal = 0; for (const id of ids) { const c = st.countries[id]; const loss = (c.army.manpower / Math.max(1, ids.reduce((s, x) => s + st.countries[x].army.manpower, 0))) * engaged * f; c.army.manpower = Math.max(0, c.army.manpower - loss); lossTotal += loss; const normX = postwarNorm(st) && (w.kind === 'conquest' || w.kind === 'colonial') && w.attackers.members.includes(id) ? POST_1945_NORM.exhaustion : 1; c.warExhaustion = clamp(c.warExhaustion + ((loss / Math.max(1, c.stats.pop)) * 4000 + 0.3) * normX, 0, 100); } };
-    cas(off, (win ? 0.6 : 1.2) * casualtyFactor(ga?.g)); const offLoss = lossTotal;
-    cas(dfn, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g)); const defLoss = lossTotal;
+    cas(off, (win ? 0.6 : 1.2) * casualtyFactor(ga?.g) * oOff.casualties); const offLoss = lossTotal;
+    cas(dfn, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g) * oDef.casualties); const defLoss = lossTotal;
     w.battles++;
     recordBattle(st, w, { tick: st.tick, region: reg.id, att: off[0], def: dfn[0], attGen: ga?.g.name, defGen: gd?.g.name, attLoss: Math.round(offLoss), defLoss: Math.round(defLoss), winner: win ? 'a' : 'd' }, ga?.g, gd?.g);
     if (win) {

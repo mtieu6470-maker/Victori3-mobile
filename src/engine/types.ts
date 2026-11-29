@@ -226,6 +226,8 @@ export interface War {
   occupied: string[]; battles: number; exhaustion: { a: number; d: number }; historicalSeed?: boolean;
   /** MIL-02: latest battle reports. */
   reports?: import('./systems/commanders').BattleReport[];
+  /** FRONT-01: each side's front order (absent = balanced). */
+  orders?: { a?: import('./systems/fronts').FrontOrder; d?: import('./systems/fronts').FrontOrder };
 }
 
 export interface Treaty { id: string; type: 'alliance' | 'guarantee' | 'customs_union'; members: string[]; leader?: string; start: number; source?: string }

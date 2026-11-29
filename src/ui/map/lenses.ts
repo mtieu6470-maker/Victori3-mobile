@@ -4,6 +4,7 @@
 import { data } from '../../engine/data/db';
 import { marketOf } from '../../engine/systems/economy';
 import { getRel } from '../../engine/core';
+import { frontRegions } from '../../engine/systems/fronts';
 import type { GameState, Region } from '../../engine/types';
 import { PAL_W } from './renderer';
 import type { LensId } from '../game/ui';
@@ -111,9 +112,11 @@ export const LENSES: LensDef[] = [
       for (const w of wars) { const mine = w.attackers.members.includes(focus) ? w.attackers.members : w.defenders.members; const foe = mine === w.attackers.members ? w.defenders.members : w.attackers.members;
         if (r.owner !== focus && mine.includes(r.owner)) base = '#a9c99a'; if (foe.includes(r.owner)) base = '#d98b78'; }
       if (base === UNCLAIMED && st.wars.some((w) => w.attackers.members.includes(r.owner) || w.defenders.members.includes(r.owner))) base = '#e2c9a6';
+      // FRONT-01: regions on the front line are marked in a stronger red
+      if (frontSet(st, focus).has(data().regionIndex.get(r.id) ?? -1)) base = mixHex(base, '#b2412f', 0.45);
       return r.devastation > 0.05 ? mixHex(base, '#3a3226', Math.min(0.45, r.devastation)) : base;
     },
-    legend: () => [{ color: '#86bfb4', label: 'Quốc gia đang chọn' }, { color: '#a9c99a', label: 'Cùng phe trong chiến tranh' }, { color: '#d98b78', label: 'Kẻ thù' }, { color: '#e2c9a6', label: 'Nước khác đang có chiến tranh' }, { color: '#c98b7a', label: 'Vùng bị chiếm', pattern: 'hatch' }],
+    legend: () => [{ color: mixHex('#a9c99a', '#b2412f', 0.45), label: 'Tiền tuyến' }, { color: '#86bfb4', label: 'Quốc gia đang chọn' }, { color: '#a9c99a', label: 'Cùng phe trong chiến tranh' }, { color: '#d98b78', label: 'Kẻ thù' }, { color: '#e2c9a6', label: 'Nước khác đang có chiến tranh' }, { color: '#c98b7a', label: 'Vùng bị chiếm', pattern: 'hatch' }],
   },
   {
     id: 'market', name: 'Thị trường', desc: 'Mỗi màu là một thị trường (quốc gia hoặc liên minh thuế quan) dùng chung giá.',
@@ -149,6 +152,12 @@ const RES_ORDER = ['gold', 'silv', 'coal', 'iron', 'opium', 'cott', 'cash', 'lux
 const RES_COL: Record<string, string> = { gold: '#e5c35c', silv: '#c8ccd2', coal: '#6d6a66', iron: '#9a7f72', opium: '#c49ab6', cott: '#efe9dc', cash: '#9fbf7d', lux: '#b59bd6', timb: '#7f9f6e', live: '#d6b48b', fish: '#8fb7c9', grain: '#e9dcae' };
 const RES_VI: Record<string, string> = { gold: 'Vàng', silv: 'Bạc', coal: 'Than', iron: 'Sắt', opium: 'Thuốc phiện', cott: 'Bông', cash: 'Cây công nghiệp', lux: 'Hàng xa xỉ', timb: 'Gỗ', live: 'Gia súc', fish: 'Cá', grain: 'Ngũ cốc' };
 const mainRes = (res: string[]) => RES_ORDER.find((k) => res.includes(k)) ?? 'grain';
+/** FRONT-01: front regions of the focused country, cached per state tick (the lens colours every region). */
+let frontCache: { st: GameState | null; tick: number; focus: string | null; set: Set<number> } = { st: null, tick: -1, focus: null, set: new Set() };
+function frontSet(st: GameState, focus: string): Set<number> {
+  if (frontCache.st !== st || frontCache.tick !== st.tick || frontCache.focus !== focus) frontCache = { st, tick: st.tick, focus, set: frontRegions(st, focus) };
+  return frontCache.set;
+}
 export const lensById = (id: LensId) => LENSES.find((l) => l.id === id) ?? LENSES[0];
 
 /** Builds the 4-row palette texture consumed by the shader (see renderer.ts). */

@@ -6,6 +6,7 @@ import type { GameState, War } from '../../engine/types';
 import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
 import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { RANK_VI, TRAITS } from '../../engine/systems/commanders';
+import { frontsOf, orderOf } from '../../engine/systems/fronts';
 import { DOCTRINES, MOBILIZE, armyFactors, unitType } from '../../engine/systems/armyComposition';
 import { Sec, Metric, DBar, Bar, LineChart, useWidth, modals } from '../components/ui';
 import { Icon } from '../components/icons';
@@ -130,6 +131,7 @@ function WarCard({ st, w, ours }: { st: GameState; w: War; ours: boolean }) {
       <div class="kv"><span class="k">Mục tiêu chiến tranh</span><span class="v" style="white-space:normal">{w.goals.length ? w.goals.map((g, i) => <span key={i}>{i > 0 && '; '}{shortName(st, g.by)}: {GOAL[g.type] ?? g.type.replace(/_/g, ' ')} {shortName(st, g.target)}{g.regions?.length ? ` (${g.regions.slice(0, 3).map(regionName).join(', ')}${g.regions.length > 3 ? '…' : ''})` : ''}</span>) : '—'}</span></div>
       <div class="kv"><span class="k">Thời gian · trận đánh</span><span class="v num">{years} năm {months % 12} tháng · {w.battles} trận</span></div>
       {w.occupied.length > 0 && <div class="kv"><span class="k">Vùng bị chiếm ({w.occupied.length})</span><span class="v links">{w.occupied.slice(0, 8).map((r) => <a key={r} class="lnk" onClick={() => focusRegion(r)}>{regionName(r)}</a>)}{w.occupied.length > 8 ? '…' : ''}</span></div>}
+      <FrontsBlock st={st} w={w} />
       {(w.reports ?? []).length > 0 && <div style="margin-top:6px"><div class="sub">Trận đánh gần đây</div>
         {[...(w.reports ?? [])].reverse().slice(0, 5).map((r, i) => (
           <div class="kv" key={i}><span class="k">Trận {regionName(r.region)} · {1836 + Math.floor(r.tick / 12)}</span><span class="v" style="white-space:normal"><b class={r.winner === 'a' ? 'pos' : 'neg'}>{shortName(st, r.winner === 'a' ? r.att : r.def)} thắng</b> · {r.attGen ?? '—'} vs {r.defGen ?? '—'} · thương vong {compact(r.attLoss)} / {compact(r.defLoss)}</span></div>))}
@@ -138,6 +140,24 @@ function WarCard({ st, w, ours }: { st: GameState; w: War; ours: boolean }) {
     </section>
   );
 }
+/** FRONT-01: fronts of a war, the front order of each side and (for the war leader) the order buttons. */
+const ORDER_VI: Record<string, string> = { advance: 'Tấn công', balanced: 'Cân bằng', defend: 'Phòng thủ' };
+function FrontsBlock({ st, w }: { st: GameState; w: War }) {
+  const fs = frontsOf(st, w); const me = st.player;
+  const side = me && w.attackers.members.includes(me) ? 'a' : me && w.defenders.members.includes(me) ? 'd' : null;
+  const leader = side && (side === 'a' ? w.attackers.leader : w.defenders.leader) === me;
+  return (
+    <div style="margin-top:6px">
+      <div class="sub">Mặt trận ({fs.length}) · lệnh: tấn công {ORDER_VI[orderOf(w, 'a')]} / phòng thủ {ORDER_VI[orderOf(w, 'd')]}</div>
+      {fs.slice(0, 6).map((f, i) => (
+        <div class="kv" key={i}><span class="k">{shortName(st, f.a)} – {shortName(st, f.d)}</span><span class="v" style="white-space:normal">{f.contact} điểm tiếp giáp · chiếm {f.occupiedByA}/{f.occupiedByD} vùng · {f.genA ?? '—'} vs {f.genD ?? '—'}</span></div>))}
+      {!fs.length && <div class="dim" style="font-size:13px">Không có mặt trận trên bộ (chiến sự trên biển hoặc đổ bộ).</div>}
+      {leader && side && <div class="btns" style="margin-top:4px">{(['advance', 'balanced', 'defend'] as const).map((o) => <button key={o} class={`btn sm${orderOf(w, side) === o ? ' on' : ''}`} onClick={() => send({ type: 'front_order', war: w.id, order: o }, `Lệnh mặt trận: ${ORDER_VI[o]}`)}>{ORDER_VI[o]}</button>)}</div>}
+      {leader && <div class="note">Tấn công: phe ta chủ động đánh nhiều hơn, đòn tấn công mạnh hơn nhưng thương vong cao hơn. Phòng thủ: ít chủ động, giữ đất tốt hơn, ít thương vong.</div>}
+    </div>
+  );
+}
+
 /** PEACE-01: choose which war goals the peace enforces; the enemy's answer comes from the engine's own rule. */
 function PeaceDialog({ st, w }: { st: GameState; w: War }) {
   const me = st.player!; const [sel, setSel] = useState<number[]>([]);

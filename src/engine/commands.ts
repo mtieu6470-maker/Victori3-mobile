@@ -54,6 +54,7 @@ export type Command =
   | { type: 'break_pact'; pact: string }
   | { type: 'negotiate_peace'; war: string; goals: number[] }
   | { type: 'set_institution'; institution: string; level: number }
+  | { type: 'front_order'; war: string; order: string }
   | { type: 'offer_white_peace'; war: string }
   | { type: 'decide'; pendingId: string; option: string }
   | { type: 'journal'; entry: string; action: 'complete' | 'abandon' }
@@ -102,6 +103,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'set_doctrine': return typeof cmd.doctrine === 'string' && cmd.doctrine in DOCTRINES ? null : 'Unknown doctrine';
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'break_pact': return typeof cmd.pact === 'string' ? null : 'Invalid treaty';
+    case 'front_order': return typeof cmd.war === 'string' && ['advance', 'balanced', 'defend'].includes(cmd.order) ? null : 'Invalid order';
     case 'set_institution': return typeof cmd.institution === 'string' && Number.isInteger(cmd.level) ? null : 'Invalid institution';
     case 'negotiate_peace': return typeof cmd.war === 'string' && Array.isArray(cmd.goals) && cmd.goals.every((i) => Number.isInteger(i) && i >= 0) ? null : 'Invalid peace';
     case 'propose_pact': if (!Array.isArray(cmd.articles) || typeof cmd.years !== 'number') return 'Invalid treaty'; break;
@@ -178,6 +180,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     }
     case 'set_doctrine': me.army.doctrine = cmd.doctrine === 'balanced' ? undefined : cmd.doctrine; if (!me.army.doctrine) delete me.army.doctrine; return { ok: true };
     case 'propose_pact': { if (!st.countries[cmd.target]) return { ok: false, reason: 'Unknown country' }; const why = proposePact(st, me.id, cmd.target, cmd.articles, cmd.years); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'front_order': { const w = st.wars.find((x) => x.id === cmd.war); if (!w) return { ok: false, reason: 'No such war' }; const side = w.attackers.members.includes(me.id) ? 'a' : w.defenders.members.includes(me.id) ? 'd' : null; if (!side) return { ok: false, reason: 'Not in this war' }; if ((side === 'a' ? w.attackers.leader : w.defenders.leader) !== me.id) return { ok: false, reason: 'Only the war leader gives front orders' }; w.orders ??= {}; if (cmd.order === 'balanced') delete w.orders[side]; else w.orders[side] = cmd.order as 'advance' | 'defend'; return { ok: true }; }
     case 'set_institution': { const why = setInstitution(me, cmd.institution, cmd.level); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'negotiate_peace': { const w = st.wars.find((x) => x.id === cmd.war); if (!w || !(w.attackers.members.includes(me.id) || w.defenders.members.includes(me.id))) return { ok: false, reason: 'No such war' }; if (w.scripted) return { ok: false, reason: 'This war ends on its historical date' }; return negotiatePeace(st, w, me.id, [...new Set(cmd.goals)].filter((i) => i < w.goals.length)) ? { ok: true } : { ok: false, reason: 'The enemy refuses these terms' }; }
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
