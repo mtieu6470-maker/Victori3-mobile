@@ -42,7 +42,7 @@ import { saveSlot } from './game/storage';
 type Meta = { title: string; icon: string; tabs?: [string, string][]; tabIcons?: Record<string, string>; hint: string };
 const SCREENS: Partial<Record<ScreenId, Meta>> = {
   country: { title: 'Quốc gia', icon: 'crown', tabs: COUNTRY_TABS, tabIcons: { overview: 'flag', people: 'people', dossier: 'scroll', stats: 'gdp' }, hint: 'Tổng quan quốc gia, hồ sơ lịch sử, chỉ số theo năm' },
-  economy: { title: 'Kinh tế', icon: 'economy', tabs: ECONOMY_TABS, tabIcons: { overview: 'gdp', market: 'market', buildings: 'factory', construction: 'construction', budget: 'coins' }, hint: 'Thị trường, công trình, xây dựng, ngân sách' },
+  economy: { title: 'Kinh tế', icon: 'economy', tabs: ECONOMY_TABS, tabIcons: { overview: 'gdp', market: 'market', world_market: 'world', buildings: 'factory', construction: 'construction', budget: 'coins' }, hint: 'Thị trường, công trình, xây dựng, ngân sách' },
   society: { title: 'Dân số', icon: 'society', tabs: SOCIETY_TABS, tabIcons: { pop: 'population', regions: 'map', culture: 'people' }, hint: 'Tầng lớp, mức sống, biết chữ, vùng, văn hóa' },
   politics: { title: 'Chính trị', icon: 'politics', tabs: POLITICS_TABS, tabIcons: { gov: 'legitimacy', igs: 'people', laws: 'laws' }, hint: 'Chính phủ, nhóm lợi ích, luật pháp và cải cách' },
   tech: { title: 'Công nghệ', icon: 'tech', tabs: TECH_TABS, tabIcons: { production: 'factory', society: 'literacy', military: 'military' }, hint: 'Cây công nghệ theo niên đại phát minh' },

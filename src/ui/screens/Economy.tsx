@@ -13,7 +13,8 @@ import { techName } from '../i18n/vi';
 import { Sec, Metric, Delta, DBar, Bar, HBars, LineChart, Donut, Seg, modals, details, useWidth, useSort } from '../components/ui';
 import { GOOD_VI, GOOD_GROUP, BUILD_VI, lawVi, fmt, pct, money, compact } from '../i18n/vi';
 import { shortName } from '../game/names';
-import { viewedId, canCommand, send, CountryLink, monthYear, focusRegion, regionName } from './common';
+import { viewedId, canCommand, send, CountryLink, monthYear, focusRegion, regionName, Flag } from './common';
+import { worldMarketGoods, worldMarketParticipants } from '../../engine/systems/worldMarket';
 import { ui } from '../game/ui';
 
 const GOOD_BG: Record<string, string> = { grain: '#4d4a2b', cash_crops: '#33502e', cotton: '#4d4c48', timber: '#4f3b25', coal: '#2c2f30', iron: '#3a4148', steel: '#33414d', textiles: '#57323f', tools: '#4a4230', arms: '#552f2a', luxury: '#46335f', opium: '#552c47', clothes: '#5a3a4a', furniture: '#4d3a28', paper: '#4a4a40', chemicals: '#2f4a44', engines: '#3d3f47', electricity: '#4a4520' };
@@ -366,13 +367,58 @@ export function BudgetTab({ st }: { st: GameState }) {
   );
 }
 
+/** WMKT-01: world market — goods (traded volume, balance, price, leading exporter and importer) and participants. */
+export function WorldMarketTab({ st }: { st: GameState }) {
+  const [view, setView] = useState<'goods' | 'participants'>('goods');
+  const { s: sort, th } = useSort<'g' | 'exports' | 'imports' | 'balance' | 'price'>('exports');
+  const [ref, w] = useWidth<HTMLDivElement>(); const wide = w >= 520;
+  const mine = marketOf(st, st.countries[viewedId(st)]);
+  const goods = worldMarketGoods(st);
+  const val = (r: (typeof goods)[number]) => (sort.k === 'g' ? GOOD_VI[r.good] : r[sort.k]);
+  const rows = [...goods].sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'string' ? x.localeCompare(y as string) : (x as number) - (y as number)) * sort.dir; });
+  const parts = worldMarketParticipants(st, (id) => marketOf(st, st.countries[id]));
+  const maxTrade = Math.max(1, ...parts.map((p) => p.importsValue + p.exportsValue));
+  const flagOf = (mk: string) => <Flag c={st.countries[mk]} sm />;
+  return (
+    <div class="pad" ref={ref}>
+      <div class="toolrow"><div class="grow"><div class="t-s">Thị trường thế giới</div><div class="s">{parts.length} thị trường giao thương · {monthYear(st)}</div></div>
+        <Seg value={view} onChange={setView} options={[['goods', 'Hàng hóa'], ['participants', 'Bên tham gia']] as const} /></div>
+      {view === 'goods' ? <table class="dt">
+        <thead><tr>{th('g', 'Hàng hóa')}{th('exports', 'Xuất', 'r')}{wide && <th>Xuất nhiều nhất</th>}{th('imports', 'Nhập', 'r')}{wide && <th>Nhập nhiều nhất</th>}{th('balance', 'Cân bằng', 'r')}{th('price', 'Giá', 'r')}</tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr key={r.good} style="cursor:default">
+            <td><span class="cell-ic"><GoodIcon g={r.good} /><span class="nm">{GOOD_VI[r.good]}</span></span></td>
+            <td class="r num">{compact(r.exports)}{!wide && r.topExporter && <div class="sub">{flagOf(r.topExporter.market)}</div>}</td>
+            {wide && <td>{r.topExporter ? <span class="cell-ic">{flagOf(r.topExporter.market)}<span class="sub">{shortName(st, r.topExporter.market)}</span></span> : '—'}</td>}
+            <td class="r num">{compact(r.imports)}{!wide && r.topImporter && <div class="sub">{flagOf(r.topImporter.market)}</div>}</td>
+            {wide && <td>{r.topImporter ? <span class="cell-ic">{flagOf(r.topImporter.market)}<span class="sub">{shortName(st, r.topImporter.market)}</span></span> : '—'}</td>}
+            <td class={`r num ${r.balance >= 0 ? 'pos' : 'neg'}`}>{r.balance >= 0 ? '+' : '−'}{compact(Math.abs(r.balance))}</td>
+            <td class="r"><b class="num">{fmt(r.price, 2)}</b><div class="sub"><Delta v={r.vsBase} /></div></td>
+          </tr>))}</tbody>
+      </table> : <table class="dt">
+        <thead><tr><th>Thị trường</th><th class="r">Nhập (giá trị/tháng)</th><th class="r">Xuất (giá trị/tháng)</th>{wide && <th>Hàng chính</th>}</tr></thead>
+        <tbody>{parts.map((p) => (
+          <tr key={p.market} class={p.market === mine ? 'on' : ''} style="cursor:default">
+            <td><span class="cell-ic">{flagOf(p.market)}<span><div class="nm">{shortName(st, p.market)}</div><div class="sub">{p.members.length} thành viên</div></span></span>
+              <div class="bal"><span class="bar" style="width:80px"><i style={`width:${((p.importsValue + p.exportsValue) / maxTrade) * 100}%`} /></span></div></td>
+            <td class="r num">{compact(p.importsValue)}</td>
+            <td class="r num">{compact(p.exportsValue)}</td>
+            {wide && <td><span class="sub">Nhập: {p.topImports.map((g) => GOOD_VI[g]).join(', ') || '—'}</span><br /><span class="sub">Xuất: {p.topExports.map((g) => GOOD_VI[g]).join(', ') || '—'}</span></td>}
+          </tr>))}</tbody>
+      </table>}
+      <div class="note">Số liệu tháng gần nhất của mô phỏng. Xuất và nhập là lượng hàng (đơn vị vật lý) đi giữa các thị trường; cân bằng là cung trừ cầu toàn thế giới (âm là thiếu); giá là chỉ số so với giá gốc 1,00. Giá trị của bên tham gia tính theo giá thế giới.</div>
+    </div>
+  );
+}
+
 export function EconomyScreen({ st, tab }: { st: GameState; tab: string }) {
   if (tab === 'market') return <MarketTab st={st} />;
+  if (tab === 'world_market') return <WorldMarketTab st={st} />;
   if (tab === 'buildings') return <BuildingsTab st={st} />;
   if (tab === 'construction') return <ConstructionTab st={st} />;
   if (tab === 'companies') return <CompaniesTab st={st} />;
   if (tab === 'budget') return <BudgetTab st={st} />;
   return <Overview st={st} />;
 }
-export const ECONOMY_TABS: [string, string][] = [['overview', 'Tổng quan'], ['market', 'Thị trường'], ['buildings', 'Công trình'], ['companies', 'Công ty'], ['construction', 'Xây dựng'], ['budget', 'Ngân sách']];
+export const ECONOMY_TABS: [string, string][] = [['overview', 'Tổng quan'], ['market', 'Thị trường'], ['world_market', 'Thế giới'], ['buildings', 'Công trình'], ['companies', 'Công ty'], ['construction', 'Xây dựng'], ['budget', 'Ngân sách']];
 export { CountryLink };
