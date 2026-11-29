@@ -10725,6 +10725,84 @@
    "bytes": 3292,
    "format": "webp",
    "fallback": "emblem"
+  },
+  {
+   "id": "flag.TUR.1",
+   "type": "flag",
+   "entity": "TUR",
+   "name": "Quốc kỳ — Đế quốc Ottoman (1793–1844)",
+   "description": "Flag of the Ottoman Empire, also used in dependent territories under indirect Ottoman rule, until mid-19th century",
+   "period": {
+    "from": 1793,
+    "to": 1844
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of the Ottoman Empire (also used in Egypt).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Ottoman_Empire_(also_used_in_Egypt).svg",
+    "statement": "MEDIA-FLAG-02 request (Claude, Commons API licence check)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": "Mysid",
+   "credit": "Self-drawn in CorelDraw, based on a FOTW image [1]",
+   "restrictions": "insignia",
+   "original": {
+    "width": 1200,
+    "height": 800,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/TUR_1.webp",
+   "width": 330,
+   "height": 220,
+   "bytes": 3022,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.EGY.0",
+   "type": "flag",
+   "entity": "EGY",
+   "name": "Cờ — Ai Cập dưới thời Muhammad Ali (cờ Ottoman, 1805–1844)",
+   "description": "Flag of the Ottoman Empire, also used in dependent territories under indirect Ottoman rule, until mid-19th century",
+   "period": {
+    "from": 1805,
+    "to": 1844
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of the Ottoman Empire (also used in Egypt).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Ottoman_Empire_(also_used_in_Egypt).svg",
+    "statement": "MEDIA-FLAG-02 request (Claude, Commons API licence check)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": "Mysid",
+   "credit": "Self-drawn in CorelDraw, based on a FOTW image [1]",
+   "restrictions": "insignia",
+   "original": {
+    "width": 1200,
+    "height": 800,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/EGY_0.webp",
+   "width": 330,
+   "height": 220,
+   "bytes": 3022,
+   "format": "webp",
+   "fallback": "emblem"
   }
  ],
  "rejected": [
