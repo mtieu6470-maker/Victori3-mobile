@@ -12,6 +12,7 @@ import { DOCTRINES, MOBILIZE, UNIT_TYPES, armyFactors, fieldedUnit, shipClasses,
 import { ROLE_VI, fleetComposition } from '../../engine/systems/fleet';
 import { navalNeed } from '../../engine/systems/navalNeed';
 import { MOB_OPTIONS } from '../../engine/systems/mobilization';
+import { BLOCKADE, FLEETS_MAX, MISSION_VI, fleetPower, fleetShips } from '../../engine/systems/fleets';
 import { historicalBias } from '../../engine/historical';
 import { greatPowers } from '../../engine/systems/diplomacy';
 import { marketOf } from '../../engine/systems/economy';
@@ -92,6 +93,23 @@ function Forces({ st }: { st: GameState }) {
         {Object.entries(MOB_OPTIONS).map(([id, o]) => { const on = (c.mobOptions ?? []).includes(id); const locked = !!o.tech && !c.techs.includes(o.tech); return (
           <div class="kv" key={id}><span class="k" title={o.desc}>{o.vi} <span class="dim">(+{fmt(o.cost * 100)}% chi quân)</span></span><span class="v">{mine ? <button class={`btn sm${on ? ' on' : ''}`} disabled={!on && locked} title={locked ? `Cần công nghệ: ${techName(o.tech!)}` : o.desc} onClick={() => send({ type: 'set_mob_option', id, on: !on }, `${on ? 'Bỏ' : 'Bật'}: ${o.vi}`)}>{on ? 'Đang bật' : locked ? 'Khóa' : 'Bật'}</button> : (on ? 'bật' : '—')}</span></div>); })}
         <div class="note">Mặc định mỗi binh chủng dùng loại đơn vị tốt nhất đã có công nghệ; chạm vào một loại khác (đã mở khóa) để chọn làm loại mặc định — loại cũ yếu hơn nhưng rẻ hơn. Pháo binh mạnh cả công lẫn thủ nhưng đắt; kỵ binh đánh mạnh, giữ yếu. Huy động tăng sức mạnh và trần quân số trong khủng hoảng hoặc chiến tranh, đổi lại tốn ngân khố. AI tự huy động khi vào khủng hoảng hoặc chiến tranh.</div>
+      </Sec>
+      <Sec title="Hạm đội" x={`${c.fleets?.length ?? 0}/${FLEETS_MAX}`} icon="navy">
+        {(c.blockaded || c.raided) ? <div class="kv"><span class="k">Bị đối phương gây sức ép</span><span class="v neg">{c.blockaded ? `phong tỏa −${pct(c.blockaded)} độ mở thị trường` : ''}{c.blockaded && c.raided ? ' · ' : ''}{c.raided ? `cướp tuyến −${pct(c.raided)} đoàn hộ tống` : ''}</span></div> : null}
+        {(c.fleets ?? []).map((f) => { const sh = fleetShips(st, c, f); const foes = [...new Set(st.wars.flatMap((w) => w.attackers.members.includes(c.id) ? w.defenders.members : w.defenders.members.includes(c.id) ? w.attackers.members : []))].filter((e) => st.countries[e]?.alive); return (
+          <div class="option" key={f.id}>
+            <div class="oh"><span class="ot">{f.name}</span><span class="tag flat">{MISSION_VI[f.mission]}{f.target ? `: ${shortName(st, f.target)}` : ''}</span></div>
+            <div class="kv"><span class="k">Tàu</span><span class="v" style="white-space:normal">{Object.entries(sh).filter(([, n]) => (n ?? 0) >= 0.5).map(([r, n]) => `${ROLE_VI[r as keyof typeof ROLE_VI]} ${fmt(Math.round(n!))}`).join(' · ') || '—'}</span></div>
+            <div class="kv"><span class="k">Sức mạnh phong tỏa · cướp tuyến · hộ tống</span><span class="v num">{fmt(fleetPower(st, c, f, 'blockade'))} · {fmt(fleetPower(st, c, f, 'raid'))} · {fmt(fleetPower(st, c, f, 'escort'))}</span></div>
+            {mine && <div class="kv"><span class="k">Tỉ trọng</span><span class="v"><select value={String(f.share)} onChange={(e) => send({ type: 'fleet_update', id: f.id, share: Number((e.target as HTMLSelectElement).value) }, 'Đổi tỉ trọng hạm đội')}>{[0, 1, 2, 3, 4, 5].map((v) => <option key={v} value={v}>{v}</option>)}</select></span></div>}
+            {mine && <div class="kv"><span class="k">Nhiệm vụ</span><span class="v"><select value={f.mission === 'blockade' || f.mission === 'raid' ? `${f.mission}:${f.target}` : f.mission} onChange={(e) => { const [m, t] = (e.target as HTMLSelectElement).value.split(':'); void send({ type: 'fleet_update', id: f.id, mission: m, target: t ?? null }, `Nhiệm vụ: ${MISSION_VI[m as keyof typeof MISSION_VI]}`); }}>
+              <option value="patrol">{MISSION_VI.patrol}</option><option value="escort">{MISSION_VI.escort}</option>
+              {foes.map((e) => <option key={'b' + e} value={`blockade:${e}`}>{MISSION_VI.blockade}: {shortName(st, e)}</option>)}
+              {foes.map((e) => <option key={'r' + e} value={`raid:${e}`}>{MISSION_VI.raid}: {shortName(st, e)}</option>)}</select></span></div>}
+            {mine && <div class="btns"><button class="btn sm danger" onClick={() => send({ type: 'fleet_delete', id: f.id }, `Giải tán ${f.name}`)}>Giải tán</button></div>}
+          </div>); })}
+        {mine && (c.fleets?.length ?? 0) < FLEETS_MAX && <div class="btns"><button class="btn sm" onClick={() => send({ type: 'fleet_create', name: '' }, 'Lập hạm đội')}>Lập hạm đội</button></div>}
+        <div class="note">Mỗi hạm đội giữ một phần hải quân theo tỉ trọng; số tàu theo vai trò lấy từ thành phần hạm đội. Phong tỏa (chỉ với nước đang chiến tranh) giảm độ mở thị trường của đối phương, tối đa {pct(BLOCKADE.max)}, khi sức mạnh phong tỏa (tàu chủ lực, tuần dương, tàu sân bay) vượt toàn bộ hải quân của họ. Cướp tuyến (tàu ngầm, tuần dương) cắt đoàn hộ tống của đối phương, tối đa {pct(BLOCKADE.raidMax)}, trừ khi hạm đội hộ tống của họ đủ mạnh. AI chưa lập hạm đội.</div>
       </Sec>
       <Sec title="Quân đoàn" x={`${c.formations?.length ?? 0}/${FORMATION.max}`} icon="army">
         {(c.formations ?? []).map((f) => { const enemies = [...new Set(st.wars.flatMap((w) => w.attackers.members.includes(c.id) ? w.defenders.members : w.defenders.members.includes(c.id) ? w.attackers.members : []))].filter((e) => st.countries[e]?.alive); const gs = formationGenerals(c, f); const n = formationManpower(c, f); const lim = formationLimit(c, f); const free = (c.generals ?? []).filter((x) => !(c.formations ?? []).some((o) => o.generals?.includes(x.id))); const eff = formationEffect(c, f); return (

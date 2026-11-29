@@ -177,6 +177,11 @@ export interface Country {
   royalMods?: Record<string, number>;
   /** MIL-05: mobilisation options switched on by the player (effective while mobilised). */
   mobOptions?: string[];
+  /** FLEET-03: fleets (player only), and this month's naval pressure on the country (0..1, recomputed monthly). */
+  fleets?: import('./systems/fleets').Fleet[];
+  fleetSeq?: number;
+  blockaded?: number;
+  raided?: number;
   /** IG-02: the player's bolster / suppress stance toward interest groups. */
   igStance?: Partial<Record<IG, import('./systems/igTraits').IGStance>>;
   /** AUTH-01: decrees in force (player only). */

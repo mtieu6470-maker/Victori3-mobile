@@ -56,6 +56,7 @@ import { politicsMonth, secessionCheck } from './systems/politics';
 import { technologyMonth } from './systems/technology';
 import { diplomacyMonth, declareWar } from './systems/diplomacy';
 import { militaryMonth } from './systems/military';
+import { fleetsMonth } from './systems/fleets';
 import { eventsMonth } from './systems/events';
 import { aiMonth, chooseResearch, decideWindow } from './ai/ai';
 import { divergenceMonth } from './divergence';
@@ -105,6 +106,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'commanders', run: commandersMonth },
   { name: 'formations', run: formationsMonth },
   { name: 'military', run: militaryMonth },
+  { name: 'fleets', run: fleetsMonth },
   { name: 'events', run: (st) => eventsMonth(st, (c, id, opts, w) => decideWindow(st, c, id, opts, w)) },
   { name: 'story-events', run: storyEventsMonth },
   { name: 'ai', run: aiMonth },

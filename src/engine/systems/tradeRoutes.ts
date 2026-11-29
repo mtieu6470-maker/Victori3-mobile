@@ -30,8 +30,8 @@ export function convoyCapacity(st: GameState, c: Country): number {
 }
 /** Share of the routes' effect that convoys can carry (1 = fully supplied). */
 export function convoyEfficiency(st: GameState, c: Country): number {
-  const need = convoysNeeded(c); if (need <= 0) return 1;
-  return Math.min(1, convoyCapacity(st, c) / need);
+  const need = convoysNeeded(c); if (need <= 0) return 1 - (c.raided ?? 0);
+  return Math.min(1, convoyCapacity(st, c) / need) * (1 - (c.raided ?? 0)); // FLEET-03 raids on our convoys
 }
 
 /** Leader ids of the countries trading through a market (the market id is its leader's country id). */

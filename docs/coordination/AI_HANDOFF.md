@@ -1,3 +1,25 @@
+## 2026-11-29 (Opus session) — FLEET-03 fleets and naval missions
+
+Base `b00b24c`.
+- **What:** new `src/engine/systems/fleets.ts`. The player splits the navy into up to 6 fleets (`Country.fleets`, share-weighted like formations); each fleet's ships by role come from `fleetComposition`.
+- **Missions:**
+  - Patrol: the default.
+  - Escort: screens, cruisers and carriers protect our shipping.
+  - Blockade: needs a war with the target. Power = capital x3 + cruiser x1.5 + carrier x4 + screen x0.5, times navy quality. It is set against the target's whole navy (defence weights).
+  - Raid: needs a war with the target. Power = submarine x2 + cruiser x1, set against the target's escort fleets.
+  - Pressure = clamp((mine / theirs − 1) / 2, 0, 1) x max: 0 at parity, full at three times the opposing power.
+  - Blockade max 0.6 → `Country.blockaded`, which multiplies market openness in `goodOpenness` and `openness`, next to embargoes.
+  - Raid max 0.5 → `Country.raided`, which multiplies `convoyEfficiency` (TRADE-01 routes).
+  - `fleetsMonth` (system `fleets`, after `military`) recomputes both every month. Missions fall back to patrol when the war ends.
+- **Commands:** `fleet_create`, `fleet_update` (share, mission, target, name), `fleet_delete`.
+- **Contract and inheritance:** `stateContract` checks fleets, blockaded, raided and fleetSeq. New nations do not inherit them (world.ts).
+- **UI:** Military › "Hạm đội": ships by role, blockade/raid/escort power, mission and target pickers, share, disband. It also shows naval pressure on the viewed country.
+- **Player only:** the AI does not create fleets, so AI games are unchanged (tested).
+- **Tests:** new `tests/fleets.test.ts` (3). Full suite: 91 files, 582 tests passed. tsc clean.
+- **Next:** Sandbox AI fleets and blockades; MIL-05b barracks; naval invasion capacity from landing ships.
+
+---
+
 ## 2026-11-29 (Opus session) — MIL-05a formation doctrines, battalions, mobilisation options; grain illustration
 
 Base `e4961dd`.

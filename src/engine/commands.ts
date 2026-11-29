@@ -7,6 +7,7 @@ import { abandonColony, startColony } from './systems/colonization';
 import { closeRoute, openRoute, setRouteLevel } from './systems/tradeRoutes';
 import { endPrerogative, invokePrerogative } from './systems/royal';
 import { setMobOption } from './systems/mobilization';
+import { createFleet, deleteFleet, updateFleet } from './systems/fleets';
 import { createFormation, deleteFormation, moveFormation, updateFormation } from './systems/formations';
 import { IGS, type IG } from './types';
 import { setIGStance } from './systems/igTraits';
@@ -69,6 +70,9 @@ export type Command =
   | { type: 'formation_create'; name: string; hq: string }
   | { type: 'formation_update'; id: string; share?: number; addGeneral?: string; removeGeneral?: string; name?: string; front?: string | null; doctrine?: string | null }
   | { type: 'set_mob_option'; id: string; on: boolean }
+  | { type: 'fleet_create'; name: string }
+  | { type: 'fleet_update'; id: string; share?: number; mission?: string; target?: string | null; name?: string }
+  | { type: 'fleet_delete'; id: string }
   | { type: 'formation_delete'; id: string }
   | { type: 'formation_move'; id: string; hq: string }
   | { type: 'trade_route_open'; good: string; partner: string; dir: 'import' | 'export' }
@@ -134,6 +138,9 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'suppress_movement': return typeof cmd.id === 'string' && cmd.id in MOVEMENTS ? null : 'Unknown political movement';
     case 'formation_create': return typeof cmd.name === 'string' && typeof cmd.hq === 'string' ? null : 'Invalid formation';
+    case 'fleet_create': return typeof cmd.name === 'string' ? null : 'Invalid fleet';
+    case 'fleet_delete': return typeof cmd.id === 'string' ? null : 'Invalid fleet';
+    case 'fleet_update': return typeof cmd.id === 'string' && (cmd.share === undefined || typeof cmd.share === 'number') && (cmd.mission === undefined || typeof cmd.mission === 'string') && (cmd.target === undefined || cmd.target === null || typeof cmd.target === 'string') && (cmd.name === undefined || typeof cmd.name === 'string') ? null : 'Invalid fleet';
     case 'set_mob_option': return typeof cmd.id === 'string' && typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation option';
     case 'formation_update': return typeof cmd.id === 'string' && (cmd.doctrine === undefined || cmd.doctrine === null || typeof cmd.doctrine === 'string') && (cmd.share === undefined || typeof cmd.share === 'number') && (cmd.addGeneral === undefined || typeof cmd.addGeneral === 'string') && (cmd.removeGeneral === undefined || typeof cmd.removeGeneral === 'string') && (cmd.name === undefined || typeof cmd.name === 'string') && (cmd.front === undefined || cmd.front === null || (typeof cmd.front === 'string' && !!st.countries[cmd.front])) ? null : 'Invalid formation change';
     case 'formation_delete': return typeof cmd.id === 'string' ? null : 'Invalid formation';
@@ -231,6 +238,9 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_create': { const why = createFormation(st, me, cmd.name, cmd.hq); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_update': { const why = updateFormation(me, cmd.id, { share: cmd.share, addGeneral: cmd.addGeneral, removeGeneral: cmd.removeGeneral, name: cmd.name, front: cmd.front, doctrine: cmd.doctrine }); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'fleet_create': { const why = createFleet(me, cmd.name); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'fleet_update': { const why = updateFleet(st, me, cmd.id, { share: cmd.share, mission: cmd.mission, target: cmd.target, name: cmd.name }); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'fleet_delete': return deleteFleet(me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such fleet' };
     case 'set_mob_option': { const why = setMobOption(me, cmd.id, cmd.on); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'colony_start': { const why = startColony(st, me, cmd.region, authorityFree(me)); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'colony_abandon': return abandonColony(me, cmd.region) ? { ok: true } : { ok: false, reason: 'No such colony project' };

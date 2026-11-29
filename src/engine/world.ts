@@ -75,7 +75,7 @@ export function createNation(st: GameState, nation: string, regionIds: string[],
     prestige: 5, infamy: 0, warExhaustion: 0, lastWarLost: null, claims: [], customsUnion: null, priorities: [], foreignPressure: 0, famine: 0,
     ai: { cooldowns: {}, lawHistory: [], recent: [], planTarget: null },
   };
-  delete c.truce; delete c.regimeLaws; delete c.bloc; delete c.blocMods; delete c.subjectPact; delete c.embargoed; delete c.modifiers; delete c.eventMods; // never inherited from the parent country
+  delete c.truce; delete c.regimeLaws; delete c.bloc; delete c.blocMods; delete c.subjectPact; delete c.embargoed; delete c.blockaded; delete c.raided; delete c.fleets; delete c.fleetSeq; delete c.modifiers; delete c.eventMods; // never inherited from the parent country
   if (!template && base) c.laws = { ...base.laws, power: base.laws.power === 'autocracy' ? 'census_suffrage' : base.laws.power };
   delete c.extLawBase; ensureExtLaws(c); // LAW-EXT-01 (a new state judges from its own starting laws)
   st.countries[id] = c;
