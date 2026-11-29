@@ -21,11 +21,12 @@ export interface UIState {
   fullMap: boolean; // interface hidden except map controls
   sheetSnap: 0 | 1 | 2; // portrait map sheet: peek / half / full
   camera: { cx: number; cy: number; scale: number } | null; // map centre (grid cells) and cells per CSS px
+  stateActions: boolean; // UI-STATEACT-01: state-action (decree) bar shown under the map
 }
 
 let state: UIState = {
   started: false, screen: 'map', tabs: {}, region: null, country: null, follow: null, lens: 'political', lensSheet: false,
-  regionDetail: false, panelWide: false, winCollapsed: false, fullMap: false, sheetSnap: 0, camera: null,
+  regionDetail: false, panelWide: false, winCollapsed: false, fullMap: false, sheetSnap: 0, camera: null, stateActions: false,
 };
 const listeners = new Set<() => void>();
 export const ui = {

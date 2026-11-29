@@ -38,6 +38,7 @@ import { JournalScreen, JOURNAL_TABS, InboxScreen } from './screens/Journal';
 import { WorldScreen, SystemScreen } from './screens/World';
 import { RegionWindow } from './screens/StateCard';
 import { Outliner } from './components/Outliner';
+import { StateActionBar } from './components/StateActions';
 import { saveSlot } from './game/storage';
 
 type Meta = { title: string; icon: string; tabs?: [string, string][]; tabIcons?: Record<string, string>; hint: string };
@@ -140,15 +141,18 @@ export function App({ assets }: { assets: MapAssets }) {
   const freeW = Math.max(0, freeR - freeL);
   const hud = !u.fullMap;
   const lens = lensById(u.lens); const legendItems = lens.legend(st, focus);
-  const wideDock = !portrait && freeW >= 660;
+  // the wide dock (every lens as a button) only when it really fits; UI-STATEACT-01 added one more button
+  const wideDock = !portrait && freeW >= LENSES.length * 40 + 140 + 41 + 3 * 40 + 1 + (st.player ? 41 : 0) + 20;
   const showOutliner = !portrait && hud && freeW >= 300; // UI-OUTLINER-01: V3 keeps its outliner open beside windows
-  const dockW = (wideDock ? LENSES.length * 40 + 140 + 41 : 214) + (portrait ? 0 : 3 * 40 + 1);
+  const dockW = (wideDock ? LENSES.length * 40 + 140 + 41 : 214) + (portrait ? 0 : 3 * 40 + 1) + (!portrait && st.player ? 41 : 0); // UI-STATEACT-01 toggle
   const rects = {
     dock: { x: portrait ? 8 : freeR - 10 - dockW, y: portrait ? top + GAP : vh - 10 - 42, w: dockW, h: 42 },
     zoom: portrait ? { x: freeR - 10 - 40, y: top + GAP, w: 40, h: 122 } : { x: 0, y: 0, w: 0, h: 0 },
     legend: { x: portrait ? 8 : freeL + 10, y: 0, w: 230, h: 34 + Math.min(legendItems.length, 8) * 19 },
     outl: { x: freeR - 10 - 232, y: top + GAP, w: 232, h: vh - top - GAP - 10 - 42 - 8 },
   };
+  const saShown = !portrait && hud && u.stateActions && !!st.player && freeW >= 320; // UI-STATEACT-01
+  const saRect = { x: freeL + 10, y: vh - 10 - 42 - 8 - 58, w: Math.max(0, freeR - freeL - 20 - (showOutliner && !reg ? 232 + 10 : 0)), h: 58 };
   const card = !!u.region && !!pick && !u.regionDetail && hud;
   const cardW = portrait ? vw - 16 : 304, cardH = 168;
   rects.legend.y = freeB - (portrait ? 8 : 10) - rects.legend.h - (card && portrait ? cardH + 8 : 0);
@@ -164,6 +168,7 @@ export function App({ assets }: { assets: MapAssets }) {
     if (!portrait && hud) a.push({ x: 0, y: top, w: railR, h: 8 * 43 + 12 });
     if (dockShown) a.push(rects.dock); if (zoomShown) a.push(rects.zoom);
     if (legendShown) a.push(rects.legend);
+    if (saShown) a.push(saRect);
     if (showOutliner && !reg) a.push(rects.outl);
     for (const r of [main, side, reg]) if (r) a.push(r);
     if (cardPos) a.push({ ...cardPos, w: cardW, h: cardH });
@@ -186,7 +191,8 @@ export function App({ assets }: { assets: MapAssets }) {
           {RAIL.map((id) => <RailBtn key={id} id={id} on={u.screen === id} />)}
         </nav>
       )}
-      {legendShown && <Legend x={rects.legend.x} y={rects.legend.y} />}
+      {legendShown && !saShown && <Legend x={rects.legend.x} y={rects.legend.y} />}
+      {saShown && <StateActionBar st={st} x={saRect.x} y={saRect.y} w={saRect.w} />}
       {zoomShown && <ZoomBar x={rects.zoom.x} y={rects.zoom.y} />}
       {dockShown && <MapDock rect={rects.dock} wide={wideDock} portrait={portrait} />}
       {showOutliner && !reg && <Outliner st={st} id={focus} journal={journalItems(st, focus)} x={rects.outl.x} y={rects.outl.y} h={rects.outl.h} />}
@@ -335,6 +341,7 @@ function MapDock({ rect, wide, portrait }: { rect: Rect; wide: boolean; portrait
     <div class="mapdock" style={style}>
       {zoom}
       <button class="lsel" aria-haspopup="menu" aria-expanded={openMenu} onClick={() => setOpen(!openMenu)}><Mdl icon={LENS_ICON[u.lens]} size="sm" /><span class="ellipsis" style="max-width:110px">{lens.name}</span><span class="car">{portrait ? '▾' : '▴'}</span></button>
+      {!portrait && st.player && <button class={`ib${u.stateActions ? ' on' : ''}`} style="border-left:1px solid var(--line-2)" aria-label="Hành động bang" title="Hành động bang (sắc lệnh)" onClick={() => ui.set({ stateActions: !u.stateActions })}><Icon name="crown" class="i" /></button>}
       {!portrait && <button class={`ib${u.fullMap ? ' on' : ''}`} style="border-left:1px solid var(--line-2)" aria-label="Bản đồ toàn màn hình" title="Bản đồ toàn màn hình" onClick={() => ui.set({ fullMap: !u.fullMap, region: null })}><Icon name="fullscreen" class="i" /></button>}
       {openMenu && <div class="catch" onClick={() => setOpen(false)} />}
       {openMenu && (
@@ -349,6 +356,7 @@ function MapDock({ rect, wide, portrait }: { rect: Rect; wide: boolean; portrait
       {zoom}
       {LENSES.map((l) => <Tip key={l.id} c={{ title: l.name, note: l.desc }}><button class={`ib${u.lens === l.id ? ' on' : ''}`} role="radio" aria-checked={u.lens === l.id} aria-label={l.name} onClick={() => ui.set({ lens: l.id })}><Icon name={LENS_ICON[l.id]} class="i" /></button></Tip>)}
       <span class="name" style="width:140px">{lens.name}</span>
+      {!portrait && st.player && <button class={`ib${u.stateActions ? ' on' : ''}`} style="border-left:1px solid var(--line-2)" aria-label="Hành động bang" title="Hành động bang (sắc lệnh)" onClick={() => ui.set({ stateActions: !u.stateActions })}><Icon name="crown" class="i" /></button>}
       <button class={`ib${u.fullMap ? ' on' : ''}`} style="border-left:1px solid var(--line-2)" aria-label="Bản đồ toàn màn hình" title="Bản đồ toàn màn hình (F)" onClick={() => ui.set({ fullMap: !u.fullMap, region: null })}><Icon name="fullscreen" class="i" /></button>
     </div>
   );

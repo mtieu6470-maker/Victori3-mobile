@@ -1,3 +1,16 @@
+## 2026-11-29 (Opus session) — UI-STATEACT-01 state-action (decree) bar
+
+Base `41aac91`.
+- **What:** new `src/ui/components/StateActions.tsx`. A crown button on the map dock (landscape, player only) toggles `ui.stateActions`.
+  - The bar sits above the dock, left of the outliner, and shows free authority plus one button per decree. Each button carries the number of states it can still be issued in, its authority cost, and a lock with the requirement when the tool is locked.
+  - A button opens the eligible states, most populous first, with population, radicalism and an "Ban" (issue) button. The command is the existing `issue_decree`.
+- **Dock fix:** the wide dock is now used only when it really fits. Before, the fixed 660 px threshold let the wide dock run under the left rail at 915 px.
+- **Checked in a browser:** Playwright at 915x412, Russia 1836: bar, decree list, dock.
+- **Tests:** `ui`, `lifecycle`. tsc clean. UI only, so the full suite was not run.
+- **Not done:** the portrait layout has no bar yet; there is no map targeting mode (V3 highlights eligible states on the map).
+
+---
+
 ## 2026-11-29 (Opus session) — UI-OUTLINER-01 V3-style outliner (owner screenshots of V3)
 
 Base `18f1e2d`. The owner sent 17 V3 screenshots: the game differs most in layout. V3 keeps an outliner open on the right beside every window. Plan agreed in chat:

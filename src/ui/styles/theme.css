@@ -728,3 +728,13 @@ button.cocard:hover { border-color: var(--line-3); }
 .ol .oh { background: linear-gradient(90deg, rgba(110, 42, 44, 0.6), rgba(74, 26, 31, 0.2) 70%, transparent); border-bottom-color: rgba(201, 164, 94, 0.4); }
 .ol .oi { min-height: 32px; padding: 3px 8px 3px 14px; font-size: 12.5px; }
 .ol .oi .mdl { width: 22px; height: 22px; flex: 0 0 22px; }
+
+/* UI-STATEACT-01: state-action (decree) bar */
+.sabar { position: absolute; z-index: 21; height: 58px; display: flex; align-items: stretch; gap: 6px; padding: 5px 6px; overflow-x: auto; background: linear-gradient(180deg, rgba(22, 32, 37, 0.95), rgba(12, 18, 21, 0.95)); border: 1px solid var(--gold-1); border-radius: 4px; }
+.sa-auth { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 44px; color: var(--gold-2); font-size: 12px; border-right: 1px solid var(--line-2); padding-right: 6px; }
+.sa-btn { position: relative; flex: 0 0 auto; width: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 4px; border: 1px solid var(--line-2); border-radius: 3px; background: linear-gradient(180deg, rgba(46, 62, 66, 0.9), rgba(24, 34, 38, 0.9)); color: var(--text); }
+.sa-btn:hover:not(:disabled) { border-color: var(--gold-1); }
+.sa-btn.locked { opacity: 0.55; }
+.sa-n { position: absolute; left: 4px; top: 2px; font-size: 12px; color: var(--pos); font-weight: 700; }
+.sa-c { position: absolute; right: 4px; top: 2px; font-size: 11px; color: var(--gold-2); }
+.sa-t { font-size: 10.5px; line-height: 1.15; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 86px; }
