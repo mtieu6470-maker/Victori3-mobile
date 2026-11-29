@@ -176,6 +176,8 @@ export interface Country {
   decrees?: import('./systems/decrees').Decree[];
   /** TAX-01: goods with a consumption tax (player only). */
   consumptionTaxes?: string[];
+  /** TRADE-01: trade routes opened by this country (player only). */
+  tradeRoutes?: import('./systems/tradeRoutes').TradeRoute[];
   /** FORM-01: army formations (player only) and the counter that names them. */
   formations?: import('./systems/formations').Formation[];
   /** LOBBY-01: political lobbies for or against foreign countries. */

@@ -1,3 +1,20 @@
+## 2026-11-29 (Opus session) — TRADE-01 trade routes
+
+Base `ec1d133`, branch `claude/cg72-phase-2-continue-9pzx7p`.
+- **What:** new `src/engine/systems/tradeRoutes.ts`. A route = (good, partner market, dir import/export, level 1–5) on `Country.tradeRoutes?`.
+  - Effect: raises that good's openness in BOTH markets by 0.06 per level (cap +0.3, overall cap 0.92), applied in `computeEconomy` before clearing (`routeOpenBonus`). The pooled world market has no bilateral flows, so `dir` is checked at opening (the seller must have a surplus last month) and shown in the UI; the effect is symmetric.
+  - Matters for protectionist (access ~62 %) and inland (x0.6) markets; free-trade coastal markets already trade fully (`TRADE_FULL_ACCESS` 0.5).
+  - Convoys: 2 ships per level; capacity = navy ships (FLEET-01) + 4 per port level. Over capacity, routes work at capacity / need, so naval losses cut trade.
+  - 10 authority per route (in `authorityUsed`), max 12 routes. Tool `trade_route` needs trade law protectionism or free_trade (`TOOL_REQ`).
+  - Monthly `trade-routes` system (after `colonization`) closes routes under isolationism, at war with the partner market, or when a market disappears.
+  - Commands: `trade_route_open`, `trade_route_level`, `trade_route_close`. UI: World market window › "Tuyến thương mại".
+  - Player only; no AI opens routes. Without routes the bonus map is empty and every call is unchanged, so AI-only games are unaffected.
+- **Tests:** new `tests/trade-routes.test.ts` (4): imports of the good rise against a control game; no ships/ports means no effect; isolationism blocks and closes; war closes. Full suite: 85 files, 561 tests passed. `npx tsc --noEmit` clean.
+- **Not verified:** the new UI panel was not opened in a browser (only type-checked).
+- **Next:** trade centres (V3 trade hubs), fleets by class (waiting for ChatGPT data, MSG-152), royal decrees and character roles (P3).
+
+---
+
 ## 2026-11-29 (Opus session) — FLEET-01 real ship counts
 
 Base `5987ceb`, branch `claude/cg72-phase-2-continue-9pzx7p`.

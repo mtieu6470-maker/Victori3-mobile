@@ -30,6 +30,7 @@ import { decreesMonth } from './systems/decrees';
 import { formationsMonth } from './systems/formations';
 import { lobbiesMonth } from './systems/lobbies';
 import { colonizationMonth } from './systems/colonization';
+import { tradeRoutesMonth } from './systems/tradeRoutes';
 import { pactsMonth } from './systems/pacts';
 import { institutionsMonth } from './systems/institutions';
 import { independenceMonth } from './systems/independence';
@@ -80,6 +81,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'ig-traits', run: igTraitsMonth },
   { name: 'lobbies', run: lobbiesMonth },
   { name: 'colonization', run: colonizationMonth },
+  { name: 'trade-routes', run: (st) => tradeRoutesMonth(st, (c) => marketOf(st, c)) },
   { name: 'decrees', run: decreesMonth },
   { name: 'government', run: governmentMonth },
   { name: 'decolonisation', run: decolonisationMonth },

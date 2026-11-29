@@ -4,6 +4,7 @@ import { toolOk } from './unlocks';
 import { DECREES, authorityFree, issueDecree, revokeDecree } from './systems/decrees';
 import { setConsumptionTax } from './systems/consumptionTax';
 import { abandonColony, startColony } from './systems/colonization';
+import { closeRoute, openRoute, setRouteLevel } from './systems/tradeRoutes';
 import { createFormation, deleteFormation, moveFormation, updateFormation } from './systems/formations';
 import { IGS, type IG } from './types';
 import { setIGStance } from './systems/igTraits';
@@ -17,7 +18,7 @@ import { journalAction } from './systems/regimes';
 import type { LawGroup } from './data/dbTypes';
 import type { Building, GameState, WarGoal } from './types';
 const SUBJECT_ACTIONS: SubjectAction[] = ['raise_pay', 'reduce_pay', 'knowledge', 'exempt', 'support', 'more_autonomy', 'less_autonomy', 'annex', 'release'];
-import { enqueueConstruction, cancelConstruction } from './systems/economy';
+import { enqueueConstruction, cancelConstruction, marketOf } from './systems/economy';
 import { setProductionMethod } from './systems/productionMethods';
 import { foundCompany, foundCompanyBlocker, charterBlocker, grantCharter, revokeCharter } from './systems/companies';
 import { startReform, reformSupport } from './systems/politics';
@@ -67,6 +68,9 @@ export type Command =
   | { type: 'formation_update'; id: string; share?: number; addGeneral?: string; removeGeneral?: string; name?: string; front?: string | null }
   | { type: 'formation_delete'; id: string }
   | { type: 'formation_move'; id: string; hq: string }
+  | { type: 'trade_route_open'; good: string; partner: string; dir: 'import' | 'export' }
+  | { type: 'trade_route_level'; good: string; partner: string; level: number }
+  | { type: 'trade_route_close'; good: string; partner: string }
   | { type: 'colony_start'; region: string }
   | { type: 'colony_abandon'; region: string }
   | { type: 'revoke_decree'; id: string; region: string }
@@ -128,6 +132,8 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'formation_update': return typeof cmd.id === 'string' && (cmd.share === undefined || typeof cmd.share === 'number') && (cmd.addGeneral === undefined || typeof cmd.addGeneral === 'string') && (cmd.removeGeneral === undefined || typeof cmd.removeGeneral === 'string') && (cmd.name === undefined || typeof cmd.name === 'string') && (cmd.front === undefined || cmd.front === null || (typeof cmd.front === 'string' && !!st.countries[cmd.front])) ? null : 'Invalid formation change';
     case 'formation_delete': return typeof cmd.id === 'string' ? null : 'Invalid formation';
     case 'colony_start': case 'colony_abandon': return typeof cmd.region === 'string' ? null : 'Invalid colony';
+    case 'trade_route_open': case 'trade_route_close': return typeof cmd.good === 'string' && typeof cmd.partner === 'string' ? null : 'Invalid trade route';
+    case 'trade_route_level': return typeof cmd.good === 'string' && typeof cmd.partner === 'string' && Number.isInteger(cmd.level) ? null : 'Invalid trade route';
     case 'formation_move': return typeof cmd.id === 'string' && typeof cmd.hq === 'string' ? null : 'Invalid formation move';
     case 'invite_agitator': return typeof cmd.movement === 'string' && typeof cmd.name === 'string' ? null : 'Invalid invitation';
     case 'consumption_tax': return typeof cmd.good === 'string' && typeof cmd.on === 'boolean' ? null : 'Invalid consumption tax';
@@ -220,6 +226,9 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'formation_update': { const why = updateFormation(me, cmd.id, { share: cmd.share, addGeneral: cmd.addGeneral, removeGeneral: cmd.removeGeneral, name: cmd.name, front: cmd.front }); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'colony_start': { const why = startColony(st, me, cmd.region, authorityFree(me)); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'colony_abandon': return abandonColony(me, cmd.region) ? { ok: true } : { ok: false, reason: 'No such colony project' };
+    case 'trade_route_open': { const why = openRoute(st, me, cmd.good, cmd.partner, cmd.dir, (c) => marketOf(st, c), authorityFree(me), toolOk(st, me, 'trade_route')); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'trade_route_level': { const why = setRouteLevel(me, cmd.good, cmd.partner, cmd.level); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'trade_route_close': return closeRoute(me, cmd.good, cmd.partner) ? { ok: true } : { ok: false, reason: 'No such route' };
     case 'formation_move': { const why = moveFormation(st, me, cmd.id, cmd.hq); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_delete': return deleteFormation(me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such formation' };
     case 'invite_agitator': { const why = inviteAgitator(st, me, cmd.movement, cmd.name, authorityFree(me)); return why ? { ok: false, reason: why } : { ok: true }; }

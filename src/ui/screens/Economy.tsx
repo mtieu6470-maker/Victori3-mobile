@@ -1,3 +1,43 @@
+/** TRADE-01: the viewed country's trade routes; the player opens, levels and closes them (rules in tradeRoutes.ts). */
+function RoutesView({ st }: { st: GameState }) {
+  const id = viewedId(st); const c = st.countries[id]; const mine = canCommand(st, id); const mk = marketOf(st, c);
+  const [good, setGood] = useState<Good>('grain'); const [dir, setDir] = useState<'import' | 'export'>('import'); const [partner, setPartner] = useState('');
+  const rs = tradeRoutes(c); const need = convoysNeeded(c); const cap = convoyCapacity(st, c); const eff = convoyEfficiency(st, c);
+  const stats = st.marketStats ?? {};
+  // candidate partners: for an import, markets with a surplus of the good; for an export, markets short of it
+  const cands = Object.keys(stats).filter((m) => m !== mk && st.countries[m]?.alive && stats[m][good] && (dir === 'import' ? stats[m][good].supply > stats[m][good].demand : stats[m][good].demand > stats[m][good].supply))
+    .sort((a, b) => (dir === 'import' ? (stats[b][good].supply - stats[b][good].demand) - (stats[a][good].supply - stats[a][good].demand) : (stats[b][good].demand - stats[b][good].supply) - (stats[a][good].demand - stats[a][good].supply)) || a.localeCompare(b)).slice(0, 30);
+  const p = cands.includes(partner) ? partner : cands[0] ?? '';
+  const why = p ? routeBlock(st, c, good, p, dir, (x) => marketOf(st, x), authorityFree(c), toolOk(st, c, 'trade_route')) : 'Không có thị trường phù hợp';
+  return (
+    <div>
+      <div class="kv"><span class="k">Đoàn hộ tống cần / sẵn có</span><span class={`v num ${eff < 1 ? 'neg' : ''}`}>{need} / {cap} tàu{eff < 1 ? ` · hiệu quả ${pct(eff)}` : ''}</span></div>
+      {rs.length ? <table class="dt">
+        <thead><tr><th>Hàng</th><th>Đối tác</th><th>Chiều</th><th class="r">Cấp</th>{mine && <th />}</tr></thead>
+        <tbody>{rs.map((r) => (
+          <tr key={r.good + r.partner} style="cursor:default">
+            <td><span class="cell-ic"><GoodIcon g={r.good} /><span class="nm">{GOOD_VI[r.good]}</span></span></td>
+            <td><span class="cell-ic"><Flag c={st.countries[r.partner]} sm /><span class="sub">{shortName(st, r.partner)}</span></span></td>
+            <td>{r.dir === 'import' ? 'Ta nhập' : 'Ta xuất'}</td>
+            <td class="r num">{r.level}/{TRADE_ROUTE.maxLevel}</td>
+            {mine && <td class="r"><span class="btns">
+              <button class="btn sm" disabled={r.level <= 1} onClick={() => send({ type: 'trade_route_level', good: r.good, partner: r.partner, level: r.level - 1 }, 'Giảm cấp tuyến')}>−</button>
+              <button class="btn sm" disabled={r.level >= TRADE_ROUTE.maxLevel} onClick={() => send({ type: 'trade_route_level', good: r.good, partner: r.partner, level: r.level + 1 }, 'Tăng cấp tuyến')}>+</button>
+              <button class="btn sm danger" onClick={() => send({ type: 'trade_route_close', good: r.good, partner: r.partner }, `Đóng tuyến ${GOOD_VI[r.good]}`)}>Đóng</button></span></td>}
+          </tr>))}</tbody>
+      </table> : <div class="empty sm">Chưa có tuyến thương mại.</div>}
+      {mine && <div class="option" style="margin-top:8px">
+        <div class="oh"><span class="ot">Mở tuyến mới</span><span class="tag flat">{TRADE_ROUTE.authority} thẩm quyền</span></div>
+        <div class="kv"><span class="k">Hàng</span><span class="v"><select value={good} onChange={(e) => setGood((e.target as HTMLSelectElement).value as Good)}>{GOODS.map((g) => <option key={g} value={g}>{GOOD_VI[g]}</option>)}</select></span></div>
+        <div class="kv"><span class="k">Chiều</span><span class="v"><select value={dir} onChange={(e) => setDir((e.target as HTMLSelectElement).value as 'import' | 'export')}><option value="import">Ta nhập</option><option value="export">Ta xuất</option></select></span></div>
+        <div class="kv"><span class="k">Đối tác</span><span class="v"><select value={p} onChange={(e) => setPartner((e.target as HTMLSelectElement).value)}>{cands.map((m) => <option key={m} value={m}>{shortName(st, m)}</option>)}</select></span></div>
+        <div class="btns"><button class="btn sm" disabled={!!why} title={why ?? ''} onClick={() => send({ type: 'trade_route_open', good, partner: p, dir }, `Mở tuyến ${GOOD_VI[good]}`)}>Mở tuyến</button>{why && <span class="dim" style="margin-left:6px">{why}</span>}</div>
+      </div>}
+      <div class="note">Mỗi cấp tuyến tăng độ mở của mặt hàng đó ở cả hai thị trường thêm {fmt(TRADE_ROUTE.openPerLevel * 100)} điểm (tối đa {fmt(TRADE_ROUTE.maxBonus * 100)}), nên có ích nhất cho thị trường bảo hộ hoặc nằm sâu trong nội địa; thị trường mậu dịch tự do ven biển vốn đã giao thương đầy đủ. Mỗi cấp cần {TRADE_ROUTE.shipsPerLevel} tàu hộ tống; sức chở = số tàu + {TRADE_ROUTE.portCapacity} cho mỗi cấp cảng. Thiếu tàu thì tuyến chỉ chạy một phần. Tuyến tự đóng khi chiến tranh với thị trường đối tác hoặc khi theo luật Cô lập. AI không mở tuyến.</div>
+    </div>
+  );
+}
+
 // Economy window: Overview (output, finance, employment, key goods), Market (goods grouped by category with the
 // persisted market statistics; detail window per good), Buildings (grouped by sector; detail lists regions),
 // Construction (opportunities ranked by the engine's own return estimate) and Budget (the engine's monthly lines).
@@ -18,6 +58,7 @@ import { tradePartners, worldMarketGoods, worldMarketParticipants } from '../../
 import { CONSUMPTION_TAX, taxedGoods } from '../../engine/systems/consumptionTax';
 import { TOOL_REQ, toolOk } from '../../engine/unlocks';
 import { setGoodLens } from '../map/lenses';
+import { TRADE_ROUTE, convoyCapacity, convoyEfficiency, convoysNeeded, routeBlock, tradeRoutes } from '../../engine/systems/tradeRoutes';
 import { authorityFree } from '../../engine/systems/decrees';
 import { ui } from '../game/ui';
 
@@ -386,7 +427,7 @@ export function BudgetTab({ st }: { st: GameState }) {
 
 /** WMKT-01: world market — goods (traded volume, balance, price, leading exporter and importer) and participants. */
 export function WorldMarketTab({ st }: { st: GameState }) {
-  const [view, setView] = useState<'goods' | 'participants' | 'partners'>('goods');
+  const [view, setView] = useState<'goods' | 'participants' | 'partners' | 'routes'>('goods');
   const { s: sort, th } = useSort<'g' | 'exports' | 'imports' | 'balance' | 'price'>('exports');
   const [ref, w] = useWidth<HTMLDivElement>(); const wide = w >= 520;
   const mine = marketOf(st, st.countries[viewedId(st)]);
@@ -399,8 +440,8 @@ export function WorldMarketTab({ st }: { st: GameState }) {
   return (
     <div class="pad" ref={ref}>
       <div class="toolrow"><div class="grow"><div class="t-s">Thị trường thế giới</div><div class="s">{parts.length} thị trường giao thương · {monthYear(st)}</div></div>
-        <Seg value={view} onChange={setView} options={[['goods', 'Hàng hóa'], ['participants', 'Bên tham gia'], ['partners', 'Đối tác của ta']] as const} /></div>
-      {view === 'partners' ? (() => { const ps = tradePartners(st, mine).slice(0, 25); return ps.length ? <table class="dt">
+        <Seg value={view} onChange={setView} options={[['goods', 'Hàng hóa'], ['participants', 'Bên tham gia'], ['partners', 'Đối tác của ta'], ['routes', 'Tuyến thương mại']] as const} /></div>
+      {view === 'routes' ? <RoutesView st={st} /> : view === 'partners' ? (() => { const ps = tradePartners(st, mine).slice(0, 25); return ps.length ? <table class="dt">
         <thead><tr><th>Thị trường</th><th class="r">Ta nhập</th><th class="r">Ta xuất</th>{wide && <th>Hàng chính</th>}</tr></thead>
         <tbody>{ps.map((p) => (
           <tr key={p.market} style="cursor:default"><td><span class="cell-ic">{flagOf(p.market)}<span class="nm">{shortName(st, p.market)}</span></span></td>

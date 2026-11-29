@@ -140,8 +140,8 @@
 - **Còn thiếu đáng kể:**
   - hạm đội riêng và đoàn hộ tống (175, 178);
   - quân đoàn di chuyển giữa tổng hành dinh;
-  - tuyến thương mại và trung tâm thương mại (66–68);
+  - trung tâm thương mại (66–68). Tuyến thương mại đã có (TRADE-01), cửa sổ Thị trường thế giới › Tuyến thương mại;
   - trung tâm thông báo đầy đủ (198);
   - nhân vật: người thừa kế, sắc lệnh hoàng gia;
-  - đổi chỉ số hạm đội sang số tàu thật (xem `V3_GAP_AUDIT_2026-11-29_VI.md`).
+  - ~~đổi chỉ số hạm đội sang số tàu thật~~: xong (FLEET-01).
 

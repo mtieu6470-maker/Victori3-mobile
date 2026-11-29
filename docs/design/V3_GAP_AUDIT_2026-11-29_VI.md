@@ -42,7 +42,7 @@ Mức ưu tiên: **P1** làm trước, **P3** làm sau cùng.
 | Nhóm hành lang chính trị (lobby thân hoặc chống một nước) | Chưa có | P2 |
 | Nhóm bị gạt ra lề, mời người cổ động gia nhập | Có người cổ động, chưa có lời mời | P2 |
 | Sắc lệnh hoàng gia, đặc quyền hoàng đế (Nga) | Chưa có | P3 |
-| Tuyến thương mại, trung tâm thương mại, đơn mua và bán | Có thị trường thế giới (WMKT-01), chưa có tuyến | P2 |
+| Tuyến thương mại, trung tâm thương mại, đơn mua và bán | **Tuyến thương mại đã có (TRADE-01):** người chơi mở tuyến theo hàng và đối tác, cần tàu hộ tống và thẩm quyền. Còn thiếu trung tâm thương mại và đơn mua/bán | P2 |
 | Hàng hóa thay thế, cảng, xưởng tàu (CG72 giai đoạn 2) | Có danh sách ứng viên ảnh; dữ liệu kinh tế chưa vào | P1 |
 | Thẩm quyền từ thể chế và bộ máy quan lại | Thẩm quyền theo luật quyền lực, chính danh, ngân sách | P3 |
 | Nhân vật: người thừa kế, đặc điểm, vai trò (thái tử) | Có lãnh đạo nhóm lợi ích và tướng; chưa có người thừa kế | P3 |

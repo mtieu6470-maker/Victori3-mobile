@@ -26,6 +26,7 @@ export const TOOL_REQ: Record<string, ToolRequirement> = {
   'decree:social_mobility': { any: [{ law: ['education', ['public_schools']] }, { tech: 'public_schooling' }], vi: 'Cần luật Trường công hoặc công nghệ Giáo dục công' },
   consumption_tax: { any: [{ law: ['taxation', ['consumption_tax', 'proportional_tax', 'graduated_tax']] }], vi: 'Cần luật thuế Thuế tiêu dùng, Thuế tỷ lệ hoặc Thuế lũy tiến' },
   colony_overseas: { any: [{ tech: 'steamships' }], vi: 'Thuộc địa hải ngoại cần công nghệ Tàu hơi nước' },
+  trade_route: { any: [{ law: ['trade', ['protectionism', 'free_trade']] }], vi: 'Tuyến thương mại cần luật thương mại Bảo hộ hoặc Tự do (không Cô lập)' },
   invite_agitator: { any: [{ law: ['migration', ['migration_controls', 'no_migration_controls']] }], vi: 'Cần luật di cư không đóng cửa biên giới' },
 };
 export const toolOk = (st: GameState, c: Country, tool: string) => meets(st, c, tool, TOOL_REQ[tool]);

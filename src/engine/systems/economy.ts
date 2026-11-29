@@ -1,6 +1,7 @@
 // Economy Engine (shared by both modes): production by sector, national/customs-union markets blended with a
 // world market, prices, food security, standard of living, state finance and private investment.
 import { navyCapital, shipCostAt } from './fleet';
+import { routeOpenBonus } from './tradeRoutes';
 import { decreeFactor } from './decrees';
 import { consumptionSolCost, consumptionTaxIncome } from './consumptionTax';
 import { mod } from '../mods';
@@ -431,11 +432,13 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   }
   // ---- 2. markets: local clearing blended with a world market
   const mIds = Object.keys(markets);
+  const routeBonus = routeOpenBonus(st, (c) => marketOf(st, c)); // TRADE-01 (empty unless the player opened routes)
   for (const id of mIds) {
     const m = markets[id];
     const leader = st.countries[id] ?? st.countries[m.members[0]];
     const coastal = st.regions.some((r) => m.members.includes(r.owner) && r.coastal);
-    for (const g of GOODS) m.open[g] = goodOpenness(st, id, leader, coastal, g);
+    const rb = routeBonus.get(id);
+    for (const g of GOODS) m.open[g] = rb?.[g] ? Math.min(0.92, goodOpenness(st, id, leader, coastal, g) + rb[g]!) : goodOpenness(st, id, leader, coastal, g);
   }
   // Preserve the demand ledger separately from the active stage. Only the current stage's
   // requested inputs participate in its clearing snapshot; downstream factories must not
