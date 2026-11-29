@@ -10803,6 +10803,1020 @@
    "bytes": 3022,
    "format": "webp",
    "fallback": "emblem"
+  },
+  {
+   "id": "flag.EGY.1",
+   "type": "flag",
+   "entity": "EGY",
+   "name": "Cờ — Ai Cập (1844–1867)",
+   "description": "Flag of Egypt, used in the 19th century.",
+   "period": {
+    "from": 1844,
+    "to": 1867
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Egypt (1844–1867).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Egypt_(1844%E2%80%931867).svg",
+    "statement": "MEDIA-FLAG-02 request (Claude, Commons API licence check)"
+   },
+   "license": {
+    "short": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "attribution_required": true
+   },
+   "author": "TRAJAN 117",
+   "credit": "derivative work, based upon Flag of Egypt 1826-1867 and 1881-1914.png",
+   "restrictions": "insignia",
+   "original": {
+    "width": 900,
+    "height": 600,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/EGY_1.webp",
+   "width": 330,
+   "height": 220,
+   "bytes": 2656,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.QNG.2",
+   "type": "flag",
+   "entity": "QNG",
+   "name": "Long kỳ — Đại Thanh",
+   "description": "Flag of the Chinese Empire under the Qing dynasty (1862-1889)",
+   "period": {
+    "from": 1836,
+    "to": 1862
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": "No national flag before 1862; the earliest Qing dragon flag is shown.",
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of China (1862–1889).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_China_(1862%E2%80%931889).svg",
+    "statement": "MEDIA-FLAG-02 request (Claude, Commons API licence check)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": "Sodacan",
+   "credit": "Own work",
+   "restrictions": "insignia",
+   "original": {
+    "width": 870,
+    "height": 560,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/QNG_2.webp",
+   "width": 330,
+   "height": 213,
+   "bytes": 10504,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.SPA.0",
+   "type": "flag",
+   "entity": "SPA",
+   "name": "Quốc kỳ — Vương quốc Tây Ban Nha",
+   "description": "Flag of Spain (1785–1873, 1875–1931).svg",
+   "period": {
+    "from": 1785,
+    "to": 1873
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Spain (1785–1873, 1875–1931).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Spain_%281785%E2%80%931873%2C_1875%E2%80%931931%29.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "CC BY-SA 3.0",
+    "url": null,
+    "attribution_required": true
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/SPA_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 3366,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.SPA.1",
+   "type": "flag",
+   "entity": "SPA",
+   "name": "Quốc kỳ — Vương quốc Tây Ban Nha",
+   "description": "Flag of Spain (1785–1873, 1875–1931).svg",
+   "period": {
+    "from": 1875,
+    "to": 1931
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Spain (1785–1873, 1875–1931).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Spain_%281785%E2%80%931873%2C_1875%E2%80%931931%29.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "CC BY-SA 3.0",
+    "url": null,
+    "attribution_required": true
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/SPA_1.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 3366,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.PRU.0",
+   "type": "flag",
+   "entity": "PRU",
+   "name": "Cờ — Vương quốc Phổ",
+   "description": "Flag of Prussia.svg",
+   "period": {
+    "from": 1836,
+    "to": 1918
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": "Black-white colours of Prussia; the eagle state flag (1803–1892) is not under an allowed licence.",
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Prussia.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Prussia.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/PRU_0.webp",
+   "width": 300,
+   "height": 180,
+   "bytes": 5434,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.JAP.0",
+   "type": "flag",
+   "entity": "JAP",
+   "name": "Nhật chi hoàn — Nhật Bản",
+   "description": "Flag of Japan (1870–1999).svg",
+   "period": {
+    "from": 1836,
+    "to": 1870
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": "Hinomaru: ships' ensign from 1854, national flag from 1870.",
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Japan (1870–1999).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan_%281870%E2%80%931999%29.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/JAP_0.webp",
+   "width": 300,
+   "height": 210,
+   "bytes": 1732,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.JAP.1",
+   "type": "flag",
+   "entity": "JAP",
+   "name": "Quốc kỳ — Nhật Bản",
+   "description": "Flag of Japan (1870–1999).svg",
+   "period": {
+    "from": 1870,
+    "to": null
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Japan (1870–1999).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan_%281870%E2%80%931999%29.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/JAP_1.webp",
+   "width": 300,
+   "height": 210,
+   "bytes": 1732,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.SIK.0",
+   "type": "flag",
+   "entity": "SIK",
+   "name": "Cờ — Đế quốc Sikh",
+   "description": "Flag of the Sikh Empire.svg",
+   "period": {
+    "from": 1799,
+    "to": 1849
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of the Sikh Empire.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Sikh_Empire.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "CC0",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/SIK_0.webp",
+   "width": 300,
+   "height": 231,
+   "bytes": 21302,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.SIA.0",
+   "type": "flag",
+   "entity": "SIA",
+   "name": "Quốc kỳ — Xiêm La (1817–1855)",
+   "description": "Flag of Thailand (1817).svg",
+   "period": {
+    "from": 1817,
+    "to": 1855
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Thailand (1817).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Thailand_%281817%29.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/SIA_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 9738,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.SIA.1",
+   "type": "flag",
+   "entity": "SIA",
+   "name": "Quốc kỳ — Xiêm La (1855–1916)",
+   "description": "Flag of Siam (1855).svg",
+   "period": {
+    "from": 1855,
+    "to": 1916
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Siam (1855).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Siam_%281855%29.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/SIA_1.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 6102,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.SWE.0",
+   "type": "flag",
+   "entity": "SWE",
+   "name": "Quốc kỳ — Thụy Điển",
+   "description": "Flag of Sweden.svg",
+   "period": {
+    "from": 1836,
+    "to": null
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": "1818–1905 the naval/merchant flag carried the union mark.",
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Sweden.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Sweden.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/SWE_0.webp",
+   "width": 300,
+   "height": 188,
+   "bytes": 834,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.MOR.0",
+   "type": "flag",
+   "entity": "MOR",
+   "name": "Cờ — Vương quốc Hồi giáo Maroc",
+   "description": "Flag of Morocco (1666–1915).svg",
+   "period": {
+    "from": 1666,
+    "to": 1915
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Morocco (1666–1915).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Morocco_%281666%E2%80%931915%29.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/MOR_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 198,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.SWI.0",
+   "type": "flag",
+   "entity": "SWI",
+   "name": "Cờ — Liên bang Thụy Sĩ",
+   "description": "Flag of Switzerland.svg",
+   "period": {
+    "from": 1836,
+    "to": null
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": "Federal army flag from 1840, national from 1848.",
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Switzerland.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Switzerland.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/SWI_0.webp",
+   "width": 300,
+   "height": 300,
+   "bytes": 976,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.DEN.0",
+   "type": "flag",
+   "entity": "DEN",
+   "name": "Quốc kỳ — Đan Mạch",
+   "description": "Flag of Denmark.svg",
+   "period": {
+    "from": 1836,
+    "to": null
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Denmark.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Denmark.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/DEN_0.webp",
+   "width": 300,
+   "height": 227,
+   "bytes": 896,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.MOL.1",
+   "type": "flag",
+   "entity": "MOL",
+   "name": "Cờ — Thân vương quốc Moldavia",
+   "description": "Flag of Moldavia.svg",
+   "period": {
+    "from": 1834,
+    "to": 1849
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Moldavia.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Moldavia.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/MOL_1.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 5930,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.PEU.0",
+   "type": "flag",
+   "entity": "PEU",
+   "name": "Quốc kỳ — Peru",
+   "description": "Flag of Peru (1825–1884).svg",
+   "period": {
+    "from": 1825,
+    "to": 1884
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Peru (1825–1884).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Peru_%281825%E2%80%931884%29.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/PEU_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 4002,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.CHL.0",
+   "type": "flag",
+   "entity": "CHL",
+   "name": "Quốc kỳ — Chile",
+   "description": "Flag of Chile.svg",
+   "period": {
+    "from": 1817,
+    "to": null
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Chile.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Chile.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/CHL_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 1154,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.GRE.0",
+   "type": "flag",
+   "entity": "GRE",
+   "name": "Quốc kỳ — Hy Lạp",
+   "description": "Flag of Greece (1822-1978).svg",
+   "period": {
+    "from": 1822,
+    "to": 1978
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Greece (1822-1978).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Greece_%281822-1978%29.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/GRE_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 460,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.HAM.0",
+   "type": "flag",
+   "entity": "HAM",
+   "name": "Cờ — Thành phố tự do Hamburg",
+   "description": "Flag of Hamburg.svg",
+   "period": {
+    "from": 1836,
+    "to": null
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Hamburg.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Hamburg.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/HAM_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 3368,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.BRE.0",
+   "type": "flag",
+   "entity": "BRE",
+   "name": "Cờ — Thành phố tự do Bremen",
+   "description": "Flag of Bremen.svg",
+   "period": {
+    "from": 1836,
+    "to": null
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Bremen.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Bremen.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/BRE_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 1698,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.URU.0",
+   "type": "flag",
+   "entity": "URU",
+   "name": "Quốc kỳ — Uruguay",
+   "description": "Flag of Uruguay.svg",
+   "period": {
+    "from": 1830,
+    "to": null
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Uruguay.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Uruguay.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/URU_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 3986,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.SMR.0",
+   "type": "flag",
+   "entity": "SMR",
+   "name": "Quốc kỳ — San Marino",
+   "description": "Flag of San Marino.svg",
+   "period": {
+    "from": 1836,
+    "to": null
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of San Marino.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Marino.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/SMR_0.webp",
+   "width": 300,
+   "height": 225,
+   "bytes": 7822,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.MCO.0",
+   "type": "flag",
+   "entity": "MCO",
+   "name": "Quốc kỳ — Monaco",
+   "description": "Flag of Monaco.svg",
+   "period": {
+    "from": 1836,
+    "to": null
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Monaco.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Monaco.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/MCO_0.webp",
+   "width": 300,
+   "height": 240,
+   "bytes": 272,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.LIE.0",
+   "type": "flag",
+   "entity": "LIE",
+   "name": "Cờ — Liechtenstein",
+   "description": "Flag of Liechtenstein (1719–1852).svg",
+   "period": {
+    "from": 1719,
+    "to": 1852
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Liechtenstein (1719–1852).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Liechtenstein_%281719%E2%80%931852%29.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/LIE_0.webp",
+   "width": 300,
+   "height": 180,
+   "bytes": 286,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.LIB.0",
+   "type": "flag",
+   "entity": "LIB",
+   "name": "Quốc kỳ — Liberia",
+   "description": "Flag of Liberia.svg",
+   "period": {
+    "from": 1836,
+    "to": null
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": "Current design adopted 1847.",
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Liberia.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Liberia.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/LIB_0.webp",
+   "width": 300,
+   "height": 158,
+   "bytes": 1488,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.HAW.0",
+   "type": "flag",
+   "entity": "HAW",
+   "name": "Cờ — Vương quốc Hawaii",
+   "description": "Flag of Hawaii.svg",
+   "period": {
+    "from": 1836,
+    "to": null
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": null,
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Hawaii.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Hawaii.svg",
+    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/HAW_0.webp",
+   "width": 300,
+   "height": 150,
+   "bytes": 3884,
+   "format": "webp",
+   "fallback": "emblem"
   }
  ],
  "rejected": [
@@ -11807,6 +12821,16 @@
    "type": "flag",
    "file": "Flag of Maguindanao.svg",
    "reason": "review: unsourced, period unknown"
+  },
+  {
+   "id": "flag.SUL.0",
+   "file": "Flag of Sulu.svg",
+   "reason": "Modern Province of Sulu (Philippines) flag, not the Sultanate (MEDIA-FLAG-02 review)"
+  },
+  {
+   "id": "flag.WAL.0",
+   "file": "Flag of Wallachia.svg",
+   "reason": "Eagle emblem, not an attested 1834-1859 Wallachian flag (MEDIA-FLAG-02 review)"
   }
  ],
  "deferred": []

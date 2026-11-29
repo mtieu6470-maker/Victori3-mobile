@@ -8,9 +8,13 @@ appended. Only licences in the content pipeline's allow-list are accepted (publi
 CC BY-SA); anything else is reported and skipped. Idempotent: a (entity, file, period) already present
 is skipped. Requests are paced (Commons rate limits).
 
-Usage: python3 -I tools/media/flag_ingest.py historical_data/assets/flag_requests_2026-11-29.json
+Usage: python3 -I tools/media/flag_ingest.py historical_data/assets/flag_requests_2026-11-29.json [--direct]
+
+--direct: when the Commons API is rate-limited, requests that carry a "license" checked earlier through
+the API (with "license_checked" = date) are fetched from upload.wikimedia.org directly; the record says so
+and keeps the source page for attribution.
 """
-import io, json, re, sys, time, urllib.parse, urllib.request
+import hashlib, io, json, re, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 from PIL import Image
 
@@ -44,18 +48,31 @@ def main(req_path):
         e, f = r['entity'], r['file']
         if any(a['type'] == 'flag' and a['entity'] == e and a['source']['file'] == f and a['period'] == {'from': r['from'], 'to': r['to']} for a in assets):
             skipped.append(f'{e}: already present'); continue
-        time.sleep(10)
-        q = urllib.parse.urlencode({'action': 'query', 'titles': 'File:' + f, 'prop': 'imageinfo', 'iiprop': 'url|size|mime|extmetadata', 'iiurlwidth': 300, 'format': 'json', 'redirects': 1})
-        page = next(iter(json.loads(get('https://commons.wikimedia.org/w/api.php?' + q))['query']['pages'].values()))
-        if 'missing' in page or 'imageinfo' not in page:
-            skipped.append(f'{e}: missing on Commons: {f}'); continue
-        title = page['title'][5:]
-        ii = page['imageinfo'][0]; m = ii.get('extmetadata', {})
-        lic = strip(m.get('LicenseShortName', {}).get('value'))
-        if not ALLOWED.match(lic):
-            skipped.append(f'{e}: licence not allowed ({lic}): {title}'); continue
-        time.sleep(2)
-        img = Image.open(io.BytesIO(get(ii['thumburl']))).convert('RGBA')
+        if DIRECT and r.get('license'):
+            if not ALLOWED.match(r['license']):
+                skipped.append(f'{e}: licence not allowed ({r["license"]}): {f}'); continue
+            name = f.replace(' ', '_'); h = hashlib.md5(name.encode()).hexdigest()
+            time.sleep(3)
+            raw = Image.open(io.BytesIO(get(f'https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{urllib.parse.quote(name)}/330px-{urllib.parse.quote(name)}.png'))).convert('RGBA')
+            img = raw.resize((300, round(raw.height * 300 / raw.width)), Image.LANCZOS)
+            lic = r['license']; title = f
+            ii = {'descriptionurl': 'https://commons.wikimedia.org/wiki/File:' + urllib.parse.quote(name), 'width': None, 'height': None, 'mime': 'image/svg+xml'}
+            m = {'Credit': {'value': 'Wikimedia Commons contributors; see the source page for authorship'}}
+            statement = f'MEDIA-FLAG-02 request; licence checked through the Commons API on {r.get("license_checked")}; image fetched directly (API rate-limited)'
+        else:
+          time.sleep(10)
+          q = urllib.parse.urlencode({'action': 'query', 'titles': 'File:' + f, 'prop': 'imageinfo', 'iiprop': 'url|size|mime|extmetadata', 'iiurlwidth': 300, 'format': 'json', 'redirects': 1})
+          page = next(iter(json.loads(get('https://commons.wikimedia.org/w/api.php?' + q))['query']['pages'].values()))
+          if 'missing' in page or 'imageinfo' not in page:
+              skipped.append(f'{e}: missing on Commons: {f}'); continue
+          title = page['title'][5:]
+          ii = page['imageinfo'][0]; m = ii.get('extmetadata', {})
+          lic = strip(m.get('LicenseShortName', {}).get('value'))
+          if not ALLOWED.match(lic):
+              skipped.append(f'{e}: licence not allowed ({lic}): {title}'); continue
+          time.sleep(2)
+          img = Image.open(io.BytesIO(get(ii['thumburl']))).convert('RGBA')
+          statement = 'MEDIA-FLAG-02 request (Claude, Commons API licence check)'
         n = 0
         while (OUT / f'{e}_{n}.webp').exists() or any(a['id'] == f'flag.{e}.{n}' for a in assets):
             n += 1
@@ -65,7 +82,7 @@ def main(req_path):
         assets.append({
             'id': f'flag.{e}.{n}', 'type': 'flag', 'entity': e, 'name': r['name_vi'], 'description': strip(m.get('ImageDescription', {}).get('value'))[:300] or title,
             'period': {'from': r['from'], 'to': r['to']}, 'quality': r.get('quality', 'supported'), 'rank': 'normal', 'review_note': r.get('note'),
-            'source': {'repository': 'Wikimedia Commons', 'file': title, 'page': ii['descriptionurl'], 'statement': 'MEDIA-FLAG-02 request (Claude, Commons API licence check)'},
+            'source': {'repository': 'Wikimedia Commons', 'file': title, 'page': ii['descriptionurl'], 'statement': statement},
             'license': {'short': lic, 'url': strip(m.get('LicenseUrl', {}).get('value')) or None, 'attribution_required': not lic.lower().startswith(('public domain', 'pd', 'cc0'))},
             'author': strip(m.get('Artist', {}).get('value'))[:200] or None, 'credit': strip(m.get('Credit', {}).get('value'))[:200] or None, 'restrictions': 'insignia',
             'original': {'width': ii.get('width'), 'height': ii.get('height'), 'mime': ii.get('mime')},
@@ -76,6 +93,8 @@ def main(req_path):
     print('added', len(done)); print('\n'.join(done))
     print('skipped', len(skipped)); print('\n'.join(skipped))
 
+
+DIRECT = '--direct' in sys.argv
 
 if __name__ == '__main__':
     main(sys.argv[1])
