@@ -16,6 +16,7 @@ import { shortName } from '../game/names';
 import { viewedId, canCommand, send, CountryLink, monthYear, focusRegion, regionName, Flag } from './common';
 import { worldMarketGoods, worldMarketParticipants } from '../../engine/systems/worldMarket';
 import { CONSUMPTION_TAX, taxedGoods } from '../../engine/systems/consumptionTax';
+import { setGoodLens } from '../map/lenses';
 import { authorityFree } from '../../engine/systems/decrees';
 import { ui } from '../game/ui';
 
@@ -130,6 +131,10 @@ function GoodDetail({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
   return (
     <div>
       <Illustration kind="good" subject={g} />
+      <div class="btns" style="margin:4px 0 8px">
+        <button class="btn sm" onClick={() => { setGoodLens(g); ui.set({ lens: 'good_price' }); details.close(); }}>Giá trên bản đồ</button>
+        <button class="btn sm" onClick={() => { setGoodLens(g); ui.set({ lens: 'good_production' }); details.close(); }}>Sản xuất trên bản đồ</button>
+      </div>
       <div class="metrics">
         <Metric label="Chỉ số giá" value={fmt(r.price, 2)} d={<Delta v={r.price - 1} />} />
         <Metric label="Giá thế giới" value={fmt(r.world, 2)} d={<span class="dim">chênh {r.price >= r.world ? '+' : '−'}{fmt(Math.abs(r.price - r.world), 2)}</span>} />

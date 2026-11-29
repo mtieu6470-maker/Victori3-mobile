@@ -8,7 +8,7 @@ import { data } from '../../engine/data/db';
 import { rankings } from '../../engine/metrics';
 import type { GameState } from '../../engine/types';
 import { MapRenderer, type Camera } from './renderer';
-import { buildPalette, lensById } from './lenses';
+import { buildPalette, goodLens, lensById } from './lenses';
 import { buildCandidates, layoutLabels, setOwnerLookup, type Box, type LabelCand } from './labels';
 import { cellAt, type MapGrid } from './mapData';
 import { buildPaths, type VectorData, type VectorPaths } from './vectors';
@@ -161,7 +161,7 @@ export function MapView(p: Props) {
   useEffect(() => {
     const r = R.current.r; if (!r) return;
     r.setPalette(buildPalette(p.st, lensById(p.lens), p.focus, p.selRegion, p.selCountry)); schedule();
-  }, [p.version, p.lens, p.focus, p.selRegion, p.selCountry, p.st, p.dim]);
+  }, [p.version, p.lens, p.focus, p.selRegion, p.selCountry, p.st, p.dim, goodLens]); // MAP-GOODS-01: the selected good
   useEffect(() => ui.subscribe(schedule), []);
   useEffect(() => { kick = schedule; return () => { kick = null; }; }, []);
 

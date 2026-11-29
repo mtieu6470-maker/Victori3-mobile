@@ -2,7 +2,9 @@
 // each layer carries its own legend with units/ranges. Political colours are muted so the map never
 // out-shouts the interface, and status (occupation) is also drawn as a hatch pattern, not by colour alone.
 import { data } from '../../engine/data/db';
-import { marketOf } from '../../engine/systems/economy';
+import { marketOf, RECIPES } from '../../engine/systems/economy';
+import type { Building, Good } from '../../engine/types';
+import { GOOD_VI } from '../i18n/vi';
 import { getRel } from '../../engine/core';
 import { frontRegions } from '../../engine/systems/fronts';
 import type { GameState, Region } from '../../engine/types';
@@ -144,6 +146,16 @@ export const LENSES: LensDef[] = [
     color: (r, st) => { const c = st.countries[r.owner]; if (!c || c.decentralized) return UNCLAIMED; const b = c.bloc ? st.powerBlocs?.[c.bloc] : undefined; return b ? mute(st.countries[b.leader]?.color ?? c.color) : '#e6dcc4'; },
     legend: () => [{ color: '#c9b9d6', label: 'Màu = nước đứng đầu khối' }, { color: '#e6dcc4', label: 'Không thuộc khối nào' }],
   },
+  {
+    id: 'good_price', name: 'Giá hàng hóa', unit: 'chỉ số giá (1 = giá gốc)', desc: 'Giá của mặt hàng đang chọn tại thị trường của mỗi vùng. Chọn mặt hàng trong Kinh tế › Thị trường › chi tiết mặt hàng › Xem trên bản đồ.',
+    color: (r, st) => { const c = st.countries[r.owner]; if (!c || c.decentralized) return UNCLAIMED; const p = (st.marketPrices[marketOf(st, c)] ?? st.worldPrices)[goodLens] ?? 1; return step(p, [0.8, 0.95, 1.1, 1.35]); },
+    legend: () => [{ color: PARCHMENT, label: `Mặt hàng: ${GOOD_VI[goodLens] ?? goodLens}` }, ...seqLegend(['< 0,80', '0,80–0,95', '0,95–1,10', '1,10–1,35', '≥ 1,35'])],
+  },
+  {
+    id: 'good_production', name: 'Sản xuất hàng hóa', unit: 'cấp công trình', desc: 'Số cấp công trình trong vùng sản xuất mặt hàng đang chọn (nhà máy theo công thức; mỏ, đồn điền, khai thác gỗ theo tài nguyên). Nông nghiệp lương thực có ở mọi vùng nên không tính.',
+    color: (r) => { const n = goodCapacity(r, goodLens); return n <= 0 ? UNCLAIMED : step(n, [2, 5, 10, 20]); },
+    legend: () => [{ color: PARCHMENT, label: `Mặt hàng: ${GOOD_VI[goodLens] ?? goodLens}` }, { color: UNCLAIMED, label: 'Không sản xuất' }, ...seqLegend(['1', '2–4', '5–9', '10–19', '≥ 20'])],
+  },
 ];
 const GOV_VI: Record<string, string> = { absolute: 'Quân chủ chuyên chế', constitutional: 'Quân chủ lập hiến', republic: 'Cộng hòa', dictatorship: 'Độc tài', one_party: 'Nhà nước độc đảng', theocracy: 'Thần quyền' };
 const GOV_COL: Record<string, string> = { absolute: '#b9876a', constitutional: '#d8b878', republic: '#8fb3a0', dictatorship: '#9a7a8a', one_party: '#c4705f', theocracy: '#a894c2' };
@@ -157,6 +169,19 @@ let frontCache: { st: GameState | null; tick: number; focus: string | null; set:
 function frontSet(st: GameState, focus: string): Set<number> {
   if (frontCache.st !== st || frontCache.tick !== st.tick || frontCache.focus !== focus) frontCache = { st, tick: st.tick, focus, set: frontRegions(st, focus) };
   return frontCache.set;
+}
+/** MAP-GOODS-01: the good shown by the goods layers (set from the good's detail window). */
+export let goodLens: Good = 'grain';
+export const setGoodLens = (g: Good) => { goodLens = g; };
+/** Building levels in a region that produce a good (factories by recipe; extraction by resource). */
+export function goodCapacity(r: Region, g: Good): number {
+  let n = 0;
+  for (const [b, rec] of Object.entries(RECIPES)) if (rec?.out === g) n += r.buildings[b as Building] ?? 0;
+  const res = r.res;
+  if (g === 'coal' && res.includes('coal')) n += r.buildings.mine; if (g === 'iron' && res.includes('iron')) n += r.buildings.mine;
+  if (g === 'timber' && res.includes('timb')) n += r.buildings.logging;
+  if ((g === 'cash_crops' && res.includes('cash')) || (g === 'cotton' && res.includes('cott')) || (g === 'opium' && res.includes('opium'))) n += r.buildings.plantation;
+  return n;
 }
 export const lensById = (id: LensId) => LENSES.find((l) => l.id === id) ?? LENSES[0];
 
