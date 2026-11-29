@@ -79,9 +79,15 @@ export const valueProductivity = (c: Pick<Country, 'productivity'>) => Math.pow(
 /** DIV-01: effective productivity of a region = owner's national productivity x the region's relative level. */
 export const regionProductivity = (c: Pick<Country, 'productivity'>, r: Pick<Region, 'prodRel'>) => ({ productivity: Math.max(0, c.productivity) * (r.prodRel ?? 1) });
 
+// PERF-01: the summed effect per (technology list, key) is cached. Technology lists only grow (push) or are
+// replaced, so the array identity plus its length identifies the content; the sum is computed in the same order,
+// so results are bit-identical.
+const techSumCache = new WeakMap<readonly string[], { n: number; db: unknown; m: Map<string, number> }>();
 export function techEffect(c: Country, key: string, r?: Pick<Region, 'literacy'>): number {
-  const d = data(); let s = 0;
-  for (const t of c.techs) { const v = d.tech.get(t)?.effects[key]; if (typeof v === 'number') s += v; }
+  const d = data(); let e = techSumCache.get(c.techs);
+  if (!e || e.n !== c.techs.length || e.db !== d) { e = { n: c.techs.length, db: d, m: new Map() }; techSumCache.set(c.techs, e); }
+  let s = e.m.get(key);
+  if (s === undefined) { s = 0; for (const t of c.techs) { const v = d.tech.get(t)?.effects[key]; if (typeof v === 'number') s += v; } e.m.set(key, s); }
   // Intensity of use depends on the skills where the technology is used: the region's literacy when
   // known (a colony does not run machines with the metropole's schooling), else the country's.
   return INTENSITY_KEYS.has(key) ? s * techUseIntensity(r ? r.literacy : c.stats?.literacy) : s;
@@ -755,7 +761,7 @@ export function enqueueConstruction(
     id: newId(st, 'construction'), countryId: c.id, regionId: r.id, building: b,
     funding, totalCost, invested: 0, createdTick: st.tick,
   };
-  (st.constructionProjects ??= []).push(project);
+  (st.constructionProjects ??= []).push(project); bumpProjects(st);
   logConstruction(st, c, {
     type: 'construction',
     text: `${c.name} orders ${b} construction in ${r.id}.`,
@@ -769,7 +775,7 @@ export function enqueueConstruction(
 export function cancelConstruction(st: GameState, c: Country, projectId: string): boolean {
   const index = (st.constructionProjects ?? []).findIndex((p) => p.id === projectId && p.countryId === c.id && p.funding === 'state');
   if (index < 0) return false;
-  const [project] = st.constructionProjects.splice(index, 1);
+  const [project] = st.constructionProjects.splice(index, 1); bumpProjects(st);
   logConstruction(st, c, {
     type: 'construction',
     text: `${c.name} cancels ${project.building} construction in ${project.regionId}; invested funds are not refunded.`,
@@ -793,7 +799,7 @@ export function constructionMonth(st: GameState): void {
       for (const project of projects) {
         const region = st.regions[data().regionIndex.get(project.regionId) ?? -1];
         if (!region || region.owner !== c.id || region.controller !== c.id || !canBuild(st, c, region, project.building, project.id)) {
-          st.constructionProjects = st.constructionProjects.filter((p) => p.id !== project.id);
+          st.constructionProjects = st.constructionProjects.filter((p) => p.id !== project.id); bumpProjects(st);
           logConstruction(st, c, {
             type: 'construction',
             text: `${c.name}'s ${project.building} project in ${project.regionId} is halted because the site is no longer eligible.`,
@@ -821,7 +827,7 @@ export function constructionMonth(st: GameState): void {
           project.invested = Math.min(project.totalCost, project.invested + spend * (1 + mod(c, 'construction')));
         }
         if (project.invested + 1e-6 < project.totalCost) continue;
-        st.constructionProjects = st.constructionProjects.filter((p) => p.id !== project.id);
+        st.constructionProjects = st.constructionProjects.filter((p) => p.id !== project.id); bumpProjects(st);
         region.buildings[project.building] += 1;
         // CO-2: the company that paid for a new site owns it (an expansion of its own site needs nothing).
         if (payer) {
@@ -840,17 +846,30 @@ export function constructionMonth(st: GameState): void {
   }
 }
 
+
+// PERF-01: index of queued construction project ids by (country, region, building). Every mutation of
+// st.constructionProjects in this module bumps a version; the index is rebuilt when the version, the array or
+// its length differs (covers saves loaded into a new state and changes made elsewhere that alter the length).
+const projectVersion = new WeakMap<GameState, number>();
+export const bumpProjects = (st: GameState) => projectVersion.set(st, (projectVersion.get(st) ?? 0) + 1);
+let siteIndex: { st: GameState; arr: unknown; len: number; ver: number; map: Map<string, string[]> } | null = null;
+function siteProjects(st: GameState, country: string, region: string, b: Building): string[] {
+  const arr = st.constructionProjects ?? []; const ver = projectVersion.get(st) ?? 0;
+  if (!siteIndex || siteIndex.st !== st || siteIndex.arr !== arr || siteIndex.len !== arr.length || siteIndex.ver !== ver) {
+    const map = new Map<string, string[]>();
+    for (const p of arr) { const k = `${p.countryId}|${p.regionId}|${p.building}`; const l = map.get(k); if (l) l.push(p.id); else map.set(k, [p.id]); }
+    siteIndex = { st, arr, len: arr.length, ver, map };
+  }
+  return siteIndex.map.get(`${country}|${region}|${b}`) ?? [];
+}
 export function canBuild(st: GameState, c: Country, r: Region, b: Building, ignoreProjectId?: string): boolean {
   if (r.owner !== c.id || r.controller !== c.id) return false;
   // The project's own reservation must not make that project ineligible during monthly processing.
-  const queuedForSite = (st.constructionProjects ?? []).filter((p) =>
-    p.countryId === c.id && p.regionId === r.id && p.building === b && p.id !== ignoreProjectId,
-  );
+  // PERF-01: site lookups use an index of queued projects (rebuilt when the project list changes)
+  const queuedForSite = siteProjects(st, c.id, r.id, b).filter((id) => id !== ignoreProjectId);
   if (queuedForSite.length > 0) return false;
   if (b === 'railway') {
-    const queued = (st.constructionProjects ?? []).filter((p) =>
-      p.countryId === c.id && p.regionId === r.id && p.building === 'railway' && p.id !== ignoreProjectId,
-    ).length;
+    const queued = siteProjects(st, c.id, r.id, 'railway').filter((id) => id !== ignoreProjectId).length;
     return hasTech(c, 'railways') && r.buildings.railway + queued < maxRailLevels(r);
   }
   if (b === 'university') return r.buildings.university < 10;
