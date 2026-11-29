@@ -13,6 +13,7 @@ import { IDEOLOGIES, type IGLeader } from '../../engine/systems/igLeaders';
 import { coupRisk, partyName, revolutionRisk } from '../../engine/systems/government';
 import { INSTITUTIONS, INSTITUTION_IDS, institutionCap, institutionCostShare, institutionLevel } from '../../engine/systems/institutions';
 import { leaderTitle } from '../../engine/systems/politics';
+import { heirOf } from '../../engine/systems/heirs';
 import { LOBBY, lobbyAngry } from '../../engine/systems/lobbies';
 import { IG_STANCE, IG_TRAITS, IG_TRAIT_AT, activeTraits } from '../../engine/systems/igTraits';
 import { AGITATOR_INVITE, MOVEMENTS, exiledAgitators, movementDemand, movementIdeologyVi, movementSupport } from '../../engine/systems/politicalMovements';
@@ -61,6 +62,7 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
           <div class="kv"><span class="k">Họ tên</span><span class="v">{leaderName(c.leader.name)}</span></div>
           <div class="kv"><span class="k">Nguồn gốc</span><span class="v">{c.leader.historical ? 'Nhân vật lịch sử' : 'Nhân vật mô phỏng'}</span></div>
           <div class="kv"><span class="k">Tại vị từ</span><span class="v num">{c.leader.since}</span></div>
+          {(() => { const h = heirOf(st, c); return h ? <div class="kv"><span class="k">Người kế vị</span><span class="v">{h.name}{h.born ? <span class="dim"> · {st.date.y - h.born} tuổi</span> : null}</span></div> : null; })()}
           {c.leader.born && <div class="kv"><span class="k">Năm sinh · tuổi</span><span class="v num">{c.leader.born} · {st.date.y - c.leader.born}</span></div>}
           {c.leader.termEnds && <div class="kv"><span class="k">Hết nhiệm kỳ</span><span class="v num">{c.leader.termEnds.slice(0, 7)}</span></div>}
           <div class="kv"><span class="k">Người kế vị</span><span class="v">{c.heir ? `${c.heir.name}${c.heir.born ? ` (sinh ${c.heir.born})` : ''}` : '—'}</span></div>
