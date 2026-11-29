@@ -3,6 +3,7 @@
 // has an order — advance, balanced (default) or defend — that shifts who takes the initiative in battle, the
 // effectiveness of attacks and defences, and casualties. Balanced on both sides reproduces the earlier battle rule
 // exactly (same random draws), so seeded campaigns are unchanged unless an order is given.
+import { mobOffence } from './mobilization';
 import { data } from '../data/db';
 import type { GameState, War } from '../types';
 import { generalFactor, leadGeneral } from './commanders';
@@ -64,7 +65,7 @@ export function frontAdvantage(st: GameState, w: War, f: Front): { adv: number; 
   const ca = st.countries[f.a], cd = st.countries[f.d]; if (!ca || !cd) return { adv: 0, a: 0, d: 0 };
   const oa = ORDER[orderOf(w, 'a')], od = ORDER[orderOf(w, 'd')];
   const ga = leadGeneral(st, [f.a])?.g, gd = leadGeneral(st, [f.d])?.g;
-  const a = armyStrength(st, ca) * armyFactors(ca).off * generalFactor(ga, true) * oa.attack * formationFactor(ca, cd.id); // FORM-01/02
-  const d = armyStrength(st, cd) * armyFactors(cd).def * generalFactor(gd, false) * od.defence * formationFactor(cd, ca.id);
+  const a = armyStrength(st, ca) * armyFactors(ca).off * generalFactor(ga, true) * oa.attack * formationFactor(ca, cd.id, 'off') * mobOffence(ca); // FORM-01/02
+  const d = armyStrength(st, cd) * armyFactors(cd).def * generalFactor(gd, false) * od.defence * formationFactor(cd, ca.id, 'def');
   return { adv: (a - d) / Math.max(1, Math.max(a, d)), a, d };
 }

@@ -2,6 +2,7 @@
 // world market, prices, food security, standard of living, state finance and private investment.
 import { navyCapital, shipCostAt } from './fleet';
 import { routeOpenBonus } from './tradeRoutes';
+import { mobCost, mobGoods } from './mobilization';
 import { decreeFactor } from './decrees';
 import { consumptionSolCost, consumptionTaxIncome } from './consumptionTax';
 import { mod } from '../mods';
@@ -428,6 +429,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const m = markets[marketOf(st, c)]; if (!m) continue;
     const atWar = st.wars.some((w) => w.attackers.members.includes(c.id) || w.defenders.members.includes(c.id));
     m.dm.arms += c.army.manpower * 15 * (atWar ? 3 : 1);
+    if (c.mobOptions) for (const [g, q] of Object.entries(mobGoods(c))) m.dm[g as Good] += q ?? 0; // MIL-05 options
     m.dm.steel += navyCapital(c, st.date.y) * 1500;
   }
   // ---- 2. markets: local clearing blended with a world market
@@ -642,7 +644,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   c.tariffIncome = tariff;
   const consumption = consumptionTaxIncome(st, c, marketOf(st, c)); // TAX-01 (player only)
   const income = tax + tariff + consumption;
-  const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1); // MIL-03
+  const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 + mobCost(c) : 1); // MIL-03, MIL-05 options
   const navyCost = (c.navy.strength * shipCostAt(st)) / 12 * (1 - shipyardEffect(st, c).cost); // CG72-S2 shipyards
   const instCost = income * institutionCostShare(c); // INST-01
   const civil = income * (c.budget.admin + c.budget.education + c.budget.health) + instCost;

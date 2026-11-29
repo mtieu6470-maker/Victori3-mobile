@@ -6,11 +6,12 @@ import type { GameState, War } from '../../engine/types';
 import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
 import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { ADM_RANK_VI, ADMIRALS, RANK_VI, TRAITS } from '../../engine/systems/commanders';
-import { FORMATION, marchMonths, formationEffect, formationFactor, formationGenerals, formationLimit, formationManpower } from '../../engine/systems/formations';
+import { FORMATION, marchMonths, formationEffect, formationFactor, formationGenerals, formationLimit, formationManpower, formationBattalions } from '../../engine/systems/formations';
 import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
 import { DOCTRINES, MOBILIZE, UNIT_TYPES, armyFactors, fieldedUnit, shipClasses, unitType } from '../../engine/systems/armyComposition';
 import { ROLE_VI, fleetComposition } from '../../engine/systems/fleet';
 import { navalNeed } from '../../engine/systems/navalNeed';
+import { MOB_OPTIONS } from '../../engine/systems/mobilization';
 import { historicalBias } from '../../engine/historical';
 import { greatPowers } from '../../engine/systems/diplomacy';
 import { marketOf } from '../../engine/systems/economy';
@@ -87,6 +88,9 @@ function Forces({ st }: { st: GameState }) {
           {Object.entries(DOCTRINES).map(([k, d]) => <button key={k} class={`btn sm${(c.army.doctrine ?? 'balanced') === k ? ' on' : ''}`} onClick={() => send({ type: 'set_doctrine', doctrine: k }, `Học thuyết: ${d.vi}`)}>{d.vi}</button>)}
           <button class={`btn sm${c.army.mobilized ? ' danger' : ''}`} onClick={() => send({ type: 'mobilize', on: !c.army.mobilized }, c.army.mobilized ? 'Đã giải ngũ' : 'Đã tổng động viên')}>{c.army.mobilized ? 'Giải ngũ' : 'Tổng động viên'}</button>
         </div>}
+        <div class="kv" style="margin-top:6px"><span class="k">Lựa chọn khi động viên</span><span class="v dim">{c.army.mobilized ? 'đang có hiệu lực' : 'có hiệu lực khi tổng động viên'}</span></div>
+        {Object.entries(MOB_OPTIONS).map(([id, o]) => { const on = (c.mobOptions ?? []).includes(id); const locked = !!o.tech && !c.techs.includes(o.tech); return (
+          <div class="kv" key={id}><span class="k" title={o.desc}>{o.vi} <span class="dim">(+{fmt(o.cost * 100)}% chi quân)</span></span><span class="v">{mine ? <button class={`btn sm${on ? ' on' : ''}`} disabled={!on && locked} title={locked ? `Cần công nghệ: ${techName(o.tech!)}` : o.desc} onClick={() => send({ type: 'set_mob_option', id, on: !on }, `${on ? 'Bỏ' : 'Bật'}: ${o.vi}`)}>{on ? 'Đang bật' : locked ? 'Khóa' : 'Bật'}</button> : (on ? 'bật' : '—')}</span></div>); })}
         <div class="note">Mặc định mỗi binh chủng dùng loại đơn vị tốt nhất đã có công nghệ; chạm vào một loại khác (đã mở khóa) để chọn làm loại mặc định — loại cũ yếu hơn nhưng rẻ hơn. Pháo binh mạnh cả công lẫn thủ nhưng đắt; kỵ binh đánh mạnh, giữ yếu. Huy động tăng sức mạnh và trần quân số trong khủng hoảng hoặc chiến tranh, đổi lại tốn ngân khố. AI tự huy động khi vào khủng hoảng hoặc chiến tranh.</div>
       </Sec>
       <Sec title="Quân đoàn" x={`${c.formations?.length ?? 0}/${FORMATION.max}`} icon="army">
@@ -97,6 +101,8 @@ function Forces({ st }: { st: GameState }) {
             <div class="kv"><span class="k">Chỉ huy</span><span class="v" style="white-space:normal">{gs.length ? gs.map((x) => <span key={x.id} style="margin-right:8px">{x.name} <span class="dim">({RANK_VI[x.rank]})</span>{mine && <a class="lnk" onClick={() => send({ type: 'formation_update', id: f.id, removeGeneral: x.id }, 'Đã gỡ chỉ huy')}> ✕</a>}</span>) : '—'}</span></div>
             <div class="kv"><span class="k">Tổng hành dinh</span><span class="v">{mine ? <select value={f.hq} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_move', id: f.id, hq: v }, `Hành quân tới ${regionName(v)} (${marchMonths(f.hq, v)} tháng)`); }}>
               {st.regions.filter((r) => r.owner === c.id).sort((a, b) => regionName(a.id).localeCompare(regionName(b.id))).map((r) => <option key={r.id} value={r.id}>{regionName(r.id)}</option>)}</select> : regionName(f.hq)}{f.transitUntil !== undefined && <span class="warn"> · đang hành quân, còn {Math.max(0, f.transitUntil - st.tick)} tháng</span>}</span></div>
+            <div class="kv"><span class="k">Tiểu đoàn</span><span class="v" style="white-space:normal">{formationBattalions(c, f).map((b) => `${b.count} ${b.unit.toLowerCase()}`).join(' · ') || '—'}</span></div>
+            <div class="kv"><span class="k">Học thuyết riêng</span><span class="v">{mine ? <select value={f.doctrine ?? ''} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_update', id: f.id, doctrine: v || null }, v ? `Học thuyết quân đoàn: ${DOCTRINES[v].vi}` : 'Theo học thuyết quốc gia'); }}><option value="">— theo quốc gia —</option>{Object.entries(DOCTRINES).map(([k, d]) => <option key={k} value={k}>{d.vi}</option>)}</select> : (f.doctrine ? DOCTRINES[f.doctrine]?.vi : 'theo quốc gia')}</span></div>
             <div class="kv"><span class="k">Mặt trận</span><span class="v">{mine ? <select value={f.front ?? ''} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_update', id: f.id, front: v || null }, v ? `Giao mặt trận: ${shortName(st, v)}` : 'Chuyển về dự bị'); }}>
               <option value="">Dự bị (mọi mặt trận)</option>{enemies.map((e) => <option key={e} value={e}>Đối đầu {shortName(st, e)}</option>)}</select> : (f.front ? `Đối đầu ${shortName(st, f.front)}` : 'Dự bị')}</span></div>
             {mine && free.length > 0 && <div class="kv"><span class="k">Thêm chỉ huy</span><span class="v"><select value="" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) void send({ type: 'formation_update', id: f.id, addGeneral: v }, 'Đã bổ nhiệm chỉ huy'); }}><option value="">— chọn tướng —</option>{free.map((x) => <option key={x.id} value={x.id}>{x.name} · {RANK_VI[x.rank]} (+{compact(FORMATION.commandLimit[x.rank])})</option>)}</select></span></div>}

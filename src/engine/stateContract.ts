@@ -115,6 +115,7 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
   if (c.eventMods !== undefined) numRecord(c.eventMods, `${path}.eventMods`);
   if (c.royalMods !== undefined) numRecord(c.royalMods, `${path}.royalMods`); // ROYAL-01
   if (c.prerogativeRest !== undefined) numRecord(c.prerogativeRest, `${path}.prerogativeRest`);
+  if (c.mobOptions !== undefined) arr(c.mobOptions, `${path}.mobOptions`).forEach((x, i) => str(x, `${path}.mobOptions[${i}]`)); // MIL-05
   if (c.modifiers !== undefined) arr(c.modifiers, `${path}.modifiers`).forEach((m, i) => { const x = obj(m, `${path}.modifiers[${i}]`); str(x.id, `${path}.modifiers[${i}].id`); num(x.start, `${path}.modifiers[${i}].start`); num(x.until, `${path}.modifiers[${i}].until`); numRecord(x.effects, `${path}.modifiers[${i}].effects`); });
   if (c.subjectPact !== undefined) {
     const sp = obj(c.subjectPact, `${path}.subjectPact`);

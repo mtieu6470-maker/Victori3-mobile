@@ -5,8 +5,9 @@
 import type { Country, GameState } from '../types';
 import { GENERALS, generalFactor, type General } from './commanders';
 import { data } from '../data/db';
+import { ARMS, BATTALION, DOCTRINES, doctrineMix, fieldedUnit, mixFactors, type Arm } from './armyComposition';
 
-export interface Formation { id: string; name: string; hq: string; share: number; generals?: string[]; /** FORM-02: enemy country of the front it holds (absent = reserve for every front). */ front?: string; /** FORM-04: tick until which it marches to a new headquarters (does not fight). */ transitUntil?: number }
+export interface Formation { id: string; name: string; hq: string; share: number; generals?: string[]; /** FORM-02: enemy country of the front it holds (absent = reserve for every front). */ front?: string; /** FORM-04: tick until which it marches to a new headquarters (does not fight). */ transitUntil?: number; /** MIL-05: its own doctrine (arm mix of its battalions; absent = the country's). */ doctrine?: string }
 
 /** Design parameters: soldiers a general can command by rank, maximum formations, effectiveness without a
  * commander, the floor of the over-limit penalty, and the staff bonus per additional commander (capped). */
@@ -22,7 +23,12 @@ export const formationLimit = (c: Country, f: Formation) => formationGenerals(c,
 
 /** Effectiveness of one formation: its commander's skill (attack + defence averaged), reduced when it holds more
  * soldiers than the commander's limit; a formation without a commander fights worse. */
-export function formationEffect(c: Country, f: Formation): number {
+export function formationEffect(c: Country, f: Formation, side?: 'off' | 'def'): number {
+  // MIL-05: a formation with its own doctrine attacks or defends better or worse than the country's mix
+  const mix = side && f.doctrine && DOCTRINES[f.doctrine] ? mixFactors(c, DOCTRINES[f.doctrine].mix)[side] : 1;
+  return mix * commandEffect(c, f);
+}
+function commandEffect(c: Country, f: Formation): number {
   const gs = formationGenerals(c, f); if (!gs.length) return FORMATION.noCommander;
   // the best commander leads; the others add command capacity (V3: several commanders per formation)
   const lead = [...gs].sort((a, b) => generalFactor(b, true) + generalFactor(b, false) - generalFactor(a, true) - generalFactor(a, false))[0];
@@ -37,7 +43,7 @@ export function formationEffect(c: Country, f: Formation): number {
  * leads without formations — so organising well (enough commanders, none overloaded) pays, overloading costs.
  * 1 when the country has no formations.
  */
-export function formationFactor(c: Country | undefined, enemy?: string): number {
+export function formationFactor(c: Country | undefined, enemy?: string, side?: 'off' | 'def'): number {
   if (!c?.formations?.length || c.army.manpower <= 0) return 1;
   const t = total(c); if (t <= 0) return 1;
   const best = [...(c.generals ?? [])].sort((a, b) => generalFactor(b, true) - generalFactor(a, true))[0];
@@ -47,7 +53,7 @@ export function formationFactor(c: Country | undefined, enemy?: string): number 
   const fighting = (enemy === undefined ? c.formations : c.formations.filter((f) => !f.front || f.front === enemy)).filter((f) => f.transitUntil === undefined);
   const ft = fighting.reduce((s, f) => s + Math.max(0, f.share), 0);
   if (ft <= 0) return FORMATION.unmanned;
-  const w = fighting.reduce((s, f) => s + formationEffect(c, f) * Math.max(0, f.share), 0) / ft;
+  const w = fighting.reduce((s, f) => s + formationEffect(c, f, side) * Math.max(0, f.share), 0) / ft;
   return (w / base) * Math.pow(ft / t, FORMATION.frontShareExp);
 }
 
@@ -59,8 +65,9 @@ export function createFormation(st: GameState, c: Country, name: string, hq: str
   (c.formations ??= []).push({ id: `${c.id}_f${c.formationSeq}`, name: name.trim().slice(0, 40) || `Quân đoàn ${c.formationSeq}`, hq, share: 1 });
   return null;
 }
-export function updateFormation(c: Country, id: string, patch: { share?: number; addGeneral?: string; removeGeneral?: string; name?: string; front?: string | null }): string | null {
+export function updateFormation(c: Country, id: string, patch: { share?: number; addGeneral?: string; removeGeneral?: string; name?: string; front?: string | null; doctrine?: string | null }): string | null {
   const f = c.formations?.find((x) => x.id === id); if (!f) return 'No such formation';
+  if (patch.doctrine !== undefined) { if (patch.doctrine === null) delete f.doctrine; else if (!DOCTRINES[patch.doctrine]) return 'Unknown doctrine'; else f.doctrine = patch.doctrine; } // MIL-05
   if (patch.share !== undefined) { if (!Number.isFinite(patch.share) || patch.share < 0 || patch.share > 10) return 'Invalid share'; f.share = patch.share; }
   if (patch.addGeneral !== undefined) {
     if (!c.generals?.some((g) => g.id === patch.addGeneral)) return 'No such general';
@@ -120,4 +127,10 @@ export function moveFormation(st: GameState, c: Country, id: string, hq: string)
   if (f.hq === hq) return 'Already there';
   const m = marchMonths(f.hq, hq); f.hq = hq; f.transitUntil = st.tick + m;
   return null;
+}
+
+/** MIL-05: battalions of a formation by arm (soldiers / BATTALION, split by its doctrine) and the unit type fielded. */
+export function formationBattalions(c: Country, f: Formation): { arm: Arm; count: number; unit: string }[] {
+  const n = formationManpower(c, f) / BATTALION; const mix = doctrineMix(c, f.doctrine);
+  return ARMS.map((arm) => ({ arm, count: Math.round(n * mix[arm]), unit: fieldedUnit(c, arm).vi })).filter((b) => b.count > 0);
 }

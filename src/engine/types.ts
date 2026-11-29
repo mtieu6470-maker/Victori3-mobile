@@ -175,6 +175,8 @@ export interface Country {
   prerogatives?: import('./systems/royal').Prerogative[];
   prerogativeRest?: Record<string, number>;
   royalMods?: Record<string, number>;
+  /** MIL-05: mobilisation options switched on by the player (effective while mobilised). */
+  mobOptions?: string[];
   /** IG-02: the player's bolster / suppress stance toward interest groups. */
   igStance?: Partial<Record<IG, import('./systems/igTraits').IGStance>>;
   /** AUTH-01: decrees in force (player only). */

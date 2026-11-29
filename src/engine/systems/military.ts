@@ -6,6 +6,7 @@ import type { Country, GameState, War, WarGoal } from '../types';
 import { clamp, log, rand, addRel, setRel, dateStr } from '../core';
 import { shipyardEffect, techEffect } from './economy';
 import { navyCapital } from './fleet';
+import { mobCasualties, mobOffence, mobStrength } from './mobilization';
 import { setLaw } from './politics';
 import { transferRegion, createNation, makeSubject, killCountry } from '../world';
 import { admiralFactor, casualtyFactor, generalFactor, leadAdmiral, leadGeneral, navalEngagement, recordBattle } from './commanders';
@@ -24,7 +25,7 @@ export function enemiesOf(st: GameState, id: string): string[] {
 }
 
 export function armyStrength(st: GameState, c: Country): number {
-  return c.army.manpower * c.army.quality * c.army.supply * c.army.morale * (c.army.mobilized ? MOBILIZE.strength : 1);
+  return c.army.manpower * c.army.quality * c.army.supply * c.army.morale * (c.army.mobilized ? MOBILIZE.strength * mobStrength(c) : 1); // MIL-05 options
 }
 /** NAVY-01: war-score target added by a blockade (a won engagement with 1.5× the enemy fleet). */
 export const NAVAL_BLOCKADE_SCORE = 4;
@@ -127,15 +128,15 @@ function warMonth(st: GameState, w: War) {
     const fo = armyFactors(st.countries[off[0]]), fd = armyFactors(st.countries[dfn[0]]);
     // FORM-01: formations and their commanders (1 for a country without formations)
     // FORM-02: each side's formations on this front (the defender of the region vs the attacking lead)
-    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false) * fd.def * oDef.defence * formationFactor(st.countries[reg.controller] ?? st.countries[dfn[0]], off[0]), 1.4);
-    const effOg = effO * Math.pow(generalFactor(ga?.g, true) * fo.off * oOff.attack * formationFactor(st.countries[off[0]], reg.controller), 1.4);
+    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false) * fd.def * oDef.defence * formationFactor(st.countries[reg.controller] ?? st.countries[dfn[0]], off[0], 'def'), 1.4);
+    const effOg = effO * Math.pow(generalFactor(ga?.g, true) * fo.off * oOff.attack * formationFactor(st.countries[off[0]], reg.controller, 'off') * mobOffence(st.countries[off[0]]), 1.4);
     const win = rand(st) < effOg / Math.max(1, effOg + effD);
     // casualties
     const engaged = Math.min(so, sd) * 0.08;
     let lossTotal = 0;
     const cas = (ids: string[], f: number) => { lossTotal = 0; for (const id of ids) { const c = st.countries[id]; const loss = (c.army.manpower / Math.max(1, ids.reduce((s, x) => s + st.countries[x].army.manpower, 0))) * engaged * f; c.army.manpower = Math.max(0, c.army.manpower - loss); lossTotal += loss; const normX = postwarNorm(st) && (w.kind === 'conquest' || w.kind === 'colonial') && w.attackers.members.includes(id) ? POST_1945_NORM.exhaustion : 1; c.warExhaustion = clamp(c.warExhaustion + ((loss / Math.max(1, c.stats.pop)) * 4000 + 0.3) * normX, 0, 100); } };
-    cas(off, (win ? 0.6 : 1.2) * casualtyFactor(ga?.g) * oOff.casualties); const offLoss = lossTotal;
-    cas(dfn, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g) * oDef.casualties); const defLoss = lossTotal;
+    cas(off, (win ? 0.6 : 1.2) * casualtyFactor(ga?.g) * oOff.casualties * mobCasualties(st.countries[off[0]])); const offLoss = lossTotal;
+    cas(dfn, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g) * oDef.casualties * mobCasualties(st.countries[dfn[0]])); const defLoss = lossTotal;
     w.battles++;
     recordBattle(st, w, { tick: st.tick, region: reg.id, att: off[0], def: dfn[0], attGen: ga?.g.name, defGen: gd?.g.name, attLoss: Math.round(offLoss), defLoss: Math.round(defLoss), winner: win ? 'a' : 'd' }, ga?.g, gd?.g);
     if (win) {

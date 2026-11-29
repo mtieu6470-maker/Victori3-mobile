@@ -117,3 +117,18 @@ export const SHIP_CLASSES: { id: string; vi: string; tech?: string }[] = [
   { id: 'missile_destroyer', vi: 'Khu trục hạm tên lửa', tech: 'guided_missile_ships' },
 ];
 export const shipClasses = (c: Pick<Country, 'techs'>) => SHIP_CLASSES.filter((s) => !s.tech || c.techs.includes(s.tech));
+
+/**
+ * MIL-05: offence/defence of an arm mix relative to the country's own doctrine mix (1 / 1 when equal), with the
+ * country's best unit types. Used for a formation that follows its own doctrine (formations.ts).
+ */
+export function mixFactors(c: Country, mix: Record<Arm, number>): { off: number; def: number } {
+  const own = mixOf(c);
+  const rel = (a: Arm, k: 'off' | 'def') => unitType(c, a)[k] / unitType(c, 'infantry')[k];
+  const f = (m: Record<Arm, number>, k: 'off' | 'def') => sum(m, (a) => ARM[a][k] * rel(a, k));
+  return { off: f(mix, 'off') / f(own, 'off'), def: f(mix, 'def') / f(own, 'def') };
+}
+export const ARMS: Arm[] = ['infantry', 'artillery', 'cavalry'];
+/** MIL-05: soldiers per battalion (display and battalion counts). */
+export const BATTALION = 1000;
+export const doctrineMix = (c: Country, doctrine?: string) => (doctrine && DOCTRINES[doctrine]?.mix) || mixOf(c);

@@ -1,3 +1,29 @@
+## 2026-11-29 (Opus session) — MIL-05a formation doctrines, battalions, mobilisation options; grain illustration
+
+Base `e4961dd`.
+- **Formations:**
+  - Each formation may follow its own doctrine (`Formation.doctrine`, one of the 4 `DOCTRINES`). Command: `formation_update { doctrine }`.
+  - `formationFactor(c, enemy, side)` multiplies a formation by `mixFactors` (offence or defence of its mix relative to the country's doctrine, with the best unit types). Callers pass 'off' or 'def': the fronts and region battles in `military.ts`.
+  - Without a formation doctrine the factor is exactly 1, so AI battles are unchanged.
+- **Battalions:** `formationBattalions` gives soldiers / 1 000 by arm with the fielded unit type, shown on each formation card. Battalions are derived, not stored.
+- **Mobilisation options** (`src/engine/systems/mobilization.ts`, `Country.mobOptions`), effective only while mobilised; player only:
+
+  | Option | Needs | Upkeep | Goods per 1 000 soldiers / month | Effect |
+  |---|---|---|---|---|
+  | Supply trains | railway mobilisation | +4 % | grain 6 | strength x1.05 |
+  | Field hospitals | germ theory | +5 % | clothes 2, chemicals 1 | casualties x0.8 |
+  | Extra ammunition | smokeless powder | +5 % | arms 8 | offence x1.08 |
+  | Motor transport | motorised logistics | +6 % | engines 3 | strength x1.06 |
+
+  - Wired into `armyStrength`, battle offence (fronts and regions), casualties, army upkeep and market demand.
+  - Command `set_mob_option`. `stateContract` checks `mobOptions` as a string list.
+- **UI:** Military › formation card shows battalions and its own doctrine; Army section lists the options with lock and cost.
+- **Grain illustration:** LoC item 2016819101 (harvest field, Brookings SD), chosen instead of an AI image because a real one exists (owner rule). All three CG-152 goods (grain, coal, arms) now have real images.
+- **Tests:** new `tests/mil05-battalions.test.ts` (4). Full suite: 90 files, 579 tests passed. tsc clean.
+- **Next:** FLEET-03 (fleets by class with missions, blockade on trade routes); MIL-05b (barracks or conscription limiting battalions, Sandbox AI use of options).
+
+---
+
 ## 2026-11-29 (Opus session) — MIL-06 more ship classes and unit types behind the technology tree
 
 Base `f27123c`.
