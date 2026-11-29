@@ -28,10 +28,15 @@ All on `claude/cg72-phase-2-continue-9pzx7p`. Each item has tests.
   - **AI-MECH-01:** Sandbox AI issues decrees and consumption taxes; Historical AI does not, which is tested.
   - **LOBBY-01:** pro/anti lobbies, effective in Sandbox and for the player only.
   - Full suite: 78 files, 543 tests passed at `3bb7ecf`.
+  - **CG72-S2:** ports (+3% regional infrastructure per level) and shipyards (navy growth +, upkeep −, capped). Historical AI never builds them.
+  - **MEDIA-ILL-02:** 19 building and good illustrations from CG72 Commons candidates, licences re-checked through the API.
+    - Shipyard image rejected.
+    - grain, coal, tools, arms and engines not fetched (Commons 429). Re-run `tools/media/commons_illustration_ingest.py historical_data/assets/cg72_illustration_ingest_2026-11-29.json`.
+  - **FORM-03:** formation badges on the map.
+  - Full suite: 79 files, 545 tests passed after CG72-S2.
 - **Next (gap audit):**
   - Real ship counts (needs recalibration).
   - Formations moving on the map.
-  - CG72-S2 economy (ports, shipyards).
 
 ---
 
