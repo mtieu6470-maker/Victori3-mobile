@@ -19,7 +19,7 @@ const TERRAIN_AGRI: Record<string, number> = { pl: 1.15, hi: 0.95, mo: 0.65, fo:
 export const LEVEL_WORKERS = 2000;
 export const BUILD_COST: Record<Building, number> = {
   plantation: 4e6, mine: 6e6, logging: 3e6, textile_mill: 10e6, ironworks: 14e6, tool_works: 11e6, arms_works: 12e6, luxury_workshop: 8e6, railway: 25e6, university: 6e6,
-  clothing_workshop: 8e6, furniture_workshop: 7e6, paper_mill: 9e6, chemical_plant: 14e6, motor_industry: 16e6, power_plant: 20e6,
+  clothing_workshop: 8e6, furniture_workshop: 7e6, paper_mill: 9e6, chemical_plant: 14e6, motor_industry: 16e6, power_plant: 20e6, port: 12e6, shipyard: 18e6,
 };
 /** Factory recipes: annual output per worker and inputs per unit of output. */
 /**
@@ -286,7 +286,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const LF = r.pop * 0.45;
     const sh = r.strata;
     const rail = railCoverage(r);
-    const infra = (1 + 0.05 * rail) * (1 + decreeFactor(st, r, 'infra')); // AUTH-01 road maintenance
+    const infra = (1 + 0.05 * rail + PORT.infra * Math.min(PORT.max, r.buildings.port ?? 0)) * (1 + decreeFactor(st, r, 'infra')); // AUTH-01 road maintenance; CG72-S2 port
     const occupied = r.controller !== r.owner ? 0.7 : 1;
     const dev = 1 - r.devastation;
     const blight = r.blight && r.blight.until > st.tick ? 1 - r.blight.severity : 1;
@@ -621,6 +621,14 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
 
 const SOLDIER_COST = (gdpPc: number) => 0.35 * gdpPc + 20;
 export const SHIP_COST = 150000;
+/** CG72-S2 design parameters: port infrastructure per level (coastal regions, at most `max` levels); shipyards add
+ * navy growth and cut navy upkeep per level country-wide, capped. */
+export const PORT = { infra: 0.03, max: 5, yardGrowth: 0.1, yardCost: 0.02, yardGrowthCap: 1, yardCostCap: 0.2 } as const;
+export const shipyardLevels = (st: GameState, c: Country) => { let n = 0; for (const r of st.regions) if (r.owner === c.id) n += r.buildings.shipyard ?? 0; return n; };
+export function shipyardEffect(st: GameState, c: Country): { growth: number; cost: number } {
+  const n = shipyardLevels(st, c); if (!n) return { growth: 0, cost: 0 };
+  return { growth: Math.min(PORT.yardGrowthCap, PORT.yardGrowth * n), cost: Math.min(PORT.yardCostCap, PORT.yardCost * n) };
+}
 
 function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, importsValue: number) {
   const gdpPc = pop > 0 ? gdpYear / pop : 0;
@@ -631,7 +639,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   const consumption = consumptionTaxIncome(st, c, marketOf(st, c)); // TAX-01 (player only)
   const income = tax + tariff + consumption;
   const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1); // MIL-03
-  const navyCost = (c.navy.strength * SHIP_COST) / 12;
+  const navyCost = (c.navy.strength * SHIP_COST) / 12 * (1 - shipyardEffect(st, c).cost); // CG72-S2 shipyards
   const instCost = income * institutionCostShare(c); // INST-01
   const civil = income * (c.budget.admin + c.budget.education + c.budget.health) + instCost;
   const plannedConstruction = income * c.budget.construction;
@@ -884,6 +892,7 @@ export function canBuild(st: GameState, c: Country, r: Region, b: Building, igno
   if (b === 'ironworks') return hasTech(c, 'puddling_iron') || hasTech(c, 'steam_engines');
   if (b === 'textile_mill') return hasTech(c, 'mechanized_spinning');
   if (b === 'arms_works' || b === 'tool_works') return hasTech(c, 'steam_engines');
+  if (b === 'port' || b === 'shipyard') return r.coastal && (r.buildings[b] ?? 0) < PORT.max && (b === 'port' || hasTech(c, 'steamships')); // CG72-S2
   const t = NEW_INDUSTRY_TECH[b]; if (t) return hasTech(c, t); // CG72-S1
   return true;
 }
@@ -1028,6 +1037,13 @@ function marketInputAvailability(st: GameState, c: Country, requiredInputs: Part
 
 /** Expected annual return of one more level of a building in a region (used by private investors and the AI). */
 export function buildingReturn(st: GameState, c: Country, r: Region, b: Building): number {
+  // CG72-S2: ports and shipyards are infrastructure, appraised by a simple rule. Historical Mode AI never builds
+  // them, so its calibrated construction budget is unchanged; the player and Sandbox AI do.
+  if (b === 'port' || b === 'shipyard') {
+    if (st.mode === 'historical' && c.id !== st.player) return -1;
+    const lv = r.buildings[b] ?? 0;
+    return b === 'port' ? 0.035 - 0.006 * lv + Math.min(0.02, r.pop / 5e7) : 0.02 + 0.03 * clamp(c.personality.naval, 0, 1) - 0.004 * shipyardLevels(st, c);
+  }
   const p = st.marketPrices[marketOf(st, c)] ?? st.worldPrices;
   const queued = queuedFactoryLedger(st, c);
   const primaryProductivity = physicalProductivity(regionProductivity(c, r));

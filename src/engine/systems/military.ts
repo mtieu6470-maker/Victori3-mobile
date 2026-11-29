@@ -4,7 +4,7 @@ import { postwarNorm, POST_1945_NORM } from './diplomacy';
 import { data } from '../data/db';
 import type { Country, GameState, War, WarGoal } from '../types';
 import { clamp, log, rand, addRel, setRel, dateStr } from '../core';
-import { techEffect } from './economy';
+import { shipyardEffect, techEffect } from './economy';
 import { setLaw } from './politics';
 import { transferRegion, createNation, makeSubject, killCountry } from '../world';
 import { admiralFactor, casualtyFactor, generalFactor, leadAdmiral, leadGeneral, navalEngagement, recordBattle } from './commanders';
@@ -48,7 +48,7 @@ export function militaryMonth(st: GameState) {
     const target = Math.min(c.army.target, cap);
     c.army.manpower += clamp(target - c.army.manpower, -c.army.manpower * 0.04, Math.max(500, c.stats.pop * 0.002 * (war ? 2 : 1)));
     c.army.manpower = Math.max(0, c.army.manpower);
-    c.navy.strength += clamp(c.navy.target - c.navy.strength, -c.navy.strength * 0.03, 0.5 + c.navy.strength * 0.02);
+    c.navy.strength += clamp(c.navy.target - c.navy.strength, -c.navy.strength * 0.03, (0.5 + c.navy.strength * 0.02) * (1 + shipyardEffect(st, c).growth)); // CG72-S2
     c.navy.quality = clamp(0.4 + techEffect(c, 'navy_quality') * 0.5 + (c.techs.includes('steamships') ? 0.3 : 0), 0.3, 2.5);
     if (!war) c.warExhaustion = Math.max(0, c.warExhaustion - 1.5);
   }

@@ -8,7 +8,7 @@ export const GOODS = ['grain', 'cash_crops', 'cotton', 'timber', 'coal', 'iron',
 export type Good = (typeof GOODS)[number];
 
 export const BUILDINGS = ['plantation', 'mine', 'logging', 'textile_mill', 'ironworks', 'tool_works', 'arms_works', 'luxury_workshop', 'railway', 'university',
-  'clothing_workshop', 'furniture_workshop', 'paper_mill', 'chemical_plant', 'motor_industry', 'power_plant'] as const;
+  'clothing_workshop', 'furniture_workshop', 'paper_mill', 'chemical_plant', 'motor_industry', 'power_plant', 'port', 'shipyard'] as const;
 export type Building = (typeof BUILDINGS)[number];
 
 /** Population strata (shares of a region's population). */
