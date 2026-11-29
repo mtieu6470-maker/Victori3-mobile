@@ -66,7 +66,7 @@ export function SystemScreen({ st }: { st: GameState }) {
       <Sec title="Ván mới"><div class="btns"><button class="btn danger sm" onClick={() => { game.setPaused(true); ui.set({ started: false, camera: null, region: null, screen: 'map' }); }}>Về màn hình chọn ván</button></div></Sec>
       <ContentCredits />
       <Sec title="Ghi công">
-        <div class="note" style="margin-top:0">Phông chữ EB Garamond và Source Sans 3 (SIL Open Font License 1.1). Địa lý: Natural Earth 1:10m (ranh giới hành chính cấp 1, sông, hồ) và ảnh nổi địa hình Natural Earth 1:50m — phạm vi công cộng; ranh giới hiện đại được dùng làm xấp xỉ cho địa lý năm 1836. Số liệu lịch sử: Correlates of War, Maddison Project và các nguồn ghi trong hồ sơ từng quốc gia. Biểu tượng, bản đồ và giao diện được thiết kế riêng cho dự án.</div>
+        <div class="note" style="margin-top:0">Biểu tượng giao diện: một phần từ game-icons.net của Lorc và Delapouite, giấy phép CC BY 3.0 (creativecommons.org/licenses/by/3.0); đã bỏ nền và tô lại theo màu giao diện; các biểu tượng còn lại do dự án tự vẽ. Ảnh minh họa đánh dấu "Minh họa gốc của dự án (tạo bằng AI)" được tạo bằng Canva theo yêu cầu của chủ dự án, ghi rõ trong phần nguồn của từng ảnh. Phông chữ EB Garamond và Source Sans 3 (SIL Open Font License 1.1). Địa lý: Natural Earth 1:10m (ranh giới hành chính cấp 1, sông, hồ) và ảnh nổi địa hình Natural Earth 1:50m — phạm vi công cộng; ranh giới hiện đại được dùng làm xấp xỉ cho địa lý năm 1836. Số liệu lịch sử: Correlates of War, Maddison Project và các nguồn ghi trong hồ sơ từng quốc gia. Biểu tượng, bản đồ và giao diện được thiết kế riêng cho dự án.</div>
       </Sec>
     </div>
   );
