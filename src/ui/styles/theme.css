@@ -584,3 +584,66 @@ button.cocard:hover { border-color: var(--line-3); }
 .journal.news .masthead { display: flex; justify-content: space-between; padding: 5px 12px; font: 700 12px var(--serif); letter-spacing: 0.12em; text-transform: uppercase; color: #e8dcc0; border-bottom: 3px double var(--gold-0); }
 .journal.news > .s, .journal.news > .option, .journal.news > .pbar, .journal.news > div { margin-left: 12px; margin-right: 12px; }
 .journal.news > div:last-child { padding-bottom: 10px; }
+
+/* ================================================================ UI-POLISH-01 (V3-like finish)
+   Ornate bronze frames, a wine-red title banner with small-capital titles (EB Garamond: full Vietnamese coverage), bevelled buttons, round medallion
+   navigation and darker parchment panels. Placed last so it refines the base theme without touching markup. */
+:root { --title: "EB Garamond", Georgia, serif; --wine-0: #2a0f12; --wine-1: #4a1a1f; --wine-2: #6e2a2c;
+  --bevel: inset 0 1px 0 rgba(255, 240, 200, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.55); }
+
+/* windows: double bronze rim with corner studs */
+.window { border: 1px solid #2b2112; box-shadow: 0 0 0 1px var(--gold-1), 0 0 0 3px #120d07, 0 0 0 4px rgba(201, 164, 94, 0.45), var(--shadow-win);
+  background: radial-gradient(120% 80% at 50% 0%, #1a252b 0%, #10171b 60%, #0b1013 100%); }
+.window::before, .window::after { content: ""; position: absolute; z-index: 3; width: 14px; height: 14px; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, var(--gold-4) 0 2px, var(--gold-2) 2.5px 4px, transparent 4.5px), linear-gradient(135deg, transparent 45%, var(--gold-2) 45% 55%, transparent 55%); }
+.window::before { left: -5px; top: -5px; }
+.window::after { right: -5px; top: -5px; transform: scaleX(-1); }
+
+/* title banner */
+.win-head { height: 56px; background: linear-gradient(180deg, var(--wine-2) 0%, var(--wine-1) 45%, var(--wine-0) 100%);
+  border-bottom: 2px solid var(--gold-1); box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.25), inset 0 -3px 6px rgba(0, 0, 0, 0.45); }
+.win-head::before { height: 1px; top: 3px; left: 8px; right: 8px; background: linear-gradient(90deg, transparent, rgba(236, 211, 154, 0.55), transparent); opacity: 1; }
+.win-head::after { bottom: -5px; left: 50%; right: auto; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg); background: var(--gold-2); box-shadow: 0 0 6px rgba(236, 211, 154, 0.55); }
+.win-head h2 { font: 600 21px/1.1 var(--title); font-variant: small-caps; letter-spacing: .07em; color: #f6e6bf; text-shadow: 0 1px 0 #000, 0 0 10px rgba(236, 211, 154, 0.25); }
+.win-head .ctx { color: #d9c49a; opacity: .85; }
+.win-head .ib { border-radius: 50%; color: var(--gold-3); background: radial-gradient(circle at 50% 35%, #3a2a1c, #160e08 75%); box-shadow: inset 0 0 0 1px var(--gold-1), 0 1px 2px rgba(0, 0, 0, 0.6); }
+.win-head .ib:hover { background: radial-gradient(circle at 50% 35%, #5a3f26, #1d130a 75%); color: var(--gold-4); }
+
+/* tabs: inset plates */
+.win-tabs { gap: 4px; padding: 6px 8px 0; background: linear-gradient(180deg, #0e1417, #121a1e); border-bottom: 1px solid var(--gold-0); }
+.win-tab { height: 38px; padding: 0 14px; border: 1px solid #2a2418; border-bottom: 0; background: linear-gradient(180deg, #1b2328, #121a1e); font: 600 15px var(--serif); }
+.win-tab.on { border-color: var(--gold-1); background: linear-gradient(180deg, #3a3020, #1c2226); color: #fff0c8; box-shadow: var(--bevel); }
+.win-tab.on::after { bottom: -1px; height: 2px; }
+
+/* section plaques */
+.plaque { border: 1px solid rgba(201, 164, 94, 0.28); background: linear-gradient(180deg, rgba(30, 40, 46, 0.65), rgba(10, 15, 18, 0.65)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.35); }
+.plaque > .ph { min-height: 34px; font: 600 15px var(--title); font-variant: small-caps; letter-spacing: .06em; color: #f0dca8;
+  background: linear-gradient(90deg, rgba(110, 42, 44, 0.55), rgba(74, 26, 31, 0.25) 60%, transparent); border-bottom: 1px solid rgba(201, 164, 94, 0.4); }
+.plaque > .ph svg { color: var(--gold-3); }
+
+/* buttons: bevelled bronze */
+.btn { border-radius: 3px; border: 1px solid var(--gold-1); color: #fbecc4; font-family: var(--serif);
+  background: linear-gradient(180deg, #4a3c26 0%, #30281a 48%, #221c12 52%, #2c2416 100%);
+  box-shadow: var(--bevel), 0 0 0 1px #0d0905, 0 2px 4px rgba(0, 0, 0, 0.5); text-shadow: 0 1px 0 #000; }
+.btn:hover { filter: none; border-color: var(--gold-3); box-shadow: var(--bevel), 0 0 0 1px #0d0905, 0 0 10px rgba(236, 211, 154, 0.3); }
+.btn.on { border-color: var(--gold-3); background: linear-gradient(180deg, #6a5532, #3d3120); }
+.btn.primary { border-color: #b7d68f; background: linear-gradient(180deg, #4d7a3c 0%, #335a28 48%, #26461d 52%, #2f5424 100%); }
+.btn.danger { border-color: #d2826f; background: linear-gradient(180deg, #7d2f29 0%, #5a1f1b 48%, #461612 52%, #52201b 100%); }
+.btn:disabled, .btn[disabled] { filter: grayscale(.7) brightness(.7); cursor: default; }
+
+/* left navigation: round medallions */
+.rbtn { width: 48px; height: 48px; border-radius: 50%; border: 0;
+  background: radial-gradient(circle at 50% 32%, #34474f 0%, #17232a 58%, #0b1114 100%);
+  box-shadow: inset 0 0 0 2px var(--gold-1), inset 0 0 0 4px #0b0805, inset 0 0 0 5px rgba(201, 164, 94, 0.35), 0 3px 8px rgba(0, 0, 0, 0.6); }
+.rbtn.on { background: radial-gradient(circle at 50% 32%, #6a4b2c 0%, #33231a 60%, #140c08 100%);
+  box-shadow: inset 0 0 0 2px var(--gold-3), inset 0 0 0 4px #0b0805, inset 0 0 0 5px rgba(236, 211, 154, 0.55), 0 0 12px rgba(236, 211, 154, 0.35); }
+.rbtn:hover { transform: none; filter: brightness(1.2); }
+
+/* tables and rows */
+.dt tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.018); }
+.dt tbody tr:hover td { background: rgba(201, 164, 94, 0.08); }
+.dt th { background: linear-gradient(180deg, #1a2328, #12191d); border-bottom: 1px solid var(--gold-0); }
+
+/* metric tiles */
+.metric { border-color: rgba(201, 164, 94, 0.3); background: linear-gradient(180deg, #1f2b31, #10171b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 5px rgba(0, 0, 0, 0.4); }
+.metric .v { font-family: var(--serif); color: #f6e6bf; }
