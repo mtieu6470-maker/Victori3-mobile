@@ -77,7 +77,7 @@ function Forces({ st }: { st: GameState }) {
       <Sec title="Tướng lĩnh" x={`${c.generals?.length ?? 0} người`} icon="army">
         {(c.generals ?? []).length ? <table class="dt"><thead><tr><th>Tướng</th><th>Đặc điểm</th><th class="r">Trận (thắng)</th></tr></thead><tbody>
           {[...(c.generals ?? [])].sort((a, b) => b.rank - a.rank || b.xp - a.xp).map((g) => (
-            <tr key={g.id} style="cursor:default"><td><div class="nm">{g.name}</div><div class="sub">{RANK_VI[g.rank]} · {st.date.y - g.born} tuổi</div></td>
+            <tr key={g.id} style="cursor:default"><td><div class="nm">{g.name}{g.historical ? <span class="dim"> · lịch sử</span> : null}</div><div class="sub">{RANK_VI[g.rank]} · {st.date.y - g.born} tuổi</div></td>
               <td style="white-space:normal">{g.traits.map((t) => <span key={t} class={`tag ${(TRAITS[t]?.off ?? 0) + (TRAITS[t]?.def ?? 0) >= 0 ? 'up' : 'down'}`} style="margin-right:6px">{TRAITS[t]?.vi ?? t}</span>)}</td>
               <td class="r num">{g.battles} ({g.wins})</td></tr>))}
         </tbody></table> : <div class="empty sm">Chưa có tướng.</div>}

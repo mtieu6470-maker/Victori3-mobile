@@ -1,0 +1,1129 @@
+{
+ "_meta": {
+  "id": "CG-73",
+  "by": "ChatGPT research pack CG73_military (2026-11-28)",
+  "note": "Historical commanders 1836-1914; traits mapped from gameplay hints (not quantified history)."
+ },
+ "generals": [
+  {
+   "country": "GBR",
+   "name": "Arthur Wellesley, Duke of Wellington",
+   "born": 1769,
+   "died": 1852,
+   "rank": 3,
+   "traits": [
+    "cautious",
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Arthur_Wellesley,_1st_Duke_of_Wellington"
+  },
+  {
+   "country": "GBR",
+   "name": "Charles James Napier",
+   "born": 1782,
+   "died": 1853,
+   "rank": 3,
+   "traits": [
+    "offensive_doctrine",
+    "colonial_veteran"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Charles_James_Napier"
+  },
+  {
+   "country": "GBR",
+   "name": "FitzRoy Somerset, 1st Baron Raglan",
+   "born": 1788,
+   "died": 1855,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/FitzRoy_Somerset,_1st_Baron_Raglan"
+  },
+  {
+   "country": "GBR",
+   "name": "Garnet Wolseley",
+   "born": 1833,
+   "died": 1913,
+   "rank": 3,
+   "traits": [
+    "offensive_doctrine",
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Garnet_Wolseley"
+  },
+  {
+   "country": "GBR",
+   "name": "Frederick Roberts",
+   "born": 1832,
+   "died": 1914,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Frederick_Roberts,_1st_Earl_Roberts"
+  },
+  {
+   "country": "GBR",
+   "name": "Herbert Kitchener",
+   "born": 1850,
+   "died": 1916,
+   "rank": 3,
+   "traits": [
+    "logistician",
+    "colonial_veteran"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Herbert_Kitchener,_1st_Earl_Kitchener"
+  },
+  {
+   "country": "GBR",
+   "name": "John French",
+   "born": 1852,
+   "died": 1925,
+   "rank": 3,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/John_French,_1st_Earl_of_Ypres"
+  },
+  {
+   "country": "GBR",
+   "name": "George Tryon",
+   "born": 1832,
+   "died": 1893,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/George_Tryon"
+  },
+  {
+   "country": "GBR",
+   "name": "John Fisher",
+   "born": 1841,
+   "died": 1920,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/John_Fisher,_1st_Baron_Fisher"
+  },
+  {
+   "country": "GBR",
+   "name": "Edward Seymour",
+   "born": 1840,
+   "died": 1929,
+   "rank": 2,
+   "traits": [
+    "colonial_veteran"
+   ],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Edward_Seymour"
+  },
+  {
+   "country": "FRA",
+   "name": "Thomas Robert Bugeaud",
+   "born": 1784,
+   "died": 1849,
+   "rank": 3,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Thomas_Robert_Bugeaud"
+  },
+  {
+   "country": "FRA",
+   "name": "Achille Baraguey d'Hilliers",
+   "born": 1795,
+   "died": 1878,
+   "rank": 3,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Achille_Baraguey_d'Hilliers"
+  },
+  {
+   "country": "FRA",
+   "name": "Patrice de MacMahon",
+   "born": 1808,
+   "died": 1893,
+   "rank": 3,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Patrice_de_MacMahon"
+  },
+  {
+   "country": "FRA",
+   "name": "François Certain de Canrobert",
+   "born": 1809,
+   "died": 1895,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/François_Certain_de_Canrobert"
+  },
+  {
+   "country": "FRA",
+   "name": "Louis Faidherbe",
+   "born": 1818,
+   "died": 1889,
+   "rank": 3,
+   "traits": [
+    "logistician",
+    "colonial_veteran"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Louis_Faidherbe"
+  },
+  {
+   "country": "FRA",
+   "name": "Joseph Gallieni",
+   "born": 1849,
+   "died": 1916,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Joseph_Gallieni"
+  },
+  {
+   "country": "FRA",
+   "name": "Joseph Joffre",
+   "born": 1852,
+   "died": 1931,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Joseph_Joffre"
+  },
+  {
+   "country": "FRA",
+   "name": "Amédée Courbet",
+   "born": 1827,
+   "died": 1885,
+   "rank": 2,
+   "traits": [
+    "colonial_veteran"
+   ],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Amédée_Courbet"
+  },
+  {
+   "country": "FRA",
+   "name": "Henri Rieunier",
+   "born": 1833,
+   "died": 1918,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Henri_Rieunier"
+  },
+  {
+   "country": "FRA",
+   "name": "Napoléon III",
+   "born": 1808,
+   "died": 1873,
+   "rank": 2,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Napoleon_III"
+  },
+  {
+   "country": "PRU",
+   "name": "Helmuth von Moltke the Elder",
+   "born": 1800,
+   "died": 1891,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Helmuth_von_Moltke_the_Elder"
+  },
+  {
+   "country": "PRU",
+   "name": "Albrecht von Roon",
+   "born": 1803,
+   "died": 1879,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Albrecht_von_Roon"
+  },
+  {
+   "country": "PRU",
+   "name": "Karl Friedrich von Steinmetz",
+   "born": 1796,
+   "died": 1877,
+   "rank": 2,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Karl_Friedrich_von_Steinmetz"
+  },
+  {
+   "country": "PRU",
+   "name": "Leonhard von Blumenthal",
+   "born": 1810,
+   "died": 1900,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Leonhard_von_Blumenthal"
+  },
+  {
+   "country": "PRU",
+   "name": "August von Goeben",
+   "born": 1816,
+   "died": 1880,
+   "rank": 2,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/August_Karl_von_Goeben"
+  },
+  {
+   "country": "GER",
+   "name": "Alfred von Waldersee",
+   "born": 1832,
+   "died": 1904,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Alfred_von_Waldersee"
+  },
+  {
+   "country": "GER",
+   "name": "Alfred von Tirpitz",
+   "born": 1849,
+   "died": 1930,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Alfred_von_Tirpitz"
+  },
+  {
+   "country": "GER",
+   "name": "Reinhard Scheer",
+   "born": 1863,
+   "died": 1928,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Reinhard_Scheer"
+  },
+  {
+   "country": "AUS",
+   "name": "Joseph Radetzky",
+   "born": 1766,
+   "died": 1858,
+   "rank": 3,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Joseph_Radetzky_von_Radetz"
+  },
+  {
+   "country": "AUS",
+   "name": "Ludwig von Benedek",
+   "born": 1804,
+   "died": 1881,
+   "rank": 3,
+   "traits": [
+    "cautious"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Ludwig_von_Benedek"
+  },
+  {
+   "country": "AUS",
+   "name": "Wilhelm von Tegetthoff",
+   "born": 1827,
+   "died": 1871,
+   "rank": 2,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Wilhelm_von_Tegetthoff"
+  },
+  {
+   "country": "AUS",
+   "name": "Franz Conrad von Hötzendorf",
+   "born": 1852,
+   "died": 1925,
+   "rank": 3,
+   "traits": [
+    "offensive_doctrine",
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Franz_Conrad_von_Hötzendorf"
+  },
+  {
+   "country": "RUS",
+   "name": "Mikhail Kutuzov",
+   "born": 1745,
+   "died": 1813,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Mikhail_Kutuzov"
+  },
+  {
+   "country": "RUS",
+   "name": "Ivan Paskevich",
+   "born": 1782,
+   "died": 1856,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Ivan_Paskevich"
+  },
+  {
+   "country": "RUS",
+   "name": "Mikhail Muravyov-Vilensky",
+   "born": 1796,
+   "died": 1866,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Mikhail_Muravyov-Vilensky"
+  },
+  {
+   "country": "RUS",
+   "name": "Mikhail Skobelev",
+   "born": 1843,
+   "died": 1882,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Mikhail_Skobelev"
+  },
+  {
+   "country": "RUS",
+   "name": "Aleksei Kuropatkin",
+   "born": 1848,
+   "died": 1925,
+   "rank": 3,
+   "traits": [
+    "defensive_doctrine",
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Aleksey_Kuropatkin"
+  },
+  {
+   "country": "RUS",
+   "name": "Aleksei Brusilov",
+   "born": 1853,
+   "died": 1926,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Aleksei_Brusilov"
+  },
+  {
+   "country": "RUS",
+   "name": "Stepan Makarov",
+   "born": 1849,
+   "died": 1904,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Stepan_Makarov"
+  },
+  {
+   "country": "RUS",
+   "name": "Zinovy Rozhestvensky",
+   "born": 1848,
+   "died": 1909,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Zinovy_Rozhestvensky"
+  },
+  {
+   "country": "USA",
+   "name": "Winfield Scott",
+   "born": 1786,
+   "died": 1866,
+   "rank": 2,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Winfield_Scott"
+  },
+  {
+   "country": "USA",
+   "name": "Ulysses S. Grant",
+   "born": 1822,
+   "died": 1885,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Ulysses_S._Grant"
+  },
+  {
+   "country": "USA",
+   "name": "William Tecumseh Sherman",
+   "born": 1820,
+   "died": 1891,
+   "rank": 3,
+   "traits": [
+    "offensive_doctrine",
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/William_Tecumseh_Sherman"
+  },
+  {
+   "country": "USA",
+   "name": "Philip Sheridan",
+   "born": 1831,
+   "died": 1888,
+   "rank": 2,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Philip_Sheridan"
+  },
+  {
+   "country": "USA",
+   "name": "Robert E. Lee",
+   "born": 1807,
+   "died": 1870,
+   "rank": 3,
+   "traits": [
+    "defensive_doctrine",
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Robert_E._Lee"
+  },
+  {
+   "country": "USA",
+   "name": "Thomas J. Jackson",
+   "born": 1824,
+   "died": 1863,
+   "rank": 2,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Stonewall_Jackson"
+  },
+  {
+   "country": "USA",
+   "name": "George Meade",
+   "born": 1815,
+   "died": 1872,
+   "rank": 2,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/George_Meade"
+  },
+  {
+   "country": "USA",
+   "name": "David Farragut",
+   "born": 1801,
+   "died": 1870,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/David_Farragut"
+  },
+  {
+   "country": "USA",
+   "name": "George Dewey",
+   "born": 1837,
+   "died": 1917,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/George_Dewey"
+  },
+  {
+   "country": "USA",
+   "name": "Matthew C. Perry",
+   "born": 1794,
+   "died": 1858,
+   "rank": 2,
+   "traits": [
+    "colonial_veteran"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Matthew_C._Perry"
+  },
+  {
+   "country": "SAR",
+   "name": "Giuseppe Garibaldi",
+   "born": 1807,
+   "died": 1882,
+   "rank": 2,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Giuseppe_Garibaldi"
+  },
+  {
+   "country": "SAR",
+   "name": "Alfonso La Marmora",
+   "born": 1804,
+   "died": 1878,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Alfonso_Ferrero_La_Marmora"
+  },
+  {
+   "country": "SAR",
+   "name": "Enrico Della Rocca",
+   "born": 1807,
+   "died": 1888,
+   "rank": 3,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Enrico_Della_Rocca"
+  },
+  {
+   "country": "ITA",
+   "name": "Raffaele Cadorna",
+   "born": 1815,
+   "died": 1897,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Raffaele_Cadorna"
+  },
+  {
+   "country": "ITA",
+   "name": "Benedetto Brin",
+   "born": 1833,
+   "died": 1898,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Benedetto_Brin"
+  },
+  {
+   "country": "SPA",
+   "name": "Baldomero Espartero",
+   "born": 1793,
+   "died": 1879,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Baldomero_Espartero"
+  },
+  {
+   "country": "SPA",
+   "name": "Juan Prim",
+   "born": 1814,
+   "died": 1870,
+   "rank": 3,
+   "traits": [
+    "colonial_veteran"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Juan_Prim"
+  },
+  {
+   "country": "SPA",
+   "name": "Arsenio Martínez Campos",
+   "born": 1831,
+   "died": 1900,
+   "rank": 3,
+   "traits": [
+    "colonial_veteran"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Arsenio_Martínez_Campos"
+  },
+  {
+   "country": "SPA",
+   "name": "Miguel Lobo y Malagamba",
+   "born": 1821,
+   "died": 1876,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Miguel_Lobo_y_Malagamba"
+  },
+  {
+   "country": "POR",
+   "name": "Bernardo de Sá Nogueira de Figueiredo",
+   "born": 1795,
+   "died": 1876,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Bernardo_de_Sá_Nogueira_de_Figueiredo"
+  },
+  {
+   "country": "NED",
+   "name": "Willem Jan Knoop",
+   "born": 1811,
+   "died": 1894,
+   "rank": 2,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Willem_Jan_Knoop"
+  },
+  {
+   "country": "NED",
+   "name": "Johan Willem de Smit van den Broecke",
+   "born": 1806,
+   "died": 1880,
+   "rank": 2,
+   "traits": [
+    "colonial_veteran"
+   ],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Johan_Willem_de_Smit_van_den_Broecke"
+  },
+  {
+   "country": "DEN",
+   "name": "Christian Julius de Meza",
+   "born": 1792,
+   "died": 1865,
+   "rank": 2,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Christian_Julius_de_Meza"
+  },
+  {
+   "country": "DEN",
+   "name": "Georg Daniel Gerlach",
+   "born": 1797,
+   "died": 1865,
+   "rank": 2,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Georg_Daniel_Gerlach"
+  },
+  {
+   "country": "SWE",
+   "name": "Carl Johan",
+   "born": 1763,
+   "died": 1844,
+   "rank": 3,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Charles_XIV_John"
+  },
+  {
+   "country": "SWE",
+   "name": "Henrik af Trolle",
+   "born": 1730,
+   "died": 1784,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Henrik_af_Trolle"
+  },
+  {
+   "country": "TUR",
+   "name": "Omar Pasha",
+   "born": 1806,
+   "died": 1871,
+   "rank": 3,
+   "traits": [
+    "offensive_doctrine",
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Omar_Pasha"
+  },
+  {
+   "country": "TUR",
+   "name": "Osman Nuri Pasha",
+   "born": 1832,
+   "died": 1900,
+   "rank": 3,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Osman_Nuri_Pasha"
+  },
+  {
+   "country": "TUR",
+   "name": "Ahmed Muhtar Pasha",
+   "born": 1839,
+   "died": 1919,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Ahmed_Muhtar_Pasha"
+  },
+  {
+   "country": "TUR",
+   "name": "Süleyman Hüsnü Pasha",
+   "born": 1838,
+   "died": 1892,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Suleiman_Pasha"
+  },
+  {
+   "country": "EGY",
+   "name": "Ibrahim Pasha",
+   "born": 1789,
+   "died": 1848,
+   "rank": 2,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Ibrahim_Pasha_of_Egypt"
+  },
+  {
+   "country": "EGY",
+   "name": "Ahmed Urabi",
+   "born": 1841,
+   "died": 1911,
+   "rank": 2,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Ahmed_Urabi"
+  },
+  {
+   "country": "ETH",
+   "name": "Menelik II",
+   "born": 1844,
+   "died": 1913,
+   "rank": 2,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Menelik_II"
+  },
+  {
+   "country": "ETH",
+   "name": "Ras Makonnen",
+   "born": 1852,
+   "died": 1906,
+   "rank": 2,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Ras_Makonnen"
+  },
+  {
+   "country": "QNG",
+   "name": "Zeng Guofan",
+   "born": 1811,
+   "died": 1872,
+   "rank": 2,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Zeng_Guofan"
+  },
+  {
+   "country": "QNG",
+   "name": "Li Hongzhang",
+   "born": 1823,
+   "died": 1901,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Li_Hongzhang"
+  },
+  {
+   "country": "QNG",
+   "name": "Zuo Zongtang",
+   "born": 1812,
+   "died": 1885,
+   "rank": 2,
+   "traits": [
+    "logistician",
+    "colonial_veteran"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Zuo_Zongtang"
+  },
+  {
+   "country": "QNG",
+   "name": "Yuan Shikai",
+   "born": 1859,
+   "died": 1916,
+   "rank": 2,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Yuan_Shikai"
+  },
+  {
+   "country": "JAP",
+   "name": "Saigō Takamori",
+   "born": 1828,
+   "died": 1877,
+   "rank": 2,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Saigo_Takamori"
+  },
+  {
+   "country": "JAP",
+   "name": "Yamagata Aritomo",
+   "born": 1838,
+   "died": 1922,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Yamagata_Aritomo"
+  },
+  {
+   "country": "JAP",
+   "name": "Ōyama Iwao",
+   "born": 1842,
+   "died": 1916,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Oyama_Iwao"
+  },
+  {
+   "country": "JAP",
+   "name": "Nogi Maresuke",
+   "born": 1849,
+   "died": 1912,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Nogi_Maresuke"
+  },
+  {
+   "country": "JAP",
+   "name": "Kuroki Tamemoto",
+   "born": 1844,
+   "died": 1923,
+   "rank": 3,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Kuroki_Tamemoto"
+  },
+  {
+   "country": "JAP",
+   "name": "Tōgō Heihachirō",
+   "born": 1848,
+   "died": 1934,
+   "rank": 3,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Togo_Heihachiro"
+  },
+  {
+   "country": "JAP",
+   "name": "Itō Sukeyuki",
+   "born": 1843,
+   "died": 1914,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Ito_Sukeyuki"
+  },
+  {
+   "country": "JAP",
+   "name": "Ōkubo Toshimichi",
+   "born": 1830,
+   "died": 1878,
+   "rank": 2,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Okubo_Toshimichi"
+  },
+  {
+   "country": "QNG",
+   "name": "Ding Ruchang",
+   "born": 1836,
+   "died": 1895,
+   "rank": 2,
+   "traits": [],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Ding_Ruchang"
+  },
+  {
+   "country": "GBR",
+   "name": "Seymour Expedition commander Edward Hobart Seymour",
+   "born": 1840,
+   "died": 1929,
+   "rank": 2,
+   "traits": [
+    "colonial_veteran"
+   ],
+   "naval": true,
+   "source": "https://en.wikipedia.org/wiki/Edward_Hobart_Seymour"
+  },
+  {
+   "country": "BRA",
+   "name": "Caxias (Luís Alves de Lima e Silva)",
+   "born": 1803,
+   "died": 1880,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Luís_Alves_de_Lima_e_Silva"
+  },
+  {
+   "country": "BRA",
+   "name": "Manuel Luís Osório",
+   "born": 1808,
+   "died": 1879,
+   "rank": 3,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Manuel_Luís_Osório"
+  },
+  {
+   "country": "MEX",
+   "name": "Porfirio Díaz",
+   "born": 1830,
+   "died": 1915,
+   "rank": 3,
+   "traits": [
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Porfirio_Díaz"
+  },
+  {
+   "country": "MEX",
+   "name": "Antonio López de Santa Anna",
+   "born": 1794,
+   "died": 1876,
+   "rank": 2,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Antonio_López_de_Santa_Anna"
+  },
+  {
+   "country": "CHL",
+   "name": "Manuel Baquedano",
+   "born": 1823,
+   "died": 1897,
+   "rank": 2,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Manuel_Baquedano"
+  },
+  {
+   "country": "ARG",
+   "name": "Julio Argentino Roca",
+   "born": 1843,
+   "died": 1914,
+   "rank": 2,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Julio_Argentino_Roca"
+  },
+  {
+   "country": "ZUL",
+   "name": "Cetshwayo kaMpande",
+   "born": 1826,
+   "died": 1884,
+   "rank": 2,
+   "traits": [],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Cetshwayo"
+  },
+  {
+   "country": "NDE",
+   "name": "Mzilikazi",
+   "born": 1790,
+   "died": 1868,
+   "rank": 2,
+   "traits": [
+    "offensive_doctrine",
+    "logistician"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Mzilikazi"
+  },
+  {
+   "country": "BSO",
+   "name": "Moshoeshoe I",
+   "born": 1786,
+   "died": 1870,
+   "rank": 2,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Moshoeshoe_I"
+  },
+  {
+   "country": "BOR",
+   "name": "Rabah Zubayr",
+   "born": 1842,
+   "died": 1900,
+   "rank": 2,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Rabah"
+  },
+  {
+   "country": "FRA",
+   "name": "Abd al-Qadir",
+   "born": 1808,
+   "died": 1883,
+   "rank": 2,
+   "traits": [
+    "offensive_doctrine"
+   ],
+   "naval": false,
+   "source": "https://en.wikipedia.org/wiki/Emir_Abdelkader"
+  }
+ ]
+}

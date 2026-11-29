@@ -5,7 +5,7 @@ import { data } from '../data/db';
 import { log } from '../core';
 import type { Country, GameState, War } from '../types';
 
-export interface General { id: string; name: string; rank: 1 | 2 | 3; traits: string[]; xp: number; born: number; battles: number; wins: number }
+export interface General { id: string; name: string; rank: 1 | 2 | 3; traits: string[]; xp: number; born: number; battles: number; wins: number; historical?: boolean }
 export interface BattleReport { tick: number; region: string; att: string; def: string; attGen?: string; defGen?: string; attLoss: number; defLoss: number; winner: 'a' | 'd' }
 
 /** Traits: offence and defence bonuses (share of battle effectiveness), casualty factor, rarity weight. */
@@ -69,15 +69,31 @@ function newGeneral(st: GameState, c: Country, n: number): General {
   return { id: `${c.id}_g${n}`, name, rank: 1, traits, xp: 0, born: st.date.y - 38 - (h % 15), battles: 0, wins: 0 };
 }
 
+/**
+ * MIL-02b (CG-73): a historical commander of this country who is of serving age now and has not served yet
+ * (army commanders only; deterministic: the eldest eligible first). Their rank and traits come from the research
+ * pack's gameplay hints.
+ */
+function historicalGeneral(st: GameState, c: Country): General | null {
+  const y = st.date.y;
+  const used = new Set([...(c.generals ?? []).map((g) => g.name), ...(c.generalsUsed ?? [])]);
+  const cand = (data().db.historical_generals ?? []).filter((h) => h.country === c.id && !h.naval && !used.has(h.name) && y - h.born >= 35 && y - h.born < GENERALS.retireAge && (h.died === null || y < h.died)).sort((a, b) => a.born - b.born || a.name.localeCompare(b.name));
+  const h = cand[0]; if (!h) return null;
+  (c.generalsUsed ??= []).push(h.name);
+  const traits = h.traits.filter((t) => TRAITS[t]);
+  return { id: `${c.id}_h${(c.generalsUsed.length)}`, name: h.name, rank: Math.min(3, Math.max(1, h.rank - 1)) as 1 | 2 | 3, traits: traits.length ? traits : ['popular'], xp: h.rank >= 3 ? 8 : 3, born: h.born, battles: 0, wins: 0, historical: true };
+}
+
 /** Monthly: keep each army's roster in step with its size; retire the old. */
 export function commandersMonth(st: GameState): void {
   for (const c of Object.values(st.countries)) {
     if (!c.alive || c.decentralized) { if (c.generals) delete c.generals; continue; }
     const want = Math.max(1, Math.min(GENERALS.max, Math.ceil(c.army.manpower / GENERALS.perManpower)));
     c.generals ??= [];
-    c.generals = c.generals.filter((g) => st.date.y - g.born < GENERALS.retireAge);
+    const died = (g: General) => g.historical && (data().db.historical_generals ?? []).some((h) => h.name === g.name && h.died !== null && st.date.y >= h.died);
+    c.generals = c.generals.filter((g) => st.date.y - g.born < GENERALS.retireAge && !died(g));
     c.generalSeq ??= 0;
-    while (c.generals.length < want) c.generals.push(newGeneral(st, c, ++c.generalSeq));
+    while (c.generals.length < want) c.generals.push(historicalGeneral(st, c) ?? newGeneral(st, c, ++c.generalSeq));
     if (c.generals.length > want + 2) c.generals = [...c.generals].sort((a, b) => b.xp - a.xp).slice(0, want + 2);
   }
 }

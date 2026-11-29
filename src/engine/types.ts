@@ -151,6 +151,8 @@ export interface Country {
   /** MIL-02: generals and the counter that names new ones. */
   generals?: import('./systems/commanders').General[];
   generalSeq?: number;
+  /** MIL-02b: historical commanders already used (names). */
+  generalsUsed?: string[];
   /** POL-02: interest-group leaders. */
   igLeaders?: Partial<Record<IG, import('./systems/igLeaders').IGLeader>>;
   /** POL-03: the interest groups in government, elections. */

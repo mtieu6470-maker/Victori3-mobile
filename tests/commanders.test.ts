@@ -34,3 +34,13 @@ describe('MIL-02 commanders', () => {
     expect(() => validateNestedState(st)).not.toThrow();
   }, 120_000);
 });
+
+describe('MIL-02b historical commanders (CG-73)', () => {
+  it('a country of 1836 is led by its historical commanders of serving age', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: null });
+    commandersMonth(st);
+    const names = (st.countries.GBR.generals ?? []).filter((g) => g.historical).map((g) => g.name);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.some((n) => /Wellington|Napier|Raglan/.test(n))).toBe(true);
+  });
+});
