@@ -15,6 +15,8 @@ import { GOOD_VI, GOOD_GROUP, BUILD_VI, lawVi, fmt, pct, money, compact } from '
 import { shortName } from '../game/names';
 import { viewedId, canCommand, send, CountryLink, monthYear, focusRegion, regionName, Flag } from './common';
 import { worldMarketGoods, worldMarketParticipants } from '../../engine/systems/worldMarket';
+import { CONSUMPTION_TAX, taxedGoods } from '../../engine/systems/consumptionTax';
+import { authorityFree } from '../../engine/systems/decrees';
 import { ui } from '../game/ui';
 
 const GOOD_BG: Record<string, string> = { grain: '#4d4a2b', cash_crops: '#33502e', cotton: '#4d4c48', timber: '#4f3b25', coal: '#2c2f30', iron: '#3a4148', steel: '#33414d', textiles: '#57323f', tools: '#4a4230', arms: '#552f2a', luxury: '#46335f', opium: '#552c47', clothes: '#5a3a4a', furniture: '#4d3a28', paper: '#4a4a40', chemicals: '#2f4a44', engines: '#3d3f47', electricity: '#4a4520' };
@@ -325,7 +327,7 @@ export function ConstructionTab({ st }: { st: GameState }) {
 export function BudgetTab({ st }: { st: GameState }) {
   const id = viewedId(st); const c = st.countries[id]; const mine = canCommand(st, id); const f = c.finance;
   const bal = c.income - c.expense; const [rate, setRate] = useState(c.taxRate);
-  const inc: [string, number][] = f ? [['Thuế', f.tax], ['Thuế quan', f.tariff]] : [['Thuế', c.income - c.tariffIncome], ['Thuế quan', c.tariffIncome]];
+  const inc: [string, number][] = f ? [['Thuế', f.tax], ['Thuế quan', f.tariff], ...(f.consumption ? [['Thuế tiêu dùng', f.consumption] as [string, number]] : [])] : [['Thuế', c.income - c.tariffIncome], ['Thuế quan', c.tariffIncome]];
   const exp: [string, number][] = f ? [['Lục quân', f.army], ['Hải quân', f.navy], ['Hành chính', f.admin], ['Giáo dục', f.education], ['Y tế', f.health], ['Xây dựng (vào quỹ)', f.construction], ['Lãi nợ', f.interest]] : [];
   const maxLine = Math.max(...inc.map((x) => x[1]), ...exp.map((x) => x[1]), 1);
   const line = (k: string, v: number, sign: 1 | -1) => <div class="ledger-l" key={k}><span class="k">{k}</span><span class="bar"><i style={`width:${(v / maxLine) * 100}%;background:${sign > 0 ? 'var(--pos)' : 'var(--neg)'}`} /></span><span class={`num ${sign > 0 ? 'pos' : 'neg'}`}>{sign > 0 ? '+' : '−'}{compact(v)}</span></div>;
@@ -351,6 +353,13 @@ export function BudgetTab({ st }: { st: GameState }) {
       {exp.length > 0 && <Sec title="Cơ cấu chi tiêu" icon="gdp" x="tỷ trọng trong tổng chi tháng">
         <Donut parts={exp.map(([k, v], i) => ({ label: k, v, c: ['#cf6a5c', '#6c9dd0', '#c9a45e', '#5fb3ae', '#8cc46b', '#b48edb', '#9a9a9a'][i] }))} size={124} center={`¤${compact(c.expense)}`} sub="MỖI THÁNG" />
       </Sec>}
+      <Sec title="Thuế tiêu dùng" icon="coins" x={`${taxedGoods(c).length} mặt hàng · thẩm quyền còn ${authorityFree(c)}`}>
+        <div class="movers">{GOODS.filter((g) => (st.marketStats?.[marketOf(st, c)]?.[g]?.demand ?? 0) > 0).map((g) => { const on = taxedGoods(c).includes(g); return (
+          <span key={g} class={on ? 'pos' : ''} style={mine ? 'cursor:pointer' : ''} onClick={() => { if (mine) void send({ type: 'consumption_tax', good: g, on: !on }, `${on ? 'Bỏ' : 'Thêm'} thuế tiêu dùng: ${GOOD_VI[g]}`); }}>
+            {on ? '✓ ' : '+ '}{GOOD_VI[g]}</span>); })}</div>
+        {f?.consumption ? <div class="kv"><span class="k">Thu từ thuế tiêu dùng</span><span class="v num">¤ {compact(f.consumption)}/tháng</span></div> : null}
+        <div class="note">Mỗi mặt hàng chịu thuế {pct(CONSUMPTION_TAX.rate)} giá trị tiêu thụ của nước ta, tốn {CONSUMPTION_TAX.authority} thẩm quyền và làm mức sống giảm (lương thực, quần áo giảm nhiều hơn). Chạm vào mặt hàng để thêm hoặc bỏ thuế.</div>
+      </Sec>
       <Sec title="Chính sách tài khóa" icon="laws">
         <div class="slider-row">
           <div class="lab"><span>Thuế suất trên GDP</span><b class="num">{pct(rate, 1)}</b></div>

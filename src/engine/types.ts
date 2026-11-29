@@ -136,7 +136,7 @@ export interface Country {
   /** ECON-GROWTH baseline (productivity, knowledge stock Σtfp, literacy) set after the 1836 calibration; absent in older saves. */
   growthBase?: { productivity: number; tfp?: number; literacy: number };
   /** Last month's budget lines (same figures that make up income and expense); absent before the first month. */
-  finance?: { tax: number; tariff: number; army: number; navy: number; admin: number; education: number; health: number; construction: number; interest: number; institutions?: number };
+  finance?: { tax: number; tariff: number; army: number; navy: number; admin: number; education: number; health: number; construction: number; interest: number; institutions?: number; consumption?: number };
   techs: string[]; research: { current: string | null; progress: number };
   army: Army; navy: Navy;
   prestige: number; infamy: number; warExhaustion: number; lastWarLost: number | null;
@@ -174,6 +174,8 @@ export interface Country {
   igStance?: Partial<Record<IG, import('./systems/igTraits').IGStance>>;
   /** AUTH-01: decrees in force (player only). */
   decrees?: import('./systems/decrees').Decree[];
+  /** TAX-01: goods with a consumption tax (player only). */
+  consumptionTaxes?: string[];
   /** POL-03: the interest groups in government, elections. */
   government?: import('./systems/government').Government;
   /** TREATY-01: modifier contributions of treaty articles (derived). */

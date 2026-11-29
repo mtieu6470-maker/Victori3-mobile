@@ -1,6 +1,7 @@
 // Economy Engine (shared by both modes): production by sector, national/customs-union markets blended with a
 // world market, prices, food security, standard of living, state finance and private investment.
 import { decreeFactor } from './decrees';
+import { consumptionSolCost, consumptionTaxIncome } from './consumptionTax';
 import { mod } from '../mods';
 import { data } from '../data/db';
 import { GOODS, STRATA, S, type Country, type GameState, type Good, type Region, type Building, type MarketGoodStats, type ConstructionFunding, type ConstructionProject } from '../types';
@@ -581,7 +582,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const wageIncomePerCapita = (r.wages ?? []).reduce((sum, wage, si) => sum + wage * (r.employment?.[si] ?? 0), 0) * 12 / Math.max(1, r.pop);
     const disposableIncome = gdpPc * 0.7 + wageIncomePerCapita * 0.3;
     const raw = 0.5 + 0.33 * Math.log(Math.max(1e-3, (disposableIncome * (1 - c.taxRate) * laborShare) / (basket * 2)));
-    const target = clamp(raw - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0) + decreeFactor(st, r, 'sol'), 0, 1); // AUTH-01
+    const target = clamp(raw - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0) + decreeFactor(st, r, 'sol') - consumptionSolCost(c), 0, 1); // AUTH-01, TAX-01
     r.sol = calibrate ? target : r.sol * 0.85 + target * 0.15;
     (r as Region & { famine?: number }).famine = famine;
   }
@@ -621,7 +622,8 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   const tax = (c.taxRate * gdpYear * taxEff) / 12;
   const tariff = (importsValue * (TARIFF[c.laws.trade] ?? 0.2) * (1 + mod(c, 'tariff'))) / 12; // PB-03b bloc external tariff
   c.tariffIncome = tariff;
-  const income = tax + tariff;
+  const consumption = consumptionTaxIncome(st, c, marketOf(st, c)); // TAX-01 (player only)
+  const income = tax + tariff + consumption;
   const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1); // MIL-03
   const navyCost = (c.navy.strength * SHIP_COST) / 12;
   const instCost = income * institutionCostShare(c); // INST-01
@@ -651,7 +653,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   c.statePool += construction;
   const expense = operatingExpense + construction;
   c.income = income; c.expense = expense;
-  c.finance = { tax, tariff, army: armyCost, navy: navyCost, admin: income * c.budget.admin, education: income * c.budget.education, health: income * c.budget.health, construction, interest, ...(instCost ? { institutions: instCost } : {}) };
+  c.finance = { tax, tariff, army: armyCost, navy: navyCost, admin: income * c.budget.admin, education: income * c.budget.education, health: income * c.budget.health, construction, interest, ...(instCost ? { institutions: instCost } : {}), ...(consumption ? { consumption } : {}) };
   // private investment from the savings of property-owning strata
   c.privatePool = (c.privatePool ?? 0) + (gdpYear * privateSavingsRate(c)) / 12;
   // REGIME-01b: under a command economy there is no private investment; the state plans and funds
