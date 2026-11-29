@@ -14,6 +14,7 @@ import { coupRisk, partyName, revolutionRisk } from '../../engine/systems/govern
 import { INSTITUTIONS, INSTITUTION_IDS, institutionCap, institutionCostShare, institutionLevel } from '../../engine/systems/institutions';
 import { leaderTitle } from '../../engine/systems/politics';
 import { heirOf } from '../../engine/systems/heirs';
+import { TOOL_REQ, toolOk } from '../../engine/unlocks';
 import { LOBBY, lobbyAngry } from '../../engine/systems/lobbies';
 import { IG_STANCE, IG_TRAITS, IG_TRAIT_AT, activeTraits } from '../../engine/systems/igTraits';
 import { AGITATOR_INVITE, MOVEMENTS, exiledAgitators, movementDemand, movementIdeologyVi, movementSupport } from '../../engine/systems/politicalMovements';
@@ -118,7 +119,8 @@ function MovementsSec({ st, c }: { st: GameState; c: GameState['countries'][stri
             <div class="kv"><span class="k">Đòi hỏi</span><span class="v">{dem ? `${GROUP_VI[dem[0]] ?? dem[0]}: ${lawVi(dem[1])}` : 'đã được đáp ứng'}</span></div>
             <div class="kv"><span class="k">Người cổ động</span><span class="v">{m.agitator ?? 'chưa có người dẫn dắt'}</span></div>
             {supp && <div class="s">Bị đàn áp tới năm {Math.floor(m.suppressedUntil! / 12) + 1836}.</div>}
-            {mine && !m.invited && (() => { const ex = exiledAgitators(st, c, id); return ex.length ? <div class="kv"><span class="k">Mời người cổ động lưu vong</span><span class="v"><select value="" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) void send({ type: 'invite_agitator', movement: id, name: v }, `Đã mời ${v}`); }}><option value="">— chọn ({AGITATOR_INVITE.authority} thẩm quyền) —</option>{ex.map((x) => <option key={x.name} value={x.name}>{x.name} ({st.countries[x.from]?.nameVi ?? x.from})</option>)}</select></span></div> : null; })()}
+            {mine && !m.invited && !toolOk(st, c, 'invite_agitator') && <div class="s">🔒 Mời người cổ động lưu vong: {TOOL_REQ.invite_agitator.vi}.</div>}
+            {mine && !m.invited && toolOk(st, c, 'invite_agitator') && (() => { const ex = exiledAgitators(st, c, id); return ex.length ? <div class="kv"><span class="k">Mời người cổ động lưu vong</span><span class="v"><select value="" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) void send({ type: 'invite_agitator', movement: id, name: v }, `Đã mời ${v}`); }}><option value="">— chọn ({AGITATOR_INVITE.authority} thẩm quyền) —</option>{ex.map((x) => <option key={x.name} value={x.name}>{x.name} ({st.countries[x.from]?.nameVi ?? x.from})</option>)}</select></span></div> : null; })()}
             {m.invited && <div class="s">Người cổ động được mời từ {st.countries[m.invited.from]?.nameVi ?? m.invited.from}: ủng hộ +{pct(AGITATOR_INVITE.support)}.</div>}
             {mine && dem && <div class="btns" style="margin-top:6px">
               <button class="btn sm" disabled={!!c.reform} onClick={() => send({ type: 'start_reform', group: dem[0], value: dem[1] }, `Bắt đầu cải cách: ${lawVi(dem[1])}`)}>Đáp ứng (mở cải cách)</button>

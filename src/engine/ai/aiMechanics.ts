@@ -1,6 +1,7 @@
 // AI-MECH-01: Sandbox AI uses decrees and consumption taxes (the player's V3-style tools, AUTH-01 / TAX-01).
 // Historical Mode AI never does, so its calibrated history is unchanged. Deterministic: plain rules ordered by
 // region index and good order, no random draws.
+import { toolOk } from '../unlocks';
 import type { Country, GameState, Good } from '../types';
 import { GOODS } from '../types';
 import { regionsOf } from '../cache';
@@ -37,7 +38,7 @@ export function aiMechanicsMonth(st: GameState, c: Country): void {
   const months = c.debt / Math.max(1, c.income);
   if (months > AI_MECH.debtTax && c.income < c.expense) {
     const g = AI_MECH.taxable.find((x) => (GOODS as readonly string[]).includes(x) && !taxedGoods(c).includes(x));
-    if (g && authorityFree(c) >= CONSUMPTION_TAX.authority) setConsumptionTax(c, g, true, authorityFree(c));
+    if (g && authorityFree(c) >= CONSUMPTION_TAX.authority) setConsumptionTax(c, g, true, authorityFree(c), toolOk(st, c, 'consumption_tax'));
   } else if (months < AI_MECH.debtUntax && taxedGoods(c).length) {
     setConsumptionTax(c, taxedGoods(c)[taxedGoods(c).length - 1], false, authorityFree(c));
   }

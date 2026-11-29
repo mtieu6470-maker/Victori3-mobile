@@ -5,6 +5,7 @@
 // long its idea has been known), so it needs no extra stored history. Activism is stored per country and grows while
 // the demand is unmet. Its pressure (radicalism, reform momentum) applies in Sandbox and in the player's country
 // only: Historical Mode AI keeps its calibrated law timeline, exactly as with coups (POL-03). Deterministic, no RNG.
+import { TOOL_REQ, toolOk } from '../unlocks';
 import type { Country, GameState, IG } from '../types';
 import { IGS } from '../types';
 import type { LawGroup } from '../data/dbTypes';
@@ -137,6 +138,7 @@ export const invitedAuthority = (c: Country) => Object.values(c.polMovements ?? 
 /** Player command: invite an exiled agitator into one of the country's movements. */
 export function inviteAgitator(st: GameState, c: Country, id: string, name: string, authorityFree: number): string | null {
   const m = c.polMovements?.[id]; if (!m) return 'No such movement';
+  if (!toolOk(st, c, 'invite_agitator')) return TOOL_REQ.invite_agitator.vi; // UNLOCK-01
   if (m.invited) return 'This movement already has an invited agitator';
   const f = exiledAgitators(st, c, id).find((x) => x.name === name); if (!f) return 'Agitator not available';
   if (authorityFree < AGITATOR_INVITE.authority) return 'Not enough authority';

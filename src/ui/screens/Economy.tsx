@@ -16,6 +16,7 @@ import { shortName } from '../game/names';
 import { viewedId, canCommand, send, CountryLink, monthYear, focusRegion, regionName, Flag } from './common';
 import { tradePartners, worldMarketGoods, worldMarketParticipants } from '../../engine/systems/worldMarket';
 import { CONSUMPTION_TAX, taxedGoods } from '../../engine/systems/consumptionTax';
+import { TOOL_REQ, toolOk } from '../../engine/unlocks';
 import { setGoodLens } from '../map/lenses';
 import { authorityFree } from '../../engine/systems/decrees';
 import { ui } from '../game/ui';
@@ -360,6 +361,7 @@ export function BudgetTab({ st }: { st: GameState }) {
         <Donut parts={exp.map(([k, v], i) => ({ label: k, v, c: ['#cf6a5c', '#6c9dd0', '#c9a45e', '#5fb3ae', '#8cc46b', '#b48edb', '#9a9a9a'][i] }))} size={124} center={`¤${compact(c.expense)}`} sub="MỖI THÁNG" />
       </Sec>}
       <Sec title="Thuế tiêu dùng" icon="coins" x={`${taxedGoods(c).length} mặt hàng · thẩm quyền còn ${authorityFree(c)}`}>
+        {!toolOk(st, c, 'consumption_tax') && <div class="note" style="margin-top:0">🔒 {TOOL_REQ.consumption_tax.vi}.</div>}
         <div class="movers">{GOODS.filter((g) => (st.marketStats?.[marketOf(st, c)]?.[g]?.demand ?? 0) > 0).map((g) => { const on = taxedGoods(c).includes(g); return (
           <span key={g} class={on ? 'pos' : ''} style={mine ? 'cursor:pointer' : ''} onClick={() => { if (mine) void send({ type: 'consumption_tax', good: g, on: !on }, `${on ? 'Bỏ' : 'Thêm'} thuế tiêu dùng: ${GOOD_VI[g]}`); }}>
             {on ? '✓ ' : '+ '}{GOOD_VI[g]}</span>); })}</div>

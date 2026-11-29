@@ -10,6 +10,7 @@ import { shortName } from '../game/names';
 import { Flag, openCountry, canCommand, STRATA_COL, regionName, send } from './common';
 import { DECREES, authorityCapacity, authorityFree } from '../../engine/systems/decrees';
 import { COLONY, colonyMonths, colonyTargets } from '../../engine/systems/colonization';
+import { TOOL_REQ, toolOk } from '../../engine/unlocks';
 import { ui } from '../game/ui';
 import { mapControls } from '../map/MapView';
 import { openCountryActions } from './Diplomacy';
@@ -65,7 +66,7 @@ export function RegionWindow({ st, id, style, portrait, onGrip }: { st: GameStat
           <Sec title="Sắc lệnh" icon="scroll" x={`thẩm quyền ${authorityFree(c)}/${authorityCapacity(c)}`}>
             {Object.entries(DECREES).map(([k, d]) => { const on = here.includes(k); return (
               <div class="kv" key={k}><span class="k" title={d.desc}>{d.vi}<div class="sub" style="white-space:normal">{d.desc}</div></span>
-                <span class="v"><button class={`btn sm${on ? ' on' : ''}`} disabled={!on && authorityFree(c) < d.cost} onClick={() => send(on ? { type: 'revoke_decree', id: k, region: r.id } : { type: 'issue_decree', id: k, region: r.id }, on ? `Thu hồi: ${d.vi}` : `Ban sắc lệnh: ${d.vi}`)}>{on ? 'Thu hồi' : `Ban (${d.cost})`}</button></span></div>); })}
+                <span class="v">{!on && !toolOk(st, c, `decree:${k}`) ? <span class="dim" style="white-space:normal">🔒 {TOOL_REQ[`decree:${k}`]?.vi}</span> : <button class={`btn sm${on ? ' on' : ''}`} disabled={!on && authorityFree(c) < d.cost} onClick={() => send(on ? { type: 'revoke_decree', id: k, region: r.id } : { type: 'issue_decree', id: k, region: r.id }, on ? `Thu hồi: ${d.vi}` : `Ban sắc lệnh: ${d.vi}`)}>{on ? 'Thu hồi' : `Ban (${d.cost})`}</button>}</span></div>); })}
             <div class="note">Thẩm quyền theo cơ cấu quyền lực, chính danh trên 50 và ngân sách hành chính. Sắc lệnh giữ thẩm quyền khi còn hiệu lực; mất vùng thì sắc lệnh hết hiệu lực.</div>
           </Sec>); })()}
         {owner?.decentralized && st.player && (() => { const me = st.countries[st.player!]; const proj = me?.colonyProjects?.find((p) => p.region === r.id); const ok = me && colonyTargets(st, me).includes(r.id); if (!proj && !ok) return null; return (

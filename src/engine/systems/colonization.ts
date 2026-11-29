@@ -2,6 +2,7 @@
 // unincorporated, decentralized state next to its territory or reachable by sea; the colony grows over years and
 // costs money and authority; original rules and numbers). Player only: the AI keeps colonising through colonial
 // wars (ai.ts), so Historical Mode is unchanged. Deterministic, no random draws.
+import { toolOk } from '../unlocks';
 import type { Country, GameState } from '../types';
 import { data } from '../data/db';
 import { log } from '../core';
@@ -24,7 +25,8 @@ export function colonyTargets(st: GameState, c: Country): string[] {
   for (let i = 0; i < st.regions.length; i++) {
     const r = st.regions[i]; if (r.owner !== c.id) continue;
     for (const n of d.landNeighbors[i]) { const o = st.regions[d.regionIndex.get(n)!]; if (st.countries[o.owner]?.decentralized && !busy.has(o.id)) out.add(o.id); }
-    if (r.coastal) for (const s of d.seaNeighbors[i]) { if (s.km > COLONY.seaKm) continue; const o = st.regions[d.regionIndex.get(s.r)!]; if (o && st.countries[o.owner]?.decentralized && !busy.has(o.id)) out.add(o.id); }
+    // UNLOCK-01: overseas colonies need steamships (or an event unlock)
+    if (r.coastal && toolOk(st, c, 'colony_overseas')) for (const s of d.seaNeighbors[i]) { if (s.km > COLONY.seaKm) continue; const o = st.regions[d.regionIndex.get(s.r)!]; if (o && st.countries[o.owner]?.decentralized && !busy.has(o.id)) out.add(o.id); }
   }
   return [...out].sort();
 }

@@ -5,6 +5,7 @@
 // Only the player issues decrees (the AI never does), so Historical Mode AI and seeded campaigns are unchanged.
 // Effects are read through `decreeFactor(st, region, key)` by the economy, politics and population systems.
 // Deterministic, no RNG.
+import { TOOL_REQ, toolOk } from '../unlocks';
 import type { Country, GameState, Region } from '../types';
 import { clamp, log } from '../core';
 import { consumptionTaxAuthority } from './consumptionTax';
@@ -44,6 +45,7 @@ export function decreeFactor(st: GameState, r: Region, key: DecreeKey): number {
 /** Player command: issue a decree on one of the country's regions (one of each kind per region). */
 export function issueDecree(st: GameState, c: Country, id: string, region: string): string | null {
   const def = DECREES[id]; if (!def) return 'Unknown decree';
+  if (!toolOk(st, c, `decree:${id}`)) return TOOL_REQ[`decree:${id}`]?.vi ?? 'Locked'; // UNLOCK-01
   const r = st.regions.find((x) => x.id === region);
   if (!r || r.owner !== c.id) return 'Not a region of this country';
   if ((c.decrees ?? []).some((d) => d.id === id && d.region === region)) return 'Already in force here';

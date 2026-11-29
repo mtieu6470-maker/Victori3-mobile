@@ -1,6 +1,7 @@
 // TAX-01: consumption taxes by good (V3 reference: a government adds consumption taxes on chosen goods; each one
 // raises revenue, makes the good dearer for households and takes authority; original rates and numbers).
 // Player only (the AI never sets them), so Historical Mode is unchanged. Deterministic, no RNG.
+import { TOOL_REQ } from '../unlocks';
 import type { Country, GameState, Good } from '../types';
 import { GOODS } from '../types';
 
@@ -25,8 +26,9 @@ export function consumptionTaxIncome(st: GameState, c: Country, market: string):
 }
 
 /** Player command: add or remove a consumption tax on a good. */
-export function setConsumptionTax(c: Country, good: string, on: boolean, authorityFree: number): string | null {
+export function setConsumptionTax(c: Country, good: string, on: boolean, authorityFree: number, unlocked = true): string | null {
   if (!(GOODS as readonly string[]).includes(good)) return 'Unknown good';
+  if (on && !unlocked) return TOOL_REQ.consumption_tax.vi; // UNLOCK-01
   const cur = new Set(c.consumptionTaxes ?? []);
   if (on) { if (cur.has(good)) return 'Already taxed'; if (authorityFree < CONSUMPTION_TAX.authority) return 'Not enough authority'; cur.add(good); }
   else if (!cur.delete(good)) return 'Not taxed';

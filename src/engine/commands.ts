@@ -1,5 +1,6 @@
 // Player command API. Every command calls the SAME functions the AI uses, so the player plays by the AI's rules.
 // The UI layer must only issue these commands (no rule logic in the UI).
+import { toolOk } from './unlocks';
 import { DECREES, authorityFree, issueDecree, revokeDecree } from './systems/decrees';
 import { setConsumptionTax } from './systems/consumptionTax';
 import { abandonColony, startColony } from './systems/colonization';
@@ -222,7 +223,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'formation_move': { const why = moveFormation(st, me, cmd.id, cmd.hq); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_delete': return deleteFormation(me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such formation' };
     case 'invite_agitator': { const why = inviteAgitator(st, me, cmd.movement, cmd.name, authorityFree(me)); return why ? { ok: false, reason: why } : { ok: true }; }
-    case 'consumption_tax': { const why = setConsumptionTax(me, cmd.good, cmd.on, authorityFree(me)); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'consumption_tax': { const why = setConsumptionTax(me, cmd.good, cmd.on, authorityFree(me), toolOk(st, me, 'consumption_tax')); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'issue_decree': { const why = issueDecree(st, me, cmd.id, cmd.region); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'revoke_decree': return revokeDecree(me, cmd.id, cmd.region) ? { ok: true } : { ok: false, reason: 'No such decree' };
     case 'set_unit_type': { const ch = { ...(me.army.unitChoice ?? {}) }; if (cmd.unit === null || cmd.unit === unitType(me, cmd.arm).id) delete ch[cmd.arm]; else ch[cmd.arm] = cmd.unit; if (Object.keys(ch).length) me.army.unitChoice = ch; else delete me.army.unitChoice; return { ok: true }; }
