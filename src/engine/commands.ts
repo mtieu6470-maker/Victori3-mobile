@@ -5,6 +5,7 @@ import { DECREES, authorityFree, issueDecree, revokeDecree } from './systems/dec
 import { setConsumptionTax } from './systems/consumptionTax';
 import { abandonColony, startColony } from './systems/colonization';
 import { closeRoute, openRoute, setRouteLevel } from './systems/tradeRoutes';
+import { endPrerogative, invokePrerogative } from './systems/royal';
 import { createFormation, deleteFormation, moveFormation, updateFormation } from './systems/formations';
 import { IGS, type IG } from './types';
 import { setIGStance } from './systems/igTraits';
@@ -71,6 +72,8 @@ export type Command =
   | { type: 'trade_route_open'; good: string; partner: string; dir: 'import' | 'export' }
   | { type: 'trade_route_level'; good: string; partner: string; level: number }
   | { type: 'trade_route_close'; good: string; partner: string }
+  | { type: 'invoke_prerogative'; id: string }
+  | { type: 'end_prerogative'; id: string }
   | { type: 'colony_start'; region: string }
   | { type: 'colony_abandon'; region: string }
   | { type: 'revoke_decree'; id: string; region: string }
@@ -133,6 +136,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'formation_delete': return typeof cmd.id === 'string' ? null : 'Invalid formation';
     case 'colony_start': case 'colony_abandon': return typeof cmd.region === 'string' ? null : 'Invalid colony';
     case 'trade_route_open': case 'trade_route_close': return typeof cmd.good === 'string' && typeof cmd.partner === 'string' ? null : 'Invalid trade route';
+    case 'invoke_prerogative': case 'end_prerogative': return typeof cmd.id === 'string' ? null : 'Invalid prerogative';
     case 'trade_route_level': return typeof cmd.good === 'string' && typeof cmd.partner === 'string' && Number.isInteger(cmd.level) ? null : 'Invalid trade route';
     case 'formation_move': return typeof cmd.id === 'string' && typeof cmd.hq === 'string' ? null : 'Invalid formation move';
     case 'invite_agitator': return typeof cmd.movement === 'string' && typeof cmd.name === 'string' ? null : 'Invalid invitation';
@@ -228,6 +232,8 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'colony_abandon': return abandonColony(me, cmd.region) ? { ok: true } : { ok: false, reason: 'No such colony project' };
     case 'trade_route_open': { const why = openRoute(st, me, cmd.good, cmd.partner, cmd.dir, (c) => marketOf(st, c), authorityFree(me), toolOk(st, me, 'trade_route')); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'trade_route_level': { const why = setRouteLevel(me, cmd.good, cmd.partner, cmd.level); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'invoke_prerogative': { const why = invokePrerogative(st, me, cmd.id, authorityFree(me)); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'end_prerogative': return endPrerogative(st, me, cmd.id) ? { ok: true } : { ok: false, reason: 'Not in force' };
     case 'trade_route_close': return closeRoute(me, cmd.good, cmd.partner) ? { ok: true } : { ok: false, reason: 'No such route' };
     case 'formation_move': { const why = moveFormation(st, me, cmd.id, cmd.hq); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_delete': return deleteFormation(me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such formation' };

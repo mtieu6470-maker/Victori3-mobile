@@ -1,3 +1,19 @@
+## 2026-11-29 (Opus session) — ROYAL-01 royal prerogatives
+
+Base `a0c1c03`.
+- **What:** new `src/engine/systems/royal.ts`. Monarchies (`laws.governance === 'monarchy'`) can invoke 6 country-wide prerogatives, each with a benefit and a cost.
+  - Ceremonial, open to every monarchy: royal tour, patronage of learning, amnesty.
+  - Autocracy only: crown levy, reform edict, imperial guard.
+  - Each costs authority (in `authorityUsed`), lasts at most 60 months, then rests 60 months; at most 2 at once.
+  - All lapse on a new ruler (`leader.name` changes), on losing monarchy or autocracy, or when authority goes negative (newest first).
+  - Effects go to `Country.royalMods`, now summed by `mod()` (mods.ts). Countries without prerogatives get 0, so AI games are unchanged.
+  - Monthly system `royal` runs after `decrees`. Commands: `invoke_prerogative`, `end_prerogative`. UI: Politics › "Đặc quyền hoàng gia" (monarchies only).
+  - Player only. `stateContract` checks `royalMods` and `prerogativeRest` as numeric records.
+- **Tests:** new `tests/royal.test.ts` (4), including legitimacy rising against a control game. Full suite: 86 files, 565 tests passed. `npx tsc --noEmit` clean.
+- **Not verified:** the new UI panel (and the TRADE-01 panel) not opened in a browser.
+
+---
+
 ## 2026-11-29 (Opus session) — TRADE-01 trade routes
 
 Base `ec1d133`, branch `claude/cg72-phase-2-continue-9pzx7p`.

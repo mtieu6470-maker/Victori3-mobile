@@ -26,11 +26,12 @@ import { igLeadersMonth } from './systems/igLeaders';
 import { governmentMonth } from './systems/government';
 import { movementsMonth } from './systems/politicalMovements';
 import { igTraitsMonth } from './systems/igTraits';
-import { decreesMonth } from './systems/decrees';
+import { authorityFree, decreesMonth } from './systems/decrees';
 import { formationsMonth } from './systems/formations';
 import { lobbiesMonth } from './systems/lobbies';
 import { colonizationMonth } from './systems/colonization';
 import { tradeRoutesMonth } from './systems/tradeRoutes';
+import { royalMonth } from './systems/royal';
 import { pactsMonth } from './systems/pacts';
 import { institutionsMonth } from './systems/institutions';
 import { independenceMonth } from './systems/independence';
@@ -83,6 +84,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'colonization', run: colonizationMonth },
   { name: 'trade-routes', run: (st) => tradeRoutesMonth(st, (c) => marketOf(st, c)) },
   { name: 'decrees', run: decreesMonth },
+  { name: 'royal', run: (st) => royalMonth(st, authorityFree) },
   { name: 'government', run: governmentMonth },
   { name: 'decolonisation', run: decolonisationMonth },
   { name: 'independence', run: independenceMonth },

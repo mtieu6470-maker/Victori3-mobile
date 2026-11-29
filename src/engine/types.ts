@@ -170,6 +170,11 @@ export interface Country {
   polMovements?: Record<string, import('./systems/politicalMovements').MovementState>;
   /** IG-02: modifiers of the interest-group traits now active (derived monthly; Sandbox / player only). */
   igMods?: Record<string, number>;
+  /** ROYAL-01: royal prerogatives in force, their rest periods (prerogative id -> tick it may be invoked again) and
+   * the aggregated modifiers read by `mod` (player only). */
+  prerogatives?: import('./systems/royal').Prerogative[];
+  prerogativeRest?: Record<string, number>;
+  royalMods?: Record<string, number>;
   /** IG-02: the player's bolster / suppress stance toward interest groups. */
   igStance?: Partial<Record<IG, import('./systems/igTraits').IGStance>>;
   /** AUTH-01: decrees in force (player only). */

@@ -14,6 +14,8 @@ import { coupRisk, partyName, revolutionRisk } from '../../engine/systems/govern
 import { INSTITUTIONS, INSTITUTION_IDS, institutionCap, institutionCostShare, institutionLevel } from '../../engine/systems/institutions';
 import { leaderTitle } from '../../engine/systems/politics';
 import { heirOf } from '../../engine/systems/heirs';
+import { PREROGATIVES, ROYAL, isMonarchy, prerogativeBlock, prerogatives } from '../../engine/systems/royal';
+import { authorityFree } from '../../engine/systems/decrees';
 import { TOOL_REQ, toolOk } from '../../engine/unlocks';
 import { LOBBY, lobbyAngry } from '../../engine/systems/lobbies';
 import { IG_STANCE, IG_TRAITS, IG_TRAIT_AT, activeTraits } from '../../engine/systems/igTraits';
@@ -56,6 +58,7 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
       </div>
       <GovernmentSec st={st} c={c} />
       <MovementsSec st={st} c={c} />
+      {isMonarchy(c) && <RoyalSec st={st} c={c} />}
       <LobbiesSec st={st} c={c} />
       <div class="cols c2">
         <Sec title="Nguyên thủ" icon="crown">
@@ -99,6 +102,26 @@ function GovernmentSec({ st, c }: { st: GameState; c: GameState['countries'][str
       <div class="kv"><span class="k">Nguy cơ cách mạng</span><span class={`v num ${rev > 0.01 ? 'neg' : ''}`}>{rev > 0 ? `${fmt(rev * 100, 1)}%/tháng` : 'thấp'}</span></div>
       <div class="kv"><span class="k">Nguy cơ đảo chính</span><span class={`v num ${coupP > 0 ? 'neg' : ''}`}>{coupP > 0 ? `${fmt(coupP * 100, 1)}%/tháng` : 'thấp'}</span></div>
       <div class="note">Nhóm trong chính phủ hài lòng hơn (+1,5) và đẩy nhanh cải cách họ ủng hộ; nhóm đối lập kìm lại. {g.elections ? 'Bầu cử 4 năm một lần: phiếu theo ảnh hưởng và thái độ của từng nhóm; đảng của nhóm được tạo từ hệ tư tưởng lãnh đạo.' : 'Không có bầu cử: người cầm quyền dựa vào các nhóm mạnh nhất không chống đối.'} Quân đội bất mãn, mạnh mà bị gạt khỏi chính phủ có thể đảo chính.</div>
+    </Sec>
+  );
+}
+
+/** ROYAL-01: the monarch's prerogatives (rules in systems/royal.ts); the player invokes or ends them. */
+function RoyalSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const mine = canCommand(st, c.id); const on = prerogatives(c); const free = authorityFree(c);
+  const date = (t: number) => `${(t % 12) + 1}/${1836 + Math.floor(t / 12)}`;
+  return (
+    <Sec title="Đặc quyền hoàng gia" x={`${on.length}/${ROYAL.maxActive} đang dùng`} icon="crown">
+      {Object.entries(PREROGATIVES).map(([id, d]) => { const p = on.find((x) => x.id === id); const why = p ? null : prerogativeBlock(st, c, id, free); return (
+        <div class="option" key={id}>
+          <div class="oh"><span class="ot">{d.vi}</span><span class="tag flat">{d.cost} thẩm quyền{d.autocratic ? ' · chuyên chế' : ' · nghi lễ'}</span></div>
+          <div class="sub" style="white-space:normal">{d.desc}</div>
+          {p && <div class="kv"><span class="k">Hiệu lực đến</span><span class="v num">{date(p.until)}</span></div>}
+          {mine && <div class="btns" style="margin-top:4px">{p
+            ? <button class="btn sm danger" onClick={() => send({ type: 'end_prerogative', id }, `Kết thúc: ${d.vi}`)}>Kết thúc</button>
+            : <><button class="btn sm" disabled={!!why} title={why ?? ''} onClick={() => send({ type: 'invoke_prerogative', id }, `Ban: ${d.vi}`)}>Ban</button>{why && <span class="dim" style="margin-left:6px">{why}</span>}</>}</div>}
+        </div>); })}
+      <div class="note">Đặc quyền của quân vương áp dụng toàn quốc, mỗi cái có lợi và có hại. Mỗi đặc quyền kéo dài tối đa {ROYAL.duration / 12} năm, sau đó phải nghỉ {ROYAL.cooldown / 12} năm. Đặc quyền "nghi lễ" mở cho mọi nước quân chủ, các đặc quyền còn lại cần chế độ chuyên chế. Tất cả hết hiệu lực khi đổi quân vương. AI không dùng.</div>
     </Sec>
   );
 }
