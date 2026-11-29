@@ -5,7 +5,7 @@ import { useState } from 'preact/hooks';
 import type { GameState, War } from '../../engine/types';
 import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
 import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
-import { RANK_VI, TRAITS } from '../../engine/systems/commanders';
+import { ADM_RANK_VI, ADMIRALS, RANK_VI, TRAITS } from '../../engine/systems/commanders';
 import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
 import { DOCTRINES, MOBILIZE, armyFactors, unitType } from '../../engine/systems/armyComposition';
 import { Sec, Metric, DBar, Bar, LineChart, useWidth, modals } from '../components/ui';
@@ -83,6 +83,15 @@ function Forces({ st }: { st: GameState }) {
         </tbody></table> : <div class="empty sm">Chưa có tướng.</div>}
         <div class="note">Số tướng theo quy mô lục quân (1 tướng / 80 nghìn quân, tối đa 8). Tướng giỏi nhất chỉ huy mỗi trận; đặc điểm tăng hiệu quả tấn công hoặc phòng thủ và thay đổi thương vong. Thắng trận tích kinh nghiệm và được thăng cấp.</div>
       </Sec>
+      <Sec title="Đô đốc" x={`${c.admirals?.length ?? 0} người`} icon="army">
+        {(c.admirals ?? []).length ? <table class="dt"><thead><tr><th>Đô đốc</th><th>Đặc điểm</th><th class="r">Trận (thắng)</th></tr></thead><tbody>
+          {[...(c.admirals ?? [])].sort((a, b) => b.rank - a.rank || b.xp - a.xp).map((g) => (
+            <tr key={g.id} style="cursor:default"><td><div class="nm">{g.name}{g.historical ? <span class="dim"> · lịch sử</span> : null}</div><div class="sub">{ADM_RANK_VI[g.rank]} · {st.date.y - g.born} tuổi</div></td>
+              <td style="white-space:normal">{g.traits.map((t) => <span key={t} class={`tag ${(TRAITS[t]?.off ?? 0) + (TRAITS[t]?.def ?? 0) >= 0 ? 'up' : 'down'}`} style="margin-right:6px">{TRAITS[t]?.vi ?? t}</span>)}</td>
+              <td class="r num">{g.battles} ({g.wins})</td></tr>))}
+        </tbody></table> : <div class="empty sm">Chưa có đô đốc (cần ít nhất {ADMIRALS.minShips} tàu).</div>}
+        <div class="note">Số đô đốc theo quy mô hạm đội (1 đô đốc / {ADMIRALS.perShips} tàu, tối đa {ADMIRALS.max}). Khi chiến tranh, mỗi tháng hai hạm đội giao chiến một lần; đô đốc giỏi nhất chỉ huy. Bên làm chủ biển đổ bộ dễ hơn; nếu hạm đội lớn gấp rưỡi thì phong tỏa và được cộng điểm chiến tranh.</div>
+      </Sec>
       <Sec title="Các lục quân mạnh nhất" x="sức mạnh hiệu dụng">
         <table class="dt">
           <thead><tr><th>Quốc gia</th><th>Sức mạnh</th>{w >= 420 && <th class="r">Quân số</th>}<th class="r">Tàu</th></tr></thead>
@@ -134,7 +143,7 @@ function WarCard({ st, w, ours }: { st: GameState; w: War; ours: boolean }) {
       <FrontsBlock st={st} w={w} />
       {(w.reports ?? []).length > 0 && <div style="margin-top:6px"><div class="sub">Trận đánh gần đây</div>
         {[...(w.reports ?? [])].reverse().slice(0, 5).map((r, i) => (
-          <div class="kv" key={i}><span class="k">Trận {regionName(r.region)} · {1836 + Math.floor(r.tick / 12)}</span><span class="v" style="white-space:normal"><b class={r.winner === 'a' ? 'pos' : 'neg'}>{shortName(st, r.winner === 'a' ? r.att : r.def)} thắng</b> · {r.attGen ?? '—'} vs {r.defGen ?? '—'} · thương vong {compact(r.attLoss)} / {compact(r.defLoss)}</span></div>))}
+          <div class="kv" key={i}><span class="k">{r.naval ? 'Hải chiến' : `Trận ${regionName(r.region)}`} · {1836 + Math.floor(r.tick / 12)}</span><span class="v" style="white-space:normal"><b class={r.winner === 'a' ? 'pos' : 'neg'}>{shortName(st, r.winner === 'a' ? r.att : r.def)} thắng</b> · {r.attGen ?? '—'} vs {r.defGen ?? '—'} · {r.naval ? `mất tàu ${fmt(r.attLoss, 1)} / ${fmt(r.defLoss, 1)}` : `thương vong ${compact(r.attLoss)} / ${compact(r.defLoss)}`}</span></div>))}
       </div>}
       {ours && mine && <div class="btns" style="margin-top:8px"><button class="btn sm" onClick={() => send({ type: 'offer_white_peace', war: w.id }, 'Đã gửi đề nghị hòa trắng')}>Đề nghị hòa trắng</button>{!w.scripted && <button class="btn sm" onClick={() => modals.open(`Hòa ước: ${w.name}`, () => <PeaceDialog st={st} w={w} />)}>Đàm phán hòa ước…</button>}</div>}
     </section>

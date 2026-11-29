@@ -156,10 +156,16 @@ export interface Country {
   generalSeq?: number;
   /** MIL-02b: historical commanders already used (names). */
   generalsUsed?: string[];
+  /** NAVY-01: admirals, the counter that names new ones and historical admirals already used. */
+  admirals?: import('./systems/commanders').General[];
+  admiralSeq?: number;
+  admiralsUsed?: string[];
   /** POL-02b: historical political figures already used (names). */
   figuresUsed?: string[];
   /** POL-02: interest-group leaders. */
   igLeaders?: Partial<Record<IG, import('./systems/igLeaders').IGLeader>>;
+  /** POL-04: political movements (activism, agitator, repression) by movement id. */
+  polMovements?: Record<string, import('./systems/politicalMovements').MovementState>;
   /** POL-03: the interest groups in government, elections. */
   government?: import('./systems/government').Government;
   /** TREATY-01: modifier contributions of treaty articles (derived). */
@@ -233,6 +239,8 @@ export interface War {
   occupied: string[]; battles: number; exhaustion: { a: number; d: number }; historicalSeed?: boolean;
   /** MIL-02: latest battle reports. */
   reports?: import('./systems/commanders').BattleReport[];
+  /** NAVY-01: fleet engagements won by each side. */
+  navalWins?: { a: number; d: number };
   /** FRONT-01: each side's front order (absent = balanced). */
   orders?: { a?: import('./systems/fronts').FrontOrder; d?: import('./systems/fronts').FrontOrder };
 }

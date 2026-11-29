@@ -1,3 +1,28 @@
+## 2026-11-29 — CG72-S1 new industries; NAVY-01 admirals and fleet engagements; POL-04 political movements
+
+Branch `claude/cg72-phase-2-continue-9pzx7p` (built on `ccr-b27f3fb8-epfpd6` at `013dcbc`). Owner goal: a stable, playable build before this week's usage runs out; ChatGPT is finishing CG-69/72/75 files and the owner will forward them.
+
+- **CG72-S1** (`013dcbc`, previous session): six industries and goods unlocked by technology (clothing, furniture, paper, chemicals, engines, electricity). Demand ramps over 30 years from invention, so the 1836 economy is unchanged.
+- **NAVY-01** (`systems/commanders.ts`, `systems/military.ts`, UI Military):
+  - Admirals: 1 per 25 ships (max 4, none under 2 ships), retire at 70. The 21 CG-73 historical admirals serve first, then hash-named officers. No RNG draws.
+  - One fleet engagement per war month when both sides have ≥3 ships. Deterministic: the stronger fleet, multiplied by its admiral, wins. The loser loses 2.5–5% of its ships and the winner up to 1.5%; navies rebuild toward target. Admirals gain experience and promotions.
+  - Each side's admiral now scales its naval strength for landings (`navalOk`). A blockade (won engagement with 1.5× the enemy fleet) adds +4 to the war-score target.
+  - Reports are in `War.reports` (`naval: true`); `War.navalWins` counts wins per side.
+  - Calibration: Historical seed 1, 1836→1914 before and after, 1 of 662 regions has a different owner (DZ_MAGUINDANAO).
+- **POL-04** (`systems/politicalMovements.ts`, monthly system `political-movements` after `politics`, UI Politics › Overview):
+  - 9 movements: liberal, abolitionist, suffrage, republican, labour, feminist, nationalist, religious, communist.
+  - Support is derived from state: IG clout carrying the ideology (more when the IG leader holds it) × literacy × idea maturity. Activism is stored per country (`Country.polMovements`, optional) and grows while the demand is unmet.
+  - Agitator: a CG-75 figure of the ideology who leads no IG.
+  - Pressure (radicalism, plus faster reform of the demanded law) applies in Sandbox and in the player's country only. Historical AI is untouched; a test checks this.
+  - Player: "Đáp ứng" opens the demanded reform; `suppress_movement` command (activism ×0.3 for 5 years, −6 legitimacy, +0.03 radicalism).
+- **Tests:** `tests/navy-admirals.test.ts` (3), `tests/political-movements.test.ts` (3). Commanders, fronts, peace, modes and command-validation tests pass. Full suite: see the commit message.
+- **Next:**
+  - CG72-S2 (farms by crop, ports, shipyards linked to the navy), once the owner forwards ChatGPT's files.
+  - CG-69/75 updates when they arrive.
+  - Play Store needs a signed release AAB, which requires the owner's signing key (reserved owner action). CI builds only the debug APK.
+
+---
+
 ## 2026-11-28 — V3 depth push (owner: "as varied as Victoria 3"; final week before a ~1-month pause)
 
 All on `ccr-b27f3fb8-epfpd6`. Each slice has tests, and the law, economy and tech calibration tests pass.

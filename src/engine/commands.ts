@@ -1,5 +1,6 @@
 // Player command API. Every command calls the SAME functions the AI uses, so the player plays by the AI's rules.
 // The UI layer must only issue these commands (no rule logic in the UI).
+import { MOVEMENTS, suppressMovement } from './systems/politicalMovements';
 import { answerStory } from './systems/storyEvents';
 import { movementAction, setEmbargo, supportMovement, type MovementAction } from './systems/independence';
 import { LAW_GROUPS } from './data/dbTypes';
@@ -50,6 +51,7 @@ export type Command =
   | { type: 'play_join'; play: string; side: 'a' | 'd' }
   | { type: 'set_doctrine'; doctrine: string }
   | { type: 'mobilize'; on: boolean }
+  | { type: 'suppress_movement'; id: string }
   | { type: 'propose_pact'; target: string; articles: Article[]; years: number }
   | { type: 'break_pact'; pact: string }
   | { type: 'negotiate_peace'; war: string; goals: number[] }
@@ -102,6 +104,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'play_back_down': case 'play_sway': case 'play_join': return typeof cmd.play === 'string' ? null : 'Invalid crisis';
     case 'set_doctrine': return typeof cmd.doctrine === 'string' && cmd.doctrine in DOCTRINES ? null : 'Unknown doctrine';
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
+    case 'suppress_movement': return typeof cmd.id === 'string' && cmd.id in MOVEMENTS ? null : 'Unknown political movement';
     case 'break_pact': return typeof cmd.pact === 'string' ? null : 'Invalid treaty';
     case 'front_order': return typeof cmd.war === 'string' && ['advance', 'balanced', 'defend'].includes(cmd.order) ? null : 'Invalid order';
     case 'set_institution': return typeof cmd.institution === 'string' && Number.isInteger(cmd.level) ? null : 'Invalid institution';
@@ -184,6 +187,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'set_institution': { const why = setInstitution(me, cmd.institution, cmd.level); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'negotiate_peace': { const w = st.wars.find((x) => x.id === cmd.war); if (!w || !(w.attackers.members.includes(me.id) || w.defenders.members.includes(me.id))) return { ok: false, reason: 'No such war' }; if (w.scripted) return { ok: false, reason: 'This war ends on its historical date' }; return negotiatePeace(st, w, me.id, [...new Set(cmd.goals)].filter((i) => i < w.goals.length)) ? { ok: true } : { ok: false, reason: 'The enemy refuses these terms' }; }
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'suppress_movement': return suppressMovement(st, me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such active movement, or it is already repressed' };
     case 'mobilize': if (cmd.on) me.army.mobilized = true; else delete me.army.mobilized; return { ok: true };
     case 'play_back_down': { const why = backDown(st, cmd.play, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'play_sway': { if (!st.countries[cmd.target]) return { ok: false, reason: 'Unknown country' }; const why = sway(st, cmd.play, me.id, cmd.target); return why ? { ok: false, reason: why } : { ok: true }; }

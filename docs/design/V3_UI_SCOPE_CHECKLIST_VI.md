@@ -54,10 +54,11 @@
   - tổng quan (101), ảnh hưởng và mức hài lòng của nhóm lợi ích (102, 103), chính danh (105);
   - 20 nhóm luật (106, 109–115), tiến độ cải cách (107), ủng hộ và phản đối (108);
   - **mới (POL-02):** lãnh đạo nhóm lợi ích (119).
-- **Có một phần (◐):** thành phần chính phủ (104: chưa có chính phủ liên minh), phong trào (117: phong trào phổ thông đầu phiếu, phong trào độc lập).
+- **Có một phần (◐):** thành phần chính phủ (104: chưa có chính phủ liên minh).
+- **Mới (POL-04, 2026-11-29):** phong trào chính trị (117: 9 phong trào, mức ủng hộ, mức hoạt động, đòi hỏi, đáp ứng hoặc đàn áp); người cổ động (119: nhân vật CG-75).
 - **Chưa có (✗):**
   - **P1:** đảng phái và bầu cử (118, CG-57); nguy cơ cách mạng và đảo chính (120: có phần ly khai và nội chiến);
-  - **P2:** đầu tư thể chế (116), agitator (119).
+  - **P2:** đầu tư thể chế (116; INST-01 đã có).
 
 ## 07 Công nghệ
 - **Đã có (✅):** ba cây công nghệ (121–124), lan truyền và tiếp thu (127, 137), điều kiện mở khóa (128–131, 133), cột mốc thời đại (132).
@@ -80,10 +81,11 @@
   - tổng quan (161), mục tiêu chiến tranh (170: 14 loại, WARGOAL-02), mệt mỏi chiến tranh (171);
   - **mới (MIL-02):** tướng và đặc điểm (164); chi tiết trận đánh (168).
 - **Có một phần (◐):** quân số (172), hàng quân sự (173: giá vũ khí ảnh hưởng tiếp tế), hải quân (175), đổ bộ (177).
+- **Mới (NAVY-01, 2026-11-29):** đô đốc (176: 21 đô đốc lịch sử CG-73); hải chiến hằng tháng và phong tỏa (179, dạng rút gọn).
 - **Chưa có (✗):**
   - **P1:** đội quân và binh chủng (162, 163; CG-73); huy động (166); mặt trận (167);
-  - **P2:** dự báo trận đánh (169), hậu cần (174), đô đốc (176), hòa ước có điều khoản (180);
-  - **P3:** đoàn hộ tống (178), hải chiến (179).
+  - **P2:** dự báo trận đánh (169), hậu cần (174), hòa ước có điều khoản (180);
+  - **P3:** đoàn hộ tống (178).
 
 ## 10 Nhật ký và sự kiện
 - **Đã có (✅):**

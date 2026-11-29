@@ -13,6 +13,7 @@ import { IDEOLOGIES, type IGLeader } from '../../engine/systems/igLeaders';
 import { coupRisk, partyName, revolutionRisk } from '../../engine/systems/government';
 import { INSTITUTIONS, INSTITUTION_IDS, institutionCap, institutionCostShare, institutionLevel } from '../../engine/systems/institutions';
 import { leaderTitle } from '../../engine/systems/politics';
+import { MOVEMENTS, movementDemand, movementIdeologyVi, movementSupport } from '../../engine/systems/politicalMovements';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
 import { ui } from '../game/ui';
@@ -50,6 +51,7 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
         <Metric label="Nhóm phẫn nộ" icon="people" value={fmt(angry.length)} d={<span class="dim">{angry.length ? angry.map((g) => IG_VI[g]).join(', ') : 'không có'}</span>} />
       </div>
       <GovernmentSec st={st} c={c} />
+      <MovementsSec st={st} c={c} />
       <div class="cols c2">
         <Sec title="Nguyên thủ" icon="crown">
           <div class="kv"><span class="k">Chức danh</span><span class="v">{c.leader.titleVi ?? titleVi(leaderTitle(c))}</span></div>
@@ -91,6 +93,33 @@ function GovernmentSec({ st, c }: { st: GameState; c: GameState['countries'][str
       <div class="kv"><span class="k">Nguy cơ cách mạng</span><span class={`v num ${rev > 0.01 ? 'neg' : ''}`}>{rev > 0 ? `${fmt(rev * 100, 1)}%/tháng` : 'thấp'}</span></div>
       <div class="kv"><span class="k">Nguy cơ đảo chính</span><span class={`v num ${coupP > 0 ? 'neg' : ''}`}>{coupP > 0 ? `${fmt(coupP * 100, 1)}%/tháng` : 'thấp'}</span></div>
       <div class="note">Nhóm trong chính phủ hài lòng hơn (+1,5) và đẩy nhanh cải cách họ ủng hộ; nhóm đối lập kìm lại. {g.elections ? 'Bầu cử 4 năm một lần: phiếu theo ảnh hưởng và thái độ của từng nhóm; đảng của nhóm được tạo từ hệ tư tưởng lãnh đạo.' : 'Không có bầu cử: người cầm quyền dựa vào các nhóm mạnh nhất không chống đối.'} Quân đội bất mãn, mạnh mà bị gạt khỏi chính phủ có thể đảo chính.</div>
+    </Sec>
+  );
+}
+
+/** POL-04: political movements — support, activism, agitator, current demand; the player can answer or repress. */
+function MovementsSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const mine = canCommand(st, c.id);
+  const ms = Object.entries(c.polMovements ?? {}).map(([id, m]) => ({ id, m, sup: movementSupport(st, c, id), dem: movementDemand(c, id) })).sort((a, b) => b.sup - a.sup);
+  return (
+    <Sec title="Phong trào chính trị" x={`${ms.length} phong trào`} icon="people">
+      {ms.length ? ms.map(({ id, m, sup, dem }) => {
+        const supp = m.suppressedUntil !== undefined && st.tick < m.suppressedUntil;
+        return (
+          <div class="option" key={id}>
+            <div class="oh"><span class="ot">{MOVEMENTS[id].vi}</span><span class="tag flat">{movementIdeologyVi(id)}</span></div>
+            <div class="gauge"><span>Ủng hộ</span><Bar frac={sup} /><b class="num">{pct(sup)}</b></div>
+            <div class="gauge"><span>Mức hoạt động</span><Bar frac={m.activism} color="var(--neg)" /><b class="num">{pct(m.activism)}</b></div>
+            <div class="kv"><span class="k">Đòi hỏi</span><span class="v">{dem ? `${GROUP_VI[dem[0]] ?? dem[0]}: ${lawVi(dem[1])}` : 'đã được đáp ứng'}</span></div>
+            <div class="kv"><span class="k">Người cổ động</span><span class="v">{m.agitator ?? 'chưa có người dẫn dắt'}</span></div>
+            {supp && <div class="s">Bị đàn áp tới năm {Math.floor(m.suppressedUntil! / 12) + 1836}.</div>}
+            {mine && dem && <div class="btns" style="margin-top:6px">
+              <button class="btn sm" disabled={!!c.reform} onClick={() => send({ type: 'start_reform', group: dem[0], value: dem[1] }, `Bắt đầu cải cách: ${lawVi(dem[1])}`)}>Đáp ứng (mở cải cách)</button>
+              <button class="btn sm danger" disabled={supp} onClick={() => send({ type: 'suppress_movement', id }, `Đàn áp: ${MOVEMENTS[id].vi}`)}>Đàn áp</button>
+            </div>}
+          </div>);
+      }) : <div class="empty sm">Chưa có phong trào đáng kể.</div>}
+      <div class="note">Phong trào hình thành quanh một hệ tư tưởng: ủng hộ theo ảnh hưởng của các nhóm lợi ích mang tư tưởng đó (nhiều hơn khi lãnh đạo nhóm theo tư tưởng ấy), theo tỉ lệ biết chữ và độ chín của ý tưởng. Khi đòi hỏi chưa được đáp ứng, mức hoạt động tăng dần, đẩy nhanh cải cách họ đòi nhưng làm tăng cấp tiến. Đàn áp hạ mức hoạt động trong 5 năm, đổi lại mất chính danh và tăng cấp tiến. Trong chế độ Lịch sử, phong trào chỉ gây sức ép lên quốc gia của người chơi.</div>
     </Sec>
   );
 }

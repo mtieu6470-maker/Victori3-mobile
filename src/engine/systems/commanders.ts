@@ -6,7 +6,7 @@ import { log } from '../core';
 import type { Country, GameState, War } from '../types';
 
 export interface General { id: string; name: string; rank: 1 | 2 | 3; traits: string[]; xp: number; born: number; battles: number; wins: number; historical?: boolean }
-export interface BattleReport { tick: number; region: string; att: string; def: string; attGen?: string; defGen?: string; attLoss: number; defLoss: number; winner: 'a' | 'd' }
+export interface BattleReport { tick: number; region: string; naval?: boolean; att: string; def: string; attGen?: string; defGen?: string; attLoss: number; defLoss: number; winner: 'a' | 'd' }
 
 /** Traits: offence and defence bonuses (share of battle effectiveness), casualty factor, rarity weight. */
 export const TRAITS: Record<string, { vi: string; en: string; off: number; def: number; cas: number; w: number }> = {
@@ -87,7 +87,7 @@ function historicalGeneral(st: GameState, c: Country): General | null {
 /** Monthly: keep each army's roster in step with its size; retire the old. */
 export function commandersMonth(st: GameState): void {
   for (const c of Object.values(st.countries)) {
-    if (!c.alive || c.decentralized) { if (c.generals) delete c.generals; continue; }
+    if (!c.alive || c.decentralized) { if (c.generals) delete c.generals; if (c.admirals) delete c.admirals; continue; }
     const want = Math.max(1, Math.min(GENERALS.max, Math.ceil(c.army.manpower / GENERALS.perManpower)));
     c.generals ??= [];
     const died = (g: General) => g.historical && (data().db.historical_generals ?? []).some((h) => h.name === g.name && h.died !== null && st.date.y >= h.died);
@@ -95,7 +95,89 @@ export function commandersMonth(st: GameState): void {
     c.generalSeq ??= 0;
     while (c.generals.length < want) c.generals.push(historicalGeneral(st, c) ?? newGeneral(st, c, ++c.generalSeq));
     if (c.generals.length > want + 2) c.generals = [...c.generals].sort((a, b) => b.xp - a.xp).slice(0, want + 2);
+    admiralsMonth(st, c);
   }
+}
+
+// NAVY-01: admirals (V3 reference: fleets are led by admirals; original rules and numbers). Same deterministic
+// scheme as the generals: historical admirals of CG-73 first, then hash-named officers; no simulation RNG.
+/** Design parameters: one admiral per this many ships (at most `max`; none below `minShips`), retirement age. */
+export const ADMIRALS = { perShips: 25, max: 4, minShips: 2, retireAge: 70 } as const;
+
+function historicalAdmiral(st: GameState, c: Country): General | null {
+  const y = st.date.y;
+  const used = new Set([...(c.admirals ?? []).map((g) => g.name), ...(c.admiralsUsed ?? [])]);
+  const h = (data().db.historical_generals ?? []).filter((x) => x.country === c.id && x.naval && !used.has(x.name) && y - x.born >= 35 && y - x.born < ADMIRALS.retireAge && (x.died === null || y < x.died)).sort((a, b) => a.born - b.born || a.name.localeCompare(b.name))[0];
+  if (!h) return null;
+  (c.admiralsUsed ??= []).push(h.name);
+  const traits = h.traits.filter((t) => TRAITS[t]);
+  return { id: `${c.id}_ha${c.admiralsUsed.length}`, name: h.name, rank: Math.min(3, Math.max(1, h.rank - 1)) as 1 | 2 | 3, traits: traits.length ? traits : ['cautious'], xp: h.rank >= 3 ? 8 : 3, born: h.born, battles: 0, wins: 0, historical: true };
+}
+
+function newAdmiral(st: GameState, c: Country, n: number): General {
+  const g = newGeneral(st, c, 1000 + n); // distinct hash stream from the generals
+  return { ...g, id: `${c.id}_a${n}` };
+}
+
+/** Monthly (inside commandersMonth): keep each navy's admirals in step with its size; retire the old. */
+export function admiralsMonth(st: GameState, c: Country): void {
+  const want = c.navy.strength < ADMIRALS.minShips ? 0 : Math.max(1, Math.min(ADMIRALS.max, Math.ceil(c.navy.strength / ADMIRALS.perShips)));
+  if (!want && !c.admirals?.length) return;
+  c.admirals ??= [];
+  const hist = data().db.historical_generals ?? [];
+  c.admirals = c.admirals.filter((g) => st.date.y - g.born < ADMIRALS.retireAge && !(g.historical && hist.some((h) => h.name === g.name && h.died !== null && st.date.y >= h.died)));
+  c.admiralSeq ??= 0;
+  while (c.admirals.length < want) c.admirals.push(historicalAdmiral(st, c) ?? newAdmiral(st, c, ++c.admiralSeq));
+  if (c.admirals.length > want + 1) c.admirals = [...c.admirals].sort((a, b) => b.xp - a.xp || a.id.localeCompare(b.id)).slice(0, want + 1);
+}
+
+/** The best admiral among a side's members (deterministic: skill, then id). */
+export function leadAdmiral(st: GameState, ids: string[]): { g: General; c: string } | null {
+  let best: { g: General; c: string } | null = null;
+  for (const id of ids) for (const g of st.countries[id]?.admirals ?? []) if (!best || skill(g) > skill(best.g) || (skill(g) === skill(best.g) && g.id < best.g.id)) best = { g, c: id };
+  return best;
+}
+/** Fleet effectiveness of an admiral (offence and defence traits both count at sea); no admiral fights worse. */
+export function admiralFactor(g: General | undefined): number {
+  if (!g) return 0.95;
+  const t = g.traits.reduce((s, x) => s + ((TRAITS[x]?.off ?? 0) + (TRAITS[x]?.def ?? 0)) / 2, 0);
+  return 1 + t + (g.rank - 1) * 0.04;
+}
+
+/** Design parameters of a monthly fleet engagement: ships each side needs, loser and winner losses (share of ships). */
+export const NAVAL_BATTLE = { minShips: 3, loserLoss: 0.05, winnerLoss: 0.015 } as const;
+
+/**
+ * NAVY-01: one fleet engagement per war month when both sides keep a fleet. Deterministic (no RNG): the stronger
+ * effective fleet wins; losses scale with how close the fight was. Losses are shared by ship count; navies rebuild
+ * toward their targets through militaryMonth. Returns the winning side, or null when no engagement happened.
+ */
+export function navalEngagement(st: GameState, w: War, A: string[], D: string[], navOf: (c: Country) => number): 'a' | 'd' | null {
+  const ships = (ids: string[]) => ids.reduce((s, m) => s + (st.countries[m]?.navy.strength ?? 0), 0);
+  if (ships(A) < NAVAL_BATTLE.minShips || ships(D) < NAVAL_BATTLE.minShips) return null;
+  const aa = leadAdmiral(st, A), ad = leadAdmiral(st, D);
+  const fa = A.reduce((s, m) => s + navOf(st.countries[m]), 0) * admiralFactor(aa?.g);
+  const fd = D.reduce((s, m) => s + navOf(st.countries[m]), 0) * admiralFactor(ad?.g);
+  if (fa <= 0 && fd <= 0) return null;
+  const win: 'a' | 'd' = fa >= fd ? 'a' : 'd';
+  const close = Math.min(fa, fd) / Math.max(fa, fd, 1e-9); // 0 = one-sided, 1 = even
+  const lose = (ids: string[], share: number) => {
+    const tot = ships(ids); let lost = 0;
+    for (const m of ids) { const c = st.countries[m]; const x = c.navy.strength * share; c.navy.strength = Math.max(0, c.navy.strength - x); lost += x; }
+    return tot > 0 ? lost : 0;
+  };
+  const lA = lose(A, win === 'a' ? NAVAL_BATTLE.winnerLoss * close : NAVAL_BATTLE.loserLoss * (0.5 + 0.5 * close));
+  const lD = lose(D, win === 'd' ? NAVAL_BATTLE.winnerLoss * close : NAVAL_BATTLE.loserLoss * (0.5 + 0.5 * close));
+  for (const [g, won] of [[aa?.g, win === 'a'], [ad?.g, win === 'd']] as const) {
+    if (!g) continue;
+    g.battles++; g.xp += won ? 2 : 1; if (won) g.wins++;
+    const next = g.rank === 1 && g.xp >= 8 ? 2 : g.rank === 2 && g.xp >= 20 ? 3 : g.rank;
+    if (next !== g.rank) g.rank = next as 1 | 2 | 3;
+  }
+  (w.reports ??= []).push({ tick: st.tick, region: '', naval: true, att: A[0], def: D[0], attGen: aa?.g.name, defGen: ad?.g.name, attLoss: Math.round(lA * 10) / 10, defLoss: Math.round(lD * 10) / 10, winner: win });
+  if (w.reports.length > 12) w.reports.splice(0, w.reports.length - 12);
+  w.navalWins = { a: (w.navalWins?.a ?? 0) + (win === 'a' ? 1 : 0), d: (w.navalWins?.d ?? 0) + (win === 'd' ? 1 : 0) };
+  return win;
 }
 
 /** The best general of a side's lead country for a battle (deterministic: rank, experience, id). */
@@ -132,3 +214,4 @@ export function recordBattle(st: GameState, w: War, rep: BattleReport, attG?: Ge
   }
 }
 export const RANK_VI = ['', 'Thiếu tướng', 'Trung tướng', 'Đại tướng'] as const;
+export const ADM_RANK_VI = ['', 'Chuẩn đô đốc', 'Phó đô đốc', 'Đô đốc'] as const;

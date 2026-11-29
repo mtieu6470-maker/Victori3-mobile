@@ -7,7 +7,7 @@ import { clamp, log, rand, addRel, setRel, dateStr } from '../core';
 import { techEffect } from './economy';
 import { setLaw } from './politics';
 import { transferRegion, createNation, makeSubject, killCountry } from '../world';
-import { casualtyFactor, generalFactor, leadGeneral, recordBattle } from './commanders';
+import { admiralFactor, casualtyFactor, generalFactor, leadAdmiral, leadGeneral, navalEngagement, recordBattle } from './commanders';
 import { MOBILIZE, armyFactors } from './armyComposition';
 import { ORDER, orderOf } from './fronts';
 
@@ -24,6 +24,8 @@ export function enemiesOf(st: GameState, id: string): string[] {
 export function armyStrength(st: GameState, c: Country): number {
   return c.army.manpower * c.army.quality * c.army.supply * c.army.morale * (c.army.mobilized ? MOBILIZE.strength : 1);
 }
+/** NAVY-01: war-score target added by a blockade (a won engagement with 1.5× the enemy fleet). */
+export const NAVAL_BLOCKADE_SCORE = 4;
 export function navalStrength(c: Country) { return c.navy.strength * c.navy.quality * (1 + techEffect(c, 'navy_quality')); }
 
 export function militaryMonth(st: GameState) {
@@ -81,8 +83,10 @@ function warMonth(st: GameState, w: War) {
   const active = (ms: string[]) => (w.nominal?.length ? ms.filter((m) => !w.nominal!.includes(m)) : ms);
   const actA = active(w.attackers.members), actD = active(w.defenders.members);
   const A = sideStrength(st, actA, enemyCount), D = sideStrength(st, actD, enemyCount);
-  const navA = actA.reduce((s, m) => s + navalStrength(st.countries[m]), 0);
-  const navD = actD.reduce((s, m) => s + navalStrength(st.countries[m]), 0);
+  // NAVY-01: a monthly fleet engagement (deterministic, no random draws), then each side's fleet led by its admiral
+  const seaWin = navalEngagement(st, w, actA, actD, navalStrength);
+  const navA = actA.reduce((s, m) => s + navalStrength(st.countries[m]), 0) * admiralFactor(leadAdmiral(st, actA)?.g);
+  const navD = actD.reduce((s, m) => s + navalStrength(st.countries[m]), 0) * admiralFactor(leadAdmiral(st, actD)?.g);
   // FRONT-01: AI war leaders in Sandbox order an advance when clearly stronger, a defence when clearly weaker
   // (Historical Mode AI keeps the balanced order, so its calibration is unchanged)
   if (st.mode === 'sandbox') for (const side of ['a', 'd'] as const) {
@@ -149,7 +153,9 @@ function warMonth(st: GameState, w: War) {
   const capFallen = capDef && w.attackers.members.includes(st.regions[d.regionIndex.get(capDef.capital)!]?.controller) ? 25 : 0;
   const capLost = capAtt && w.defenders.members.includes(st.regions[d.regionIndex.get(capAtt.capital)!]?.controller) ? 25 : 0;
   const ratio = A / Math.max(1, A + D);
-  const target = clamp(aOcc * 120 + (goalHeld / goalTot) * 35 + capFallen - dOcc * 120 - capLost + (ratio - 0.5) * 30, -100, 100);
+  // NAVY-01: blockade — the side that wins the sea with a clearly larger fleet gains a little war score
+  const blockade = seaWin === 'a' && navA > 1.5 * navD ? NAVAL_BLOCKADE_SCORE : seaWin === 'd' && navD > 1.5 * navA ? -NAVAL_BLOCKADE_SCORE : 0;
+  const target = clamp(aOcc * 120 + (goalHeld / goalTot) * 35 + capFallen - dOcc * 120 - capLost + (ratio - 0.5) * 30 + blockade, -100, 100);
   w.score = w.score * 0.85 + target * 0.15;
   const exA = Math.max(...w.attackers.members.map((m) => st.countries[m].warExhaustion));
   const exD = Math.max(...w.defenders.members.map((m) => st.countries[m].warExhaustion));
