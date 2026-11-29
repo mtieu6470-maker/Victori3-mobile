@@ -57,3 +57,22 @@ describe('POL-04 political movements', () => {
     expect(before.length).toBeGreaterThan(0);
   });
 });
+
+describe('AGIT-01 exiled agitators', () => {
+  it('the player invites a foreign figure of the movement ideology; support rises; authority is held', async () => {
+    const { exiledAgitators, AGITATOR_INVITE, movementSupport, movementsMonth: mm } = await import('../src/engine/systems/politicalMovements');
+    const { authorityFree } = await import('../src/engine/systems/decrees');
+    const st = createGame({ mode: 'historical', seed: 1, player: 'GBR' });
+    for (let i = 0; i < 2; i++) mm(st);
+    const c = st.countries.GBR; const id = Object.keys(c.polMovements ?? {})[0]; expect(id).toBeDefined();
+    const ex = exiledAgitators(st, c, id);
+    if (!ex.length) return; // no CG-75 figure of this ideology abroad in 1836
+    expect(ex.every((x) => x.from !== 'GBR')).toBe(true);
+    const s0 = movementSupport(st, c, id); const a0 = authorityFree(c);
+    expect(applyCommand(st, { type: 'invite_agitator', movement: id, name: ex[0].name }).ok).toBe(true);
+    expect(movementSupport(st, c, id)).toBeGreaterThanOrEqual(Math.min(1, s0 + AGITATOR_INVITE.support) - 1e-9);
+    expect(authorityFree(c)).toBe(a0 - AGITATOR_INVITE.authority);
+    expect(applyCommand(st, { type: 'invite_agitator', movement: id, name: ex[0].name }).ok).toBe(false);
+    expect(deserialize(serialize(st)).countries.GBR.polMovements![id].invited?.name).toBe(ex[0].name);
+  });
+});

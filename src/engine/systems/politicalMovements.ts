@@ -15,7 +15,7 @@ import { lawUnlocked } from '../laws';
 import { IDEOLOGIES } from './igLeaders';
 
 export interface MovementDef { vi: string; en: string; ideology: string; tech?: string; from?: number; demands: [LawGroup, string][]; igs: IG[] }
-export interface MovementState { activism: number; since: number; suppressedUntil?: number; agitator?: string }
+export interface MovementState { activism: number; since: number; suppressedUntil?: number; agitator?: string; /** AGIT-01: an exiled agitator invited from abroad (name; birth and death years for retirement). */ invited?: { name: string; from: string; born: number; died: number | null } }
 
 /** Movements: the ideology they follow, the laws they demand (first unmet one is the current demand) and the groups
  * that carry them. */
@@ -63,7 +63,8 @@ export function movementSupport(st: GameState, c: Country, id: string): number {
   const lit = pop > 0 ? regs.reduce((t, r) => t + r.literacy * r.pop, 0) / pop : 0;
   const since = m.tech ? c.ideasSince?.[m.tech] : undefined;
   const maturity = since === undefined ? 1 : clamp((st.tick - since) / (25 * 12), 0.2, 1);
-  return clamp(s * (0.4 + lit) * maturity, 0, 1);
+  const inv = c.polMovements?.[id]?.invited ? AGITATOR_INVITE.support : 0; // AGIT-01
+  return clamp(s * (0.4 + lit) * maturity + inv, 0, 1);
 }
 
 /** Whether movements press on this country (Sandbox, or the player's own country). */
@@ -91,7 +92,9 @@ export function movementsMonth(st: GameState): void {
       const suppressed = m.suppressedUntil !== undefined && st.tick < m.suppressedUntil;
       if (m.suppressedUntil !== undefined && !suppressed) delete m.suppressedUntil;
       m.activism = clamp(m.activism + (sup >= MOVEMENT.active && !suppressed ? MOVEMENT.growth * (sup - MOVEMENT.active + 0.1) : -MOVEMENT.decay), 0, 1);
-      if (st.date.m === 1 || !m.agitator) { const a = agitatorOf(st, c, id); if (a) m.agitator = a; else delete m.agitator; }
+      if (m.invited && (m.invited.died !== null && st.date.y >= m.invited.died || st.date.y - m.invited.born > 80)) delete m.invited; // AGIT-01: the guest dies or retires
+      if (m.invited) m.agitator = m.invited.name;
+      else if (st.date.m === 1 || !m.agitator) { const a = agitatorOf(st, c, id); if (a) m.agitator = a; else delete m.agitator; }
       next[id] = m;
       if (!movementsBite(st, c)) continue;
       // pressure: radicalism in the regions while activism is high
@@ -116,3 +119,28 @@ export function suppressMovement(st: GameState, c: Country, id: string): boolean
 }
 
 export const movementIdeologyVi = (id: string) => IDEOLOGIES[MOVEMENTS[id]?.ideology]?.vi ?? id;
+
+/** AGIT-01 design parameters: support added by an invited agitator; authority the invitation holds. */
+export const AGITATOR_INVITE = { support: 0.1, authority: 30 } as const;
+
+/** AGIT-01: exiled agitators a country may invite into a movement (CG-75 figures of other countries, of the
+ * movement's ideology, alive and of age, not already invited anywhere). Deterministic order. */
+export function exiledAgitators(st: GameState, c: Country, id: string): { name: string; from: string; born: number; died: number | null }[] {
+  const ideo = MOVEMENTS[id]?.ideology; if (!ideo) return [];
+  const y = st.date.y;
+  const taken = new Set(Object.values(st.countries).flatMap((x) => Object.values(x.polMovements ?? {}).map((m) => m.invited?.name).filter(Boolean) as string[]));
+  return (data().db.political?.figures ?? []).filter((f) => f.country !== c.id && f.ideology === ideo && y - f.born >= 22 && y - f.born <= 80 && (f.died === null || y < f.died) && !taken.has(f.name))
+    .sort((a, b) => a.born - b.born || a.name.localeCompare(b.name)).slice(0, 6).map((f) => ({ name: f.name, from: f.country, born: f.born, died: f.died }));
+}
+export const invitedAuthority = (c: Country) => Object.values(c.polMovements ?? {}).filter((m) => m.invited).length * AGITATOR_INVITE.authority;
+
+/** Player command: invite an exiled agitator into one of the country's movements. */
+export function inviteAgitator(st: GameState, c: Country, id: string, name: string, authorityFree: number): string | null {
+  const m = c.polMovements?.[id]; if (!m) return 'No such movement';
+  if (m.invited) return 'This movement already has an invited agitator';
+  const f = exiledAgitators(st, c, id).find((x) => x.name === name); if (!f) return 'Agitator not available';
+  if (authorityFree < AGITATOR_INVITE.authority) return 'Not enough authority';
+  m.invited = f; m.agitator = f.name;
+  log(st, { type: 'politics', text: `${c.name} invites ${f.name} to lead the ${MOVEMENTS[id].en.toLowerCase()}.`, textVi: `${c.nameVi} mời ${f.name} dẫn dắt ${MOVEMENTS[id].vi.toLowerCase()}.`, actors: [c.id] });
+  return null;
+}
