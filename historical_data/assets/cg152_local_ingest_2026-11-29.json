@@ -1,0 +1,16 @@
+{
+ "description": "MEDIA-ILL-03: CG-152 / MSG-154 Commons originals supplied by the owner (Commons blocks this environment). Ingest with tools/media/local_illustration_ingest.py.",
+ "requests": [
+  {
+   "type": "illustration_good", "subject": "arms", "name_vi": "Vũ khí",
+   "file": "historical_data/assets/originals/Infanteriegewehr_1863.jpg", "expect_size": [2664, 523],
+   "inset": [0, 0, 0, 0], "focus": [0.5, 0.5], "fit": "contain",
+   "source": { "repository": "Wikimedia Commons", "file": "Infanteriegewehr 1863.jpg", "page": "https://commons.wikimedia.org/wiki/File:Infanteriegewehr_1863.jpg", "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Infanteriegewehr_1863.jpg", "title": "Infanteriegewehr 1863.jpg" },
+   "license_short": "Public domain", "license_url": "https://commons.wikimedia.org/wiki/File:Infanteriegewehr_1863.jpg",
+   "author": "Sandstein", "date": "2007-09-28 (photograph of a 19th-century rifle)",
+   "description": "Percussion service rifle of the Swiss army (Infanteriegewehr 1863), Swiss Marksmanship Museum, Bern; modern photograph, not a period image.",
+   "supplied_by": "the owner (downloaded from the Commons Original file link, 2026-11-29); EXIF Canon IXUS 850 IS 2007-09-29",
+   "note": "ChatGPT CG-152 arms candidate 1. Commons page (MSG-154 transcription): own work, released into the public domain worldwide (PD-self). The rifle is 5:1, so the whole photograph is fitted into the 16:9 frame over a blurred copy of itself (no upscaling)."
+  }
+ ]
+}

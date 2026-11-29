@@ -11939,6 +11939,59 @@
         "reviewed": "2026-11-22",
         "note": "Iconic early radiograph (HY-04), shown whole."
       }
+    },
+    {
+      "id": "ill_good_arms",
+      "type": "illustration_good",
+      "subject": "arms",
+      "name": "Vũ khí",
+      "description": "Percussion service rifle of the Swiss army (Infanteriegewehr 1863), Swiss Marksmanship Museum, Bern; modern photograph, not a period image.",
+      "path": "content/illustrations/goods/arms.webp",
+      "thumbnail_path": "content/illustrations/goods/arms_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "2007-09-28 (photograph of a 19th-century rifle)",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Infanteriegewehr 1863.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Infanteriegewehr_1863.jpg",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Infanteriegewehr_1863.jpg",
+        "title": "Infanteriegewehr 1863.jpg",
+        "statement": "MEDIA-ILL-03: original file supplied by the owner (downloaded from the Commons Original file link, 2026-11-29); EXIF Canon IXUS 850 IS 2007-09-29; size match the repository page; licence as shown on the page, NOT re-checked through the API (HTTP 429)",
+        "source_pixels": [
+          2664,
+          523
+        ],
+        "sha1": "fa8fbf4fe06c25cf8f901ea9a32a7b77b11f922b",
+        "sha256": "7b6cf132d609ef923e66583669fd2dfd6b78e58f65f2fb315a78410cac9d89de",
+        "crop": {
+          "fit": "contain",
+          "inset": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Infanteriegewehr_1863.jpg",
+        "attribution_required": false,
+        "api_verified": false
+      },
+      "author": "Sandstein",
+      "credit": "Sandstein / Wikimedia Commons",
+      "review_note": "ChatGPT CG-152 arms candidate 1. Commons page (MSG-154 transcription): own work, released into the public domain worldwide (PD-self). The rifle is 5:1, so the whole photograph is fitted into the 16:9 frame over a blurred copy of itself (no upscaling)."
     }
   ],
   "rejected": [
