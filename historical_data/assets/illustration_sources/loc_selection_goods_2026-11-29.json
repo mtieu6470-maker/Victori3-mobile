@@ -1,0 +1,16 @@
+{
+ "description": "MEDIA-ILL-03: good illustrations from the Library of Congress, selected by visual review (Claude, Project Director). Coal = ChatGPT CG-152 / MSG-154 candidate 'Coal mines LCCN98514750' taken from its LoC source item because Wikimedia answered 429 to this environment. Ingest with tools/media/loc_ingest.py (re-checks the LoC rights advisory and date). inset = [left, top, right, bottom] trimmed; focus = crop centre in 0..1.",
+ "selections": [
+  {
+   "type": "illustration_good",
+   "subject": "coal",
+   "loc_item": "98514750",
+   "name": "Than",
+   "description": "Coal mines, Shenandoah, Pennsylvania; cyanotype by Frances Benjamin Johnston, 1891",
+   "period": { "from": 1836, "to": null },
+   "inset": [0.11, 0.17, 0.125, 0.18],
+   "focus": [0.5, 0.46],
+   "review_note": "Colliery town with chimneys and spoil heaps; mount, colour targets and the handwritten caption 'Coal Mines' cropped out. Cyanotype (blue) print of 1891, not a colour photograph."
+  }
+ ]
+}
