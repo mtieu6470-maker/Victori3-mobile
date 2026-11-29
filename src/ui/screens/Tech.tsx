@@ -98,4 +98,4 @@ function TechDetail({ st, tid }: { st: GameState; tid: string }) {
     </div>
   );
 }
-export const TECH_TABS: [string, string][] = [['production', 'Sản xuất'], ['society', 'Xã hội'], ['military', 'Quân sự']];
+export const TECH_TABS: [string, string][] = [['production', 'Sản xuất'], ['military', 'Quân sự'], ['society', 'Xã hội']]; // V3 order
