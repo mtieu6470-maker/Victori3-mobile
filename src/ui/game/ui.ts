@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { game } from './controller';
 
 export type ScreenId = 'map' | 'economy' | 'society' | 'diplomacy' | 'military' | 'politics' | 'tech' | 'chronicle' | 'world' | 'country' | 'system' | 'more' | 'inbox';
-export type LensId = 'political' | 'terrain' | 'population' | 'economy' | 'sol' | 'literacy' | 'resources' | 'diplomacy' | 'military' | 'market' | 'government' | 'radicalism' | 'infamy' | 'blocs' | 'good_price' | 'good_production';
+export type LensId = 'political' | 'terrain' | 'population' | 'economy' | 'sol' | 'literacy' | 'resources' | 'diplomacy' | 'military' | 'market' | 'government' | 'radicalism' | 'infamy' | 'blocs' | 'good_price' | 'good_production' | 'colonial' | 'infrastructure';
 
 export interface UIState {
   started: boolean;

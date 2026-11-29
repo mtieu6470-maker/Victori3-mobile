@@ -2,7 +2,8 @@
 // each layer carries its own legend with units/ranges. Political colours are muted so the map never
 // out-shouts the interface, and status (occupation) is also drawn as a hatch pattern, not by colour alone.
 import { data } from '../../engine/data/db';
-import { marketOf, RECIPES } from '../../engine/systems/economy';
+import { marketOf, railCoverage, RECIPES } from '../../engine/systems/economy';
+import { overseasColonial } from '../../engine/systems/independence';
 import type { Building, Good } from '../../engine/types';
 import { GOOD_VI } from '../i18n/vi';
 import { getRel } from '../../engine/core';
@@ -155,6 +156,16 @@ export const LENSES: LensDef[] = [
     id: 'good_production', name: 'Sản xuất hàng hóa', unit: 'cấp công trình', desc: 'Số cấp công trình trong vùng sản xuất mặt hàng đang chọn (nhà máy theo công thức; mỏ, đồn điền, khai thác gỗ theo tài nguyên). Nông nghiệp lương thực có ở mọi vùng nên không tính.',
     color: (r) => { const n = goodCapacity(r, goodLens); return n <= 0 ? UNCLAIMED : step(n, [2, 5, 10, 20]); },
     legend: () => [{ color: PARCHMENT, label: `Mặt hàng: ${GOOD_VI[goodLens] ?? goodLens}` }, { color: UNCLAIMED, label: 'Không sản xuất' }, ...seqLegend(['1', '2–4', '5–9', '10–19', '≥ 20'])],
+  },
+  {
+    id: 'colonial', name: 'Phạm vi thuộc địa', desc: 'Thuộc địa hải ngoại và lãnh thổ của công ty đặc quyền (màu chính quốc, đậm) so với lãnh thổ chính quốc (nhạt); vùng phi tập trung là đất chưa ai quản lý, mục tiêu của bành trướng thuộc địa.',
+    color: (r, st) => { const c = st.countries[r.owner]; if (!c || c.decentralized) return '#b9d2a8'; return overseasColonial(st, r) || (c.subjectType === 'chartered_company' && c.overlord) ? (st.countries[c.overlord ?? c.id]?.color ?? c.color) : mixHex(mute(c.color), PARCHMENT, 0.55); },
+    legend: () => [{ color: '#9a6a4a', label: 'Thuộc địa hải ngoại (màu chính quốc)' }, { color: '#e6dcc4', label: 'Lãnh thổ chính quốc' }, { color: '#b9d2a8', label: 'Đất chưa ai quản lý (phi tập trung)' }],
+  },
+  {
+    id: 'infrastructure', name: 'Hạ tầng', unit: '% sản lượng', desc: 'Hệ số hạ tầng của vùng trong mô phỏng: đường sắt (theo mật độ) và cảng biển. Hạ tầng nhân với sản lượng mọi ngành.',
+    color: (r) => { const v = 0.05 * railCoverage(r) + 0.03 * Math.min(5, r.buildings.port ?? 0); return v <= 0 ? UNCLAIMED : step(v, [0.02, 0.05, 0.1, 0.2]); },
+    legend: () => [{ color: UNCLAIMED, label: 'Không có' }, ...seqLegend(['< +2%', '+2–5%', '+5–10%', '+10–20%', '≥ +20%'])],
   },
 ];
 const GOV_VI: Record<string, string> = { absolute: 'Quân chủ chuyên chế', constitutional: 'Quân chủ lập hiến', republic: 'Cộng hòa', dictatorship: 'Độc tài', one_party: 'Nhà nước độc đảng', theocracy: 'Thần quyền' };
