@@ -530,6 +530,8 @@ const db: HistoricalDB = {
   european_powers: ms.european_powers, benchmarks, gdp_pc_1836,
   // LAW-EXT-02 (CG-69): sourced starting extended laws and dated changes
   ext_laws: fs.existsSync(path.join(HD, 'laws/ext_laws_cg69.json')) ? readJson('laws/ext_laws_cg69.json') : undefined,
+  // POL-02b (CG-75): historical political figures and parties
+  political: fs.existsSync(path.join(HD, 'politics/figures_parties_cg75.json')) ? (({ figures, parties }) => ({ figures, parties }))(readJson('politics/figures_parties_cg75.json')) : undefined,
   // MIL-02b (CG-73): historical commanders
   historical_generals: fs.existsSync(path.join(HD, 'military/generals_cg73.json')) ? readJson('military/generals_cg73.json').generals : undefined,
   coverage: { entities_total: regEntities.length, by_tier, by_model, facts_by_quality: factsByQuality, needs_source: [...new Set(needsSource)], gaps },

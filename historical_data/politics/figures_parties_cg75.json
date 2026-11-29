@@ -1,0 +1,1154 @@
+{
+ "_meta": {
+  "id": "CG-75",
+  "by": "ChatGPT research pack CG75_politics (2026-11-28)"
+ },
+ "figures": [
+  {
+   "country": "GBR",
+   "name": "William Lovett",
+   "born": 1800,
+   "died": 1877,
+   "ideology": "reformer",
+   "ig": "trade_unions",
+   "role": "nhà hoạt động Hiến chương",
+   "source": "https://en.wikipedia.org/wiki/William_Lovett"
+  },
+  {
+   "country": "GBR",
+   "name": "John Bright",
+   "born": 1811,
+   "died": 1889,
+   "ideology": "liberal",
+   "ig": "industrialists",
+   "role": "nghị sĩ cải cách",
+   "source": "https://en.wikipedia.org/wiki/John_Bright"
+  },
+  {
+   "country": "GBR",
+   "name": "Charles Stewart Parnell",
+   "born": 1846,
+   "died": 1891,
+   "ideology": "nationalist",
+   "ig": "rural_folk",
+   "role": "lãnh đạo phong trào tự trị Ireland",
+   "source": "https://en.wikipedia.org/wiki/Charles_Stewart_Parnell"
+  },
+  {
+   "country": "GBR",
+   "name": "Emmeline Pankhurst",
+   "born": 1858,
+   "died": 1928,
+   "ideology": "feminist",
+   "ig": "intelligentsia",
+   "role": "nhà hoạt động quyền bầu cử phụ nữ",
+   "source": "https://en.wikipedia.org/wiki/Emmeline_Pankhurst"
+  },
+  {
+   "country": "GBR",
+   "name": "Keir Hardie",
+   "born": 1856,
+   "died": 1915,
+   "ideology": "socialist",
+   "ig": "trade_unions",
+   "role": "lãnh đạo công nhân và nghị sĩ",
+   "source": "https://en.wikipedia.org/wiki/Keir_Hardie"
+  },
+  {
+   "country": "GBR",
+   "name": "Robert Owen",
+   "born": 1771,
+   "died": 1858,
+   "ideology": "socialist",
+   "ig": "trade_unions",
+   "role": "nhà cải cách xã hội",
+   "source": "https://en.wikipedia.org/wiki/Robert_Owen"
+  },
+  {
+   "country": "FRA",
+   "name": "Louis Blanc",
+   "born": 1811,
+   "died": 1882,
+   "ideology": "socialist",
+   "ig": "trade_unions",
+   "role": "nhà lý luận xã hội và chính khách",
+   "source": "https://en.wikipedia.org/wiki/Louis_Blanc"
+  },
+  {
+   "country": "FRA",
+   "name": "Auguste Blanqui",
+   "born": 1805,
+   "died": 1881,
+   "ideology": "communist",
+   "ig": "trade_unions",
+   "role": "nhà cách mạng",
+   "source": "https://en.wikipedia.org/wiki/Louis_Auguste_Blanqui"
+  },
+  {
+   "country": "FRA",
+   "name": "Louise Michel",
+   "born": 1830,
+   "died": 1905,
+   "ideology": "anarchist",
+   "ig": "trade_unions",
+   "role": "nhà hoạt động Công xã Paris",
+   "source": "https://en.wikipedia.org/wiki/Louise_Michel"
+  },
+  {
+   "country": "FRA",
+   "name": "Georges Clemenceau",
+   "born": 1841,
+   "died": 1929,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "chính khách cộng hòa",
+   "source": "https://en.wikipedia.org/wiki/Georges_Clemenceau"
+  },
+  {
+   "country": "FRA",
+   "name": "Jean Jaurès",
+   "born": 1859,
+   "died": 1914,
+   "ideology": "pacifist",
+   "ig": "trade_unions",
+   "role": "lãnh đạo xã hội chủ nghĩa nghị viện",
+   "source": "https://en.wikipedia.org/wiki/Jean_Jaurès"
+  },
+  {
+   "country": "FRA",
+   "name": "Alexis de Tocqueville",
+   "born": 1805,
+   "died": 1859,
+   "ideology": "liberal",
+   "ig": "intelligentsia",
+   "role": "nhà tư tưởng tự do",
+   "source": "https://en.wikipedia.org/wiki/Alexis_de_Tocqueville"
+  },
+  {
+   "country": "GER",
+   "name": "Karl Marx",
+   "born": 1818,
+   "died": 1883,
+   "ideology": "communist",
+   "ig": "trade_unions",
+   "role": "nhà lý luận cộng sản",
+   "source": "https://en.wikipedia.org/wiki/Karl_Marx"
+  },
+  {
+   "country": "GER",
+   "name": "Ferdinand Lassalle",
+   "born": 1825,
+   "died": 1864,
+   "ideology": "socialist",
+   "ig": "trade_unions",
+   "role": "người tổ chức phong trào công nhân",
+   "source": "https://en.wikipedia.org/wiki/Ferdinand_Lassalle"
+  },
+  {
+   "country": "GER",
+   "name": "August Bebel",
+   "born": 1840,
+   "died": 1913,
+   "ideology": "socialist",
+   "ig": "trade_unions",
+   "role": "lãnh đạo dân chủ xã hội",
+   "source": "https://en.wikipedia.org/wiki/August_Bebel"
+  },
+  {
+   "country": "GER",
+   "name": "Rosa Luxemburg",
+   "born": 1871,
+   "died": 1919,
+   "ideology": "communist",
+   "ig": "trade_unions",
+   "role": "nhà lý luận cách mạng",
+   "source": "https://en.wikipedia.org/wiki/Rosa_Luxemburg"
+  },
+  {
+   "country": "PRU",
+   "name": "Otto von Bismarck",
+   "born": 1815,
+   "died": 1898,
+   "ideology": "conservative",
+   "ig": "landowners",
+   "role": "thủ tướng và kiến trúc sư thống nhất Đức",
+   "source": "https://en.wikipedia.org/wiki/Otto_von_Bismarck"
+  },
+  {
+   "country": "GER",
+   "name": "Friedrich Engels",
+   "born": 1820,
+   "died": 1895,
+   "ideology": "communist",
+   "ig": "trade_unions",
+   "role": "nhà lý luận và nhà hoạt động",
+   "source": "https://en.wikipedia.org/wiki/Friedrich_Engels"
+  },
+  {
+   "country": "RUS",
+   "name": "Alexander Herzen",
+   "born": 1812,
+   "died": 1870,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "nhà tư tưởng cải cách",
+   "source": "https://en.wikipedia.org/wiki/Alexander_Herzen"
+  },
+  {
+   "country": "RUS",
+   "name": "Mikhail Bakunin",
+   "born": 1814,
+   "died": 1876,
+   "ideology": "anarchist",
+   "ig": "trade_unions",
+   "role": "nhà lý luận vô chính phủ",
+   "source": "https://en.wikipedia.org/wiki/Mikhail_Bakunin"
+  },
+  {
+   "country": "RUS",
+   "name": "Georgi Plekhanov",
+   "born": 1856,
+   "died": 1918,
+   "ideology": "socialist",
+   "ig": "trade_unions",
+   "role": "nhà lý luận Marxist",
+   "source": "https://en.wikipedia.org/wiki/Georgi_Plekhanov"
+  },
+  {
+   "country": "RUS",
+   "name": "Vladimir Lenin",
+   "born": 1870,
+   "died": 1924,
+   "ideology": "communist",
+   "ig": "trade_unions",
+   "role": "lãnh đạo Bolshevik",
+   "source": "https://en.wikipedia.org/wiki/Vladimir_Lenin"
+  },
+  {
+   "country": "RUS",
+   "name": "Pyotr Stolypin",
+   "born": 1862,
+   "died": 1911,
+   "ideology": "conservative",
+   "ig": "landowners",
+   "role": "thủ tướng cải cách nông thôn",
+   "source": "https://en.wikipedia.org/wiki/Pyotr_Stolypin"
+  },
+  {
+   "country": "RUS",
+   "name": "Leo Tolstoy",
+   "born": 1828,
+   "died": 1910,
+   "ideology": "pacifist",
+   "ig": "rural_folk",
+   "role": "nhà tư tưởng phản kháng bất bạo động",
+   "source": "https://en.wikipedia.org/wiki/Leo_Tolstoy"
+  },
+  {
+   "country": "USA",
+   "name": "Frederick Douglass",
+   "born": 1818,
+   "died": 1895,
+   "ideology": "abolitionist",
+   "ig": "intelligentsia",
+   "role": "nhà hoạt động chống nô lệ",
+   "source": "https://en.wikipedia.org/wiki/Frederick_Douglass"
+  },
+  {
+   "country": "USA",
+   "name": "Susan B. Anthony",
+   "born": 1820,
+   "died": 1906,
+   "ideology": "feminist",
+   "ig": "intelligentsia",
+   "role": "nhà hoạt động quyền phụ nữ",
+   "source": "https://en.wikipedia.org/wiki/Susan_B._Anthony"
+  },
+  {
+   "country": "USA",
+   "name": "Elizabeth Cady Stanton",
+   "born": 1815,
+   "died": 1902,
+   "ideology": "feminist",
+   "ig": "intelligentsia",
+   "role": "nhà hoạt động quyền phụ nữ",
+   "source": "https://en.wikipedia.org/wiki/Elizabeth_Cady_Stanton"
+  },
+  {
+   "country": "USA",
+   "name": "Eugene V. Debs",
+   "born": 1855,
+   "died": 1926,
+   "ideology": "socialist",
+   "ig": "trade_unions",
+   "role": "lãnh đạo công đoàn và đảng xã hội",
+   "source": "https://en.wikipedia.org/wiki/Eugene_V._Debs"
+  },
+  {
+   "country": "USA",
+   "name": "Booker T. Washington",
+   "born": 1856,
+   "died": 1915,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "nhà giáo dục và cải cách xã hội",
+   "source": "https://en.wikipedia.org/wiki/Booker_T._Washington"
+  },
+  {
+   "country": "USA",
+   "name": "W. E. B. Du Bois",
+   "born": 1868,
+   "died": 1963,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "nhà hoạt động dân quyền",
+   "source": "https://en.wikipedia.org/wiki/W._E._B._Du_Bois"
+  },
+  {
+   "country": "USA",
+   "name": "Joseph Smith",
+   "born": 1805,
+   "died": 1844,
+   "ideology": "theocrat",
+   "ig": "clergy",
+   "role": "lãnh đạo tôn giáo và cộng đồng",
+   "source": "https://en.wikipedia.org/wiki/Joseph_Smith"
+  },
+  {
+   "country": "SAR",
+   "name": "Giuseppe Mazzini",
+   "born": 1805,
+   "died": 1872,
+   "ideology": "republican",
+   "ig": "intelligentsia",
+   "role": "nhà cách mạng dân tộc chủ nghĩa",
+   "source": "https://en.wikipedia.org/wiki/Giuseppe_Mazzini"
+  },
+  {
+   "country": "SAR",
+   "name": "Camillo Cavour",
+   "born": 1810,
+   "died": 1861,
+   "ideology": "liberal",
+   "ig": "industrialists",
+   "role": "thủ tướng và nhà thống nhất Italy",
+   "source": "https://en.wikipedia.org/wiki/Camillo_Benso,_Count_of_Cavour"
+  },
+  {
+   "country": "SAR",
+   "name": "Giuseppe Garibaldi",
+   "born": 1807,
+   "died": 1882,
+   "ideology": "nationalist",
+   "ig": "armed_forces",
+   "role": "nhà cách mạng và chỉ huy tình nguyện",
+   "source": "https://en.wikipedia.org/wiki/Giuseppe_Garibaldi"
+  },
+  {
+   "country": "PAP",
+   "name": "Pope Pius IX",
+   "born": 1792,
+   "died": 1878,
+   "ideology": "theocrat",
+   "ig": "clergy",
+   "role": "giáo hoàng và nguyên thủ",
+   "source": "https://en.wikipedia.org/wiki/Pope_Pius_IX"
+  },
+  {
+   "country": "ITA",
+   "name": "Benito Mussolini",
+   "born": 1883,
+   "died": 1945,
+   "ideology": "fascist",
+   "ig": "armed_forces",
+   "role": "lãnh đạo phát xít; hoạt động sau 1914",
+   "source": "https://en.wikipedia.org/wiki/Benito_Mussolini"
+  },
+  {
+   "country": "SPA",
+   "name": "Baldomero Espartero",
+   "born": 1793,
+   "died": 1879,
+   "ideology": "liberal",
+   "ig": "armed_forces",
+   "role": "nhiếp chính và tướng lĩnh",
+   "source": "https://en.wikipedia.org/wiki/Baldomero_Espartero"
+  },
+  {
+   "country": "SPA",
+   "name": "Francisco Pi y Margall",
+   "born": 1824,
+   "died": 1901,
+   "ideology": "republican",
+   "ig": "intelligentsia",
+   "role": "lãnh đạo cộng hòa liên bang",
+   "source": "https://en.wikipedia.org/wiki/Francesc_Pi_i_Margall"
+  },
+  {
+   "country": "SPA",
+   "name": "Pablo Iglesias Posse",
+   "born": 1850,
+   "died": 1925,
+   "ideology": "socialist",
+   "ig": "trade_unions",
+   "role": "người sáng lập PSOE",
+   "source": "https://en.wikipedia.org/wiki/Pablo_Iglesias_Posse"
+  },
+  {
+   "country": "SPA",
+   "name": "Antonio Cánovas del Castillo",
+   "born": 1828,
+   "died": 1897,
+   "ideology": "conservative",
+   "ig": "landowners",
+   "role": "kiến trúc sư chế độ phục hoàng",
+   "source": "https://en.wikipedia.org/wiki/Antonio_Cánovas_del_Castillo"
+  },
+  {
+   "country": "POR",
+   "name": "Antero de Quental",
+   "born": 1842,
+   "died": 1891,
+   "ideology": "socialist",
+   "ig": "intelligentsia",
+   "role": "nhà thơ và trí thức xã hội",
+   "source": "https://en.wikipedia.org/wiki/Antero_de_Quental"
+  },
+  {
+   "country": "POR",
+   "name": "Afonso Costa",
+   "born": 1871,
+   "died": 1937,
+   "ideology": "republican",
+   "ig": "intelligentsia",
+   "role": "lãnh đạo cộng hòa và cải cách",
+   "source": "https://en.wikipedia.org/wiki/Afonso_Costa"
+  },
+  {
+   "country": "NED",
+   "name": "Johan Rudolf Thorbecke",
+   "born": 1798,
+   "died": 1872,
+   "ideology": "liberal",
+   "ig": "intelligentsia",
+   "role": "kiến trúc sư cải cách hiến pháp",
+   "source": "https://en.wikipedia.org/wiki/Johan_Rudolf_Thorbecke"
+  },
+  {
+   "country": "NED",
+   "name": "Ferdinand Domela Nieuwenhuis",
+   "born": 1846,
+   "died": 1919,
+   "ideology": "socialist",
+   "ig": "trade_unions",
+   "role": "nhà hoạt động xã hội chủ nghĩa",
+   "source": "https://en.wikipedia.org/wiki/Ferdinand_Domela_Nieuwenhuis"
+  },
+  {
+   "country": "AUS",
+   "name": "Lajos Kossuth",
+   "born": 1802,
+   "died": 1894,
+   "ideology": "nationalist",
+   "ig": "intelligentsia",
+   "role": "lãnh đạo cách mạng Hungary",
+   "source": "https://en.wikipedia.org/wiki/Lajos_Kossuth"
+  },
+  {
+   "country": "AUS",
+   "name": "Tomáš Garrigue Masaryk",
+   "born": 1850,
+   "died": 1937,
+   "ideology": "liberal",
+   "ig": "intelligentsia",
+   "role": "nhà tư tưởng và chính khách Czech",
+   "source": "https://en.wikipedia.org/wiki/Tomáš_Garrigue_Masaryk"
+  },
+  {
+   "country": "AUS",
+   "name": "Ferenc Deák",
+   "born": 1803,
+   "died": 1876,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "chính khách thỏa hiệp Hungary",
+   "source": "https://en.wikipedia.org/wiki/Ferenc_Deák"
+  },
+  {
+   "country": "TUR",
+   "name": "Namık Kemal",
+   "born": 1840,
+   "died": 1888,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "nhà tư tưởng Ottoman lập hiến",
+   "source": "https://en.wikipedia.org/wiki/Namık_Kemal"
+  },
+  {
+   "country": "TUR",
+   "name": "Ahmed Rıza",
+   "born": 1858,
+   "died": 1930,
+   "ideology": "republican",
+   "ig": "intelligentsia",
+   "role": "lãnh đạo Young Turks",
+   "source": "https://en.wikipedia.org/wiki/Ahmed_Rıza"
+  },
+  {
+   "country": "TUR",
+   "name": "Enver Pasha",
+   "born": 1881,
+   "died": 1922,
+   "ideology": "nationalist",
+   "ig": "armed_forces",
+   "role": "lãnh đạo quân sự Young Turks",
+   "source": "https://en.wikipedia.org/wiki/Enver_Pasha"
+  },
+  {
+   "country": "TUR",
+   "name": "Midhat Pasha",
+   "born": 1822,
+   "died": 1884,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "đại thần cải cách hiến pháp",
+   "source": "https://en.wikipedia.org/wiki/Midhat_Pasha"
+  },
+  {
+   "country": "QNG",
+   "name": "Hong Xiuquan",
+   "born": 1814,
+   "died": 1864,
+   "ideology": "theocrat",
+   "ig": "rural_folk",
+   "role": "lãnh đạo Thái Bình Thiên Quốc",
+   "source": "https://en.wikipedia.org/wiki/Hong_Xiuquan"
+  },
+  {
+   "country": "QNG",
+   "name": "Zeng Guofan",
+   "born": 1811,
+   "died": 1872,
+   "ideology": "conservative",
+   "ig": "landowners",
+   "role": "quan lại và nhà tổ chức quân sự",
+   "source": "https://en.wikipedia.org/wiki/Zeng_Guofan"
+  },
+  {
+   "country": "QNG",
+   "name": "Kang Youwei",
+   "born": 1858,
+   "died": 1927,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "nhà cải cách Mậu Tuất",
+   "source": "https://en.wikipedia.org/wiki/Kang_Youwei"
+  },
+  {
+   "country": "QNG",
+   "name": "Liang Qichao",
+   "born": 1873,
+   "died": 1929,
+   "ideology": "liberal",
+   "ig": "intelligentsia",
+   "role": "nhà báo và nhà cải cách",
+   "source": "https://en.wikipedia.org/wiki/Liang_Qichao"
+  },
+  {
+   "country": "QNG",
+   "name": "Sun Yat-sen",
+   "born": 1866,
+   "died": 1925,
+   "ideology": "republican",
+   "ig": "intelligentsia",
+   "role": "lãnh đạo cách mạng cộng hòa",
+   "source": "https://en.wikipedia.org/wiki/Sun_Yat-sen"
+  },
+  {
+   "country": "JAP",
+   "name": "Fukuzawa Yukichi",
+   "born": 1835,
+   "died": 1901,
+   "ideology": "market_liberal",
+   "ig": "intelligentsia",
+   "role": "nhà tư tưởng khai sáng",
+   "source": "https://en.wikipedia.org/wiki/Fukuzawa_Yukichi"
+  },
+  {
+   "country": "JAP",
+   "name": "Itō Hirobumi",
+   "born": 1841,
+   "died": 1909,
+   "ideology": "conservative",
+   "ig": "intelligentsia",
+   "role": "kiến trúc sư hiến pháp Minh Trị",
+   "source": "https://en.wikipedia.org/wiki/Itō_Hirobumi"
+  },
+  {
+   "country": "JAP",
+   "name": "Saigō Takamori",
+   "born": 1828,
+   "died": 1877,
+   "ideology": "traditionalist",
+   "ig": "armed_forces",
+   "role": "lãnh đạo Satsuma và khởi nghĩa",
+   "source": "https://en.wikipedia.org/wiki/Saigō_Takamori"
+  },
+  {
+   "country": "JAP",
+   "name": "Kōtoku Shūsui",
+   "born": 1871,
+   "died": 1911,
+   "ideology": "anarchist",
+   "ig": "trade_unions",
+   "role": "nhà hoạt động xã hội chủ nghĩa",
+   "source": "https://en.wikipedia.org/wiki/Kōtoku_Shūsui"
+  },
+  {
+   "country": "VNM",
+   "name": "Phan Bội Châu",
+   "born": 1867,
+   "died": 1940,
+   "ideology": "nationalist",
+   "ig": "intelligentsia",
+   "role": "nhà hoạt động chống thực dân",
+   "source": "https://en.wikipedia.org/wiki/Phan_Boi_Chau"
+  },
+  {
+   "country": "VNM",
+   "name": "Phan Châu Trinh",
+   "born": 1872,
+   "died": 1926,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "nhà cải cách xã hội và giáo dục",
+   "source": "https://en.wikipedia.org/wiki/Phan_Chau_Trinh"
+  },
+  {
+   "country": "VNM",
+   "name": "Nguyễn Trường Tộ",
+   "born": 1830,
+   "died": 1871,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "nhà cải cách và canh tân",
+   "source": "https://en.wikipedia.org/wiki/Nguyen_Truong_To"
+  },
+  {
+   "country": "VNM",
+   "name": "Hàm Nghi",
+   "born": 1871,
+   "died": 1944,
+   "ideology": "royalist",
+   "ig": "armed_forces",
+   "role": "vua lưu vong gắn với phong trào Cần Vương",
+   "source": "https://en.wikipedia.org/wiki/Ham_Nghi"
+  },
+  {
+   "country": "SIA",
+   "name": "Chulalongkorn",
+   "born": 1853,
+   "died": 1910,
+   "ideology": "reformer",
+   "ig": "landowners",
+   "role": "quốc vương cải cách nhà nước",
+   "source": "https://en.wikipedia.org/wiki/Chulalongkorn"
+  },
+  {
+   "country": "SIA",
+   "name": "Nangklao (Rama III)",
+   "born": 1788,
+   "died": 1851,
+   "ideology": "conservative",
+   "ig": "landowners",
+   "role": "quốc vương triều Chakri",
+   "source": "https://en.wikipedia.org/wiki/Rama_III"
+  },
+  {
+   "country": "BUR",
+   "name": "Mindon Min",
+   "born": 1808,
+   "died": 1878,
+   "ideology": "reformer",
+   "ig": "landowners",
+   "role": "vua cải cách Konbaung",
+   "source": "https://en.wikipedia.org/wiki/Mindon_Min"
+  },
+  {
+   "country": "BUR",
+   "name": "King Thibaw",
+   "born": 1859,
+   "died": 1916,
+   "ideology": "traditionalist",
+   "ig": "landowners",
+   "role": "quốc vương cuối triều Konbaung",
+   "source": "https://en.wikipedia.org/wiki/Thibaw_Min"
+  },
+  {
+   "country": "EIC",
+   "name": "Dadabhai Naoroji",
+   "born": 1825,
+   "died": 1917,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "nhà hoạt động cải cách và dân tộc",
+   "source": "https://en.wikipedia.org/wiki/Dadabhai_Naoroji"
+  },
+  {
+   "country": "EIC",
+   "name": "Bal Gangadhar Tilak",
+   "born": 1856,
+   "died": 1920,
+   "ideology": "nationalist",
+   "ig": "intelligentsia",
+   "role": "nhà hoạt động dân tộc chủ nghĩa",
+   "source": "https://en.wikipedia.org/wiki/Bal_Gangadhar_Tilak"
+  },
+  {
+   "country": "EIC",
+   "name": "Mahatma Gandhi",
+   "born": 1869,
+   "died": 1948,
+   "ideology": "pacifist",
+   "ig": "intelligentsia",
+   "role": "lãnh đạo phong trào bất bạo động",
+   "source": "https://en.wikipedia.org/wiki/Mahatma_Gandhi"
+  },
+  {
+   "country": "EIC",
+   "name": "B. R. Ambedkar",
+   "born": 1891,
+   "died": 1956,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "nhà cải cách xã hội và luật gia",
+   "source": "https://en.wikipedia.org/wiki/B._R._Ambedkar"
+  },
+  {
+   "country": "EGY",
+   "name": "Muhammad Abduh",
+   "born": 1849,
+   "died": 1905,
+   "ideology": "reformer",
+   "ig": "clergy",
+   "role": "nhà cải cách Hồi giáo",
+   "source": "https://en.wikipedia.org/wiki/Muhammad_Abduh"
+  },
+  {
+   "country": "EGY",
+   "name": "Saad Zaghloul",
+   "born": 1859,
+   "died": 1927,
+   "ideology": "nationalist",
+   "ig": "intelligentsia",
+   "role": "lãnh đạo phong trào Wafd",
+   "source": "https://en.wikipedia.org/wiki/Saad_Zaghloul"
+  },
+  {
+   "country": "BRA",
+   "name": "Joaquim Nabuco",
+   "born": 1849,
+   "died": 1910,
+   "ideology": "abolitionist",
+   "ig": "intelligentsia",
+   "role": "nhà hoạt động bãi nô",
+   "source": "https://en.wikipedia.org/wiki/Joaquim_Nabuco"
+  },
+  {
+   "country": "BRA",
+   "name": "Getúlio Vargas",
+   "born": 1882,
+   "died": 1954,
+   "ideology": "nationalist",
+   "ig": "industrialists",
+   "role": "lãnh đạo chính trị thế kỷ XX",
+   "source": "https://en.wikipedia.org/wiki/Getúlio_Vargas"
+  },
+  {
+   "country": "MEX",
+   "name": "Benito Juárez",
+   "born": 1806,
+   "died": 1872,
+   "ideology": "republican",
+   "ig": "intelligentsia",
+   "role": "tổng thống cải cách tự do",
+   "source": "https://en.wikipedia.org/wiki/Benito_Juárez"
+  },
+  {
+   "country": "MEX",
+   "name": "Francisco I. Madero",
+   "born": 1873,
+   "died": 1913,
+   "ideology": "reformer",
+   "ig": "intelligentsia",
+   "role": "lãnh đạo cách mạng Mexico",
+   "source": "https://en.wikipedia.org/wiki/Francisco_I._Madero"
+  },
+  {
+   "country": "MEX",
+   "name": "Emiliano Zapata",
+   "born": 1879,
+   "died": 1919,
+   "ideology": "agrarian",
+   "ig": "rural_folk",
+   "role": "lãnh đạo phong trào nông dân",
+   "source": "https://en.wikipedia.org/wiki/Emiliano_Zapata"
+  },
+  {
+   "country": "ARG",
+   "name": "Domingo Faustino Sarmiento",
+   "born": 1811,
+   "died": 1888,
+   "ideology": "liberal",
+   "ig": "intelligentsia",
+   "role": "nhà giáo dục và tổng thống",
+   "source": "https://en.wikipedia.org/wiki/Domingo_Faustino_Sarmiento"
+  }
+ ],
+ "parties": [
+  {
+   "country": "GBR",
+   "name": "Conservative Party",
+   "from": 1834,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Conservative_Party_(UK)"
+  },
+  {
+   "country": "GBR",
+   "name": "Liberal Party",
+   "from": 1859,
+   "to": 1988,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Liberal_Party_(UK)"
+  },
+  {
+   "country": "GBR",
+   "name": "Labour Party",
+   "from": 1900,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Labour_Party_(UK)"
+  },
+  {
+   "country": "FRA",
+   "name": "Parti de l'Ordre",
+   "from": 1848,
+   "to": 1851,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Party_of_Order"
+  },
+  {
+   "country": "FRA",
+   "name": "Republican Union",
+   "from": 1871,
+   "to": 1902,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Republican_Union_(France)"
+  },
+  {
+   "country": "FRA",
+   "name": "French Workers' Party",
+   "from": 1882,
+   "to": 1902,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/French_Workers%27_Party"
+  },
+  {
+   "country": "GER",
+   "name": "German Conservative Party",
+   "from": 1876,
+   "to": 1918,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/German_Conservative_Party"
+  },
+  {
+   "country": "GER",
+   "name": "German Progress Party",
+   "from": 1861,
+   "to": 1884,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/German_Progress_Party"
+  },
+  {
+   "country": "GER",
+   "name": "Social Democratic Party of Germany",
+   "from": 1890,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Social_Democratic_Party_of_Germany"
+  },
+  {
+   "country": "RUS",
+   "name": "Constitutional Democratic Party",
+   "from": 1905,
+   "to": 1917,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Constitutional_Democratic_Party"
+  },
+  {
+   "country": "RUS",
+   "name": "Russian Social Democratic Labour Party",
+   "from": 1898,
+   "to": 1918,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Russian_Social_Democratic_Labour_Party"
+  },
+  {
+   "country": "RUS",
+   "name": "Union of the Russian People",
+   "from": 1905,
+   "to": 1917,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Union_of_the_Russian_People"
+  },
+  {
+   "country": "USA",
+   "name": "Democratic Party",
+   "from": 1828,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Democratic_Party_(United_States)"
+  },
+  {
+   "country": "USA",
+   "name": "Republican Party",
+   "from": 1854,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Republican_Party_(United_States)"
+  },
+  {
+   "country": "USA",
+   "name": "Socialist Party of America",
+   "from": 1901,
+   "to": 1972,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Socialist_Party_of_America"
+  },
+  {
+   "country": "ITA",
+   "name": "Historical Right",
+   "from": 1861,
+   "to": 1876,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Historical_Right"
+  },
+  {
+   "country": "ITA",
+   "name": "Historical Left",
+   "from": 1876,
+   "to": 1913,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Historical_Left"
+  },
+  {
+   "country": "ITA",
+   "name": "Italian Socialist Party",
+   "from": 1892,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Italian_Socialist_Party"
+  },
+  {
+   "country": "SPA",
+   "name": "Moderate Party",
+   "from": 1834,
+   "to": 1874,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Moderate_Party_(Spain)"
+  },
+  {
+   "country": "SPA",
+   "name": "Progressive Party",
+   "from": 1835,
+   "to": 1874,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Progressive_Party_(Spain)"
+  },
+  {
+   "country": "SPA",
+   "name": "Spanish Socialist Workers' Party",
+   "from": 1879,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Spanish_Socialist_Workers%27_Party"
+  },
+  {
+   "country": "POR",
+   "name": "Portuguese Republican Party",
+   "from": 1876,
+   "to": 1911,
+   "family": "radical",
+   "source": "https://en.wikipedia.org/wiki/Portuguese_Republican_Party"
+  },
+  {
+   "country": "POR",
+   "name": "Regenerator Party",
+   "from": 1851,
+   "to": 1910,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Regenerator_Party"
+  },
+  {
+   "country": "NED",
+   "name": "Anti-Revolutionary Party",
+   "from": 1879,
+   "to": 1980,
+   "family": "religious",
+   "source": "https://en.wikipedia.org/wiki/Anti-Revolutionary_Party"
+  },
+  {
+   "country": "NED",
+   "name": "Liberal Union",
+   "from": 1885,
+   "to": 1921,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Liberal_Union_(Netherlands)"
+  },
+  {
+   "country": "DEN",
+   "name": "Højre",
+   "from": 1881,
+   "to": 1915,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/H%C3%B8jre"
+  },
+  {
+   "country": "DEN",
+   "name": "Venstre",
+   "from": 1870,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Venstre_(Denmark)"
+  },
+  {
+   "country": "SWE",
+   "name": "Swedish Social Democratic Party",
+   "from": 1889,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Swedish_Social_Democratic_Party"
+  },
+  {
+   "country": "SWE",
+   "name": "Moderate Party (historical roots)",
+   "from": 1904,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Moderate_Party"
+  },
+  {
+   "country": "JAP",
+   "name": "Rikken Kaishintō",
+   "from": 1882,
+   "to": 1896,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Rikken_Kaishint%C5%8D"
+  },
+  {
+   "country": "JAP",
+   "name": "Rikken Seiyūkai",
+   "from": 1900,
+   "to": 1940,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Rikken_Seiy%C5%ABkai"
+  },
+  {
+   "country": "QNG",
+   "name": "Constitutionalists",
+   "from": 1906,
+   "to": 1911,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Constitutional_Movement_(China)"
+  },
+  {
+   "country": "QNG",
+   "name": "Revolutionary Alliance",
+   "from": 1905,
+   "to": 1912,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Tongmenghui"
+  },
+  {
+   "country": "TUR",
+   "name": "Committee of Union and Progress",
+   "from": 1889,
+   "to": 1918,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Committee_of_Union_and_Progress"
+  },
+  {
+   "country": "TUR",
+   "name": "Freedom and Accord Party",
+   "from": 1911,
+   "to": 1913,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Freedom_and_Accord_Party"
+  },
+  {
+   "country": "BRA",
+   "name": "Liberal Party (Empire of Brazil)",
+   "from": 1869,
+   "to": 1889,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Liberal_Party_(Brazil)"
+  },
+  {
+   "country": "BRA",
+   "name": "Conservative Party (Brazil)",
+   "from": 1837,
+   "to": 1889,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Conservative_Party_(Brazil)"
+  },
+  {
+   "country": "MEX",
+   "name": "Liberal Party of Mexico",
+   "from": 1906,
+   "to": 1918,
+   "family": "radical",
+   "source": "https://en.wikipedia.org/wiki/Mexican_Liberal_Party"
+  },
+  {
+   "country": "MEX",
+   "name": "National Anti-Reelectionist Party",
+   "from": 1909,
+   "to": 1911,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/National_Anti-Reelectionist_Party"
+  },
+  {
+   "country": "ARG",
+   "name": "National Autonomist Party",
+   "from": 1874,
+   "to": 1916,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/National_Autonomist_Party"
+  },
+  {
+   "country": "ARG",
+   "name": "Radical Civic Union",
+   "from": 1891,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Radical_Civic_Union"
+  },
+  {
+   "country": "CHL",
+   "name": "Liberal Party",
+   "from": 1849,
+   "to": 1966,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Liberal_Party_(Chile)"
+  },
+  {
+   "country": "CHL",
+   "name": "Democratic Party",
+   "from": 1887,
+   "to": 1941,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Democratic_Party_(Chile)"
+  }
+ ]
+}

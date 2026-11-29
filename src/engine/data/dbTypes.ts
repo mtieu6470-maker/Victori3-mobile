@@ -120,6 +120,8 @@ export interface HistoricalDB {
   story_events?: StoryEvent[];
   story_journals?: StoryJournal[];
   /** LAW-EXT-02 (CG-69): sourced starting extended laws (country → group → value) and dated historical changes. */
+  /** POL-02b (CG-75): historical political figures (interest-group leaders) and parties. */
+  political?: { figures: { country: string; name: string; born: number; died: number | null; ideology: string; ig: string; role?: string; source?: string }[]; parties: { country: string; name: string; from: number; to: number | null; family: string; source?: string }[] };
   /** MIL-02b (CG-73): historical commanders 1836–1914. */
   historical_generals?: { country: string; name: string; born: number; died: number | null; rank: number; traits: string[]; naval: boolean; source?: string }[];
   ext_laws?: { start_1836: Record<string, Record<string, { value: string; source?: string; confidence?: string }>>; changes: { country: string; group: string; value: string; year: number; source?: string; confidence?: string; note?: string }[] };

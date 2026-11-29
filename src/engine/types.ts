@@ -153,6 +153,8 @@ export interface Country {
   generalSeq?: number;
   /** MIL-02b: historical commanders already used (names). */
   generalsUsed?: string[];
+  /** POL-02b: historical political figures already used (names). */
+  figuresUsed?: string[];
   /** POL-02: interest-group leaders. */
   igLeaders?: Partial<Record<IG, import('./systems/igLeaders').IGLeader>>;
   /** POL-03: the interest groups in government, elections. */

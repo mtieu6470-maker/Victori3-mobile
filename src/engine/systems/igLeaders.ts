@@ -4,8 +4,9 @@
 import type { Country, GameState, IG } from '../types';
 import { IGS } from '../types';
 import { log } from '../core';
+import { data } from '../data/db';
 
-export interface IGLeader { name: string; ideology: string; born: number; since: number; n: number }
+export interface IGLeader { name: string; ideology: string; born: number; since: number; n: number; historical?: boolean }
 
 /** Ideologies: stances on law values (+ endorses, − opposes), the interest groups that can hold them, the idea that
  * must be known first, and Vietnamese / English names. */
@@ -44,7 +45,17 @@ function available(st: GameState, c: Country, ig: IG): string[] {
     && (k !== 'slaver' || c.laws.labor === 'slavery') && (k !== 'abolitionist' || c.laws.labor === 'slavery' || c.laws.labor === 'serfdom' || st.date.y < 1870)).map(([k]) => k);
 }
 
+/** POL-02b (CG-75): a historical figure of this country and group, alive and of political age, not yet used. */
+function historicalFigure(st: GameState, c: Country, ig: IG, n: number): IGLeader | null {
+  const y = st.date.y; const used = new Set(c.figuresUsed ?? []);
+  const f = (data().db.political?.figures ?? []).filter((x) => x.country === c.id && x.ig === ig && !used.has(x.name) && y - x.born >= 28 && y - x.born <= 75 && (x.died === null || y < x.died) && IDEOLOGIES[x.ideology]).sort((a, b) => a.born - b.born || a.name.localeCompare(b.name))[0];
+  if (!f) return null;
+  (c.figuresUsed ??= []).push(f.name);
+  return { name: f.name, ideology: f.ideology, born: f.born, since: y, n, historical: true };
+}
+
 function pick(st: GameState, c: Country, ig: IG, n: number): IGLeader {
+  const hf = historicalFigure(st, c, ig, n); if (hf) return hf;
   const opts = available(st, c, ig);
   // ideologies whose stances agree with the current laws are a little likelier (continuity), deterministic
   const h = hash(`${c.id}|${ig}|${n}`);
@@ -64,7 +75,8 @@ export function igLeadersMonth(st: GameState): void {
     for (const ig of IGS) {
       const cur = c.igLeaders[ig];
       const term = cur ? IG_LEADER.termMin + (hash(`${c.id}|${ig}|${cur.n}|t`) % IG_LEADER.termSpan) : 0;
-      if (cur && st.date.y - cur.since < term) continue;
+      const dead = cur?.historical && (data().db.political?.figures ?? []).some((x) => x.name === cur.name && x.died !== null && st.date.y >= x.died);
+      if (cur && !dead && st.date.y - cur.since < term) continue;
       const next = pick(st, c, ig, (cur?.n ?? 0) + 1);
       if (cur && next.ideology !== cur.ideology && c.id === st.player) log(st, { type: 'politics', text: `New leader of the ${ig.replace(/_/g, ' ')}: ${next.name} (${IDEOLOGIES[next.ideology].en}).`, textVi: `Lãnh đạo mới của nhóm ${ig}: ${next.name} (${IDEOLOGIES[next.ideology].vi}).`, actors: [c.id] });
       c.igLeaders[ig] = next;

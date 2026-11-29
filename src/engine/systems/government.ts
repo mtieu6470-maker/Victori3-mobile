@@ -10,6 +10,7 @@ import { IGS, type Country, type GameState, type IG } from '../types';
 import type { LawGroup } from '../data/dbTypes';
 import { IDEOLOGIES } from './igLeaders';
 import { setLaw } from './politics';
+import { data } from '../data/db';
 
 export interface Government { igs: IG[]; since: number; elections: boolean; nextElection: number; votes?: Record<string, number>; party?: string }
 
@@ -95,7 +96,7 @@ export function governmentMonth(st: GameState): void {
     if (st.tick >= c.government.nextElection) {
       const before = c.government.party;
       c.government = formGovernment(st, c);
-      if (elections && c.id === st.player) log(st, { type: 'politics', text: `Election in ${c.name}: ${c.government.party} leads the government.`, textVi: `Bầu cử ở ${c.nameVi}: ${PARTY_VI[c.government.party ?? ''] ?? c.government.party} lãnh đạo chính phủ${before && before !== c.government.party ? ` (thay ${PARTY_VI[before] ?? before})` : ''}.`, actors: [c.id] });
+      if (elections && c.id === st.player) log(st, { type: 'politics', text: `Election in ${c.name}: ${c.government.party} leads the government.`, textVi: `Bầu cử ở ${c.nameVi}: ${partyName(st, c, c.government.party ?? '')} lãnh đạo chính phủ${before && before !== c.government.party ? ` (thay ${partyName(st, c, before)})` : ''}.`, actors: [c.id] });
     }
     const p = coupRisk(st, c);
     if (p > 0 && (st.mode === 'sandbox' || c.id === st.player) && chance(st, p)) coup(st, c);
@@ -107,5 +108,10 @@ function coup(st: GameState, c: Country): void {
   c.government = { igs: ['armed_forces', ...IGS.filter((ig) => ig !== 'armed_forces' && c.igs[ig].approval > 0).slice(0, 1)], since: st.tick, elections: false, nextElection: st.tick + 12 };
   c.regimeChangedAt = st.tick; c.legitimacy = clamp(c.legitimacy - 10, 0, 100); c.reform = null;
   log(st, { type: 'revolution', text: `Military coup in ${c.name}: the army seizes power.`, textVi: `Đảo chính quân sự ở ${c.nameVi}: quân đội nắm quyền.`, actors: [c.id] });
+}
+/** POL-02b (CG-75): the historical party of this family in this country and year, if recorded. */
+export function partyName(st: GameState, c: Country, family: string): string {
+  const p = (data().db.political?.parties ?? []).filter((x) => x.country === c.id && x.family === family && x.from <= st.date.y && (x.to === null || st.date.y < x.to)).sort((a, b) => b.from - a.from)[0];
+  return p?.name ?? PARTY_VI[family] ?? family;
 }
 export const IDEOLOGY_PARTY = (ideology: string) => PARTY_VI[PARTY_OF[ideology] ?? ''] ?? IDEOLOGIES[ideology]?.vi ?? ideology;
