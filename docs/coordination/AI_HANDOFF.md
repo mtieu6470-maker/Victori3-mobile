@@ -34,6 +34,11 @@ All on `claude/cg72-phase-2-continue-9pzx7p`. Each item has tests.
     - grain, coal, tools, arms and engines not fetched (Commons 429). Re-run `tools/media/commons_illustration_ingest.py historical_data/assets/cg72_illustration_ingest_2026-11-29.json`.
   - **FORM-03:** formation badges on the map.
   - Full suite: 79 files, 545 tests passed after CG72-S2.
+  - **MAP-GOODS-01:** goods map layers (price and production of a chosen good), opened from the good's detail window.
+  - **AGIT-01:** invite exiled CG-75 agitators into the player's movements (+0.1 support, 30 authority).
+  - **MEDIA-ILL-02b:** shipyard illustration is a project original (AI, Canva, owner-approved) with provenance; tools/engines images from Commons.
+    - Owner rule: real (Commons) images first; AI only where none exists; never AI flags.
+    - grain/coal/arms still missing. Wikimedia now answers 429 "does not comply with our robot policy". Before retrying, change `commons_illustration_ingest.py` to request a standard thumbnail size (see https://w.wiki/GHai) and to wait longer between requests.
 - **Next (gap audit):**
   - Real ship counts (needs recalibration).
   - Formations moving on the map.
