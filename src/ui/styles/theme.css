@@ -692,3 +692,39 @@ button.cocard:hover { border-color: var(--line-3); }
 .outliner .oh { background: linear-gradient(90deg, rgba(110, 42, 44, 0.6), rgba(74, 26, 31, 0.2) 70%, transparent); border-bottom-color: rgba(201, 164, 94, 0.4); }
 .legend { border-radius: 2px; }
 .layermenu button.on { background: rgba(201, 164, 94, 0.16); box-shadow: inset 3px 0 0 var(--gold-3); }
+
+/* UI-OUTLINER-01: V3-style outliner (right column) */
+.ol { position: absolute; z-index: 22; width: 232px; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(22, 32, 37, 0.95), rgba(12, 18, 21, 0.95)); border: 1px solid var(--gold-1); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); border-radius: 4px; }
+.ol-top { display: flex; align-items: center; height: 30px; padding: 0 6px 0 10px; border-bottom: 1px solid var(--gold-0); background: linear-gradient(180deg, rgba(110, 30, 40, 0.55), rgba(70, 18, 26, 0.55)); }
+.ol-title { flex: 1 1 auto; font: 600 14px var(--serif); font-variant: small-caps; letter-spacing: .06em; color: var(--gold-2); }
+.ol-x { width: 26px; height: 26px; color: var(--gold-2); }
+.ol-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; }
+.ol-sec { border-bottom: 1px solid var(--line); }
+.ol-head { width: 100%; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; text-align: left; font: 600 13px var(--serif); color: var(--gold-2); background: rgba(201, 164, 94, 0.06); }
+.ol-head:hover { background: rgba(201, 164, 94, 0.12); }
+.ol-car { width: 12px; color: var(--gold-1); }
+.ol-t { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ol-n { color: var(--text-2); font-size: 12px; }
+.ol-row { width: 100%; display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 8px 3px 18px; text-align: left; font-size: 12.5px; border-top: 1px solid rgba(255, 255, 255, 0.04); }
+.ol-row:hover { background: rgba(201, 164, 94, 0.08); }
+.ol-row.warn .ol-name { color: var(--warn); }
+.ol-row .i, .ol-row svg { width: 16px; height: 16px; flex: 0 0 16px; color: var(--gold-1); }
+.ol-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ol-v { flex: 0 0 auto; font-size: 12px; color: var(--text-2); }
+.ol-v.pos { color: var(--pos); } .ol-v.neg { color: var(--neg); }
+.ol-dot { width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.5); }
+.ol-tab { position: absolute; right: 0; z-index: 22; width: 30px; height: 44px; border: 1px solid var(--gold-1); border-right: 0; border-radius: 4px 0 0 4px; background: rgba(22, 32, 37, 0.95); color: var(--gold-2); display: flex; align-items: center; justify-content: center; }
+.ol-tab svg { width: 18px; height: 18px; }
+
+/* UI-OUTLINER-01: journal rows reuse the former outliner item style, compacted */
+.ol .oh { width: 100%; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; font: 600 14px var(--serif); font-variant: small-caps; letter-spacing: .05em; color: var(--gold-3); border-bottom: 1px solid var(--line-2); background: linear-gradient(180deg, rgba(201, 164, 94, 0.1), transparent); }
+.ol .oh span:first-child { flex: 1 1 auto; text-align: left; }
+.ol .oi { width: 100%; display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 5px 10px; text-align: left; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ol .oi:last-child { border-bottom: 0; }
+.ol .oi:hover { background: rgba(201, 164, 94, 0.08); }
+.ol .oi .mdl { width: 26px; height: 26px; }
+.ol .oi.warn .ot { color: var(--warn); }
+.ol .ot { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ol .oh { background: linear-gradient(90deg, rgba(110, 42, 44, 0.6), rgba(74, 26, 31, 0.2) 70%, transparent); border-bottom-color: rgba(201, 164, 94, 0.4); }
+.ol .oi { min-height: 32px; padding: 3px 8px 3px 14px; font-size: 12.5px; }
+.ol .oi .mdl { width: 22px; height: 22px; flex: 0 0 22px; }

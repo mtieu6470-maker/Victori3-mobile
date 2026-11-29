@@ -37,6 +37,7 @@ import { MilitaryScreen, MILITARY_TABS } from './screens/Military';
 import { JournalScreen, JOURNAL_TABS, InboxScreen } from './screens/Journal';
 import { WorldScreen, SystemScreen } from './screens/World';
 import { RegionWindow } from './screens/StateCard';
+import { Outliner } from './components/Outliner';
 import { saveSlot } from './game/storage';
 
 type Meta = { title: string; icon: string; tabs?: [string, string][]; tabIcons?: Record<string, string>; hint: string };
@@ -140,13 +141,13 @@ export function App({ assets }: { assets: MapAssets }) {
   const hud = !u.fullMap;
   const lens = lensById(u.lens); const legendItems = lens.legend(st, focus);
   const wideDock = !portrait && freeW >= 660;
-  const showOutliner = !portrait && hud && freeW >= 560;
+  const showOutliner = !portrait && hud && freeW >= 300; // UI-OUTLINER-01: V3 keeps its outliner open beside windows
   const dockW = (wideDock ? LENSES.length * 40 + 140 + 41 : 214) + (portrait ? 0 : 3 * 40 + 1);
   const rects = {
     dock: { x: portrait ? 8 : freeR - 10 - dockW, y: portrait ? top + GAP : vh - 10 - 42, w: dockW, h: 42 },
     zoom: portrait ? { x: freeR - 10 - 40, y: top + GAP, w: 40, h: 122 } : { x: 0, y: 0, w: 0, h: 0 },
     legend: { x: portrait ? 8 : freeL + 10, y: 0, w: 230, h: 34 + Math.min(legendItems.length, 8) * 19 },
-    outl: { x: freeR - 10 - 236, y: top + GAP, w: 236, h: 250 },
+    outl: { x: freeR - 10 - 232, y: top + GAP, w: 232, h: vh - top - GAP - 10 - 42 - 8 },
   };
   const card = !!u.region && !!pick && !u.regionDetail && hud;
   const cardW = portrait ? vw - 16 : 304, cardH = 168;
@@ -156,7 +157,7 @@ export function App({ assets }: { assets: MapAssets }) {
   const zoomShown = portrait && freeB - top > 8 + 122 + 16;
   // the legend sits bottom-left of the free map; if the dock would hit it, it stacks above the dock instead
   if (!portrait && dockShown && rects.legend.x + rects.legend.w + 8 > rects.dock.x) rects.legend.y = rects.dock.y - 8 - rects.legend.h;
-  const legendShown = hud && freeB - top > 220 && freeW > 250 && rects.legend.y > top + GAP + 40 + (showOutliner && !reg && rects.legend.x + rects.legend.w > rects.outl.x ? 250 : 0);
+  const legendShown = hud && freeB - top > 220 && freeW > 250 && rects.legend.y > top + GAP + 40 + (showOutliner && !reg && rects.legend.x + rects.legend.w > rects.outl.x ? rects.outl.h : 0);
   const cardPos = card ? (portrait ? { x: 8, y: freeB - cardH - 8 } : { x: Math.max(freeL + 8, Math.min(freeR - cardW - 60, pick!.x + 18)), y: Math.max(top + GAP, Math.min(vh - cardH - 64, pick!.y - 40)) }) : null;
   const avoid = (): Rect[] => {
     const a: Rect[] = [{ x: 0, y: 0, w: vw, h: top }];
@@ -188,7 +189,7 @@ export function App({ assets }: { assets: MapAssets }) {
       {legendShown && <Legend x={rects.legend.x} y={rects.legend.y} />}
       {zoomShown && <ZoomBar x={rects.zoom.x} y={rects.zoom.y} />}
       {dockShown && <MapDock rect={rects.dock} wide={wideDock} portrait={portrait} />}
-      {showOutliner && !reg && <Outliner x={rects.outl.x} y={rects.outl.y} />}
+      {showOutliner && !reg && <Outliner st={st} id={focus} journal={journalItems(st, focus)} x={rects.outl.x} y={rects.outl.y} h={rects.outl.h} />}
       {hover && !pick && !portrait && <MapTip id={hover.id} x={hover.x} y={hover.y} />}
       {cardPos && <ContextCard id={u.region!} x={cardPos.x} y={cardPos.y} w={cardW} />}
       {winOpen && u.screen !== 'more' && <MainWindow id={u.screen} portrait={portrait} rect={main} sheetTop={sheetTop} stageH={stageH} />}
@@ -411,9 +412,9 @@ function OwnerLine({ id }: { id: string }) {
   return <div class="ctxdesc" lang={t.lang}>{first} <span class="dim">— Wikipedia{t.lang === 'en' ? ' (tiếng Anh)' : ''}</span></div>;
 }
 /** Ongoing processes of the viewed country, each a jump link. */
-function Outliner({ x, y }: { x: number; y: number }) {
-  const g = useGame(); const st = g.st!; const id = viewedId(st); const c = st.countries[id];
-  const [openO, setOpen] = useState(true);
+/** Journal items of the outliner (research, reform, wars, plays, decisions, events, shortages). */
+export function journalItems(st: NonNullable<ReturnType<typeof useGame>['st']>, id: string): VNode[] {
+  const c = st.countries[id];
   const items: VNode[] = [];
   if (c.research.current) { const p = Math.min(1, c.research.progress / techCost(st, c, c.research.current)); items.push(<button class="oi" key="r" onClick={() => ui.go('tech', data().tech.get(c.research.current!)?.tree ?? 'production')}><Mdl icon="research" color="#7fc7c2" /><span class="grow"><span class="ot">{techName(c.research.current)}</span><span class="pbar"><i style={`width:${p * 100}%`} /></span></span><span class="num">{pct(p)}</span></button>); }
   else items.push(<button class="oi warn" key="r0" onClick={() => ui.go('tech', 'production')}><Mdl icon="research" color="var(--warn)" /><span class="grow"><span class="ot">Chưa chọn nghiên cứu</span></span></button>);
@@ -428,12 +429,7 @@ function Outliner({ x, y }: { x: number; y: number }) {
   if (st.pendingPlayerDecisions.length && st.player === id) items.push(<button class="oi warn" key="d" onClick={() => ui.go('chronicle', 'decisions')}><Mdl icon="scroll" color="var(--warn)" /><span class="grow"><span class="ot">{st.pendingPlayerDecisions.length} quyết định đang chờ</span></span></button>);
   const stats = st.marketStats?.[marketOf(st, c)]; const short = stats ? Object.entries(stats).filter(([, v]) => v.short >= 0.1).sort((a, b) => b[1].short - a[1].short).slice(0, 2) : [];
   for (const [gd, v] of short) items.push(<button class="oi" key={`s${gd}`} onClick={() => ui.go('economy', 'market')}><Mdl icon={gd} color="#e9c46a" /><span class="grow"><span class="ot">Thiếu {GOOD_VI[gd].toLowerCase()}</span></span><span class="num neg">{pct(v.short)}</span></button>);
-  return (
-    <aside class="outliner hud-fade" style={`left:${x}px;top:${y}px`} aria-label="Theo dõi">
-      <button class="oh" onClick={() => setOpen(!openO)} aria-expanded={openO}><span>Theo dõi</span><span class="dim num">{items.length}</span><span>{openO ? '▴' : '▾'}</span></button>
-      {openO && items}
-    </aside>
-  );
+  return items;
 }
 
 // ---------------------------------------------------------------- windows

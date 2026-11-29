@@ -1,3 +1,21 @@
+## 2026-11-29 (Opus session) — UI-OUTLINER-01 V3-style outliner (owner screenshots of V3)
+
+Base `18f1e2d`. The owner sent 17 V3 screenshots: the game differs most in layout. V3 keeps an outliner open on the right beside every window. Plan agreed in chat:
+1. Layout (outliner, state-action bar, notifications). Started here.
+2. V3 formations: stored battalions with +/- recruitment, command limit "113/84", Information / Mobilisation / Modifiers tabs, mobilisation option grid, regional HQs on the map.
+3. Goods window with buy/sell orders and tariffs per good.
+4. One-page politics overview and the two-column treaty window.
+- **Done:** new `src/ui/components/Outliner.tsx`, a right column from the top bar to above the map dock. It stays open beside windows: shown when the free map is ≥ 300 px, was 560.
+  - Collapsible sections with counts: Journal (the former outliner items, now `journalItems()` in App.tsx), Market (shortages), Interest groups (approval and clout), Political movements, Lobbies, Treaties (years left), Army (formations "battalions / command limit in battalions", or the whole army), Navy (fleets with ships, or the whole navy), Companies.
+  - Every row opens its window and tab.
+  - Section state and the hidden state are kept in localStorage (`v3m.outliner`; viewer preference only). A "▸" button hides it to a tab at the right edge.
+  - CSS `.ol*` in theme.css.
+- **Checked in a browser:** Vite build plus Playwright at 915x412 landscape, Russia 1836, with and without the Military window. Two display bugs were found and fixed: journal rows unstyled under the new parent; values in the colour `--ink-2`, a background colour.
+- **Tests:** UI-only change. tsc clean; `ui`, `lifecycle`, `controller-clock` tests 25/25. The full suite was not run (no engine change).
+- **Next:** state-action bar and notifications (rest of step 1), then step 2 (formations).
+
+---
+
 ## 2026-11-29 (Opus session) — AMPHIB-01 landing ships and marines
 
 Base `960b944`.
