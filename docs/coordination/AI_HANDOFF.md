@@ -1,3 +1,37 @@
+## 2026-11-29 (later) — V3 mechanics batch, ChatGPT packs, performance
+
+All on `claude/cg72-phase-2-continue-9pzx7p`. Each item has tests.
+- **WMKT-01:** world market window.
+- **IG-02:** interest-group traits; bolster and suppress.
+- **MIL-04:** 16 doctrine technologies, 21 unit types with a chosen default per arm, 10 naval classes.
+  - Historical AI adopts doctrine technologies on their year, with no random draws.
+- **AUTH-01:** authority and 7 regional decrees.
+- **TAX-01:** consumption taxes by good.
+- **FORM-01:** formations with several commanders.
+  - Command limits 100k / 180k / 300k soldiers by rank; staff bonus for extra commanders.
+- **Player-only mechanics:** decrees, taxes, formations, stance and unit choice. The AI never uses them, so Historical Mode is unchanged.
+- **ChatGPT UPDATED packs:**
+  - CG69: 25 law records upgraded or added.
+  - CG75: 115 parties. Leaders 2026 kept as unverified data only.
+  - CG72: Commons candidates saved in `historical_data/assets/cg72_illustration_requests_2026-11-29.json`.
+  - Flags (Sardinia, Wallachia, Hawaii 1816, Bolivia) fetched from Commons originals, not the pack's redraws. 207 flags in total.
+- **Fixes found by the full suite:**
+  - `content.test.ts`: the new identity provenance form `review:MEDIA-FLAG-02` is accepted only with a reviewed request entry.
+  - `tech-catalogue.test.ts`: doctrine dates corrected.
+- **PERF-01:** cached `techEffect` sums and a construction-site index.
+  - State at year 2000: 442 → ~225 ms per game month on Node.
+  - Serialized state after 12 months is bit-identical.
+- **UI:** navy strength is labelled as a fleet-size index; it is invested capital, not a ship count. See `docs/design/V3_GAP_AUDIT_2026-11-29_VI.md`.
+- **Full suite:** 76 files, 538 tests passed on `ea68efe`.
+- **Next (gap audit):**
+  - Real ship counts (needs recalibration).
+  - Sandbox AI using the new mechanics.
+  - Formations attached to fronts and moving on the map.
+  - CG72-S2 economy (ports, shipyards).
+  - Political lobbies.
+
+---
+
 ## 2026-11-29 — CG72-S1 new industries; NAVY-01 admirals and fleet engagements; POL-04 political movements
 
 Branch `claude/cg72-phase-2-continue-9pzx7p` (built on `ccr-b27f3fb8-epfpd6` at `013dcbc`). Owner goal: a stable, playable build before this week's usage runs out; ChatGPT is finishing CG-69/72/75 files and the owner will forward them.

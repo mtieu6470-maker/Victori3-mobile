@@ -19,6 +19,7 @@ Mức ưu tiên: **P1** làm trước, **P3** làm sau cùng.
 2. **Mô phỏng chậm dần (P1).**
    - Trên Node: 1,5 giây mỗi năm game (năm 1840), lên 5,6 giây (năm 2026). File lưu tăng từ 5 MB lên 10,5 MB.
    - Ở tốc độ 12 giờ/giây vẫn còn dư, nhưng trên điện thoại cần đo thật và tìm điểm nóng (profile).
+   - **Đã làm (PERF-01):** profile ở năm 2000 cho thấy AI và xây dựng chiếm phần lớn thời gian. Đã thêm bộ nhớ đệm `techEffect` và chỉ mục dự án theo vùng. Kết quả: 442 → khoảng 225 ms mỗi tháng, trạng thái sau 12 tháng giống hệt từng bit. Vẫn cần đo trên điện thoại.
 3. **AI không dùng các cơ chế mới (P2).**
    - Các cơ chế chỉ người chơi dùng được: sắc lệnh, thuế tiêu dùng, quân đoàn, nâng đỡ hoặc đàn áp nhóm lợi ích, chọn loại đơn vị.
    - Lý do chọn như vậy: giữ cân chỉnh Lịch sử.
