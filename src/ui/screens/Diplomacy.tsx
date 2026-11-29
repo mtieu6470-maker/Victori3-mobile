@@ -1,6 +1,7 @@
 // Diplomacy window: Relations (searchable, sortable ledger; a row opens the country's diplomatic detail window
 // with the actions the engine allows), Treaties (grouped by type) and Subjects & rivals. The declare-war sheet
 // previews sides with the engine's own warSides() rule and requires a press-and-hold.
+import { ATTITUDES, attitude } from '../../engine/systems/attitude';
 import { ColonialMovements, MySubjectStatus, OverlordSubjects, SubjectTypesTable } from './SubjectsPanel';
 import { useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../engine/types';
@@ -49,11 +50,12 @@ function Relations({ st }: { st: GameState }) {
         <Seg value={only} onChange={setOnly} options={[['all', 'Tất cả'], ['near', 'Láng giềng'], ['special', 'Quan hệ đặc biệt']] as const} />
       </div>
       <table class="dt">
-        <thead><tr>{th('name', 'Quốc gia')}{th('rel', 'Quan hệ', 'r')}{w >= 450 && <th>Quan hệ đặc biệt</th>}{th('pow', 'Sức mạnh', 'r')}</tr></thead>
+        <thead><tr>{th('name', 'Quốc gia')}{th('rel', 'Quan hệ', 'r')}<th>Thái độ</th>{w >= 450 && <th>Quan hệ đặc biệt</th>}{th('pow', 'Sức mạnh', 'r')}</tr></thead>
         <tbody>{rows.map((o) => { const tg = tags(o); return (
           <tr key={o.c.id} class={sel === `dip:${o.c.id}` ? 'on' : ''} onClick={() => openCountryActions(st, o.c.id)}>
             <td><span class="cell-ic"><Flag c={o.c} sm /><span><div class="nm">{shortName(st, o.c.id)}</div>{w < 470 && tg.length > 0 && <div class="sub">{tg.map(([t]) => t).join(' · ')}</div>}</span></span></td>
             <td class="r"><div class="bal" style="justify-content:flex-end"><span class={`num ${o.rel > 0 ? 'pos' : o.rel < 0 ? 'neg' : 'muted'}`}>{o.rel > 0 ? '+' : ''}{fmt(o.rel)}</span><DBar v={o.rel / 100} w={48} /></div></td>
+            <td>{(() => { const at = ATTITUDES[attitude(st, o.c.id, id)]; return <span class={`tag ${at.tone}`} title={at.desc}>{at.vi}</span>; })()}</td>
             {w >= 450 && <td>{tg.length ? tg.map(([t, cls]) => <span key={t} class={`tag ${cls}`} style="margin-right:10px">{t}</span>) : <span class="dim">—</span>}</td>}
             <td class="r num">{fmt(o.pow)}</td>
           </tr>); })}</tbody>
