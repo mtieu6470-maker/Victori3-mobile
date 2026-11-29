@@ -1,3 +1,17 @@
+## 2026-11-29 (Opus session) — AI-MECH-02 Sandbox AI fleets and mobilisation options
+
+Base `06b22fc`. New `src/engine/ai/aiMilitaryMechanics.ts`, called every 3 months (staggered) from `aiMonthInner`; Sandbox only, like AI-MECH-01.
+- **Fleets:**
+  - At war with a coastal enemy and with ≥ 10 ships: one main fleet.
+  - It blockades the richest enemy when the whole navy's blockade power is ≥ 1.5x that enemy's navy defence. Otherwise it raids if it has submarines or cruisers, and patrols if not.
+  - While its convoys are raided, the AI adds an escort fleet.
+  - At peace, or with a small navy, its fleets are disbanded.
+- **Mobilisation options:** while mobilised (MIL-03 AI rule) and with debt under 4 months of income, every unlocked option is on; otherwise all are off.
+- Historical AI is untouched (tested).
+- **Tests:** new `tests/ai-military-mechanics.test.ts` (3), including a 12-month Sandbox run. Full suite: 92 files, 585 tests passed. tsc clean.
+
+---
+
 ## 2026-11-29 (Opus session) — FLEET-03 fleets and naval missions
 
 Base `b00b24c`.

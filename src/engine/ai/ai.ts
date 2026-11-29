@@ -2,6 +2,7 @@
 // function built from the country's state and personality; in Historical Mode the historical layer adds a bias
 // term (historicalBias) to some utilities. Anti-stagnation safeguards: cooldowns, anti-oscillation of laws,
 // war duration caps (military.ts) and minimum activity guarantees.
+import { aiMilitaryMechanicsMonth } from './aiMilitaryMechanics';
 import { shipCostAt } from '../systems/fleet';
 import { navalNeed } from '../systems/navalNeed';
 import { aiMechanicsMonth } from './aiMechanics';
@@ -53,6 +54,7 @@ function aiMonthInner(st: GameState) {
     if (stagger(st, c, 4)) warAI(st, c);
     if (stagger(st, c, 12) && !c.decentralized) reformAI(st, c);
     if (stagger(st, c, 6)) aiMechanicsMonth(st, c); // AI-MECH-01 (Sandbox only)
+    if (stagger(st, c, 3)) aiMilitaryMechanicsMonth(st, c); // AI-MECH-02 (Sandbox only)
   }
   // the player's private sector still invests on its own
   if (st.player && st.countries[st.player]?.alive) privateInvestment(st, st.countries[st.player]);
