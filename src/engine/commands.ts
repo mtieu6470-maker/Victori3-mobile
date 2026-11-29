@@ -2,7 +2,7 @@
 // The UI layer must only issue these commands (no rule logic in the UI).
 import { DECREES, authorityFree, issueDecree, revokeDecree } from './systems/decrees';
 import { setConsumptionTax } from './systems/consumptionTax';
-import { createFormation, deleteFormation, updateFormation } from './systems/formations';
+import { createFormation, deleteFormation, moveFormation, updateFormation } from './systems/formations';
 import { IGS, type IG } from './types';
 import { setIGStance } from './systems/igTraits';
 import { MOVEMENTS, inviteAgitator, suppressMovement } from './systems/politicalMovements';
@@ -64,6 +64,7 @@ export type Command =
   | { type: 'formation_create'; name: string; hq: string }
   | { type: 'formation_update'; id: string; share?: number; addGeneral?: string; removeGeneral?: string; name?: string; front?: string | null }
   | { type: 'formation_delete'; id: string }
+  | { type: 'formation_move'; id: string; hq: string }
   | { type: 'revoke_decree'; id: string; region: string }
   | { type: 'set_unit_type'; arm: 'infantry' | 'artillery' | 'cavalry'; unit: string | null }
   | { type: 'propose_pact'; target: string; articles: Article[]; years: number }
@@ -122,6 +123,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'formation_create': return typeof cmd.name === 'string' && typeof cmd.hq === 'string' ? null : 'Invalid formation';
     case 'formation_update': return typeof cmd.id === 'string' && (cmd.share === undefined || typeof cmd.share === 'number') && (cmd.addGeneral === undefined || typeof cmd.addGeneral === 'string') && (cmd.removeGeneral === undefined || typeof cmd.removeGeneral === 'string') && (cmd.name === undefined || typeof cmd.name === 'string') && (cmd.front === undefined || cmd.front === null || (typeof cmd.front === 'string' && !!st.countries[cmd.front])) ? null : 'Invalid formation change';
     case 'formation_delete': return typeof cmd.id === 'string' ? null : 'Invalid formation';
+    case 'formation_move': return typeof cmd.id === 'string' && typeof cmd.hq === 'string' ? null : 'Invalid formation move';
     case 'invite_agitator': return typeof cmd.movement === 'string' && typeof cmd.name === 'string' ? null : 'Invalid invitation';
     case 'consumption_tax': return typeof cmd.good === 'string' && typeof cmd.on === 'boolean' ? null : 'Invalid consumption tax';
     case 'issue_decree': case 'revoke_decree': return typeof cmd.id === 'string' && cmd.id in DECREES && typeof cmd.region === 'string' ? null : 'Unknown decree';
@@ -211,6 +213,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_create': { const why = createFormation(st, me, cmd.name, cmd.hq); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_update': { const why = updateFormation(me, cmd.id, { share: cmd.share, addGeneral: cmd.addGeneral, removeGeneral: cmd.removeGeneral, name: cmd.name, front: cmd.front }); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'formation_move': { const why = moveFormation(st, me, cmd.id, cmd.hq); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_delete': return deleteFormation(me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such formation' };
     case 'invite_agitator': { const why = inviteAgitator(st, me, cmd.movement, cmd.name, authorityFree(me)); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'consumption_tax': { const why = setConsumptionTax(me, cmd.good, cmd.on, authorityFree(me)); return why ? { ok: false, reason: why } : { ok: true }; }

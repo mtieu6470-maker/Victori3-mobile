@@ -6,7 +6,7 @@ import type { GameState, War } from '../../engine/types';
 import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
 import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { ADM_RANK_VI, ADMIRALS, RANK_VI, TRAITS } from '../../engine/systems/commanders';
-import { FORMATION, formationEffect, formationFactor, formationGenerals, formationLimit, formationManpower } from '../../engine/systems/formations';
+import { FORMATION, marchMonths, formationEffect, formationFactor, formationGenerals, formationLimit, formationManpower } from '../../engine/systems/formations';
 import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
 import { DOCTRINES, MOBILIZE, UNIT_TYPES, armyFactors, fieldedUnit, shipClasses, unitType } from '../../engine/systems/armyComposition';
 import { techName } from '../i18n/vi';
@@ -88,6 +88,8 @@ function Forces({ st }: { st: GameState }) {
             <div class="oh"><span class="ot">{f.name} <span class="dim">· tổng hành dinh {regionName(f.hq)}</span></span><span class={`tag ${eff >= 1 ? 'up' : 'down'}`}>×{fmt(eff, 2)}</span></div>
             <div class="kv"><span class="k">Quân số</span><span class={`v num ${gs.length && n > lim ? 'neg' : ''}`}>{compact(n)}{gs.length ? ` / giới hạn ${compact(lim)}` : ' (không có chỉ huy)'}</span></div>
             <div class="kv"><span class="k">Chỉ huy</span><span class="v" style="white-space:normal">{gs.length ? gs.map((x) => <span key={x.id} style="margin-right:8px">{x.name} <span class="dim">({RANK_VI[x.rank]})</span>{mine && <a class="lnk" onClick={() => send({ type: 'formation_update', id: f.id, removeGeneral: x.id }, 'Đã gỡ chỉ huy')}> ✕</a>}</span>) : '—'}</span></div>
+            <div class="kv"><span class="k">Tổng hành dinh</span><span class="v">{mine ? <select value={f.hq} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_move', id: f.id, hq: v }, `Hành quân tới ${regionName(v)} (${marchMonths(f.hq, v)} tháng)`); }}>
+              {st.regions.filter((r) => r.owner === c.id).sort((a, b) => regionName(a.id).localeCompare(regionName(b.id))).map((r) => <option key={r.id} value={r.id}>{regionName(r.id)}</option>)}</select> : regionName(f.hq)}{f.transitUntil !== undefined && <span class="warn"> · đang hành quân, còn {Math.max(0, f.transitUntil - st.tick)} tháng</span>}</span></div>
             <div class="kv"><span class="k">Mặt trận</span><span class="v">{mine ? <select value={f.front ?? ''} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_update', id: f.id, front: v || null }, v ? `Giao mặt trận: ${shortName(st, v)}` : 'Chuyển về dự bị'); }}>
               <option value="">Dự bị (mọi mặt trận)</option>{enemies.map((e) => <option key={e} value={e}>Đối đầu {shortName(st, e)}</option>)}</select> : (f.front ? `Đối đầu ${shortName(st, f.front)}` : 'Dự bị')}</span></div>
             {mine && free.length > 0 && <div class="kv"><span class="k">Thêm chỉ huy</span><span class="v"><select value="" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) void send({ type: 'formation_update', id: f.id, addGeneral: v }, 'Đã bổ nhiệm chỉ huy'); }}><option value="">— chọn tướng —</option>{free.map((x) => <option key={x.id} value={x.id}>{x.name} · {RANK_VI[x.rank]} (+{compact(FORMATION.commandLimit[x.rank])})</option>)}</select></span></div>}

@@ -4,8 +4,9 @@
 // the army fights exactly as before, so Historical Mode and seeded campaigns are unchanged. Deterministic, no RNG.
 import type { Country, GameState } from '../types';
 import { GENERALS, generalFactor, type General } from './commanders';
+import { data } from '../data/db';
 
-export interface Formation { id: string; name: string; hq: string; share: number; generals?: string[]; /** FORM-02: enemy country of the front it holds (absent = reserve for every front). */ front?: string }
+export interface Formation { id: string; name: string; hq: string; share: number; generals?: string[]; /** FORM-02: enemy country of the front it holds (absent = reserve for every front). */ front?: string; /** FORM-04: tick until which it marches to a new headquarters (does not fight). */ transitUntil?: number }
 
 /** Design parameters: soldiers a general can command by rank, maximum formations, effectiveness without a
  * commander, the floor of the over-limit penalty, and the staff bonus per additional commander (capped). */
@@ -42,7 +43,8 @@ export function formationFactor(c: Country | undefined, enemy?: string): number 
   const best = [...(c.generals ?? [])].sort((a, b) => generalFactor(b, true) - generalFactor(a, true))[0];
   const base = best ? (generalFactor(best, true) + generalFactor(best, false)) / 2 : 0.95;
   // FORM-02: on a front, only the formations holding it and the reserve fight; fewer troops fight weaker
-  const fighting = enemy === undefined ? c.formations : c.formations.filter((f) => !f.front || f.front === enemy);
+  // FORM-04: a formation on the march (transitUntil set until it arrives, cleared monthly) does not fight
+  const fighting = (enemy === undefined ? c.formations : c.formations.filter((f) => !f.front || f.front === enemy)).filter((f) => f.transitUntil === undefined);
   const ft = fighting.reduce((s, f) => s + Math.max(0, f.share), 0);
   if (ft <= 0) return FORMATION.unmanned;
   const w = fighting.reduce((s, f) => s + formationEffect(c, f) * Math.max(0, f.share), 0) / ft;
@@ -85,9 +87,37 @@ export function formationsMonth(st: GameState): void {
     for (const f of c.formations) {
       if (f.generals) { f.generals = f.generals.filter((id) => c.generals?.some((g) => g.id === id)); if (!f.generals.length) delete f.generals; }
       if (st.regions.find((r) => r.id === f.hq)?.owner !== c.id) f.hq = c.capital;
+      if (f.transitUntil !== undefined && st.tick >= f.transitUntil) delete f.transitUntil; // FORM-04 arrived
       // a front ends with the war against that country: the formation returns to the reserve
       if (f.front && !st.wars.some((w) => (w.attackers.members.includes(c.id) && w.defenders.members.includes(f.front!)) || (w.defenders.members.includes(c.id) && w.attackers.members.includes(f.front!)))) delete f.front;
     }
   }
 }
 void GENERALS;
+
+/** FORM-04: months a formation needs to march between two regions: one month per three land steps (1–6); four
+ * months when there is no land route (shipped by sea). Breadth-first search over the map's land adjacency. */
+export function marchMonths(from: string, to: string): number {
+  if (from === to) return 0;
+  const d = data(); const start = d.regionIndex.get(from), goal = d.regionIndex.get(to);
+  if (start === undefined || goal === undefined) return 4;
+  const seen = new Map<number, number>([[start, 0]]); let frontier = [start];
+  while (frontier.length) {
+    const next: number[] = [];
+    for (const i of frontier) for (const n of d.landNeighbors[i]) {
+      const j = d.regionIndex.get(n); if (j === undefined || seen.has(j)) continue;
+      const k = seen.get(i)! + 1; if (j === goal) return Math.max(1, Math.min(6, Math.ceil(k / 3)));
+      if (k < 18) { seen.set(j, k); next.push(j); }
+    }
+    frontier = next;
+  }
+  return 4;
+}
+/** Player command: move a formation's headquarters to another own region; it marches and does not fight until it arrives. */
+export function moveFormation(st: GameState, c: Country, id: string, hq: string): string | null {
+  const f = c.formations?.find((x) => x.id === id); if (!f) return 'No such formation';
+  const r = st.regions.find((x) => x.id === hq); if (!r || r.owner !== c.id) return 'Headquarters must be a region of this country';
+  if (f.hq === hq) return 'Already there';
+  const m = marchMonths(f.hq, hq); f.hq = hq; f.transitUntil = st.tick + m;
+  return null;
+}

@@ -65,3 +65,22 @@ describe('FORM-02 formations on fronts', () => {
     expect(c.formations!.every((f) => !f.front)).toBe(true); // back to the reserve
   });
 });
+
+describe('FORM-04 formations march to a new headquarters', () => {
+  it('a moved formation is in transit (does not fight) for the march time, then arrives', async () => {
+    const { marchMonths } = await import('../src/engine/systems/formations');
+    const st = createGame({ mode: 'sandbox', seed: 1, player: 'RUS' }); commandersMonth(st);
+    const c = st.countries.RUS;
+    execute(st, { type: 'formation_create', name: 'A', hq: c.capital });
+    const f = c.formations![0]; execute(st, { type: 'formation_update', id: f.id, addGeneral: c.generals![0].id });
+    const far = st.regions.filter((r) => r.owner === 'RUS' && r.id !== c.capital).map((r) => r.id).sort((a, b) => marchMonths(c.capital, b) - marchMonths(c.capital, a))[0];
+    const m = marchMonths(c.capital, far); expect(m).toBeGreaterThanOrEqual(1); expect(m).toBeLessThanOrEqual(6);
+    const before = formationFactor(c);
+    expect(execute(st, { type: 'formation_move', id: f.id, hq: far }).ok).toBe(true);
+    expect(formationFactor(c)).toBe(FORMATION.unmanned); // the only formation is marching
+    expect(execute(st, { type: 'formation_move', id: f.id, hq: st.regions.find((r) => r.owner === 'GBR')!.id }).ok).toBe(false);
+    for (let i = 0; i < m; i++) stepMonth(st);
+    expect(f.transitUntil).toBeUndefined();
+    expect(formationFactor(c)).toBeCloseTo(before, 9);
+  });
+});
