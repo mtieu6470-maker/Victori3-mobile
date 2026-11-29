@@ -125,8 +125,9 @@ function warMonth(st: GameState, w: War) {
     // MIL-03: doctrine (normalised: the balanced mix is 1); mobilisation is already in armyStrength
     const fo = armyFactors(st.countries[off[0]]), fd = armyFactors(st.countries[dfn[0]]);
     // FORM-01: formations and their commanders (1 for a country without formations)
-    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false) * fd.def * oDef.defence * formationFactor(st.countries[dfn[0]]), 1.4);
-    const effOg = effO * Math.pow(generalFactor(ga?.g, true) * fo.off * oOff.attack * formationFactor(st.countries[off[0]]), 1.4);
+    // FORM-02: each side's formations on this front (the defender of the region vs the attacking lead)
+    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false) * fd.def * oDef.defence * formationFactor(st.countries[reg.controller] ?? st.countries[dfn[0]], off[0]), 1.4);
+    const effOg = effO * Math.pow(generalFactor(ga?.g, true) * fo.off * oOff.attack * formationFactor(st.countries[off[0]], reg.controller), 1.4);
     const win = rand(st) < effOg / Math.max(1, effOg + effD);
     // casualties
     const engaged = Math.min(so, sd) * 0.08;

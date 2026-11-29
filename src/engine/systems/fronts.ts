@@ -64,7 +64,7 @@ export function frontAdvantage(st: GameState, w: War, f: Front): { adv: number; 
   const ca = st.countries[f.a], cd = st.countries[f.d]; if (!ca || !cd) return { adv: 0, a: 0, d: 0 };
   const oa = ORDER[orderOf(w, 'a')], od = ORDER[orderOf(w, 'd')];
   const ga = leadGeneral(st, [f.a])?.g, gd = leadGeneral(st, [f.d])?.g;
-  const a = armyStrength(st, ca) * armyFactors(ca).off * generalFactor(ga, true) * oa.attack * formationFactor(ca); // FORM-01
-  const d = armyStrength(st, cd) * armyFactors(cd).def * generalFactor(gd, false) * od.defence * formationFactor(cd);
+  const a = armyStrength(st, ca) * armyFactors(ca).off * generalFactor(ga, true) * oa.attack * formationFactor(ca, cd.id); // FORM-01/02
+  const d = armyStrength(st, cd) * armyFactors(cd).def * generalFactor(gd, false) * od.defence * formationFactor(cd, ca.id);
   return { adv: (a - d) / Math.max(1, Math.max(a, d)), a, d };
 }

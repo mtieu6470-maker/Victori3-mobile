@@ -5,11 +5,11 @@
 import type { Country, GameState } from '../types';
 import { GENERALS, generalFactor, type General } from './commanders';
 
-export interface Formation { id: string; name: string; hq: string; share: number; generals?: string[] }
+export interface Formation { id: string; name: string; hq: string; share: number; generals?: string[]; /** FORM-02: enemy country of the front it holds (absent = reserve for every front). */ front?: string }
 
 /** Design parameters: soldiers a general can command by rank, maximum formations, effectiveness without a
  * commander, the floor of the over-limit penalty, and the staff bonus per additional commander (capped). */
-export const FORMATION = { commandLimit: [0, 100000, 180000, 300000] as const, max: 8, noCommander: 0.85, overLimitFloor: 0.7, staffBonus: 0.02, staffMax: 5 } as const;
+export const FORMATION = { commandLimit: [0, 100000, 180000, 300000] as const, max: 8, noCommander: 0.85, overLimitFloor: 0.7, staffBonus: 0.02, staffMax: 5, unmanned: 0.5, frontShareExp: 0.5 } as const;
 
 const total = (c: Country) => (c.formations ?? []).reduce((s, f) => s + Math.max(0, f.share), 0);
 /** Soldiers in a formation (its share of the army). */
@@ -36,13 +36,17 @@ export function formationEffect(c: Country, f: Formation): number {
  * leads without formations — so organising well (enough commanders, none overloaded) pays, overloading costs.
  * 1 when the country has no formations.
  */
-export function formationFactor(c: Country | undefined): number {
+export function formationFactor(c: Country | undefined, enemy?: string): number {
   if (!c?.formations?.length || c.army.manpower <= 0) return 1;
   const t = total(c); if (t <= 0) return 1;
-  const w = c.formations.reduce((s, f) => s + formationEffect(c, f) * Math.max(0, f.share), 0) / t;
   const best = [...(c.generals ?? [])].sort((a, b) => generalFactor(b, true) - generalFactor(a, true))[0];
   const base = best ? (generalFactor(best, true) + generalFactor(best, false)) / 2 : 0.95;
-  return w / base;
+  // FORM-02: on a front, only the formations holding it and the reserve fight; fewer troops fight weaker
+  const fighting = enemy === undefined ? c.formations : c.formations.filter((f) => !f.front || f.front === enemy);
+  const ft = fighting.reduce((s, f) => s + Math.max(0, f.share), 0);
+  if (ft <= 0) return FORMATION.unmanned;
+  const w = fighting.reduce((s, f) => s + formationEffect(c, f) * Math.max(0, f.share), 0) / ft;
+  return (w / base) * Math.pow(ft / t, FORMATION.frontShareExp);
 }
 
 /** Player commands. */
@@ -53,7 +57,7 @@ export function createFormation(st: GameState, c: Country, name: string, hq: str
   (c.formations ??= []).push({ id: `${c.id}_f${c.formationSeq}`, name: name.trim().slice(0, 40) || `Quân đoàn ${c.formationSeq}`, hq, share: 1 });
   return null;
 }
-export function updateFormation(c: Country, id: string, patch: { share?: number; addGeneral?: string; removeGeneral?: string; name?: string }): string | null {
+export function updateFormation(c: Country, id: string, patch: { share?: number; addGeneral?: string; removeGeneral?: string; name?: string; front?: string | null }): string | null {
   const f = c.formations?.find((x) => x.id === id); if (!f) return 'No such formation';
   if (patch.share !== undefined) { if (!Number.isFinite(patch.share) || patch.share < 0 || patch.share > 10) return 'Invalid share'; f.share = patch.share; }
   if (patch.addGeneral !== undefined) {
@@ -62,6 +66,7 @@ export function updateFormation(c: Country, id: string, patch: { share?: number;
     (f.generals ??= []).push(patch.addGeneral);
   }
   if (patch.removeGeneral !== undefined) { f.generals = (f.generals ?? []).filter((x) => x !== patch.removeGeneral); if (!f.generals.length) delete f.generals; }
+  if (patch.front !== undefined) { if (patch.front === null) delete f.front; else f.front = patch.front; }
   if (patch.name !== undefined) f.name = patch.name.trim().slice(0, 40) || f.name;
   return null;
 }
@@ -80,6 +85,8 @@ export function formationsMonth(st: GameState): void {
     for (const f of c.formations) {
       if (f.generals) { f.generals = f.generals.filter((id) => c.generals?.some((g) => g.id === id)); if (!f.generals.length) delete f.generals; }
       if (st.regions.find((r) => r.id === f.hq)?.owner !== c.id) f.hq = c.capital;
+      // a front ends with the war against that country: the formation returns to the reserve
+      if (f.front && !st.wars.some((w) => (w.attackers.members.includes(c.id) && w.defenders.members.includes(f.front!)) || (w.defenders.members.includes(c.id) && w.attackers.members.includes(f.front!)))) delete f.front;
     }
   }
 }

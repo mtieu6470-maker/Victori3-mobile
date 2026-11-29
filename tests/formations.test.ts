@@ -6,6 +6,7 @@ import { stepMonth } from '../src/engine/simulation';
 import { commandersMonth } from '../src/engine/systems/commanders';
 import { FORMATION, formationFactor, formationManpower } from '../src/engine/systems/formations';
 import { execute } from '../src/engine/commands';
+import { declareWar } from '../src/engine/systems/diplomacy';
 import { validateNestedState } from '../src/engine/stateContract';
 import { serialize, deserialize } from '../src/engine/save';
 
@@ -40,5 +41,27 @@ describe('FORM-01 formations', () => {
     for (const x of [...c.formations!]) execute(st, { type: 'formation_delete', id: x.id });
     expect(c.formations).toBeUndefined();
     expect(formationFactor(c)).toBe(1);
+  });
+});
+
+describe('FORM-02 formations on fronts', () => {
+  it('a front fights with its formations and the reserve; an unmanned front is weak; fronts end with the war', () => {
+    const st = createGame({ mode: 'sandbox', seed: 1, player: 'RUS' });
+    commandersMonth(st);
+    const c = st.countries.RUS;
+    for (const n of ['A', 'B']) expect(execute(st, { type: 'formation_create', name: n, hq: c.capital }).ok).toBe(true);
+    const [a, b] = c.formations!;
+    execute(st, { type: 'formation_update', id: a.id, addGeneral: c.generals![0].id });
+    execute(st, { type: 'formation_update', id: b.id, addGeneral: c.generals![1].id });
+    expect(declareWar(st, 'RUS', 'TUR', [{ by: 'RUS', type: 'humiliate', target: 'TUR' }])).toBeTruthy();
+    expect(execute(st, { type: 'formation_update', id: a.id, front: 'TUR' }).ok).toBe(true);
+    const all = formationFactor(c, 'TUR');
+    expect(execute(st, { type: 'formation_update', id: b.id, front: 'PRS' }).ok).toBe(true);
+    expect(formationFactor(c, 'TUR')).toBeLessThan(all); // half the army left this front
+    execute(st, { type: 'formation_update', id: a.id, front: 'PRS' });
+    expect(formationFactor(c, 'TUR')).toBe(FORMATION.unmanned);
+    expect(execute(st, { type: 'formation_update', id: a.id, front: 'NOPE' }).ok).toBe(false);
+    st.wars = []; stepMonth(st);
+    expect(c.formations!.every((f) => !f.front)).toBe(true); // back to the reserve
   });
 });
