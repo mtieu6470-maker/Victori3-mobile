@@ -25,6 +25,7 @@ import { commandersMonth } from './systems/commanders';
 import { igLeadersMonth } from './systems/igLeaders';
 import { governmentMonth } from './systems/government';
 import { pactsMonth } from './systems/pacts';
+import { institutionsMonth } from './systems/institutions';
 import { independenceMonth } from './systems/independence';
 import { subjectsMonth } from './systems/subjects';
 import { powerBlocsMonth } from './systems/powerBlocs';
@@ -66,6 +67,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'production-methods', run: (st) => productionMethodsMonth(st, (c) => marketOf(st, c)) },
   { name: 'companies', run: companiesMonth },
   { name: 'population', run: populationMonth },
+  { name: 'institutions', run: institutionsMonth },
   { name: 'ig-leaders', run: igLeadersMonth },
   { name: 'politics', run: politicsMonth },
   { name: 'government', run: governmentMonth },

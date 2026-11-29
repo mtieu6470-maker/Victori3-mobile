@@ -11,6 +11,7 @@ import { lawUnlocked, LAW_TECH } from '../../engine/laws';
 import { LAW_MODS } from '../../engine/lawsExtended';
 import { IDEOLOGIES, type IGLeader } from '../../engine/systems/igLeaders';
 import { PARTY_VI, coupRisk, revolutionRisk } from '../../engine/systems/government';
+import { INSTITUTIONS, INSTITUTION_IDS, institutionCap, institutionCostShare, institutionLevel } from '../../engine/systems/institutions';
 import { leaderTitle } from '../../engine/systems/politics';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
@@ -32,6 +33,7 @@ const prefsOf = (g: IG) => Object.entries(IG_PREFS[g]).sort((a, b) => (b[1] ?? 0
 export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
   if (tab === 'igs') return <IGTab st={st} />;
   if (tab === 'laws') return <LawsTab st={st} />;
+  if (tab === 'institutions') return <InstitutionsTab st={st} />;
   const id = viewedId(st); const c = st.countries[id]; const h = st.history[id] ?? [];
   const igs = [...IGS].sort((a, b) => c.igs[b].clout - c.igs[a].clout);
   const angry = igs.filter((g) => c.igs[g].approval <= -5);
@@ -90,6 +92,31 @@ function GovernmentSec({ st, c }: { st: GameState; c: GameState['countries'][str
       <div class="kv"><span class="k">Nguy cơ đảo chính</span><span class={`v num ${coupP > 0 ? 'neg' : ''}`}>{coupP > 0 ? `${fmt(coupP * 100, 1)}%/tháng` : 'thấp'}</span></div>
       <div class="note">Nhóm trong chính phủ hài lòng hơn (+1,5) và đẩy nhanh cải cách họ ủng hộ; nhóm đối lập kìm lại. {g.elections ? 'Bầu cử 4 năm một lần: phiếu theo ảnh hưởng và thái độ của từng nhóm; đảng của nhóm được tạo từ hệ tư tưởng lãnh đạo.' : 'Không có bầu cử: người cầm quyền dựa vào các nhóm mạnh nhất không chống đối.'} Quân đội bất mãn, mạnh mà bị gạt khỏi chính phủ có thể đảo chính.</div>
     </Sec>
+  );
+}
+
+/** INST-01: institutions — investment levels capped by the law in force, their monthly cost and effects. */
+function InstitutionsTab({ st }: { st: GameState }) {
+  const id = viewedId(st); const c = st.countries[id]; const mine = canCommand(st, id); const inc = Math.max(0, c.income);
+  return (
+    <div class="pad">
+      <Sec title="Giáo dục & y tế" icon="literacy">
+        <div class="kv"><span class="k">Giáo dục</span><span class="v">{pct(c.budget.education)} thu nhập · luật: {lawVi(c.laws.education)}</span></div>
+        <div class="kv"><span class="k">Y tế</span><span class="v">{pct(c.budget.health)} thu nhập · luật: {lawVi(c.laws.health)}</span></div>
+        <div class="note">Điều chỉnh mức chi trong Kinh tế › Ngân sách.</div>
+      </Sec>
+      {INSTITUTION_IDS.map((k) => { const d = INSTITUTIONS[k]; const cap = institutionCap(c, k); const lv = institutionLevel(c, k); return (
+        <Sec key={k} title={d.vi} x={`mức ${lv}/${cap}`} icon="politics">
+          <div class="s">{d.desc} Chi phí mỗi mức: {fmt(d.cost * 100, 1)}% thu nhập (¤{fmt(inc * d.cost, 0)}/tháng). Mức tối đa theo luật {GROUP_VI[d.law as LawGroup] ?? d.law}: <b>{lawVi((c.laws as Record<string, string>)[d.law])}</b>.</div>
+          <div class="gauge"><span>Đầu tư</span><Bar frac={cap ? lv / 5 : 0} /><b class="num">{lv}</b></div>
+          {mine && <div class="btns" style="margin-top:4px">
+            <button class="btn sm" disabled={lv <= 0} onClick={() => send({ type: 'set_institution', institution: k, level: lv - 1 }, `${d.vi}: mức ${lv - 1}`)}>−</button>
+            <button class="btn sm" disabled={lv >= cap} onClick={() => send({ type: 'set_institution', institution: k, level: lv + 1 }, `${d.vi}: mức ${lv + 1}`)}>+</button>
+            {cap === 0 && <span class="dim">Cần đổi luật để mở thể chế này.</span>}
+          </div>}
+        </Sec>); })}
+      <div class="note">Tổng chi thể chế: {pct(institutionCostShare(c))} thu nhập mỗi tháng.</div>
+    </div>
   );
 }
 
@@ -164,4 +191,4 @@ function LawDetail({ st, id, g }: { st: GameState; id: string; g: LawGroup }) {
     </div>
   );
 }
-export const POLITICS_TABS: [string, string][] = [['gov', 'Chính phủ'], ['igs', 'Nhóm lợi ích'], ['laws', 'Luật pháp']];
+export const POLITICS_TABS: [string, string][] = [['gov', 'Chính phủ'], ['igs', 'Nhóm lợi ích'], ['laws', 'Luật pháp'], ['institutions', 'Thể chế']];

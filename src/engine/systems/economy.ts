@@ -9,6 +9,7 @@ import { decideSite, ECONOMY_FLAGS, newSiteOps, siteKey, type SiteOps } from './
 import { activeMethod } from './productionMethods';
 import { opennessFromTariff, TARIFF_EVIDENCE_1836 } from '../data/tradePolicy1836';
 import { armyFactors } from './armyComposition';
+import { institutionCostShare } from './institutions';
 
 export const OPENNESS: Record<string, number> = { isolationism: 0.03, protectionism: 0.3, free_trade: 0.7 };
 const TARIFF: Record<string, number> = { isolationism: 0.35, protectionism: 0.2, free_trade: 0.04 };
@@ -597,7 +598,8 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   const income = tax + tariff;
   const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1); // MIL-03
   const navyCost = (c.navy.strength * SHIP_COST) / 12;
-  const civil = income * (c.budget.admin + c.budget.education + c.budget.health);
+  const instCost = income * institutionCostShare(c); // INST-01
+  const civil = income * (c.budget.admin + c.budget.education + c.budget.health) + instCost;
   const plannedConstruction = income * c.budget.construction;
   const interest = (c.debt * 0.05) / 12;
   const operatingExpense = armyCost + navyCost + civil + interest;
@@ -623,7 +625,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   c.statePool += construction;
   const expense = operatingExpense + construction;
   c.income = income; c.expense = expense;
-  c.finance = { tax, tariff, army: armyCost, navy: navyCost, admin: income * c.budget.admin, education: income * c.budget.education, health: income * c.budget.health, construction, interest };
+  c.finance = { tax, tariff, army: armyCost, navy: navyCost, admin: income * c.budget.admin, education: income * c.budget.education, health: income * c.budget.health, construction, interest, ...(instCost ? { institutions: instCost } : {}) };
   // private investment from the savings of property-owning strata
   c.privatePool = (c.privatePool ?? 0) + (gdpYear * privateSavingsRate(c)) / 12;
   // REGIME-01b: under a command economy there is no private investment; the state plans and funds

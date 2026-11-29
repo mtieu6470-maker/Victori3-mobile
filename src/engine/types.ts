@@ -131,7 +131,7 @@ export interface Country {
   /** ECON-GROWTH baseline (productivity, knowledge stock Σtfp, literacy) set after the 1836 calibration; absent in older saves. */
   growthBase?: { productivity: number; tfp?: number; literacy: number };
   /** Last month's budget lines (same figures that make up income and expense); absent before the first month. */
-  finance?: { tax: number; tariff: number; army: number; navy: number; admin: number; education: number; health: number; construction: number; interest: number };
+  finance?: { tax: number; tariff: number; army: number; navy: number; admin: number; education: number; health: number; construction: number; interest: number; institutions?: number };
   techs: string[]; research: { current: string | null; progress: number };
   army: Army; navy: Navy;
   prestige: number; infamy: number; warExhaustion: number; lastWarLost: number | null;
@@ -157,6 +157,9 @@ export interface Country {
   government?: import('./systems/government').Government;
   /** TREATY-01: modifier contributions of treaty articles (derived). */
   pactMods?: Record<string, number>;
+  /** INST-01: institution investment levels and their modifier contributions (derived). */
+  institutions?: Record<string, number>;
+  instMods?: Record<string, number>;
   /** LAW-CAL-02: tick each political idea (mass_politics, feminism) was adopted — movements need time to grow. */
   ideasSince?: Record<string, number>;
   /** LAW-CAL-01: last tick the country fought (not nominally) in a great war — mass mobilisation. */
