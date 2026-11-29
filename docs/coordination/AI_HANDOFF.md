@@ -1,3 +1,28 @@
+## 2026-11-29 — Institutions, fronts, ChatGPT packs CG69/72/73/74/75/76 integrated
+
+- **INST-01** (`systems/institutions.ts`, Politics › Institutions):
+  - Police, social security, home affairs, colonial affairs and workplace safety, levels 0–5 capped by law.
+  - Each level costs a share of revenue (budget `finance.institutions`).
+  - AI invests by need.
+- **FRONT-01** (`systems/fronts.ts`):
+  - Fronts per pair of opposing countries.
+  - Front orders advance, balanced or defend; balanced uses the same draws as before.
+  - Sandbox AI gives orders; front advantage estimate; front line marked on the Military layer.
+- **LAW-EXT-02** (CG-69, `historical_data/laws/ext_laws_cg69.json`): sourced 1836 extended laws for 40 countries (mostly confidence C); 20 dated changes enacted in Historical Mode.
+- **MIL-02b** (CG-73, `historical_data/military/generals_cg73.json`): 78 historical army commanders used before generated ones. 21 admirals wait for a navy system.
+- **POL-02b** (CG-75, `historical_data/politics/figures_parties_cg75.json`): 80 historical figures lead interest groups in their time; 43 historical party names in elections.
+- **CG72-S1** (`economy.ts`): clothing, furniture, paper, chemicals, engines, electricity.
+  - Recipes, tech gates, and demand ramping over 30 years after each invention, so 1836 is unchanged.
+  - Historical seed 1: world GDP 1900 +3.7%.
+- **CG-74:** no new principles. **CG-76:** 40 real V3 screenshots downloaded to the scratchpad for layout reference only, not in the repo.
+- **Tests:** full suite 518/518 on `3e47089` (mirror pushed); `013dcbc` (CG72-S1) running.
+- **Next:**
+  - CG72 stage 2: remaining goods. Commons file names are still missing in CG72 (MSG-145).
+  - Navy and admirals.
+  - Political movements and agitators (CG-75 movements doc).
+
+---
+
 ## 2026-11-28 — V3 depth push (owner: "as varied as Victoria 3"; final week before a ~1-month pause)
 
 All on `ccr-b27f3fb8-epfpd6`. Each slice has tests, and the law, economy and tech calibration tests pass.
