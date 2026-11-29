@@ -11747,10 +11747,10 @@
    "name": "Cờ — Vương quốc Hawaii",
    "description": "Flag of Hawaii.svg",
    "period": {
-    "from": 1836,
+    "from": 1845,
     "to": null
    },
-   "quality": "uncertain",
+   "quality": "supported",
    "rank": "normal",
    "review_note": null,
    "source": {
@@ -11776,6 +11776,162 @@
    "width": 300,
    "height": 150,
    "bytes": 3884,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.SAR.0",
+   "type": "flag",
+   "entity": "SAR",
+   "name": "Quốc kỳ — Vương quốc Sardegna (1816–1848)",
+   "description": "State Flag and War Ensign of the Savoyard States (1816-1848).svg",
+   "period": {
+    "from": 1816,
+    "to": 1848
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": " Statement: MEDIA-FLAG-02 request; licence checked through the Commons file page as reported in the CG69/CG72/CG75 UPDATED_FLAGS packs, flags_1836/commons_flags.csv (ChatGPT, 2026-11-29) on 2026-11-29; image fetched directly (API rate-limited)",
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "State Flag and War Ensign of the Savoyard States (1816-1848).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:State_Flag_and_War_Ensign_of_the_Savoyard_States_%281816-1848%29.svg",
+    "statement": "review:MEDIA-FLAG-02"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/SAR_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 2106,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.WAL.0",
+   "type": "flag",
+   "entity": "WAL",
+   "name": "Cờ — Thân vương quốc Wallachia (1834–1859)",
+   "description": "Flag of Wallachia 1834.svg",
+   "period": {
+    "from": 1834,
+    "to": 1859
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": " Statement: MEDIA-FLAG-02 request; licence checked through the Commons file page as reported in the CG69/CG72/CG75 UPDATED_FLAGS packs, flags_1836/commons_flags.csv (ChatGPT, 2026-11-29) on 2026-11-29; image fetched directly (API rate-limited)",
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Wallachia 1834.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Wallachia_1834.svg",
+    "statement": "review:MEDIA-FLAG-02"
+   },
+   "license": {
+    "short": "CC0",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/WAL_0.webp",
+   "width": 300,
+   "height": 200,
+   "bytes": 468,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.HAW.1",
+   "type": "flag",
+   "entity": "HAW",
+   "name": "Cờ — Vương quốc Hawaii (1816–1845)",
+   "description": "Flag of Hawaii (1816).svg",
+   "period": {
+    "from": 1816,
+    "to": 1845
+   },
+   "quality": "uncertain",
+   "rank": "normal",
+   "review_note": "When fetched, flag.HAW.0 becomes 1845-open. Statement: MEDIA-FLAG-02 request; licence checked through the Commons file page as reported in the CG69/CG72/CG75 UPDATED_FLAGS packs, flags_1836/commons_flags.csv (ChatGPT, 2026-11-29) on 2026-11-29; image fetched directly (API rate-limited)",
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Flag of Hawaii (1816).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Hawaii_%281816%29.svg",
+    "statement": "review:MEDIA-FLAG-02"
+   },
+   "license": {
+    "short": "Public domain",
+    "url": null,
+    "attribution_required": false
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/HAW_1.webp",
+   "width": 300,
+   "height": 150,
+   "bytes": 4318,
+   "format": "webp",
+   "fallback": "emblem"
+  },
+  {
+   "id": "flag.BOL.1",
+   "type": "flag",
+   "entity": "BOL",
+   "name": "Quốc kỳ — Bolivia (1831–1851)",
+   "description": "Greater Flag of Bolivia (1831-1851).svg",
+   "period": {
+    "from": 1831,
+    "to": 1851
+   },
+   "quality": "supported",
+   "rank": "normal",
+   "review_note": " Statement: MEDIA-FLAG-02 request; licence checked through the Commons file page as reported in the CG69/CG72/CG75 UPDATED_FLAGS packs, flags_1836/commons_flags.csv (ChatGPT, 2026-11-29) on 2026-11-29; image fetched directly (API rate-limited)",
+   "source": {
+    "repository": "Wikimedia Commons",
+    "file": "Greater Flag of Bolivia (1831-1851).svg",
+    "page": "https://commons.wikimedia.org/wiki/File:Greater_Flag_of_Bolivia_%281831-1851%29.svg",
+    "statement": "review:MEDIA-FLAG-02"
+   },
+   "license": {
+    "short": "CC BY-SA 4.0",
+    "url": null,
+    "attribution_required": true
+   },
+   "author": null,
+   "credit": "Wikimedia Commons contributors; see the source page for authorship",
+   "restrictions": "insignia",
+   "original": {
+    "width": null,
+    "height": null,
+    "mime": "image/svg+xml"
+   },
+   "path": "content/identity/flags/BOL_1.webp",
+   "width": 300,
+   "height": 205,
+   "bytes": 3590,
    "format": "webp",
    "fallback": "emblem"
   }

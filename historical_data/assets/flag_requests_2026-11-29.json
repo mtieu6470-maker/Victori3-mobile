@@ -269,24 +269,34 @@
   {
    "entity": "HAW",
    "file": "Flag of Hawaii.svg",
-   "from": 1836,
+   "from": 1845,
    "to": null,
-   "quality": "uncertain",
+   "quality": "supported",
    "name_vi": "Cờ — Vương quốc Hawaii",
    "license": "Public domain",
    "license_checked": "2026-11-29"
   },
   {
    "entity": "SAR",
-   "file": "State Flag and War Ensign of the Kingdom of Sardinia (1816-1848).svg",
+   "file": "State Flag and War Ensign of the Savoyard States (1816-1848).svg",
    "from": 1816,
    "to": 1848,
    "quality": "supported",
    "name_vi": "Quốc kỳ — Vương quốc Sardegna (1816–1848)",
    "license": "Public domain",
    "license_checked": "2026-11-29",
-   "license_source": "the Commons file page as reported in docs/research/media/HY01_FLAG_GAPS_FOLLOWUP_2026-11-29.csv (ChatGPT)",
-   "note": "Pending: file name not found on upload.wikimedia.org (404); exact Commons title to confirm."
+   "license_source": "the Commons file page as reported in the CG69/CG72/CG75 UPDATED_FLAGS packs, flags_1836/commons_flags.csv (ChatGPT, 2026-11-29)"
+  },
+  {
+   "entity": "WAL",
+   "file": "Flag of Wallachia 1834.svg",
+   "from": 1834,
+   "to": 1859,
+   "quality": "supported",
+   "name_vi": "Cờ — Thân vương quốc Wallachia (1834–1859)",
+   "license": "CC0",
+   "license_checked": "2026-11-29",
+   "license_source": "the Commons file page as reported in the CG69/CG72/CG75 UPDATED_FLAGS packs, flags_1836/commons_flags.csv (ChatGPT, 2026-11-29)"
   },
   {
    "entity": "HAW",
@@ -297,19 +307,8 @@
    "name_vi": "Cờ — Vương quốc Hawaii (1816–1845)",
    "license": "Public domain",
    "license_checked": "2026-11-29",
-   "license_source": "the Commons file page as reported in docs/research/media/HY01_FLAG_GAPS_FOLLOWUP_2026-11-29.csv (ChatGPT)",
-   "note": "Pending: when fetched, set flag.HAW.0 to 1845-open."
-  },
-  {
-   "entity": "AFG",
-   "file": "Flag of Afghanistan (1826–1880).svg",
-   "from": 1826,
-   "to": 1880,
-   "quality": "uncertain",
-   "name_vi": "Cờ — Tiểu vương quốc Kabul (1826–1880)",
-   "license": "CC0",
-   "license_checked": "2026-11-29",
-   "license_source": "the Commons file page as reported in docs/research/media/HY01_FLAG_GAPS_FOLLOWUP_2026-11-29.csv (ChatGPT)"
+   "license_source": "the Commons file page as reported in the CG69/CG72/CG75 UPDATED_FLAGS packs, flags_1836/commons_flags.csv (ChatGPT, 2026-11-29)",
+   "note": "When fetched, flag.HAW.0 becomes 1845-open."
   },
   {
    "entity": "BOL",
@@ -320,8 +319,7 @@
    "name_vi": "Quốc kỳ — Bolivia (1831–1851)",
    "license": "CC BY-SA 4.0",
    "license_checked": "2026-11-29",
-   "license_source": "the Commons file page as reported in docs/research/media/HY01_FLAG_GAPS_FOLLOWUP_2026-11-29.csv (ChatGPT)"
+   "license_source": "the Commons file page as reported in the CG69/CG72/CG75 UPDATED_FLAGS packs, flags_1836/commons_flags.csv (ChatGPT, 2026-11-29)"
   }
- ],
- "pending_note": "SAR, HAW 1816, AFG and BOL were not fetched yet: Commons rate-limited this environment (429) on 2026-11-29. Re-run flag_ingest.py --direct later."
+ ]
 }

@@ -61,7 +61,7 @@ def main(req_path):
             lic = r['license']; title = f
             ii = {'descriptionurl': 'https://commons.wikimedia.org/wiki/File:' + urllib.parse.quote(name), 'width': None, 'height': None, 'mime': 'image/svg+xml'}
             m = {'Credit': {'value': 'Wikimedia Commons contributors; see the source page for authorship'}}
-            statement = f'MEDIA-FLAG-02 request; licence checked through {r.get("license_source", "the Commons API")} on {r.get("license_checked")}; image fetched directly (API rate-limited)'
+            review_note = f'Licence checked through {r.get("license_source", "the Commons API")} on {r.get("license_checked")}; image fetched directly (API rate-limited)'
         else:
           time.sleep(10)
           q = urllib.parse.urlencode({'action': 'query', 'titles': 'File:' + f, 'prop': 'imageinfo', 'iiprop': 'url|size|mime|extmetadata', 'iiurlwidth': 300, 'format': 'json', 'redirects': 1})
@@ -75,7 +75,7 @@ def main(req_path):
               skipped.append(f'{e}: licence not allowed ({lic}): {title}'); continue
           time.sleep(2)
           img = Image.open(io.BytesIO(get(ii['thumburl']))).convert('RGBA')
-          statement = 'MEDIA-FLAG-02 request (Claude, Commons API licence check)'
+          review_note = 'Licence checked through the Commons API at ingest.'
         n = 0
         while (OUT / f'{e}_{n}.webp').exists() or any(a['id'] == f'flag.{e}.{n}' for a in assets):
             n += 1
@@ -84,8 +84,8 @@ def main(req_path):
         img.save(dest, 'WEBP', quality=90, method=6)
         assets.append({
             'id': f'flag.{e}.{n}', 'type': 'flag', 'entity': e, 'name': r['name_vi'], 'description': strip(m.get('ImageDescription', {}).get('value'))[:300] or title,
-            'period': {'from': r['from'], 'to': r['to']}, 'quality': r.get('quality', 'supported'), 'rank': 'normal', 'review_note': r.get('note'),
-            'source': {'repository': 'Wikimedia Commons', 'file': title, 'page': ii['descriptionurl'], 'statement': statement},
+            'period': {'from': r['from'], 'to': r['to']}, 'quality': r.get('quality', 'supported'), 'rank': 'normal', 'review_note': ' '.join(x for x in (r.get('note'), review_note) if x) or None,
+            'source': {'repository': 'Wikimedia Commons', 'file': title, 'page': ii['descriptionurl'], 'statement': 'review:MEDIA-FLAG-02'},
             'license': {'short': lic, 'url': strip(m.get('LicenseUrl', {}).get('value')) or None, 'attribution_required': not lic.lower().startswith(('public domain', 'pd', 'cc0'))},
             'author': strip(m.get('Artist', {}).get('value'))[:200] or None, 'credit': strip(m.get('Credit', {}).get('value'))[:200] or None, 'restrictions': 'insignia',
             'original': {'width': ii.get('width'), 'height': ii.get('height'), 'mime': ii.get('mime')},
