@@ -5,7 +5,9 @@
 // exactly (same random draws), so seeded campaigns are unchanged unless an order is given.
 import { data } from '../data/db';
 import type { GameState, War } from '../types';
-import { leadGeneral } from './commanders';
+import { generalFactor, leadGeneral } from './commanders';
+import { armyStrength } from './military';
+import { armyFactors } from './armyComposition';
 
 export type FrontOrder = 'advance' | 'balanced' | 'defend';
 export const ORDER = {
@@ -51,4 +53,17 @@ export function frontRegions(st: GameState, id: string): Set<number> {
     }
   }
   return out;
+}
+
+/**
+ * Estimated advantage of front `f` for the attacking side's country (−1…+1): effective strength with doctrine,
+ * generals and front orders, as the battle rule weighs them (an estimate for the player, like V3's front tooltip).
+ */
+export function frontAdvantage(st: GameState, w: War, f: Front): { adv: number; a: number; d: number } {
+  const ca = st.countries[f.a], cd = st.countries[f.d]; if (!ca || !cd) return { adv: 0, a: 0, d: 0 };
+  const oa = ORDER[orderOf(w, 'a')], od = ORDER[orderOf(w, 'd')];
+  const ga = leadGeneral(st, [f.a])?.g, gd = leadGeneral(st, [f.d])?.g;
+  const a = armyStrength(st, ca) * armyFactors(ca).off * generalFactor(ga, true) * oa.attack;
+  const d = armyStrength(st, cd) * armyFactors(cd).def * generalFactor(gd, false) * od.defence;
+  return { adv: (a - d) / Math.max(1, Math.max(a, d)), a, d };
 }

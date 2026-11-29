@@ -6,7 +6,7 @@ import type { GameState, War } from '../../engine/types';
 import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
 import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { RANK_VI, TRAITS } from '../../engine/systems/commanders';
-import { frontsOf, orderOf } from '../../engine/systems/fronts';
+import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
 import { DOCTRINES, MOBILIZE, armyFactors, unitType } from '../../engine/systems/armyComposition';
 import { Sec, Metric, DBar, Bar, LineChart, useWidth, modals } from '../components/ui';
 import { Icon } from '../components/icons';
@@ -150,7 +150,7 @@ function FrontsBlock({ st, w }: { st: GameState; w: War }) {
     <div style="margin-top:6px">
       <div class="sub">Mặt trận ({fs.length}) · lệnh: tấn công {ORDER_VI[orderOf(w, 'a')]} / phòng thủ {ORDER_VI[orderOf(w, 'd')]}</div>
       {fs.slice(0, 6).map((f, i) => (
-        <div class="kv" key={i}><span class="k">{shortName(st, f.a)} – {shortName(st, f.d)}</span><span class="v" style="white-space:normal">{f.contact} điểm tiếp giáp · chiếm {f.occupiedByA}/{f.occupiedByD} vùng · {f.genA ?? '—'} vs {f.genD ?? '—'}</span></div>))}
+        <div class="kv" key={i}><span class="k">{shortName(st, f.a)} – {shortName(st, f.d)}</span><span class="v" style="white-space:normal">{(() => { const fa = frontAdvantage(st, w, f); const ours = side === 'd' ? -fa.adv : fa.adv; return <b class={ours >= 0 ? 'pos' : 'neg'}>{side ? (ours >= 0 ? 'ta ưu thế ' : 'ta bất lợi ') : (fa.adv >= 0 ? 'bên tấn công ưu thế ' : 'bên phòng thủ ưu thế ')}{fmt(Math.abs(side ? ours : fa.adv) * 100)}%</b>; })()} · {f.contact} điểm tiếp giáp · chiếm {f.occupiedByA}/{f.occupiedByD} vùng · {f.genA ?? '—'} vs {f.genD ?? '—'}</span></div>))}
       {!fs.length && <div class="dim" style="font-size:13px">Không có mặt trận trên bộ (chiến sự trên biển hoặc đổ bộ).</div>}
       {leader && side && <div class="btns" style="margin-top:4px">{(['advance', 'balanced', 'defend'] as const).map((o) => <button key={o} class={`btn sm${orderOf(w, side) === o ? ' on' : ''}`} onClick={() => send({ type: 'front_order', war: w.id, order: o }, `Lệnh mặt trận: ${ORDER_VI[o]}`)}>{ORDER_VI[o]}</button>)}</div>}
       {leader && <div class="note">Tấn công: phe ta chủ động đánh nhiều hơn, đòn tấn công mạnh hơn nhưng thương vong cao hơn. Phòng thủ: ít chủ động, giữ đất tốt hơn, ít thương vong.</div>}
