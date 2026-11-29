@@ -10743,7 +10743,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of the Ottoman Empire (also used in Egypt).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Ottoman_Empire_(also_used_in_Egypt).svg",
-    "statement": "MEDIA-FLAG-02 request (Claude, Commons API licence check)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -10782,7 +10782,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of the Ottoman Empire (also used in Egypt).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Ottoman_Empire_(also_used_in_Egypt).svg",
-    "statement": "MEDIA-FLAG-02 request (Claude, Commons API licence check)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -10821,7 +10821,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Egypt (1844–1867).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Egypt_(1844%E2%80%931867).svg",
-    "statement": "MEDIA-FLAG-02 request (Claude, Commons API licence check)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "CC BY-SA 3.0",
@@ -10860,7 +10860,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of China (1862–1889).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_China_(1862%E2%80%931889).svg",
-    "statement": "MEDIA-FLAG-02 request (Claude, Commons API licence check)"
+    "statement": "wikidata:Q8733#P41"
    },
    "license": {
     "short": "Public domain",
@@ -10899,7 +10899,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Spain (1785–1873, 1875–1931).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Spain_%281785%E2%80%931873%2C_1875%E2%80%931931%29.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "CC BY-SA 3.0",
@@ -10938,7 +10938,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Spain (1785–1873, 1875–1931).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Spain_%281785%E2%80%931873%2C_1875%E2%80%931931%29.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "CC BY-SA 3.0",
@@ -10977,7 +10977,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Prussia.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Prussia.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -11016,7 +11016,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Japan (1870–1999).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan_%281870%E2%80%931999%29.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -11055,7 +11055,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Japan (1870–1999).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan_%281870%E2%80%931999%29.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -11094,7 +11094,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of the Sikh Empire.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Sikh_Empire.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "CC0",
@@ -11133,7 +11133,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Thailand (1817).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Thailand_%281817%29.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -11172,7 +11172,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Siam (1855).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Siam_%281855%29.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -11211,7 +11211,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Sweden.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Sweden.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "wikidata:Q34#P41"
    },
    "license": {
     "short": "Public domain",
@@ -11250,7 +11250,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Morocco (1666–1915).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Morocco_%281666%E2%80%931915%29.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "wikidata:Q1129036#P41"
    },
    "license": {
     "short": "Public domain",
@@ -11273,45 +11273,6 @@
    "fallback": "emblem"
   },
   {
-   "id": "flag.SWI.0",
-   "type": "flag",
-   "entity": "SWI",
-   "name": "Cờ — Liên bang Thụy Sĩ",
-   "description": "Flag of Switzerland.svg",
-   "period": {
-    "from": 1836,
-    "to": null
-   },
-   "quality": "uncertain",
-   "rank": "normal",
-   "review_note": "Federal army flag from 1840, national from 1848.",
-   "source": {
-    "repository": "Wikimedia Commons",
-    "file": "Flag of Switzerland.svg",
-    "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Switzerland.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
-   },
-   "license": {
-    "short": "Public domain",
-    "url": null,
-    "attribution_required": false
-   },
-   "author": null,
-   "credit": "Wikimedia Commons contributors; see the source page for authorship",
-   "restrictions": "insignia",
-   "original": {
-    "width": null,
-    "height": null,
-    "mime": "image/svg+xml"
-   },
-   "path": "content/identity/flags/SWI_0.webp",
-   "width": 300,
-   "height": 300,
-   "bytes": 976,
-   "format": "webp",
-   "fallback": "emblem"
-  },
-  {
    "id": "flag.DEN.0",
    "type": "flag",
    "entity": "DEN",
@@ -11328,7 +11289,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Denmark.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Denmark.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "wikidata:Q35#P41"
    },
    "license": {
     "short": "Public domain",
@@ -11367,7 +11328,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Moldavia.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Moldavia.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "wikidata:Q10957559#P41"
    },
    "license": {
     "short": "Public domain",
@@ -11406,7 +11367,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Peru (1825–1884).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Peru_%281825%E2%80%931884%29.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -11445,7 +11406,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Chile.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Chile.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -11484,7 +11445,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Greece (1822-1978).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Greece_%281822-1978%29.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -11523,7 +11484,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Hamburg.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Hamburg.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "wikidata:Q1055#P41"
    },
    "license": {
     "short": "Public domain",
@@ -11562,7 +11523,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Bremen.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Bremen.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "wikidata:Q1209#P41"
    },
    "license": {
     "short": "Public domain",
@@ -11601,7 +11562,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Uruguay.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Uruguay.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "wikidata:Q77#P41"
    },
    "license": {
     "short": "Public domain",
@@ -11640,7 +11601,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of San Marino.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Marino.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "wikidata:Q238#P41"
    },
    "license": {
     "short": "Public domain",
@@ -11679,7 +11640,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Monaco.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Monaco.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "wikidata:Q235#P41"
    },
    "license": {
     "short": "Public domain",
@@ -11718,7 +11679,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Liechtenstein (1719–1852).svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Liechtenstein_%281719%E2%80%931852%29.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -11757,7 +11718,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Liberia.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Liberia.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -11796,7 +11757,7 @@
     "repository": "Wikimedia Commons",
     "file": "Flag of Hawaii.svg",
     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Hawaii.svg",
-    "statement": "MEDIA-FLAG-02 request; licence checked through the Commons API on 2026-11-29; image fetched directly (API rate-limited)"
+    "statement": "review:MEDIA-FLAG-02"
    },
    "license": {
     "short": "Public domain",
@@ -12831,6 +12792,11 @@
    "id": "flag.WAL.0",
    "file": "Flag of Wallachia.svg",
    "reason": "Eagle emblem, not an attested 1834-1859 Wallachian flag (MEDIA-FLAG-02 review)"
+  },
+  {
+   "id": "flag.SWI.0",
+   "file": "Flag of Switzerland.svg",
+   "reason": "Entity kind period: only supported symbols may ship (content contract); federal flag dates from 1840/1848"
   }
  ],
  "deferred": []

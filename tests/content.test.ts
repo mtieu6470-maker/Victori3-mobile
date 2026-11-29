@@ -12,6 +12,7 @@ const pack = JSON.parse(readFileSync('public/content/registry.json', 'utf8'));
 const links = JSON.parse(readFileSync('historical_data/identity/wikidata_links.json', 'utf8'));
 const db = data().db;
 const ids = new Set(db.entities.map((e) => e.id));
+const FLAG_REVIEW = JSON.parse(readFileSync('historical_data/assets/flag_requests_2026-11-29.json', 'utf8')).requests;
 const ALLOWED = /^(public domain|pd\b|pd-|cc0|cc[ -]by(-sa)?[ -]\d|cc[ -]by(-sa)?$)/i;
 
 describe('identity content pack', () => {
@@ -21,7 +22,10 @@ describe('identity content pack', () => {
       expect(existsSync('public/' + a.path), a.path).toBe(true);
       expect(ALLOWED.test(a.license), `${a.id} licence ${a.license}`).toBe(true);
       expect(a.source).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
-      expect(a.statement).toMatch(/^wikidata:Q\d+#P(41|94|18)$/);
+      // MEDIA-FLAG-02 (owner 2026-11-29: flags for states alive in 1836): a flag not listed on Wikidata may ship only
+      // when the reviewed request file records the same Commons file and its licence (visually checked one by one).
+      if (a.statement === 'review:MEDIA-FLAG-02') expect(FLAG_REVIEW.some((r: any) => r.entity === a.entity && r.file === a.file && r.license), `${a.id} not in the reviewed request list`).toBe(true);
+      else expect(a.statement).toMatch(/^wikidata:Q\d+#P(41|94|18)$/);
       expect(a.bytes).toBeGreaterThan(100);
     }
   });
