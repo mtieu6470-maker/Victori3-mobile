@@ -112,3 +112,36 @@
 4. Mở rộng công trình và hàng hóa (CG-72).
 5. Các lớp bản đồ còn thiếu: hạ tầng, di cư, tiếng xấu, phạm vi thuộc địa.
 6. Đầu tư thể chế.
+
+## Cập nhật 2026-11-29 (Claude, cuối ngày)
+- **Đã xong từ ngày 28:**
+  - đảng phái và bầu cử, nguy cơ cách mạng và đảo chính (118, 120: POL-03);
+  - hiệp ước có điều khoản (145: TREATY-01);
+  - hòa ước có điều khoản (180: PEACE-01);
+  - mặt trận và dự báo ưu thế (167, 169: FRONT-01 và FRONT-01b);
+  - đầu tư thể chế (116, 209–213: INST-01).
+- **Thêm trong ngày 29:**
+  - **Kinh tế:**
+    - thị trường thế giới (62, 70: WMKT-01);
+    - thuế tiêu dùng theo hàng (45: TAX-01);
+    - cảng và xưởng tàu (97: CG72-S2);
+    - lớp bản đồ giá và sản xuất theo hàng (73: MAP-GOODS-01).
+  - **Chính trị:**
+    - phong trào chính trị và người cổ động, kể cả mời người lưu vong (117, 119: POL-04, AGIT-01);
+    - đặc điểm nhóm lợi ích, nâng đỡ và đàn áp (102: IG-02);
+    - nhóm hành lang (LOBBY-01);
+    - thẩm quyền và sắc lệnh theo vùng (AUTH-01).
+  - **Quân sự:**
+    - quân đoàn nhiều chỉ huy, giữ mặt trận, hiện trên bản đồ (162, 163: FORM-01/02/03);
+    - 21 loại đơn vị cho người chơi chọn, 16 công nghệ học thuyết (MIL-04);
+    - đô đốc và hải chiến (176, 179: NAVY-01).
+  - **AI ở Sandbox** dùng sắc lệnh và thuế (AI-MECH-01).
+  - **Giao diện** kiểu V3: khung đồng, dải tiêu đề đỏ rượu, nút nổi, huy chương, icon game-icons.net (UI-POLISH-01…04).
+- **Còn thiếu đáng kể:**
+  - hạm đội riêng và đoàn hộ tống (175, 178);
+  - quân đoàn di chuyển giữa tổng hành dinh;
+  - tuyến thương mại và trung tâm thương mại (66–68);
+  - trung tâm thông báo đầy đủ (198);
+  - nhân vật: người thừa kế, sắc lệnh hoàng gia;
+  - đổi chỉ số hạm đội sang số tàu thật (xem `V3_GAP_AUDIT_2026-11-29_VI.md`).
+
