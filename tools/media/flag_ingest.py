@@ -53,12 +53,15 @@ def main(req_path):
                 skipped.append(f'{e}: licence not allowed ({r["license"]}): {f}'); continue
             name = f.replace(' ', '_'); h = hashlib.md5(name.encode()).hexdigest()
             time.sleep(3)
-            raw = Image.open(io.BytesIO(get(f'https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{urllib.parse.quote(name)}/330px-{urllib.parse.quote(name)}.png'))).convert('RGBA')
+            try:
+                raw = Image.open(io.BytesIO(get(f'https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{urllib.parse.quote(name)}/330px-{urllib.parse.quote(name)}.png'))).convert('RGBA')
+            except urllib.error.HTTPError as err:
+                skipped.append(f'{e}: HTTP {err.code} fetching {f}'); continue
             img = raw.resize((300, round(raw.height * 300 / raw.width)), Image.LANCZOS)
             lic = r['license']; title = f
             ii = {'descriptionurl': 'https://commons.wikimedia.org/wiki/File:' + urllib.parse.quote(name), 'width': None, 'height': None, 'mime': 'image/svg+xml'}
             m = {'Credit': {'value': 'Wikimedia Commons contributors; see the source page for authorship'}}
-            statement = f'MEDIA-FLAG-02 request; licence checked through the Commons API on {r.get("license_checked")}; image fetched directly (API rate-limited)'
+            statement = f'MEDIA-FLAG-02 request; licence checked through {r.get("license_source", "the Commons API")} on {r.get("license_checked")}; image fetched directly (API rate-limited)'
         else:
           time.sleep(10)
           q = urllib.parse.urlencode({'action': 'query', 'titles': 'File:' + f, 'prop': 'imageinfo', 'iiprop': 'url|size|mime|extmetadata', 'iiurlwidth': 300, 'format': 'json', 'redirects': 1})
