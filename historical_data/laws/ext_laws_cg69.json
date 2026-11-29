@@ -1,0 +1,2471 @@
+{
+ "_meta": {
+  "id": "CG-69",
+  "by": "ChatGPT research pack CG69_laws_1836 (2026-11-28)",
+  "note": "Starting extended laws (11 groups) and dated historical changes. Confidence C = reasoned estimate from state structure and legal context; verify per country before final use."
+ },
+ "start_1836": {
+  "GBR": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "dedicated_police",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "national_supremacy",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "colonial_resettlement",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "charitable_health",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "restricted_child_labor",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "confidence": "B"
+   }
+  },
+  "FRA": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "national_supremacy",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "colonial_exploitation",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "charitable_health",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+    "confidence": "C"
+   }
+  },
+  "SPA": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "colonial_exploitation",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Spain/History",
+    "confidence": "C"
+   }
+  },
+  "POR": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "colonial_exploitation",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Portugal/History",
+    "confidence": "C"
+   }
+  },
+  "NED": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "national_supremacy",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "colonial_exploitation",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "charitable_health",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Netherlands/History",
+    "confidence": "C"
+   }
+  },
+  "BEL": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "national_supremacy",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "charitable_health",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Belgium/History",
+    "confidence": "C"
+   }
+  },
+  "SWI": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "national_supremacy",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "charitable_health",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Switzerland/History",
+    "confidence": "C"
+   }
+  },
+  "DEN": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "national_supremacy",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "colonial_exploitation",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "charitable_health",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Denmark/History",
+    "confidence": "C"
+   }
+  },
+  "SWE": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "national_supremacy",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "colonial_exploitation",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "charitable_health",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Sweden/History",
+    "confidence": "C"
+   }
+  },
+  "RUS": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Russia/History",
+    "confidence": "C"
+   }
+  },
+  "PRU": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "charitable_health",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+    "confidence": "C"
+   }
+  },
+  "AUS": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "charitable_health",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Austrian-Empire/History",
+    "confidence": "C"
+   }
+  },
+  "BAV": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Bavaria/History",
+    "confidence": "C"
+   }
+  },
+  "SAX": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Saxony/History",
+    "confidence": "C"
+   }
+  },
+  "SAR": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "national_supremacy",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Sardinia-Piedmont/History",
+    "confidence": "C"
+   }
+  },
+  "SIC": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Two-Sicilies/History",
+    "confidence": "C"
+   }
+  },
+  "PAP": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Papal-States/History",
+    "confidence": "C"
+   }
+  },
+  "TUR": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Ottoman-Empire/History",
+    "confidence": "C"
+   }
+  },
+  "GRE": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "national_supremacy",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Greece/History",
+    "confidence": "C"
+   }
+  },
+  "MOR": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Morocco/History",
+    "confidence": "C"
+   }
+  },
+  "PRS": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Qajar-Persia/History",
+    "confidence": "C"
+   }
+  },
+  "AFG": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Afghanistan/History",
+    "confidence": "C"
+   }
+  },
+  "SIK": {
+   "taxation": {
+    "value": "consumption_tax",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Sikh-Empire/History",
+    "confidence": "C"
+   }
+  },
+  "QNG": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "closed_borders",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
+    "confidence": "C"
+   }
+  },
+  "JAP": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "closed_borders",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+    "confidence": "C"
+   }
+  },
+  "KOR": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "closed_borders",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Joseon-Korea/History",
+    "confidence": "C"
+   }
+  },
+  "VNM": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "closed_borders",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Vietnam/History",
+    "confidence": "C"
+   }
+  },
+  "SIA": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "closed_borders",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Thailand/History",
+    "confidence": "C"
+   }
+  },
+  "BUR": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "closed_borders",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Konbaung-Burma/History",
+    "confidence": "C"
+   }
+  },
+  "NEP": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Nepal/History",
+    "confidence": "C"
+   }
+  },
+  "BHU": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Bhutan/History",
+    "confidence": "C"
+   }
+  },
+  "ETH": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Ethiopia/History",
+    "confidence": "C"
+   }
+  },
+  "SOK": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Sokoto-Caliphate/History",
+    "confidence": "C"
+   }
+  },
+  "ASH": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Asante/History",
+    "confidence": "C"
+   }
+  },
+  "DAH": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Dahomey/History",
+    "confidence": "C"
+   }
+  },
+  "ZUL": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Zulu-Kingdom/History",
+    "confidence": "C"
+   }
+  },
+  "NDE": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Ndebele/History",
+    "confidence": "C"
+   }
+  },
+  "BSO": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Basotho/History",
+    "confidence": "C"
+   }
+  },
+  "MER": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Merina-Madagascar/History",
+    "confidence": "C"
+   }
+  },
+  "BUG": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "secret_police",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "hereditary_bureaucrats",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   },
+   "citizenship": {
+    "value": "ethnostate",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   },
+   "migration": {
+    "value": "migration_controls",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "no_social_security",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "no_health_system",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   }
+  }
+ },
+ "changes": [
+  {
+   "country": "GBR",
+   "group": "children",
+   "value": "restricted_child_labor",
+   "year": 1833,
+   "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+   "confidence": "B",
+   "note": "Factory Act 1833: cấm lao động dưới 9 tuổi trong nhà máy, giới hạn giờ làm và yêu cầu học tập."
+  },
+  {
+   "country": "GBR",
+   "group": "women",
+   "value": "women_own_property",
+   "year": 1870,
+   "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/private-lives/relationships/overview/propertychildren/",
+   "confidence": "B",
+   "note": "Married Women's Property Act 1870 cho phép phụ nữ giữ thu nhập; mở rộng năm 1882."
+  },
+  {
+   "country": "GBR",
+   "group": "women",
+   "value": "women_own_property",
+   "year": 1882,
+   "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/private-lives/relationships/overview/propertychildren/",
+   "confidence": "A",
+   "note": "Luật 1882 mở rộng quyền kiểm soát tài sản riêng của phụ nữ đã kết hôn."
+  },
+  {
+   "country": "GBR",
+   "group": "welfare",
+   "value": "old_age_pension",
+   "year": 1908,
+   "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/keydates/",
+   "confidence": "C",
+   "note": "Mốc khởi đầu lương hưu tuổi già quốc gia; cần bổ sung nguồn luật chuyên biệt trước khi chốt."
+  },
+  {
+   "country": "GBR",
+   "group": "health",
+   "value": "public_health_insurance",
+   "year": 1911,
+   "source": "https://www.parliament.uk/",
+   "confidence": "C",
+   "note": "National Insurance Act 1911; cần đối chiếu văn bản luật và phạm vi bao phủ."
+  },
+  {
+   "country": "GBR",
+   "group": "children",
+   "value": "restricted_child_labor",
+   "year": 1847,
+   "source": "https://www.nationalarchives.gov.uk/education/resources/1833-factory-act/",
+   "confidence": "B",
+   "note": "Factory Act 1847 giới hạn giờ làm của phụ nữ và trẻ dưới 18 tuổi."
+  },
+  {
+   "country": "FRA",
+   "group": "children",
+   "value": "compulsory_primary_school",
+   "year": 1882,
+   "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+   "confidence": "A",
+   "note": "Luật Jules Ferry 28-03-1882 quy định giáo dục tiểu học bắt buộc cho trẻ 6–13 tuổi."
+  },
+  {
+   "country": "FRA",
+   "group": "children",
+   "value": "compulsory_primary_school",
+   "year": 1881,
+   "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
+   "confidence": "B",
+   "note": "Luật 16-06-1881 làm giáo dục tiểu học công lập miễn phí."
+  },
+  {
+   "country": "DEU",
+   "group": "health",
+   "value": "public_health_insurance",
+   "year": 1883,
+   "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+   "confidence": "A",
+   "note": "Bảo hiểm y tế bắt buộc cho một số nhóm lao động được ban hành năm 1883."
+  },
+  {
+   "country": "DEU",
+   "group": "welfare",
+   "value": "old_age_pension",
+   "year": 1889,
+   "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+   "confidence": "A",
+   "note": "Bảo hiểm tuổi già và mất khả năng lao động năm 1889."
+  },
+  {
+   "country": "DEU",
+   "group": "health",
+   "value": "public_health_insurance",
+   "year": 1884,
+   "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
+   "confidence": "B",
+   "note": "Bảo hiểm tai nạn lao động được ban hành năm 1884; nhóm luật game chỉ ánh xạ gần đúng."
+  },
+  {
+   "country": "NZL",
+   "group": "welfare",
+   "value": "old_age_pension",
+   "year": 1898,
+   "source": "https://nzhistory.govt.nz/old-age-pensions-act-passes-into-law",
+   "confidence": "A",
+   "note": "Old-age Pensions Act 1898 tạo chế độ hưu trí có điều kiện, tài trợ từ thuế."
+  },
+  {
+   "country": "JAP",
+   "group": "bureaucracy",
+   "value": "appointed_bureaucrats",
+   "year": 1889,
+   "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
+   "confidence": "C",
+   "note": "Hiến pháp Minh Trị được ban hành năm 1889; ánh xạ thành thay đổi hành chính chỉ mang tính gần đúng."
+  },
+  {
+   "country": "JAP",
+   "group": "children",
+   "value": "compulsory_primary_school",
+   "year": 1872,
+   "source": "https://www.mext.go.jp/",
+   "confidence": "C",
+   "note": "Hệ thống giáo dục quốc gia được khởi lập trong cải cách Minh Trị; cần nguồn chuyên biệt xác minh mốc luật."
+  },
+  {
+   "country": "DEN",
+   "group": "welfare",
+   "value": "old_age_pension",
+   "year": 1891,
+   "source": "https://www.britannica.com/place/Denmark/History",
+   "confidence": "C",
+   "note": "Mốc cải cách hưu trí Đan Mạch; cần kiểm tra luật gốc và phạm vi áp dụng."
+  },
+  {
+   "country": "USA",
+   "group": "children",
+   "value": "restricted_child_labor",
+   "year": 1916,
+   "source": "https://www.govinfo.gov/",
+   "confidence": "C",
+   "note": "Keating–Owen Act 1916; hiệu lực và diễn biến pháp lý phức tạp, cần nghiên cứu riêng."
+  },
+  {
+   "country": "GBR",
+   "group": "children",
+   "value": "restricted_child_labor",
+   "year": 1901,
+   "source": "https://www.nationalarchives.gov.uk/education/resources/1833-factory-act/",
+   "confidence": "B",
+   "note": "Factory and Workshop Act 1901 nâng tuổi tối thiểu trong phạm vi luật lao động nhà máy."
+  },
+  {
+   "country": "FRA",
+   "group": "health",
+   "value": "public_health_insurance",
+   "year": 1930,
+   "source": "https://www.britannica.com/place/France/History",
+   "confidence": "C",
+   "note": "Bảo hiểm xã hội mở rộng trong thế kỷ XX; không phải luật y tế phổ quát năm 1836."
+  },
+  {
+   "country": "SWE",
+   "group": "welfare",
+   "value": "old_age_pension",
+   "year": 1913,
+   "source": "https://www.britannica.com/place/Sweden/History",
+   "confidence": "C",
+   "note": "Cải cách hưu trí quốc gia năm 1913; cần xác minh bằng nguồn luật Thụy Điển."
+  },
+  {
+   "country": "RUS",
+   "group": "children",
+   "value": "restricted_child_labor",
+   "year": 1882,
+   "source": "https://www.britannica.com/place/Russia/History",
+   "confidence": "C",
+   "note": "Các quy định nhà máy về lao động trẻ em cuối thế kỷ XIX; cần kiểm tra đạo luật cụ thể."
+  }
+ ]
+}

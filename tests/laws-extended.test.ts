@@ -63,3 +63,20 @@ describe('LAW-EXT-01 extended laws', () => {
     expect(changed.length).toBeGreaterThan(0);
   }, 600_000);
 });
+
+describe('LAW-EXT-02 sourced 1836 laws and dated changes (CG-69)', () => {
+  it('sourced starting values replace the derived rule where present', async () => {
+    const { data } = await import('../src/engine/data/db');
+    const st = createGame({ mode: 'historical', seed: 1, player: null });
+    const src = data().db.ext_laws!.start_1836;
+    let checked = 0;
+    for (const [cid, groups] of Object.entries(src)) { const c = st.countries[cid]; if (!c) continue; for (const [g, v] of Object.entries(groups)) { expect((c.laws as Record<string, string>)[g], `${cid}.${g}`).toBe(v.value); checked++; } }
+    expect(checked).toBeGreaterThan(100);
+  });
+  it('Historical Mode enacts dated changes for AI countries in their year', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: null });
+    while (st.date.y < 1871) stepMonth(st);
+    expect((st.flags ?? []).some((f) => f.startsWith('extlaw:GBR:women:1870'))).toBe(true);
+    expect(st.countries.GBR.laws.women).toBe('women_own_property');
+  }, 600_000);
+});

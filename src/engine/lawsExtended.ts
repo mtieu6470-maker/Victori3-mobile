@@ -4,6 +4,7 @@
 // them (IG_PREFS); some need an idea first (LAW_TECH). Starting laws in 1836 are derived from each country's core
 // laws (documented rules below) until CG-69 supplies sourced starting laws.
 import type { LawGroup } from './data/dbTypes';
+import { data } from './data/db';
 
 export const EXT_LAW_GROUPS = ['taxation', 'internal_security', 'policing', 'bureaucracy', 'citizenship', 'migration', 'colonization', 'welfare', 'health', 'women', 'children'] as const;
 export type ExtLawGroup = (typeof EXT_LAW_GROUPS)[number];
@@ -134,6 +135,14 @@ const CLOSED_1836 = new Set(['JAP', 'KOR', 'QNG', 'VNM', 'SIA', 'PAR']);
  * Applied at game creation, for new countries and for saves made before LAW-EXT-01.
  */
 export function defaultExtLaws(id: string, laws: Record<string, string | undefined>, decentralized = false): Record<ExtLawGroup, string> {
+  const derived = derivedExtLaws(id, laws, decentralized);
+  // LAW-EXT-02: sourced 1836 values (CG-69) take precedence where present and valid
+  let src: Record<string, { value: string }> | undefined;
+  try { src = data().db.ext_laws?.start_1836?.[id]; } catch { src = undefined; }
+  if (src) for (const g of EXT_LAW_GROUPS) { const v = src[g]?.value; if (v && EXT_LAWS[g].includes(v)) derived[g] = v; }
+  return derived;
+}
+function derivedExtLaws(id: string, laws: Record<string, string | undefined>, decentralized: boolean): Record<ExtLawGroup, string> {
   const autocratic = laws.power === 'autocracy' || laws.power === 'theocracy' || laws.power === 'one_party_state' || laws.power === 'tribal_council';
   const traditional = laws.economy === 'traditionalism' || decentralized;
   return {

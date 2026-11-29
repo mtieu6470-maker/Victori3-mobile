@@ -3,6 +3,10 @@
 // Education and health keep the calibrated budget shares (Economy › Budget) and are shown with the institutions.
 // Each level costs a share of the country's revenue every month and adds modifiers (Country.instMods → mods.ts).
 import type { Country, GameState } from '../types';
+import type { LawGroup } from '../data/dbTypes';
+import { data } from '../data/db';
+import { EXT_LAWS } from '../lawsExtended';
+import { setLaw } from './politics';
 
 export interface InstitutionDef { vi: string; law: string; caps: Record<string, number>; perLevel: Record<string, number>; cost: number; desc: string }
 export const INSTITUTIONS: Record<string, InstitutionDef> = {
@@ -26,6 +30,24 @@ export function refreshInstMods(c: Country): void {
   if (Object.keys(out).length) c.instMods = out; else delete c.instMods;
 }
 
+/**
+ * LAW-EXT-02 (CG-69): in Historical Mode, dated changes of the extended laws (e.g. the UK Factory Act 1833, old-age
+ * pensions 1908) are enacted in January of their year for AI countries; the player decides for itself. Each applies
+ * once (recorded as a flag).
+ */
+function historicalExtLawChanges(st: GameState): void {
+  if (st.mode !== 'historical' || (st.date.m !== 1 && st.tick !== 0)) return;
+  for (const ch of data().db.ext_laws?.changes ?? []) {
+    if (ch.year > st.date.y) continue;
+    const key = `extlaw:${ch.country}:${ch.group}:${ch.year}`;
+    if ((st.flags ?? []).includes(key)) continue;
+    (st.flags ??= []).push(key);
+    const c = st.countries[ch.country];
+    if (!c?.alive || c.id === st.player || !(EXT_LAWS as Record<string, string[]>)[ch.group]?.includes(ch.value)) continue;
+    if ((c.laws as Record<string, string>)[ch.group] !== ch.value) setLaw(st, c, ch.group as LawGroup, ch.value, 'historical');
+  }
+}
+
 /** Set a level (player command and AI). Returns a reason when not allowed. */
 export function setInstitution(c: Country, id: string, level: number): string | null {
   if (!INSTITUTIONS[id]) return 'Unknown institution';
@@ -44,6 +66,7 @@ export function setInstitution(c: Country, id: string, level: number): string | 
  * social security; colonial powers → colonial affairs) while their budget is in surplus, and cut back in deficit.
  */
 export function institutionsMonth(st: GameState): void {
+  historicalExtLawChanges(st);
   for (const c of Object.values(st.countries)) {
     if (!c.alive || c.decentralized) { if (c.institutions) delete c.institutions; if (c.instMods) delete c.instMods; continue; }
     if (c.id !== st.player && (st.tick + c.id.length) % 12 === 0) {

@@ -119,6 +119,8 @@ export interface HistoricalDB {
   /** EVT-01: story events (docs/spec/STORY_EVENTS_SCHEMA_VI.md), flattened from historical_data/events/story/*.json. */
   story_events?: StoryEvent[];
   story_journals?: StoryJournal[];
+  /** LAW-EXT-02 (CG-69): sourced starting extended laws (country → group → value) and dated historical changes. */
+  ext_laws?: { start_1836: Record<string, Record<string, { value: string; source?: string; confidence?: string }>>; changes: { country: string; group: string; value: string; year: number; source?: string; confidence?: string; note?: string }[] };
   structural_rules: Record<string, unknown>[];
   zollverein: { union_leader: string; members_at_start: string[]; historical_accessions: { entity: string; date: string }[] };
   leaders: Record<string, LeaderRecord[]>;
