@@ -852,15 +852,20 @@ export function constructionMonth(st: GameState): void {
 // its length differs (covers saves loaded into a new state and changes made elsewhere that alter the length).
 const projectVersion = new WeakMap<GameState, number>();
 export const bumpProjects = (st: GameState) => projectVersion.set(st, (projectVersion.get(st) ?? 0) + 1);
-let siteIndex: { st: GameState; arr: unknown; len: number; ver: number; map: Map<string, string[]> } | null = null;
+let siteIndex: { st: GameState; arr: unknown; len: number; ver: number; map: Map<string, Map<string, Map<string, string[]>>> } | null = null;
+const NO_IDS: string[] = [];
 function siteProjects(st: GameState, country: string, region: string, b: Building): string[] {
   const arr = st.constructionProjects ?? []; const ver = projectVersion.get(st) ?? 0;
   if (!siteIndex || siteIndex.st !== st || siteIndex.arr !== arr || siteIndex.len !== arr.length || siteIndex.ver !== ver) {
-    const map = new Map<string, string[]>();
-    for (const p of arr) { const k = `${p.countryId}|${p.regionId}|${p.building}`; const l = map.get(k); if (l) l.push(p.id); else map.set(k, [p.id]); }
+    const map: Map<string, Map<string, Map<string, string[]>>> = new Map();
+    for (const p of arr) {
+      let byR = map.get(p.countryId); if (!byR) map.set(p.countryId, (byR = new Map()));
+      let byB = byR.get(p.regionId); if (!byB) byR.set(p.regionId, (byB = new Map()));
+      const l = byB.get(p.building); if (l) l.push(p.id); else byB.set(p.building, [p.id]);
+    }
     siteIndex = { st, arr, len: arr.length, ver, map };
   }
-  return siteIndex.map.get(`${country}|${region}|${b}`) ?? [];
+  return siteIndex.map.get(country)?.get(region)?.get(b) ?? NO_IDS;
 }
 export function canBuild(st: GameState, c: Country, r: Region, b: Building, ignoreProjectId?: string): boolean {
   if (r.owner !== c.id || r.controller !== c.id) return false;
