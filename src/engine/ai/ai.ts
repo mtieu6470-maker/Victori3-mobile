@@ -3,6 +3,7 @@
 // term (historicalBias) to some utilities. Anti-stagnation safeguards: cooldowns, anti-oscillation of laws,
 // war duration caps (military.ts) and minimum activity guarantees.
 import { shipCostAt } from '../systems/fleet';
+import { navalNeed } from '../systems/navalNeed';
 import { aiMechanicsMonth } from './aiMechanics';
 import { journalPull, journalGoalValues, regimeLawInertia } from '../systems/regimes';
 import { lawUnlocked } from '../laws';
@@ -90,8 +91,8 @@ function budgetAI(st: GameState, c: Country) {
   const gdpPc = c.gdp / Math.max(1, c.stats.pop);
   c.army.target = (c.income * 12 * milShare) / (0.35 * gdpPc + 20);
   if (c.decentralized) c.army.target = c.stats.pop * 0.015;
-  const navalBias = c.personality.naval + historicalBias(st, c, 'naval') * 0.3;
-  c.navy.target = c.decentralized ? 0 : (c.income * 12 * clamp(navalBias * 0.3, 0, 0.4)) / shipCostAt(st);
+  // NAVY-CAL-01: naval share from strategic needs (overseas, sea trade, naval race, great power), not a fixed personality
+  c.navy.target = c.decentralized ? 0 : (c.income * 12 * navalNeed(st, c, marketOf(st, c), historicalBias(st, c, 'naval'), greatPowers(st)).share) / shipCostAt(st);
   c.budget.education = clamp(0.02 + c.personality.reformism * 0.08 + (c.laws.education === 'public_schools' ? 0.04 : 0), 0, 0.15);
   c.budget.health = clamp(0.02 + (c.famine > 0.05 ? 0.08 : 0), 0, 0.12);
   c.budget.admin = 0.15;

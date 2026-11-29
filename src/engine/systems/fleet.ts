@@ -10,12 +10,16 @@
 // spends 30–40 % of income on the navy, ends up near 250 principal ships in 1850, ~500 in 1914 and ~100 after 1990
 // (round figures of the right order for the Royal Navy; not a count taken from a source). Other nations scale with the
 // capital they invest. Values are ¤ per ship per year.
+// NAVY-CAL-01 (after the AI naval share became need-based, navalNeed.ts): 1890–1950 anchors scaled down (x0.8 1890,
+// x0.7 1900, x0.67 1914–1930, x0.75 1940, x0.85 1950) so that the 1914 sourced benchmark of five navies (UK, Germany,
+// France, USA; Japan excluded, its simulated economy is far too small) is met on aggregate (tools/navy-calib.ts,
+// historical_data/navy/naval_counts_by_class.csv). 1960+ unchanged: the 2026 gaps come from simulated economies.
 import type { Country, GameState } from '../types';
 
 export const SHIP_COST_BASE = 150000;
 const ANCHORS: ReadonlyArray<readonly [number, number]> = [
-  [1836, 4.2e6], [1850, 5.8e6], [1860, 8.9e6], [1870, 12e6], [1880, 17e6], [1890, 24e6], [1900, 31e6], [1914, 35e6],
-  [1920, 52e6], [1930, 80e6], [1940, 85e6], [1950, 110e6], [1960, 203e6], [1970, 392e6], [1980, 500e6], [1990, 820e6],
+  [1836, 4.2e6], [1850, 5.8e6], [1860, 8.9e6], [1870, 12e6], [1880, 17e6], [1890, 19.2e6], [1900, 21.7e6], [1914, 23.5e6],
+  [1920, 34.8e6], [1930, 53.6e6], [1940, 63.8e6], [1950, 93.5e6], [1960, 203e6], [1970, 392e6], [1980, 500e6], [1990, 820e6],
   [2026, 1.8e9],
 ];
 

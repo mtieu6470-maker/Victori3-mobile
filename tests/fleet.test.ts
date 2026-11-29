@@ -14,8 +14,8 @@ describe('FLEET-01 ship price', () => {
     let prev = 0;
     for (let y = 1836; y <= 2026; y += 0.25) { const p = shipCost(y); expect(p).toBeGreaterThanOrEqual(prev); prev = p; }
     expect(shipCost(1700)).toBe(shipCost(1836)); expect(shipCost(3000)).toBeCloseTo(shipCost(2026), 0);
-    expect(shipCost(1914)).toBeCloseTo(35e6, 0);
-    expect(capitalFactor(1914)).toBeCloseTo(35e6 / SHIP_COST_BASE, 6);
+    expect(shipCost(1914)).toBeCloseTo(23.5e6, 0); // NAVY-CAL-01 recalibration (was 35e6)
+    expect(capitalFactor(1914)).toBeCloseTo(23.5e6 / SHIP_COST_BASE, 6);
   });
   it('capital-equivalent keeps the pre-FLEET-01 magnitude for the same invested capital', () => {
     const c = { navy: { strength: 10, target: 10, quality: 1 } };
@@ -35,7 +35,9 @@ describe('FLEET-01 counts and saves', () => {
     expect(gbr.navy.strength).toBeLessThan(1000);
     // upkeep is ships x price: the monthly navy line matches the formula within the shipyard discount
     const f = gbr.finance!; expect(f.navy).toBeGreaterThan(0);
-    expect(f.navy).toBeLessThanOrEqual(gbr.navy.strength * shipCostAt(st) / 12 * 1.0001);
+    // the finance line is booked before the navy moves toward its target, which can shrink it by at most 3 % a month
+    expect(f.navy).toBeLessThanOrEqual(gbr.navy.strength / 0.97 * shipCostAt(st) / 12 * 1.0001);
+    expect(f.navy).toBeGreaterThanOrEqual(gbr.navy.strength * shipCostAt(st) / 12 * 0.8 / 1.03);
   });
   it('re-expresses a legacy save in ships, keeps the invested capital and is idempotent', () => {
     const st = createGame({ mode: 'historical', seed: 1, player: null });

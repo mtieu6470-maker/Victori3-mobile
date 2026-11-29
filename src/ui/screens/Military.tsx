@@ -10,6 +10,10 @@ import { FORMATION, marchMonths, formationEffect, formationFactor, formationGene
 import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
 import { DOCTRINES, MOBILIZE, UNIT_TYPES, armyFactors, fieldedUnit, shipClasses, unitType } from '../../engine/systems/armyComposition';
 import { ROLE_VI, fleetComposition } from '../../engine/systems/fleet';
+import { navalNeed } from '../../engine/systems/navalNeed';
+import { historicalBias } from '../../engine/historical';
+import { greatPowers } from '../../engine/systems/diplomacy';
+import { marketOf } from '../../engine/systems/economy';
 import { techName } from '../i18n/vi';
 import { Sec, Metric, DBar, Bar, LineChart, useWidth, modals } from '../components/ui';
 import { Icon } from '../components/icons';
@@ -55,6 +59,7 @@ function Forces({ st }: { st: GameState }) {
           <div class="kv"><span class="k">Sức mạnh hải quân</span><span class="v num">{fmt(navalStrength(c, st.date.y))}</span></div>
           <div class="kv"><span class="k">Lớp tàu</span><span class="v" style="white-space:normal">{shipClasses(c).map((x) => x.vi).reverse().slice(0, 3).join(', ')}</span></div>
           {c.navy.strength >= 1 && (() => { const cl = shipClasses(c); return <div class="kv"><span class="k" title="Ước tính: tỉ lệ vai trò theo các mốc có nguồn (Nga 1836; Anh, Pháp, Đức, Nhật, Mỹ 1914; Mỹ 1930, 1945, 1980; tám hải quân 2026), chỉ trong các vai trò nước này đã có lớp tàu.">Thành phần (ước tính)</span><span class="v" style="white-space:normal">{fleetComposition(c, st.date.y, cl).map((p) => `${ROLE_VI[p.role]} ${fmt(Math.round(p.ships))}${p.lead ? ` (${cl.find((k) => k.id === p.lead)?.vi})` : ''}`).join(' · ')}</span></div>; })()}
+          {(() => { const n = navalNeed(st, c, marketOf(st, c), historicalBias(st, c, 'naval'), greatPowers(st)); return <div class="kv"><span class="k" title={n.coastal ? `Phần thu nhập AI dành cho hải quân. Thành phần (0–1): lãnh thổ hải ngoại ${fmt(n.overseas, 2)}, phụ thuộc ngoại thương ${fmt(n.trade, 2)}, chạy đua hải quân ${fmt(n.race, 2)}, cường quốc ${n.greatPower ? 'có' : 'không'}, thiên hướng ${fmt(n.personality, 2)}, ưu tiên lịch sử ${fmt(n.historical, 2)}. Người chơi tự đặt mục tiêu; đây là mức gợi ý.` : 'Không có bờ biển: không cần hải quân.'}>Nhu cầu hải quân</span><span class="v num">{n.coastal ? `${pct(n.share)} thu nhập` : 'không giáp biển'}</span></div>; })()}
           <div class="kv"><span class="k">Chi hải quân / tháng</span><span class="v num">{f ? `¤ ${compact(f.navy)}` : '—'}</span></div>
         </Sec>
       </div>

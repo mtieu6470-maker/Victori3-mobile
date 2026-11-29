@@ -974,6 +974,42 @@
         "India and Pakistan constitutional development"
       ],
       "period": "1947-1956"
+    },
+    {
+      "id": "sprout_1939",
+      "type": "book",
+      "access": "reference_work",
+      "citation": "Sprout, Harold and Margaret (1939). The Rise of American Naval Power, 1776-1918. Princeton: Princeton University Press.",
+      "covers": [
+        "US naval policy and fleet building from the Naval Act of 1890"
+      ]
+    },
+    {
+      "id": "evans_peattie_1997",
+      "type": "book",
+      "access": "reference_work",
+      "citation": "Evans, David C. and Peattie, Mark R. (1997). Kaigun: Strategy, Tactics, and Technology in the Imperial Japanese Navy, 1887-1941. Annapolis: Naval Institute Press.",
+      "covers": [
+        "Imperial Japanese Navy expansion 1887-1941"
+      ]
+    },
+    {
+      "id": "herwig_1980",
+      "type": "book",
+      "access": "reference_work",
+      "citation": "Herwig, Holger H. (1980). 'Luxury' Fleet: The Imperial German Navy 1888-1918. London: Allen & Unwin.",
+      "covers": [
+        "Tirpitz Fleet Acts 1898-1912 and the Anglo-German naval race"
+      ]
+    },
+    {
+      "id": "nhhc_ship_force_levels",
+      "type": "dataset",
+      "access": "open_web",
+      "citation": "Naval History and Heritage Command. US Ship Force Levels, 1886-present (H06 in historical_data/navy/SOURCES_CG152_CG153.md).",
+      "covers": [
+        "US Navy active ship counts by type 1886-present"
+      ]
     }
   ]
 }

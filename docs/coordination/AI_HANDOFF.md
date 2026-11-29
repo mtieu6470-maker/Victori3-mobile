@@ -1,3 +1,34 @@
+## 2026-11-29 (Opus session) — NAVY-CAL-01 need-based AI naval share; recalibrated ship price; arms illustration
+
+Base `d2cea09`.
+- **Engine:** new `src/engine/systems/navalNeed.ts`; `budgetAI` uses it instead of `clamp((personality.naval + 0.3·priority)·0.3, 0, 0.4)`.
+  - Share = 0.02 + 0.07·personality + 0.06·historical naval priority + 0.16·overseas population share (not land-connected to the capital) + 0.08·sea-trade dependence of the market + 0.12·naval race + 0.03·great power, capped at 0.30; landlocked countries get 0.
+  - Race: a larger rival navy (`st.rivalries`) counts at half, up to full with sea interests; for a great power, the largest other great-power navy counts in proportion to its sea interests.
+  - Caches are per tick. A first per-year cache broke save/load determinism (`s0-save-determinism`, `clock-hourly-equivalence`, `site-operations`); the full suite caught it and it is fixed.
+  - Military › Navy shows "Nhu cầu hải quân" with its components.
+- **Data:** `naval_power` priorities with sources:
+  - USA 1890–2026 (`sprout_1939`, `nhhc_ship_force_levels`);
+  - JAP 1868–1945, only after a simulated regime change (`evans_peattie_1997`);
+  - PRU 1898–1918 (`herwig_1980`).
+  - The four sources were added to `sources.json`.
+- **Price:** `shipCost` anchors for 1890–1950 scaled down (x0.8–x0.67), so the 1914 benchmark of the UK, Germany, France and USA is met on aggregate. The `fleet.test.ts` anchor expectation was updated (35e6 → 23.5e6).
+  - The upkeep test now allows the navy to shrink by up to 3 % a month after the finance line is booked; the old test implicitly assumed fleets only grow.
+- **Calibration (seed 1, `docs/research/navy/NAVY_CALIB_seed1_NAVY-CAL-01_2026-11-29.tsv`, measured before the per-tick cache fix):**
+  - 1914: GBR 0.95, FRA 0.97, USA 1.13, Germany (PRU) 1.20, Japan 0.21.
+  - Before this change: 1.01, 0.63, 0.41, 0.16, 0.06.
+  - 2026 (from the run before the price change): GBR 2.35 (was 4.19), FRA 0.88, Italy 1.37, Germany 1.62; USA 0.23, Russia 0.31, Japan 0.02, Türkiye 0.04.
+  - Remaining gaps follow from the simulated economies (US GDP in 1980 equals Britain's; Japan stays small) and from Japan's Meiji restoration not happening in seed 1.
+  - Regions changed since 1836 were identical to the old run at 1914 (151) and 2026 (259); GDP within a few percent.
+- **MEDIA-ILL-03:**
+  - Coal from LoC item 98514750 (rights re-checked through the LoC API).
+  - Arms from the owner-supplied Commons original `Infanteriegewehr 1863.jpg`: 2664x523 and EXIF match the page. The licence is as on the page; it was not re-checked through the API (429).
+  - New tool `tools/media/local_illustration_ingest.py` (size/SHA-1 gate, cover or contain fit).
+  - Grain is still waiting for the original file.
+- **Tests:** new `tests/naval-need.test.ts` (4). Full suite: 88 files, 572 tests passed. tsc clean.
+- **Next:** MIL-06 (more ship and unit types with doctrine-track technologies), then FLEET-03 (fleets by class, missions, blockade) and MIL-05 (battalions).
+
+---
+
 ## 2026-11-29 (Opus session) — FLEET-02 sourced naval data, role composition, calibration report
 
 Base `281dc52`. Input: ChatGPT pack `MSG-152_MSG-153_Claude_Handoff_2026-11-29.zip` (sha256 `f4cc14b2…a9e23`; inner SHA256SUMS verified OK). The CG69 and CG75 ZIPs sent again have the same SHA-256 as in MSG-150; they were already imported, so nothing new.
