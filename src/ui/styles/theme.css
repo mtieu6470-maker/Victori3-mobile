@@ -679,3 +679,16 @@ button.cocard:hover { border-color: var(--line-3); }
   box-shadow: inset 0 0 0 2px #e6f8d0, inset 0 0 0 4px rgba(30, 60, 20, 0.6), 0 0 0 1px #0b0704, 0 0 12px rgba(160, 220, 120, 0.35); }
 .app.landscape .ident { width: 150px; padding-right: 8px; }
 .kpi.more { padding: 0 8px; gap: 8px; }
+
+/* ================================================================ UI-POLISH-04: map chrome (dock, zoom, legend, outliner) */
+.mapdock, .zoombar, .legend, .outliner, .layermenu { border: 1px solid var(--gold-1);
+  background: linear-gradient(180deg, rgba(42, 31, 19, 0.96), rgba(16, 11, 7, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.18), 0 0 0 1px #0b0704, 0 8px 20px rgba(0, 0, 0, 0.55); }
+.mapdock .ib { color: var(--gold-3); }
+.mapdock .ib.on { background: radial-gradient(circle, rgba(236, 211, 154, 0.3), transparent 70%); }
+.mapdock .name, .lsel { font-variant: small-caps; letter-spacing: .04em; color: #f0dca8; }
+.zoombar .ib { color: var(--gold-3); }
+.legend .t, .outliner .oh { font-family: var(--title); color: #f0dca8; }
+.outliner .oh { background: linear-gradient(90deg, rgba(110, 42, 44, 0.6), rgba(74, 26, 31, 0.2) 70%, transparent); border-bottom-color: rgba(201, 164, 94, 0.4); }
+.legend { border-radius: 2px; }
+.layermenu button.on { background: rgba(201, 164, 94, 0.16); box-shadow: inset 3px 0 0 var(--gold-3); }
