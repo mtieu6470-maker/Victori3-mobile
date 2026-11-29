@@ -1,0 +1,8 @@
+{
+ "description": "MEDIA-ILL-03: CG-152 Commons candidates (ChatGPT) for the three missing good illustrations; licence re-checked through the Commons API at ingest.",
+ "requests": [
+  { "type": "illustration_good", "subject": "grain", "file": "Wild and cultivated grain (OAW).png", "name_vi": "Lương thực", "quality": "supported", "note": "CG-152 grain priority 1: Henry Noel Humphreys, Once a Week vol. 7 p. 263, 1862." },
+  { "type": "illustration_good", "subject": "coal", "file": "Coal mines LCCN98514750.jpg", "name_vi": "Than", "quality": "supported", "note": "CG-152 coal priority 1: Frances Benjamin Johnston, cyanotype 1891, Library of Congress." },
+  { "type": "illustration_good", "subject": "arms", "file": "Infanteriegewehr 1863.jpg", "name_vi": "Vũ khí", "quality": "supported", "note": "CG-152 arms priority 1: Swiss service rifle 1863, photo by Sandstein (public domain); very wide original, cropped to 16:9." }
+ ]
+}
