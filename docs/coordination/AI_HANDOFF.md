@@ -23,12 +23,15 @@ All on `claude/cg72-phase-2-continue-9pzx7p`. Each item has tests.
   - Serialized state after 12 months is bit-identical.
 - **UI:** navy strength is labelled as a fleet-size index; it is invested capital, not a ship count. See `docs/design/V3_GAP_AUDIT_2026-11-29_VI.md`.
 - **Full suite:** 76 files, 538 tests passed on `ea68efe`.
+- **Later slices:**
+  - **FORM-02:** formations hold fronts against one enemy, or stay in reserve. An unmanned front fights at x0.5.
+  - **AI-MECH-01:** Sandbox AI issues decrees and consumption taxes; Historical AI does not, which is tested.
+  - **LOBBY-01:** pro/anti lobbies, effective in Sandbox and for the player only.
+  - Full suite: 78 files, 543 tests passed at `3bb7ecf`.
 - **Next (gap audit):**
   - Real ship counts (needs recalibration).
-  - Sandbox AI using the new mechanics.
-  - Formations attached to fronts and moving on the map.
+  - Formations moving on the map.
   - CG72-S2 economy (ports, shipyards).
-  - Political lobbies.
 
 ---
 
