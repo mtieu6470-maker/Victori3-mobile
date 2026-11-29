@@ -1,3 +1,24 @@
+## 2026-11-29 (Opus session) — FLEET-02 sourced naval data, role composition, calibration report
+
+Base `281dc52`. Input: ChatGPT pack `MSG-152_MSG-153_Claude_Handoff_2026-11-29.zip` (sha256 `f4cc14b2…a9e23`; inner SHA256SUMS verified OK). The CG69 and CG75 ZIPs sent again have the same SHA-256 as in MSG-150; they were already imported, so nothing new.
+- **Data imported:**
+  - `historical_data/navy/`: `naval_counts_by_class.csv`, `naval_coverage_matrix.csv`, `ship_classes_mapping.csv`, `SOURCES_CG152_CG153.md`.
+  - `docs/research/navy/`: CG152, CG153 and the pack README.
+  - Commons candidates for grain/coal/arms: `historical_data/assets/cg152_commons_image_candidates_2026-11-29.csv`.
+- **Code (additive, no simulation change):**
+  - `fleet.ts`: `ROLE_MIX` holds role shares (capital, cruiser, screen, submarine, carrier) at 1836, 1900, 1914, 1930, 1945, 1980 and 2026, computed from the CSV. `principalRole` is the single grouping rule. `CLASS_ROLE` gives the role of each of the 10 ship classes. `fleetComposition` splits `navy.strength` by role, interpolating shares only, and drops roles without an unlocked class.
+  - UI: Military › Navy › "Thành phần (ước tính)".
+  - `tools/lib/csv.ts`: quoted-field CSV reader. A naive comma split mis-read the notes column; the test caught it.
+- **Calibration report:** `tools/navy-calib.ts` prints sim vs source principal combatants. Result for seed 1 is in `docs/research/navy/NAVY_CALIB_seed1_2026-11-29.tsv`.
+  - Close: GBR 1914 (1.01), Italy (SAR) 2026 (1.05), Germany (PRU) 2026 (0.81).
+  - Far too low: USA 0.06–0.41, Japan 0.03–0.06, Germany 1914 (PRU, still Prussia) 0.16, Ottoman/Türkiye 0.07.
+  - Too high: GBR 2026 (4.19), France 2026 (1.48).
+  - Conclusion: the single era price is right for the leading navy in 1914. The errors are in how the AI shares the naval budget between countries (navalBias from personality plus priorities), and in the economies of USA and Japan in the simulation. A global price cannot fix that.
+- **Tests:** new `tests/fleet-composition.test.ts` (3). It recomputes every `ROLE_MIX` row from the CSV, checks that every class has a role, and checks that the composition sums to the strength. Targeted run: fleet-composition, fleet, navy-admirals, content: 18/18 passed. tsc clean. The full suite was not run, because no simulation code path changed.
+- **Next, proposed NAVY-CAL-01 (Historical calibration):** pull Historical-Mode naval targets of the benchmarked countries toward the sourced counts, then re-measure with `tools/navy-calib.ts`. Check why Germany is still PRU and why Japan's navy stays tiny.
+
+---
+
 ## 2026-11-29 (Opus session) — ROYAL-01 royal prerogatives
 
 Base `a0c1c03`.

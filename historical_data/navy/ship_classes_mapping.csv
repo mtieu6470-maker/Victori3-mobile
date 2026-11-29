@@ -1,0 +1,15 @@
+﻿victori3_ship_class_id,unlock_technology,closest_v3_type_or_family,recommended_role_tags,recommendation,notes
+ship_of_the_line,,Ship of the Line,capital,keep,wooden line-of-battle capital ship
+screw_frigate,screw_frigates,Frigate / Iron Frigate,screen;cruiser_escort,keep,escort/recon; not capital strength equivalent
+ironclad,ironclads,Monitor / Early Ironclad / Coastal Defense Ship / Modern Ironclad,capital;coastal_defense,refine_role,too broad; separate coastal defense role or subtype
+torpedo_boat,torpedo_boats,Torpedo Boat,torpedo_attack,keep,fast low-hull torpedo craft
+steel_cruiser,steel_warships,Protected / Armored / Light Cruiser,cruiser;screen;patrol,refine_subtype,keep class id but introduce cruiser subtype or stats
+dreadnought,dreadnoughts,Pre-Dreadnought / Dreadnought / Super Dreadnought,capital,split_or_add_subtype,do not merge pre-dreadnought with dreadnought in combat math
+submarine,diesel_electric_submarines,Submarine,submarine_raiding;sea_denial,keep,modern diesel/electric submarine; role stats needed
+aircraft_carrier,aircraft_carriers,Aircraft Carrier,carrier_strike;air_projection,keep,air wing/aircraft capacity separate from surface gunnery
+nuclear_submarine,nuclear_submarines,Attack nuclear submarine / ballistic missile submarine,submarine;strategic_deterrence,split_role,SSN and SSBN should not share identical strategic/combat role
+missile_destroyer,guided_missile_ships,Destroyer / guided-missile surface combatant,screen;anti_submarine;missile_strike,refine_role,escort destroyer and missile surface combatant differ by era/loadout
+MISSING,,Troopship / Transport,amphibious_transport,add_role,transport capacity for troop embark/disembark
+MISSING,,Supply Ship / Fleet Auxiliary,logistics_supply,add_role,military logistics pool after 1.13 equivalent
+MISSING,,Mine Warfare / Minesweeper,mine_warfare,optional,separate support/mission role if simulation depth warrants
+MISSING,,Corvette / Patrol craft,screen;patrol,optional,light escort/patrol not currently represented explicitly

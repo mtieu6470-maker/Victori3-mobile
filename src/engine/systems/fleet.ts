@@ -50,3 +50,69 @@ export function migrateFleetUnits(st: GameState): void {
   for (const list of Object.values(st.history ?? {})) for (const y of list) { if (typeof y.navy === 'number') y.navy = Math.round(y.navy * SHIP_COST_BASE / shipCost(y.y) * 10) / 10; }
   st.fleetUnit = 'ships';
 }
+
+// FLEET-02: composition of the fleet by role (derived, no state). Role shares of principal combatants at sourced
+// benchmark dates, from historical_data/navy/naval_counts_by_class.csv (ChatGPT CG-152, sources H01–H09 in
+// SOURCES_CG152_CG153.md), grouped by `tools/navy-calib.ts`-style rules: capital = ships of the line, battleships,
+// (pre-/semi-)dreadnoughts, battlecruisers; cruiser = frigates before 1900 and all cruisers; screen = destroyers,
+// sloops, brigs, modern frigates and the 2026 "large/small combat" groups; submarine; carrier. Torpedo boats, monitors,
+// coast-defence ships, floating batteries, patrol, mine-warfare and amphibious ships are not principal combatants.
+// Shares between benchmark years are interpolated linearly (shares only; counts come from the simulation).
+export type FleetRole = 'capital' | 'cruiser' | 'screen' | 'submarine' | 'carrier';
+export const FLEET_ROLES: FleetRole[] = ['capital', 'cruiser', 'screen', 'submarine', 'carrier'];
+export const ROLE_VI: Record<FleetRole, string> = { capital: 'Tàu chủ lực', cruiser: 'Tuần dương', screen: 'Hộ tống, khu trục', submarine: 'Tàu ngầm', carrier: 'Tàu sân bay' };
+/** [year, n ships behind the shares, shares]; basis in the comment of each row. */
+export const ROLE_MIX: ReadonlyArray<readonly [number, number, Readonly<Partial<Record<FleetRole, number>>>]> = [
+  [1836, 49, { capital: 0.551, cruiser: 0.245, screen: 0.204 }], // H01 Russian Kronstadt fleet 1836
+  [1900, 22, { capital: 0.364, cruiser: 0.591, submarine: 0.045 }], // H06 US Navy Dec 1900 (small sample, no destroyers yet)
+  [1914, 1157, { capital: 0.169, cruiser: 0.216, screen: 0.43, submarine: 0.184, carrier: 0.001 }], // H03–H06 UK, FR, DE, JP, US 1914
+  [1930, 223, { capital: 0.072, cruiser: 0.09, screen: 0.462, submarine: 0.363, carrier: 0.013 }], // H06 US Jul 1930
+  [1945, 1164, { capital: 0.02, cruiser: 0.062, screen: 0.634, submarine: 0.199, carrier: 0.085 }], // H06 US Aug 1945 (wartime peak)
+  [1980, 326, { cruiser: 0.08, screen: 0.506, submarine: 0.374, carrier: 0.04 }], // H06 US Sep 1980
+  [2026, 580, { screen: 0.669, submarine: 0.302, carrier: 0.029 }], // H09 eight navies 1 Jan 2026
+];
+/** Role of each technology class in armyComposition.SHIP_CLASSES (CG-153 ship_classes_mapping.csv). */
+export const CLASS_ROLE: Record<string, FleetRole> = {
+  ship_of_the_line: 'capital', screw_frigate: 'cruiser', ironclad: 'capital', torpedo_boat: 'screen', steel_cruiser: 'cruiser',
+  dreadnought: 'capital', submarine: 'submarine', aircraft_carrier: 'carrier', nuclear_submarine: 'submarine', missile_destroyer: 'screen',
+};
+/** Roles a navy can field without a specific class: capital ships, cruising ships and small escorts exist from 1836. */
+const ALWAYS: FleetRole[] = ['capital', 'cruiser', 'screen'];
+
+export function roleShares(year: number): Record<FleetRole, number> {
+  const a = ROLE_MIX; let i = 1;
+  while (i < a.length - 1 && year > a[i][0]) i++;
+  const [y0, , s0] = a[i - 1], [y1, , s1] = a[i];
+  const t = Math.max(0, Math.min(1, (year - y0) / (y1 - y0)));
+  const out = {} as Record<FleetRole, number>;
+  for (const r of FLEET_ROLES) out[r] = (s0[r] ?? 0) * (1 - t) + (s1[r] ?? 0) * t;
+  return out;
+}
+
+export interface FleetPart { role: FleetRole; ships: number; lead: string | null }
+/**
+ * Estimated split of `navy.strength` by role at `year`, restricted to roles the country can field: a submarine or
+ * carrier role needs a class of that role in `classes` (pass armyComposition.shipClasses(c)). Shares of missing roles
+ * are spread over the others; the parts sum to the strength. `lead` is the newest class id of the role, if any.
+ */
+export function fleetComposition(c: Pick<Country, 'navy'>, year: number, classes: ReadonlyArray<{ id: string }>): FleetPart[] {
+  const sh = roleShares(year);
+  const has = (r: FleetRole) => ALWAYS.includes(r) || classes.some((k) => CLASS_ROLE[k.id] === r);
+  const ok = FLEET_ROLES.filter(has); const tot = ok.reduce((s, r) => s + sh[r], 0) || 1;
+  return ok.map((role) => {
+    const lead = [...classes].reverse().find((k) => CLASS_ROLE[k.id] === role)?.id ?? null;
+    return { role, ships: c.navy.strength * sh[role] / tot, lead };
+  }).filter((p) => p.ships > 0);
+}
+
+/** Role of a sourced class/group label (naval_counts_by_class.csv) at a year, or null when it is not a principal
+ * combatant. The single place where ROLE_MIX grouping rules live (used by tools/navy-calib.ts and the tests). */
+export function principalRole(cls: string, year: number): FleetRole | null {
+  if (cls === 'frigate') return year < 1900 ? 'cruiser' : 'screen';
+  if (['ship_of_the_line', 'battleship', 'dreadnought', 'dreadnought_battleship', 'pre_dreadnought', 'pre_dreadnought_battleship', 'semi_dreadnought', 'battlecruiser'].includes(cls)) return 'capital';
+  if (cls.includes('cruiser') && !cls.includes('missile') && !cls.includes('combined')) return 'cruiser';
+  if (['destroyer', 'sloop', 'brig', 'small_combat', 'large_combat'].includes(cls)) return 'screen';
+  if (['submarine', 'attack_submarine', 'strategic_submarine', 'submarine_non_ssbn_row', 'ballistic_missile_submarine_ssbn'].includes(cls)) return 'submarine';
+  if (['aircraft_carrier', 'fleet_aircraft_carrier', 'escort_aircraft_carrier', 'seaplane_carrier'].includes(cls)) return 'carrier';
+  return null;
+}
