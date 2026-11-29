@@ -10944,6 +10944,823 @@
         "reviewed": "2026-11-22",
         "note": "Iconic early radiograph (HY-04), shown whole."
       }
+    },
+    {
+      "id": "ill_clothing_workshop",
+      "type": "illustration_building",
+      "subject": "clothing_workshop",
+      "name": "Xưởng may",
+      "description": "Drawing divided into two registers. On top, a view of a tailor shop. On far left bottom, a man crouched under a table irons clothing. Seated on a table, four women sew clothing. At right, a tailor takes a man's measurements. Far right, a man cuts fabric. In the bottom register, depictions of the too",
+      "path": "content/illustrations/buildings/clothing_workshop.webp",
+      "thumbnail_path": "content/illustrations/buildings/clothing_workshop_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "uncertain",
+      "date": "1763date QS:P571,+1763-00-00T00:00:00Z/9",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Print, Tailleur d'Habits, outils, from Diderot's Encyclopaedia, 1763 (CH 18613527).jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Print,_Tailleur_d%27Habits,_outils,_from_Diderot%27s_Encyclopaedia,_1763_(CH_18613527).jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Print, Tailleur d'Habits, outils, from Diderot's Encyclopaedia, 1763 (CH 18613527).jpg",
+        "source_pixels": [
+          1945,
+          3000
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Engraved by Robert Bénard",
+      "credit": "Catalog Photo",
+      "review_note": "CG72 candidate building:clothing_workshop (direct); pack note: Tranh nghề may; dùng làm hình xưởng may mặc. Visual review: weak depiction of the workshop itself."
+    },
+    {
+      "id": "ill_furniture_workshop",
+      "type": "illustration_building",
+      "subject": "furniture_workshop",
+      "name": "Xưởng đồ gỗ",
+      "description": "Furniture from the 19th century",
+      "path": "content/illustrations/buildings/furniture_workshop.webp",
+      "thumbnail_path": "content/illustrations/buildings/furniture_workshop_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "uncertain",
+      "date": "2009-06-28",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Furniture from the 19th century.JPG",
+        "page": "https://commons.wikimedia.org/wiki/File:Furniture_from_the_19th_century.JPG",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Furniture from the 19th century.JPG",
+        "source_pixels": [
+          3888,
+          2592
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "own work",
+      "credit": "Own work",
+      "review_note": "CG72 candidate building:furniture_manufactory (direct_candidate); pack note: Ảnh đối tượng nội thất, không nhất thiết là xưởng sản xuất. Visual review: weak depiction of the workshop itself."
+    },
+    {
+      "id": "ill_paper_mill",
+      "type": "illustration_building",
+      "subject": "paper_mill",
+      "name": "Nhà máy giấy",
+      "description": "Title: South Hadley paper mill. One ream superfine vellum post. Lathrop &amp; Willard. Massachusetts / O. Pelton &amp; Co. Abstract/medium: 1 print : etching and engraving ; sheet 23.6 x 29 cm.",
+      "path": "content/illustrations/buildings/paper_mill.webp",
+      "thumbnail_path": "content/illustrations/buildings/paper_mill_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "between 1830 and 1850date QS:P,+1850-00-00T00:00:00Z/7,P1319",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "South Hadley paper mill. One ream superfine vellum post. Lathrop & Willard. Massachusetts - O. Pelton & Co. LCCN2014649029.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:South_Hadley_paper_mill._One_ream_superfine_vellum_post._Lathrop_%26_Willard._Massachusetts_-_O._Pelton_%26_Co._LCCN2014649029.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "South Hadley paper mill. One ream superfine vellum post. Lathrop & Willard. Massachusetts - O. Pelton & Co. LCCN2014649029.jpg",
+        "source_pixels": [
+          7192,
+          5872
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Pelton, Oliver, 1798-1882, engraver",
+      "credit": "Library of Congress Catalog: http://lccn.loc.gov/2014649029 Image download: http://cdn.loc.gov/service/pnp/pga/11800/11867v.jpg Original url: https://www.loc.gov/pictures/item/2014649029/",
+      "review_note": "CG72 candidate building:paper_mill (direct); pack note: Một trong những ứng viên phù hợp trực tiếp nhất: bản in về paper mill."
+    },
+    {
+      "id": "ill_chemical_plant",
+      "type": "illustration_building",
+      "subject": "chemical_plant",
+      "name": "Nhà máy hóa chất",
+      "description": "This is a famous chemical works that played a part in the development of the Alkali Act in the UK.",
+      "path": "content/illustrations/buildings/chemical_plant.webp",
+      "thumbnail_path": "content/illustrations/buildings/chemical_plant_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "before 1850date QS:P,+1850-00-00T00:00:00Z/7,P1326,+1850-00-",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Friars Goose Alkali Works Engraving.png",
+        "page": "https://commons.wikimedia.org/wiki/File:Friars_Goose_Alkali_Works_Engraving.png",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Friars Goose Alkali Works Engraving.png",
+        "source_pixels": [
+          272,
+          185
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "unknown early 19th century artist (Life time: pre 1900)",
+      "credit": "Original publication: unknown Immediate source: Historical work on the internet.http://www.gatesheadlocalhistory.org.uk/resources/270920/chemicalworks.pdf",
+      "review_note": "CG72 candidate building:chemical_plant (direct); pack note: Trang Commons ghi công trình hóa chất và Public Domain; provenance của bản in yếu, cần rà soát."
+    },
+    {
+      "id": "ill_motor_industry",
+      "type": "illustration_building",
+      "subject": "motor_industry",
+      "name": "Công nghiệp động cơ",
+      "description": "Photograph of an engraving by Watkins of Rothwell Hick &amp; Co. Steam engine manufactory and Iron-Works, Bolton.",
+      "path": "content/illustrations/buildings/motor_industry.webp",
+      "thumbnail_path": "content/illustrations/buildings/motor_industry_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "Unknown date",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Rothwell_Hick_%26_Co_Steam-Engine_Manufactory_and_Iron-Works,_Bolton.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+        "source_pixels": [
+          428,
+          315
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Harwood (Life time: Unknown)",
+      "credit": "Original publication: 1832 engraved by Watkins Immediate source: http://www.ssplprints.com/image/106514/watkins-steam-engine-manufactory-and-iron-works-bolton-lancashire-1832",
+      "review_note": "CG72 candidate building:motor_industry (direct); pack note: Dùng trực tiếp cho cơ khí/chế tạo máy; đại diện máy móc và công cụ."
+    },
+    {
+      "id": "ill_power_plant",
+      "type": "illustration_building",
+      "subject": "power_plant",
+      "name": "Nhà máy điện",
+      "description": "Men standing atop the tower of Honduras first electric power plant, the hydroelectric plant in San Juancito, Francisco Morazán.",
+      "path": "content/illustrations/buildings/power_plant.webp",
+      "thumbnail_path": "content/illustrations/buildings/power_plant_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "Late 19th century",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Electric Plant.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Electric_Plant.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Electric Plant.jpg",
+        "source_pixels": [
+          292,
+          447
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "AMITIGRA",
+      "credit": "http://www.amitigra.org/nwm/pub/la_tigra_20.php",
+      "review_note": "CG72 candidate building:power_plant (direct); pack note: Nhà máy điện, dùng cho điện lực/điện khí; hình cuối thế kỷ XIX."
+    },
+    {
+      "id": "ill_port",
+      "type": "illustration_building",
+      "subject": "port",
+      "name": "Cảng biển",
+      "description": "Ships at Porto harbor, around 1835. Engraving by J.G. Martini.",
+      "path": "content/illustrations/buildings/port.webp",
+      "thumbnail_path": "content/illustrations/buildings/port_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "1835",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Porto ships c1835.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Porto_ships_c1835.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Porto ships c1835.jpg",
+        "source_pixels": [
+          2503,
+          1639
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "J.G. Martini",
+      "credit": "Archiv \"Deutschland und die Welt\"",
+      "review_note": "CG72 candidate building:port (direct); pack note: Tranh/khắc cảnh tàu thuyền tại cảng."
+    },
+    {
+      "id": "ill_good_cash_crops",
+      "type": "illustration_good",
+      "subject": "cash_crops",
+      "name": "Nông sản hàng hóa",
+      "description": "Johann Jacob Steinmann - Plantação de café.jpg",
+      "path": "content/illustrations/goods/cash_crops.webp",
+      "thumbnail_path": "content/illustrations/goods/cash_crops_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "circa 1839date QS:P571,+1839-00-00T00:00:00Z/9,P1480,Q572790",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Johann Jacob Steinmann - Plantação de café.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Johann_Jacob_Steinmann_-_Planta%C3%A7%C3%A3o_de_caf%C3%A9.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Johann Jacob Steinmann - Plantação de café.jpg",
+        "source_pixels": [
+          5888,
+          3799
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Friedrich Salathé / After Johann Jacob Steinmann",
+      "credit": "Google Arts &amp; Culture: info.",
+      "review_note": "CG72 candidate good:coffee (direct); pack note: Trang mô tả tranh khắc do Friedrich Salathé thực hiện từ tác phẩm của Johann Jacob Steinmann."
+    },
+    {
+      "id": "ill_good_cotton",
+      "type": "illustration_good",
+      "subject": "cotton",
+      "name": "Bông",
+      "description": "Cotton picking in a Louisiana plantation, 19th century",
+      "path": "content/illustrations/goods/cotton.webp",
+      "thumbnail_path": "content/illustrations/goods/cotton_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "1884",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Cotton picking in a Louisiana plantation, 19th century.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Cotton_picking_in_a_Louisiana_plantation,_19th_century.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Cotton picking in a Louisiana plantation, 19th century.jpg",
+        "source_pixels": [
+          1400,
+          804
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Ferdinand Hirt &amp; Sohn",
+      "credit": "Ferdinand Hirts Geographische Bildertafeln,1886",
+      "review_note": "CG72 candidate building:cotton_plantation (direct); pack note: Bối cảnh plantation của Hoa Kỳ; có yếu tố lao động nô lệ trong lịch sử, không phải minh họa trung tính."
+    },
+    {
+      "id": "ill_good_timber",
+      "type": "illustration_good",
+      "subject": "timber",
+      "name": "Gỗ",
+      "description": "PH Coll 398.18 The Bridal Veil Lumbering Company logged on Larch Mountain and milled timber in the company towns of Palmer and Bridal Veil from 1886-1936. Subjects (LCTGM): Lumber camps--Oregon; Loggers--Oregon; Log buildings--Oregon; Wooden buildings--Oregon; Lumber industry--Oregon; Oxen--Oregon",
+      "path": "content/illustrations/goods/timber.webp",
+      "thumbnail_path": "content/illustrations/goods/timber_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "1897date QS:P571,+1897-00-00T00:00:00Z/9",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Logging camp near Bridal Veil, Oregon, 1897 (INDOCC 736).jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Logging_camp_near_Bridal_Veil,_Oregon,_1897_(INDOCC_736).jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Logging camp near Bridal Veil, Oregon, 1897 (INDOCC 736).jpg",
+        "source_pixels": [
+          768,
+          545
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Unknown authorUnknown author",
+      "credit": "Industries and Occupations Photographs Collection",
+      "review_note": "CG72 candidate good:wood (direct); pack note: Ảnh tư liệu cuối thế kỷ XIX; xác minh tag và quyền địa phương khi nhập."
+    },
+    {
+      "id": "ill_good_iron",
+      "type": "illustration_good",
+      "subject": "iron",
+      "name": "Sắt",
+      "description": "PhoenixvilleIronWorks.jpg",
+      "path": "content/illustrations/goods/iron.webp",
+      "thumbnail_path": "content/illustrations/goods/iron_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "uncertain",
+      "date": null,
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "PhoenixvilleIronWorks.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:PhoenixvilleIronWorks.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "PhoenixvilleIronWorks.jpg",
+        "source_pixels": [
+          246,
+          148
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": null,
+      "credit": "Wikimedia Commons",
+      "review_note": "CG72 candidate good:iron (context_proxy); pack note: Đây là cơ sở luyện sắt, không phải mỏ quặng sắt; chỉ dùng làm ảnh đại diện chuỗi sắt nếu chưa có ảnh mỏ phù hợp."
+    },
+    {
+      "id": "ill_good_steel",
+      "type": "illustration_good",
+      "subject": "steel",
+      "name": "Thép",
+      "description": "Title: Bessemer steel manufacture / A.R. Waud. Abstract/medium: 1 print : wood engraving.",
+      "path": "content/illustrations/goods/steel.webp",
+      "thumbnail_path": "content/illustrations/goods/steel_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "1876",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Bessemer steel manufacture - A.R. Waud. LCCN90715021.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Bessemer_steel_manufacture_-_A.R._Waud._LCCN90715021.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Bessemer steel manufacture - A.R. Waud. LCCN90715021.jpg",
+        "source_pixels": [
+          3220,
+          4096
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Waud, Alfred R. (Alfred Rudolph), 1828-1891, artist",
+      "credit": "Library of Congress Catalog: https://lccn.loc.gov/90715021 Image download: https://cdn.loc.gov/service/pnp/cph/3d00000/3d01000/3d01700/3d01721v.jpg Original url: https://www.loc.gov/pictures/item/9071",
+      "review_note": "CG72 candidate good:steel (direct); pack note: Lithograph mô tả quy trình sản xuất thép."
+    },
+    {
+      "id": "ill_good_textiles",
+      "type": "illustration_good",
+      "subject": "textiles",
+      "name": "Vải",
+      "description": "Illustration of power loom weaving.",
+      "path": "content/illustrations/goods/textiles.webp",
+      "thumbnail_path": "content/illustrations/goods/textiles_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "1835",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Powerloom weaving in 1835.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Powerloom_weaving_in_1835.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Powerloom weaving in 1835.jpg",
+        "source_pixels": [
+          3215,
+          2077
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Illustrator T. Allom, Engraver J. Tingle",
+      "credit": "History of the cotton manufacture in Great Britain by Sir Edward Baines,",
+      "review_note": "CG72 candidate good:fabric (direct); pack note: Trang Commons chỉ rõ nguồn History of the Cotton Manufacture in Great Britain (1835)."
+    },
+    {
+      "id": "ill_good_opium",
+      "type": "illustration_good",
+      "subject": "opium",
+      "name": "Thuốc phiện",
+      "description": "Image title: Opium poppy flower Image from Public domain images website, http://www.public-domain-image.com/full-image/flora-plants-public-domain-images-pictures/flowers-public-domain-images-pictures/poppies-flowers-pictures/opium-poppy-flower.jpg.html",
+      "path": "content/illustrations/goods/opium.webp",
+      "thumbnail_path": "content/illustrations/goods/opium_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "uncertain",
+      "date": "Not given Transferred by Fæ on 2013-02-27",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Opium poppy flower.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Opium_poppy_flower.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Opium poppy flower.jpg",
+        "source_pixels": [
+          2288,
+          1712
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Robert Baxter",
+      "credit": "http://www.public-domain-image.com/public-domain-images-pictures-free-stock-photos/flora-plants-public-domain-images-pictures/flowers-public-domain-images-pictures/poppies-flowers-pictures/opium-poppy",
+      "review_note": "CG72 candidate good:opium (context_proxy); pack note: Ảnh thực vật, không thể hiện canh tác hay chế biến opium."
+    },
+    {
+      "id": "ill_good_clothes",
+      "type": "illustration_good",
+      "subject": "clothes",
+      "name": "Quần áo",
+      "description": "Drawing divided into two registers. On top, a view of a tailor shop. On far left bottom, a man crouched under a table irons clothing. Seated on a table, four women sew clothing. At right, a tailor takes a man's measurements. Far right, a man cuts fabric. In the bottom register, depictions of the too",
+      "path": "content/illustrations/goods/clothes.webp",
+      "thumbnail_path": "content/illustrations/goods/clothes_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "1763date QS:P571,+1763-00-00T00:00:00Z/9",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Print, Tailleur d'Habits, outils, from Diderot's Encyclopaedia, 1763 (CH 18613527).jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Print,_Tailleur_d%27Habits,_outils,_from_Diderot%27s_Encyclopaedia,_1763_(CH_18613527).jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Print, Tailleur d'Habits, outils, from Diderot's Encyclopaedia, 1763 (CH 18613527).jpg",
+        "source_pixels": [
+          1945,
+          3000
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Engraved by Robert Bénard",
+      "credit": "Catalog Photo",
+      "review_note": "CG72 candidate good:clothes (direct); pack note: Tranh nghề may; dùng làm hình xưởng may mặc."
+    },
+    {
+      "id": "ill_good_furniture",
+      "type": "illustration_good",
+      "subject": "furniture",
+      "name": "Đồ nội thất",
+      "description": "Furniture from the 19th century",
+      "path": "content/illustrations/goods/furniture.webp",
+      "thumbnail_path": "content/illustrations/goods/furniture_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "uncertain",
+      "date": "2009-06-28",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Furniture from the 19th century.JPG",
+        "page": "https://commons.wikimedia.org/wiki/File:Furniture_from_the_19th_century.JPG",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Furniture from the 19th century.JPG",
+        "source_pixels": [
+          3888,
+          2592
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "own work",
+      "credit": "Own work",
+      "review_note": "CG72 candidate good:furniture (direct_candidate); pack note: Ảnh đối tượng nội thất, không nhất thiết là xưởng sản xuất."
+    },
+    {
+      "id": "ill_good_paper",
+      "type": "illustration_good",
+      "subject": "paper",
+      "name": "Giấy",
+      "description": "Title: South Hadley paper mill. One ream superfine vellum post. Lathrop &amp; Willard. Massachusetts / O. Pelton &amp; Co. Abstract/medium: 1 print : etching and engraving ; sheet 23.6 x 29 cm.",
+      "path": "content/illustrations/goods/paper.webp",
+      "thumbnail_path": "content/illustrations/goods/paper_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "between 1830 and 1850date QS:P,+1850-00-00T00:00:00Z/7,P1319",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "South Hadley paper mill. One ream superfine vellum post. Lathrop & Willard. Massachusetts - O. Pelton & Co. LCCN2014649029.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:South_Hadley_paper_mill._One_ream_superfine_vellum_post._Lathrop_%26_Willard._Massachusetts_-_O._Pelton_%26_Co._LCCN2014649029.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "South Hadley paper mill. One ream superfine vellum post. Lathrop & Willard. Massachusetts - O. Pelton & Co. LCCN2014649029.jpg",
+        "source_pixels": [
+          7192,
+          5872
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Pelton, Oliver, 1798-1882, engraver",
+      "credit": "Library of Congress Catalog: http://lccn.loc.gov/2014649029 Image download: http://cdn.loc.gov/service/pnp/pga/11800/11867v.jpg Original url: https://www.loc.gov/pictures/item/2014649029/",
+      "review_note": "CG72 candidate good:paper (direct); pack note: Một trong những ứng viên phù hợp trực tiếp nhất: bản in về paper mill."
+    },
+    {
+      "id": "ill_good_chemicals",
+      "type": "illustration_good",
+      "subject": "chemicals",
+      "name": "Hóa chất",
+      "description": "This is a famous chemical works that played a part in the development of the Alkali Act in the UK.",
+      "path": "content/illustrations/goods/chemicals.webp",
+      "thumbnail_path": "content/illustrations/goods/chemicals_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "before 1850date QS:P,+1850-00-00T00:00:00Z/7,P1326,+1850-00-",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Friars Goose Alkali Works Engraving.png",
+        "page": "https://commons.wikimedia.org/wiki/File:Friars_Goose_Alkali_Works_Engraving.png",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Friars Goose Alkali Works Engraving.png",
+        "source_pixels": [
+          272,
+          185
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "unknown early 19th century artist (Life time: pre 1900)",
+      "credit": "Original publication: unknown Immediate source: Historical work on the internet.http://www.gatesheadlocalhistory.org.uk/resources/270920/chemicalworks.pdf",
+      "review_note": "CG72 candidate good:chemicals (direct); pack note: Trang Commons ghi công trình hóa chất và Public Domain; provenance của bản in yếu, cần rà soát."
+    },
+    {
+      "id": "ill_good_electricity",
+      "type": "illustration_good",
+      "subject": "electricity",
+      "name": "Điện",
+      "description": "Men standing atop the tower of Honduras first electric power plant, the hydroelectric plant in San Juancito, Francisco Morazán.",
+      "path": "content/illustrations/goods/electricity.webp",
+      "thumbnail_path": "content/illustrations/goods/electricity_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "Late 19th century",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Electric Plant.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Electric_Plant.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Electric Plant.jpg",
+        "source_pixels": [
+          292,
+          447
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "AMITIGRA",
+      "credit": "http://www.amitigra.org/nwm/pub/la_tigra_20.php",
+      "review_note": "CG72 candidate good:electricity (direct); pack note: Nhà máy điện, dùng cho điện lực/điện khí; hình cuối thế kỷ XIX."
     }
   ],
   "rejected": [
@@ -11626,6 +12443,11 @@
       "rejected_by": "Claude (Project Director)",
       "rejected": "2026-11-22",
       "reason": "HY-02 batch 1 (MSG-061): code-generated clip-art below the illustration style guide (docs/media/ILLUSTRATION_STYLE_GUIDE_VI.md); replaced by reviewed public-domain historical images."
+    },
+    {
+      "id": "ill_shipyard",
+      "file": "Bocca Tigris c. 1850.jpg",
+      "reason": "Junks on the Pearl River (Bocca Tigris), not a shipyard (MEDIA-ILL-02 visual review)"
     }
   ]
 }

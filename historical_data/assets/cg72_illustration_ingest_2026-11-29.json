@@ -1,0 +1,197 @@
+{
+ "description": "MEDIA-ILL-02: CG72 Commons candidates mapped to the game's building and good ids; licence re-checked at ingest.",
+ "requests": [
+  {
+   "type": "illustration_building",
+   "subject": "clothing_workshop",
+   "file": "Print, Tailleur d'Habits, outils, from Diderot's Encyclopaedia, 1763 (CH 18613527).jpg",
+   "name_vi": "Xưởng may",
+   "quality": "supported",
+   "note": "CG72 candidate building:clothing_workshop (direct); pack note: Tranh nghề may; dùng làm hình xưởng may mặc."
+  },
+  {
+   "type": "illustration_building",
+   "subject": "furniture_workshop",
+   "file": "Furniture from the 19th century.JPG",
+   "name_vi": "Xưởng đồ gỗ",
+   "quality": "uncertain",
+   "note": "CG72 candidate building:furniture_manufactory (direct_candidate); pack note: Ảnh đối tượng nội thất, không nhất thiết là xưởng sản xuất."
+  },
+  {
+   "type": "illustration_building",
+   "subject": "paper_mill",
+   "file": "South Hadley paper mill. One ream superfine vellum post. Lathrop & Willard. Massachusetts - O. Pelton & Co. LCCN2014649029.jpg",
+   "name_vi": "Nhà máy giấy",
+   "quality": "supported",
+   "note": "CG72 candidate building:paper_mill (direct); pack note: Một trong những ứng viên phù hợp trực tiếp nhất: bản in về paper mill."
+  },
+  {
+   "type": "illustration_building",
+   "subject": "chemical_plant",
+   "file": "Friars Goose Alkali Works Engraving.png",
+   "name_vi": "Nhà máy hóa chất",
+   "quality": "supported",
+   "note": "CG72 candidate building:chemical_plant (direct); pack note: Trang Commons ghi công trình hóa chất và Public Domain; provenance của bản in yếu, cần rà soát."
+  },
+  {
+   "type": "illustration_building",
+   "subject": "motor_industry",
+   "file": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+   "name_vi": "Công nghiệp động cơ",
+   "quality": "supported",
+   "note": "CG72 candidate building:motor_industry (direct); pack note: Dùng trực tiếp cho cơ khí/chế tạo máy; đại diện máy móc và công cụ."
+  },
+  {
+   "type": "illustration_building",
+   "subject": "power_plant",
+   "file": "Electric Plant.jpg",
+   "name_vi": "Nhà máy điện",
+   "quality": "supported",
+   "note": "CG72 candidate building:power_plant (direct); pack note: Nhà máy điện, dùng cho điện lực/điện khí; hình cuối thế kỷ XIX."
+  },
+  {
+   "type": "illustration_building",
+   "subject": "port",
+   "file": "Porto ships c1835.jpg",
+   "name_vi": "Cảng biển",
+   "quality": "supported",
+   "note": "CG72 candidate building:port (direct); pack note: Tranh/khắc cảnh tàu thuyền tại cảng."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "grain",
+   "file": "Wheat Harvest JH508.jpg",
+   "name_vi": "Lương thực",
+   "quality": "supported",
+   "note": "CG72 candidate good:grain (direct); pack note: Tác phẩm nghệ thuật về thu hoạch lúa mì, không phải ảnh tư liệu nông nghiệp 1836."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "cash_crops",
+   "file": "Johann Jacob Steinmann - Plantação de café.jpg",
+   "name_vi": "Nông sản hàng hóa",
+   "quality": "supported",
+   "note": "CG72 candidate good:coffee (direct); pack note: Trang mô tả tranh khắc do Friedrich Salathé thực hiện từ tác phẩm của Johann Jacob Steinmann."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "cotton",
+   "file": "Cotton picking in a Louisiana plantation, 19th century.jpg",
+   "name_vi": "Bông",
+   "quality": "supported",
+   "note": "CG72 candidate building:cotton_plantation (direct); pack note: Bối cảnh plantation của Hoa Kỳ; có yếu tố lao động nô lệ trong lịch sử, không phải minh họa trung tính."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "timber",
+   "file": "Logging camp near Bridal Veil, Oregon, 1897 (INDOCC 736).jpg",
+   "name_vi": "Gỗ",
+   "quality": "supported",
+   "note": "CG72 candidate good:wood (direct); pack note: Ảnh tư liệu cuối thế kỷ XIX; xác minh tag và quyền địa phương khi nhập."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "coal",
+   "file": "Coal mining.jpg",
+   "name_vi": "Than",
+   "quality": "supported",
+   "note": "CG72 candidate good:coal (direct); pack note: Khắc họa thợ mỏ trong hầm than."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "iron",
+   "file": "PhoenixvilleIronWorks.jpg",
+   "name_vi": "Sắt",
+   "quality": "uncertain",
+   "note": "CG72 candidate good:iron (context_proxy); pack note: Đây là cơ sở luyện sắt, không phải mỏ quặng sắt; chỉ dùng làm ảnh đại diện chuỗi sắt nếu chưa có ảnh mỏ phù hợp."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "steel",
+   "file": "Bessemer steel manufacture - A.R. Waud. LCCN90715021.jpg",
+   "name_vi": "Thép",
+   "quality": "supported",
+   "note": "CG72 candidate good:steel (direct); pack note: Lithograph mô tả quy trình sản xuất thép."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "textiles",
+   "file": "Powerloom weaving in 1835.jpg",
+   "name_vi": "Vải",
+   "quality": "supported",
+   "note": "CG72 candidate good:fabric (direct); pack note: Trang Commons chỉ rõ nguồn History of the Cotton Manufacture in Great Britain (1835)."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "tools",
+   "file": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+   "name_vi": "Công cụ",
+   "quality": "supported",
+   "note": "CG72 candidate good:tools (direct); pack note: Dùng trực tiếp cho cơ khí/chế tạo máy; đại diện máy móc và công cụ."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "arms",
+   "file": "Klingenthal-Manufacture d'armes.jpg",
+   "name_vi": "Vũ khí",
+   "quality": "supported",
+   "note": "CG72 candidate good:small_arms (direct); pack note: Trang Commons mô tả manufacture d’armes, năm 1830."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "opium",
+   "file": "Opium poppy flower.jpg",
+   "name_vi": "Thuốc phiện",
+   "quality": "uncertain",
+   "note": "CG72 candidate good:opium (context_proxy); pack note: Ảnh thực vật, không thể hiện canh tác hay chế biến opium."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "clothes",
+   "file": "Print, Tailleur d'Habits, outils, from Diderot's Encyclopaedia, 1763 (CH 18613527).jpg",
+   "name_vi": "Quần áo",
+   "quality": "supported",
+   "note": "CG72 candidate good:clothes (direct); pack note: Tranh nghề may; dùng làm hình xưởng may mặc."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "furniture",
+   "file": "Furniture from the 19th century.JPG",
+   "name_vi": "Đồ nội thất",
+   "quality": "uncertain",
+   "note": "CG72 candidate good:furniture (direct_candidate); pack note: Ảnh đối tượng nội thất, không nhất thiết là xưởng sản xuất."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "paper",
+   "file": "South Hadley paper mill. One ream superfine vellum post. Lathrop & Willard. Massachusetts - O. Pelton & Co. LCCN2014649029.jpg",
+   "name_vi": "Giấy",
+   "quality": "supported",
+   "note": "CG72 candidate good:paper (direct); pack note: Một trong những ứng viên phù hợp trực tiếp nhất: bản in về paper mill."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "chemicals",
+   "file": "Friars Goose Alkali Works Engraving.png",
+   "name_vi": "Hóa chất",
+   "quality": "supported",
+   "note": "CG72 candidate good:chemicals (direct); pack note: Trang Commons ghi công trình hóa chất và Public Domain; provenance của bản in yếu, cần rà soát."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "engines",
+   "file": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+   "name_vi": "Động cơ",
+   "quality": "supported",
+   "note": "CG72 candidate good:engines (direct); pack note: Dùng trực tiếp cho cơ khí/chế tạo máy; đại diện máy móc và công cụ."
+  },
+  {
+   "type": "illustration_good",
+   "subject": "electricity",
+   "file": "Electric Plant.jpg",
+   "name_vi": "Điện",
+   "quality": "supported",
+   "note": "CG72 candidate good:electricity (direct); pack note: Nhà máy điện, dùng cho điện lực/điện khí; hình cuối thế kỷ XIX."
+  }
+ ]
+}

@@ -129,6 +129,7 @@ function GoodDetail({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
   const regs = st.regions.filter((x) => x.owner === id);
   return (
     <div>
+      <Illustration kind="good" subject={g} />
       <div class="metrics">
         <Metric label="Chỉ số giá" value={fmt(r.price, 2)} d={<Delta v={r.price - 1} />} />
         <Metric label="Giá thế giới" value={fmt(r.world, 2)} d={<span class="dim">chênh {r.price >= r.world ? '+' : '−'}{fmt(Math.abs(r.price - r.world), 2)}</span>} />
