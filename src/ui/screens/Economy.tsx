@@ -14,7 +14,7 @@ import { Sec, Metric, Delta, DBar, Bar, HBars, LineChart, Donut, Seg, modals, de
 import { GOOD_VI, GOOD_GROUP, BUILD_VI, lawVi, fmt, pct, money, compact } from '../i18n/vi';
 import { shortName } from '../game/names';
 import { viewedId, canCommand, send, CountryLink, monthYear, focusRegion, regionName, Flag } from './common';
-import { worldMarketGoods, worldMarketParticipants } from '../../engine/systems/worldMarket';
+import { tradePartners, worldMarketGoods, worldMarketParticipants } from '../../engine/systems/worldMarket';
 import { CONSUMPTION_TAX, taxedGoods } from '../../engine/systems/consumptionTax';
 import { setGoodLens } from '../map/lenses';
 import { authorityFree } from '../../engine/systems/decrees';
@@ -384,7 +384,7 @@ export function BudgetTab({ st }: { st: GameState }) {
 
 /** WMKT-01: world market — goods (traded volume, balance, price, leading exporter and importer) and participants. */
 export function WorldMarketTab({ st }: { st: GameState }) {
-  const [view, setView] = useState<'goods' | 'participants'>('goods');
+  const [view, setView] = useState<'goods' | 'participants' | 'partners'>('goods');
   const { s: sort, th } = useSort<'g' | 'exports' | 'imports' | 'balance' | 'price'>('exports');
   const [ref, w] = useWidth<HTMLDivElement>(); const wide = w >= 520;
   const mine = marketOf(st, st.countries[viewedId(st)]);
@@ -397,8 +397,14 @@ export function WorldMarketTab({ st }: { st: GameState }) {
   return (
     <div class="pad" ref={ref}>
       <div class="toolrow"><div class="grow"><div class="t-s">Thị trường thế giới</div><div class="s">{parts.length} thị trường giao thương · {monthYear(st)}</div></div>
-        <Seg value={view} onChange={setView} options={[['goods', 'Hàng hóa'], ['participants', 'Bên tham gia']] as const} /></div>
-      {view === 'goods' ? <table class="dt">
+        <Seg value={view} onChange={setView} options={[['goods', 'Hàng hóa'], ['participants', 'Bên tham gia'], ['partners', 'Đối tác của ta']] as const} /></div>
+      {view === 'partners' ? (() => { const ps = tradePartners(st, mine).slice(0, 25); return ps.length ? <table class="dt">
+        <thead><tr><th>Thị trường</th><th class="r">Ta nhập</th><th class="r">Ta xuất</th>{wide && <th>Hàng chính</th>}</tr></thead>
+        <tbody>{ps.map((p) => (
+          <tr key={p.market} style="cursor:default"><td><span class="cell-ic">{flagOf(p.market)}<span class="nm">{shortName(st, p.market)}</span></span></td>
+            <td class="r num">{compact(p.importsValue)}</td><td class="r num">{compact(p.exportsValue)}</td>
+            {wide && <td><span class="sub">{p.goods.map((g) => GOOD_VI[g]).join(', ')}</span></td>}</tr>))}</tbody>
+      </table> : <div class="empty sm">Thị trường của ta chưa giao thương với ai.</div>; })() : view === 'goods' ? <table class="dt">
         <thead><tr>{th('g', 'Hàng hóa')}{th('exports', 'Xuất', 'r')}{wide && <th>Xuất nhiều nhất</th>}{th('imports', 'Nhập', 'r')}{wide && <th>Nhập nhiều nhất</th>}{th('balance', 'Cân bằng', 'r')}{th('price', 'Giá', 'r')}</tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.good} style="cursor:default">

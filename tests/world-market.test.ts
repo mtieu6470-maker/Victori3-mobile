@@ -30,3 +30,18 @@ describe('WMKT-01 world market', () => {
     expect(parts.some((p) => p.members.includes('GBR'))).toBe(true);
   });
 });
+
+describe('WMKT-02 trade partners', () => {
+  it('partner flows never exceed the market totals and are deterministic', async () => {
+    const { tradePartners } = await import('../src/engine/systems/worldMarket');
+    const st = createGame({ mode: 'historical', seed: 1, player: null });
+    for (let i = 0; i < 3; i++) stepMonth(st);
+    const mk = marketOf(st, st.countries.GBR);
+    const ps = tradePartners(st, mk);
+    expect(ps.length).toBeGreaterThan(0);
+    const mine = worldMarketParticipants(st, (id) => marketOf(st, st.countries[id])).find((p) => p.market === mk)!;
+    expect(ps.reduce((t, p) => t + p.importsValue, 0)).toBeLessThanOrEqual(mine.importsValue * (1 + 1e-9) + 1e-6);
+    expect(ps.reduce((t, p) => t + p.exportsValue, 0)).toBeLessThanOrEqual(mine.exportsValue * (1 + 1e-9) + 1e-6);
+    expect(JSON.stringify(tradePartners(st, mk))).toBe(JSON.stringify(ps));
+  });
+});
