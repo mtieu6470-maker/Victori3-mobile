@@ -1,4 +1,5 @@
 // Political Engine (shared): interest groups, legitimacy, radicalism, law reforms, revolutions and secession.
+import { decreeFactor } from './decrees';
 import { stanceCost, stanceEffect } from './igTraits';
 import { mod } from '../mods';
 import { data } from '../data/db';
@@ -167,7 +168,7 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
     const serf = c.laws.labor === 'serfdom' ? 0.08 : 0;
     const colonialWave = r.nationalism > 0.3 && overseasColonial(st, r) ? colonialRadical(st.date.y) : 0; // DECOL-03
     const t = clamp(0.02 + Math.max(0, 0.5 - r.sol) * 0.6 + famine * 0.5 + ideas * 0.25 + serf + r.nationalism * 0.2 + (c.legitimacy < 40 ? 0.05 : 0) + colonialWave, 0, 0.9);
-    const tt = clamp(t + mod(c, 'radicalism'), 0, 0.95) * (1 - mod(c, 'police')); // PB-01 police coordination
+    const tt = clamp(t + mod(c, 'radicalism') + decreeFactor(st, r, 'radical'), 0, 0.95) * (1 - mod(c, 'police')); // PB-01 police coordination
     r.radical = init ? tt : r.radical + (tt - r.radical) * 0.04;
     radPop += r.radical * r.pop;
   }

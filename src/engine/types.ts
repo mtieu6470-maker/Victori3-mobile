@@ -172,6 +172,8 @@ export interface Country {
   igMods?: Record<string, number>;
   /** IG-02: the player's bolster / suppress stance toward interest groups. */
   igStance?: Partial<Record<IG, import('./systems/igTraits').IGStance>>;
+  /** AUTH-01: decrees in force (player only). */
+  decrees?: import('./systems/decrees').Decree[];
   /** POL-03: the interest groups in government, elections. */
   government?: import('./systems/government').Government;
   /** TREATY-01: modifier contributions of treaty articles (derived). */

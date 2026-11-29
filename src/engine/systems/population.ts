@@ -1,5 +1,6 @@
 // Population Engine (shared): births/deaths, famine and epidemics, strata change following jobs and laws,
 // literacy, migration (internal and international) and nationalism.
+import { decreeFactor } from './decrees';
 import { mod } from '../mods';
 import { data } from '../data/db';
 import { S, type Country, type GameState, type Region } from '../types';
@@ -43,7 +44,7 @@ export function populationMonth(st: GameState) {
     // literacy
     const edu = c.laws.education === 'public_schools' ? 0.012 : c.laws.education === 'religious_schools' ? 0.004 : 0.0005;
     const target = clamp(0.03 + c.budget.education * 3 + (c.laws.education === 'public_schools' ? 0.45 : c.laws.education === 'religious_schools' ? 0.15 : 0), 0, 0.98);
-    r.literacy = clamp(r.literacy + ((target - r.literacy) * (edu + 0.01 * techEffect(c, 'literacy_growth')) * (1 + c.budget.education * 4) * (1 + mod(c, 'literacy'))) / 12, 0, 0.99);
+    r.literacy = clamp(r.literacy + ((target - r.literacy) * (edu + 0.01 * techEffect(c, 'literacy_growth')) * (1 + c.budget.education * 4) * (1 + mod(c, 'literacy')) * (1 + decreeFactor(st, r, 'literacy'))) / 12, 0, 0.99);
     shiftStrata(st, c, r);
     r.devastation = Math.max(0, r.devastation - 0.01);
     // nationalism: non-core nations under foreign rule, raised by literacy and the press

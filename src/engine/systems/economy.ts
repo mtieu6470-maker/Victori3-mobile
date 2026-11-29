@@ -1,5 +1,6 @@
 // Economy Engine (shared by both modes): production by sector, national/customs-union markets blended with a
 // world market, prices, food security, standard of living, state finance and private investment.
+import { decreeFactor } from './decrees';
 import { mod } from '../mods';
 import { data } from '../data/db';
 import { GOODS, STRATA, S, type Country, type GameState, type Good, type Region, type Building, type MarketGoodStats, type ConstructionFunding, type ConstructionProject } from '../types';
@@ -278,7 +279,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const LF = r.pop * 0.45;
     const sh = r.strata;
     const rail = railCoverage(r);
-    const infra = 1 + 0.05 * rail;
+    const infra = (1 + 0.05 * rail) * (1 + decreeFactor(st, r, 'infra')); // AUTH-01 road maintenance
     const occupied = r.controller !== r.owner ? 0.7 : 1;
     const dev = 1 - r.devastation;
     const blight = r.blight && r.blight.until > st.tick ? 1 - r.blight.severity : 1;
@@ -292,7 +293,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     employment[S.peasants] = LF * sh[S.peasants];
     employment[S.laborers] = LF * sh[S.laborers] * 0.3;
     employment[S.slaves] = LF * sh[S.slaves];
-    const grain = agriWorkers * 650 * terr * (1 + (r.res.includes('grain') ? 0.15 : 0) + (r.res.includes('live') ? 0.05 : 0)) * (1 + techEffect(c, 'farm_efficiency', r)) * infra * A * dev * blight * occupied;
+    const grain = agriWorkers * 650 * terr * (1 + (r.res.includes('grain') ? 0.15 : 0) + (r.res.includes('live') ? 0.05 : 0)) * (1 + techEffect(c, 'farm_efficiency', r)) * infra * A * dev * blight * occupied * (1 + decreeFactor(st, r, 'farm'));
     supply.grain += grain;
     // plantations
     const sites: SiteCalc[] = [];
@@ -305,7 +306,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       const kinds: Good[] = []; if (r.res.includes('cott')) kinds.push('cotton'); if (r.res.includes('opium')) kinds.push('opium'); if (r.res.includes('cash')) kinds.push('cash_crops');
       if (!kinds.length) kinds.push('cash_crops');
       const outputs: Partial<Record<Good, number>> = {};
-      for (const k of kinds) { const q = (plantWorkers * 900 * A * infra * dev * occupied) / kinds.length; supply[k] += q; outputs[k] = (outputs[k] ?? 0) + q; }
+      for (const k of kinds) { const q = (plantWorkers * 900 * A * infra * dev * occupied * (1 + decreeFactor(st, r, 'farm'))) / kinds.length; supply[k] += q; outputs[k] = (outputs[k] ?? 0) + q; }
       sites.push({ b: 'plantation', outputs, inputs: {}, workers: plantWorkers, stratum: plantSlaveWorkers >= plantLaborerWorkers ? S.slaves : S.laborers });
     }
     // slaves outside plantations work the fields
@@ -318,12 +319,12 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       const kinds: Good[] = []; if (r.res.includes('coal')) kinds.push('coal'); if (r.res.includes('iron')) kinds.push('iron'); if (r.res.includes('gold') || r.res.includes('silv')) kinds.push('luxury');
       if (!kinds.length) kinds.push('iron');
       const outputs: Partial<Record<Good, number>> = {};
-      for (const k of kinds) { const q = (mineWorkers * 900 * (1 + techEffect(c, 'mine_efficiency', r)) * A * infra * dev * occupied) / kinds.length; supply[k] += q; outputs[k] = (outputs[k] ?? 0) + q; }
+      for (const k of kinds) { const q = (mineWorkers * 900 * (1 + techEffect(c, 'mine_efficiency', r)) * A * infra * dev * occupied * (1 + decreeFactor(st, r, 'extraction'))) / kinds.length; supply[k] += q; outputs[k] = (outputs[k] ?? 0) + q; }
       sites.push({ b: 'mine', outputs, inputs: {}, workers: mineWorkers, stratum: S.laborers });
     }
     const logWorkers = Math.min(r.buildings.logging * LEVEL_WORKERS * siteUtil(st, r.id, 'logging'), Math.max(0, LF * sh[S.laborers] - employment[S.laborers]));
     employment[S.laborers] += logWorkers;
-    const loggedTimber = logWorkers * 900 * A * dev * occupied;
+    const loggedTimber = logWorkers * 900 * A * dev * occupied * (1 + decreeFactor(st, r, 'extraction'));
     supply.timber += loggedTimber + LF * sh[S.peasants] * 15 * A; // farm-side timber
     if (logWorkers > 0) sites.push({ b: 'logging', outputs: { timber: loggedTimber }, inputs: {}, workers: logWorkers, stratum: S.laborers });
     // Factories compete for the same worker pool. Allocate scarce workers proportionally
@@ -345,7 +346,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       factoryWorkersEmployed += w;
       if (w <= 0) continue;
       const eff = facEff * (1 + (b === 'textile_mill' ? techEffect(c, 'textile_efficiency', r) : b === 'ironworks' ? techEffect(c, 'iron_efficiency', r) + techEffect(c, 'steel_efficiency', r) : b === 'arms_works' ? techEffect(c, 'arms_efficiency', r) : 0));
-      const out = w * rec.perWorker * eff * Am * infra * dev * occupied;
+      const out = w * rec.perWorker * eff * Am * infra * dev * occupied * (1 + decreeFactor(st, r, 'factory'));
       factoryOut[rec.out] += out;
       factoryWorkersByGood[rec.out] = (factoryWorkersByGood[rec.out] ?? 0) + w;
       const recipeInputs = (factoryInputs[rec.out] ??= {});
@@ -580,7 +581,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const wageIncomePerCapita = (r.wages ?? []).reduce((sum, wage, si) => sum + wage * (r.employment?.[si] ?? 0), 0) * 12 / Math.max(1, r.pop);
     const disposableIncome = gdpPc * 0.7 + wageIncomePerCapita * 0.3;
     const raw = 0.5 + 0.33 * Math.log(Math.max(1e-3, (disposableIncome * (1 - c.taxRate) * laborShare) / (basket * 2)));
-    const target = clamp(raw - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0), 0, 1);
+    const target = clamp(raw - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0) + decreeFactor(st, r, 'sol'), 0, 1); // AUTH-01
     r.sol = calibrate ? target : r.sol * 0.85 + target * 0.15;
     (r as Region & { famine?: number }).famine = famine;
   }

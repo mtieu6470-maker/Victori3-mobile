@@ -1,5 +1,6 @@
 // Player command API. Every command calls the SAME functions the AI uses, so the player plays by the AI's rules.
 // The UI layer must only issue these commands (no rule logic in the UI).
+import { DECREES, issueDecree, revokeDecree } from './systems/decrees';
 import { IGS, type IG } from './types';
 import { setIGStance } from './systems/igTraits';
 import { MOVEMENTS, suppressMovement } from './systems/politicalMovements';
@@ -55,6 +56,8 @@ export type Command =
   | { type: 'mobilize'; on: boolean }
   | { type: 'suppress_movement'; id: string }
   | { type: 'ig_stance'; ig: string; stance: 'bolster' | 'suppress' | null }
+  | { type: 'issue_decree'; id: string; region: string }
+  | { type: 'revoke_decree'; id: string; region: string }
   | { type: 'set_unit_type'; arm: 'infantry' | 'artillery' | 'cavalry'; unit: string | null }
   | { type: 'propose_pact'; target: string; articles: Article[]; years: number }
   | { type: 'break_pact'; pact: string }
@@ -109,6 +112,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'set_doctrine': return typeof cmd.doctrine === 'string' && cmd.doctrine in DOCTRINES ? null : 'Unknown doctrine';
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'suppress_movement': return typeof cmd.id === 'string' && cmd.id in MOVEMENTS ? null : 'Unknown political movement';
+    case 'issue_decree': case 'revoke_decree': return typeof cmd.id === 'string' && cmd.id in DECREES && typeof cmd.region === 'string' ? null : 'Unknown decree';
     case 'set_unit_type': return (['infantry', 'artillery', 'cavalry'] as const).includes(cmd.arm) && (cmd.unit === null || unlockedUnits(st.countries[me.id] ?? { techs: [] }, cmd.arm).some((u) => u.id === cmd.unit)) ? null : 'Unknown or locked unit type';
     case 'ig_stance': return (IGS as readonly string[]).includes(cmd.ig) && (cmd.stance === null || cmd.stance === 'bolster' || cmd.stance === 'suppress') ? null : 'Invalid interest-group stance';
     case 'break_pact': return typeof cmd.pact === 'string' ? null : 'Invalid treaty';
@@ -193,6 +197,8 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'set_institution': { const why = setInstitution(me, cmd.institution, cmd.level); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'negotiate_peace': { const w = st.wars.find((x) => x.id === cmd.war); if (!w || !(w.attackers.members.includes(me.id) || w.defenders.members.includes(me.id))) return { ok: false, reason: 'No such war' }; if (w.scripted) return { ok: false, reason: 'This war ends on its historical date' }; return negotiatePeace(st, w, me.id, [...new Set(cmd.goals)].filter((i) => i < w.goals.length)) ? { ok: true } : { ok: false, reason: 'The enemy refuses these terms' }; }
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'issue_decree': { const why = issueDecree(st, me, cmd.id, cmd.region); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'revoke_decree': return revokeDecree(me, cmd.id, cmd.region) ? { ok: true } : { ok: false, reason: 'No such decree' };
     case 'set_unit_type': { const ch = { ...(me.army.unitChoice ?? {}) }; if (cmd.unit === null || cmd.unit === unitType(me, cmd.arm).id) delete ch[cmd.arm]; else ch[cmd.arm] = cmd.unit; if (Object.keys(ch).length) me.army.unitChoice = ch; else delete me.army.unitChoice; return { ok: true }; }
     case 'ig_stance': return setIGStance(st, me, cmd.ig as IG, cmd.stance) ? { ok: true } : { ok: false, reason: 'Unchanged, or at most two groups can be targeted' };
     case 'suppress_movement': return suppressMovement(st, me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such active movement, or it is already repressed' };
