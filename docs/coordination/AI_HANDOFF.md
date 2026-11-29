@@ -55,6 +55,9 @@ All on `claude/cg72-phase-2-continue-9pzx7p`. Each item has tests.
     - **COLONY-01:** peaceful colonisation by the player (18+ months, authority and money; Historical AI unchanged).
   - **Pitfall:** events can replace a country object mid-run. Do not hold `const c = st.countries.X` across `stepMonth` in tests or tools.
   - Full suite: 82 files, 552 tests passed at `c5bb2a1`.
+  - **UNLOCK-01:** player tools need a law, a technology, or an event choice; see `src/engine/unlocks.ts` (`TOOL_REQ`).
+    - A story-event option unlocks a tool for a country with `{ "type": "set_flag", "flag": "unlock:<COUNTRY>:<tool>" }`.
+    - Tool ids: `decree:<id>`, `consumption_tax`, `colony_overseas`, `invite_agitator`.
 - **Next (gap audit):**
   - Real ship counts (needs recalibration).
   - Formations moving on the map.
