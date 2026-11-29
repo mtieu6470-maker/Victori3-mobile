@@ -25,6 +25,7 @@ import { commandersMonth } from './systems/commanders';
 import { igLeadersMonth } from './systems/igLeaders';
 import { governmentMonth } from './systems/government';
 import { movementsMonth } from './systems/politicalMovements';
+import { igTraitsMonth } from './systems/igTraits';
 import { pactsMonth } from './systems/pacts';
 import { institutionsMonth } from './systems/institutions';
 import { independenceMonth } from './systems/independence';
@@ -72,6 +73,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'ig-leaders', run: igLeadersMonth },
   { name: 'politics', run: politicsMonth },
   { name: 'political-movements', run: movementsMonth },
+  { name: 'ig-traits', run: igTraitsMonth },
   { name: 'government', run: governmentMonth },
   { name: 'decolonisation', run: decolonisationMonth },
   { name: 'independence', run: independenceMonth },

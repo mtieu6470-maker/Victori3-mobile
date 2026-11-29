@@ -1,4 +1,5 @@
 // Political Engine (shared): interest groups, legitimacy, radicalism, law reforms, revolutions and secession.
+import { stanceCost, stanceEffect } from './igTraits';
 import { mod } from '../mods';
 import { data } from '../data/db';
 import { LAW_GROUPS, type LawGroup } from '../data/dbTypes';
@@ -143,11 +144,11 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
     trade_unions: c.techs.includes('socialist_thought') ? st_(S.workers) * 1.2 + st_(S.laborers) * 0.3 : 0,
   };
   const w = POWER_WEIGHTS[c.laws.power] ?? POWER_WEIGHTS.autocracy;
-  let tot = 0; for (const g of IGS) { raw[g] *= w[g]; tot += raw[g]; }
+  let tot = 0; for (const g of IGS) { raw[g] *= w[g] * stanceEffect(c, g).clout; tot += raw[g]; } // IG-02 stance
   let legitTarget = 0;
   for (const g of IGS) {
     const clout = tot > 0 ? raw[g] / tot : 0;
-    const appr = clamp(igApproval(c, g) + (sol - 0.5) * 6 + (c.warExhaustion > 50 ? -2 : 0) + (g === 'clergy' ? mod(c, 'clergy') : 0) + mod(c, `ig_${g}`) + governmentBonus(c, g), -10, 10);
+    const appr = clamp(igApproval(c, g) + (sol - 0.5) * 6 + (c.warExhaustion > 50 ? -2 : 0) + (g === 'clergy' ? mod(c, 'clergy') : 0) + mod(c, `ig_${g}`) + governmentBonus(c, g) + stanceEffect(c, g).approval, -10, 10);
     c.igs[g] = { clout, approval: init ? appr : c.igs[g].approval * 0.8 + appr * 0.2 };
     legitTarget += clout * c.igs[g].approval;
   }
@@ -156,7 +157,7 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
   const target = clamp(30 + legitTarget * 2.4 + tradition + clamp(c.prestige, -50, 100) * 0.08 - (c.lastWarLost !== null && st.tick - c.lastWarLost < 60 ? 15 : 0) - c.famine * 30, 5, 100);
   const crisis = c.crisis && st.tick < c.crisis.until ? c.crisis.delta : 0;
   if (c.crisis && st.tick >= c.crisis.until) delete c.crisis;
-  const crisisTarget = clamp(target + crisis + mod(c, 'legitimacy'), 0, 100); // PB-02 bloc legitimacy
+  const crisisTarget = clamp(target + crisis + mod(c, 'legitimacy') - stanceCost(c), 0, 100); // PB-02 bloc legitimacy
   c.legitimacy = init ? crisisTarget : c.legitimacy + (crisisTarget - c.legitimacy) * 0.05;
   // radicalism per region
   let radPop = 0;

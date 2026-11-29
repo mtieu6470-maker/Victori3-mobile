@@ -494,7 +494,10 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
         k.supply[outputGood] += actualOutput;
         market.s[outputGood] += actualOutput;
         // Unavailable inputs leave the corresponding factory workers idle for this month.
-        k.employment[S.workers] += (k.factoryWorkersByGood[outputGood] ?? 0) * (inputAvailability - 1);
+        // STAB-01: floored at zero — when every factory of a region loses all inputs, floating-point rounding of the
+        // sum of subtractions left a value like -1e-12, which the state contract rejects (a Sandbox campaign could no
+        // longer be saved from ~2015).
+        k.employment[S.workers] = Math.max(0, k.employment[S.workers] + (k.factoryWorkersByGood[outputGood] ?? 0) * (inputAvailability - 1));
       }
     }
   }

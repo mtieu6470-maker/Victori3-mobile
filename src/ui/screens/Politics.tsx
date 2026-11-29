@@ -13,6 +13,7 @@ import { IDEOLOGIES, type IGLeader } from '../../engine/systems/igLeaders';
 import { coupRisk, partyName, revolutionRisk } from '../../engine/systems/government';
 import { INSTITUTIONS, INSTITUTION_IDS, institutionCap, institutionCostShare, institutionLevel } from '../../engine/systems/institutions';
 import { leaderTitle } from '../../engine/systems/politics';
+import { IG_STANCE, IG_TRAITS, IG_TRAIT_AT, activeTraits } from '../../engine/systems/igTraits';
 import { MOVEMENTS, movementDemand, movementIdeologyVi, movementSupport } from '../../engine/systems/politicalMovements';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
@@ -150,7 +151,7 @@ function InstitutionsTab({ st }: { st: GameState }) {
 }
 
 function IGTab({ st }: { st: GameState }) {
-  const id = viewedId(st); const c = st.countries[id]; const [ref, w] = useWidth<HTMLDivElement>();
+  const id = viewedId(st); const c = st.countries[id]; const mine = canCommand(st, id); const [ref, w] = useWidth<HTMLDivElement>();
   const igs = [...IGS].sort((a, b) => c.igs[b].clout - c.igs[a].clout); const wide = w >= 560;
   return (
     <div class="pad" ref={ref}>
@@ -166,8 +167,24 @@ function IGTab({ st }: { st: GameState }) {
           </tr>); })}</tbody>
       </table>
       <div class="note">Ảnh hưởng phụ thuộc cơ cấu dân cư và luật quyền lực; thái độ (−10…+10) tính theo luật hiện hành và mức sống. Ủng hộ/phản đối là sở thích luật của nhóm trong mô phỏng.</div>
+      <Sec title="Đặc điểm và chính sách với các nhóm" x={`${Object.keys(c.igStance ?? {}).length}/${IG_STANCE.max} nhóm được tác động`} icon="people">
+        {igs.map((g) => { const a = c.igs[g].approval; const on = new Set(activeTraits(g, a).map((t) => t.id)); const s = c.igStance?.[g]; return (
+          <div class="option" key={g}>
+            <div class="oh"><span class="ot"><span class="sw" style={`background:${IG_COL[g]};margin-right:6px`} />{IG_VI[g]}</span>{s && <span class={`tag ${s === 'bolster' ? 'up' : 'down'}`}>{s === 'bolster' ? 'Đang nâng đỡ' : 'Đang đàn áp'}</span>}</div>
+            <div class="movers">{IG_TRAITS[g].map((t) => <span key={t.id} class={on.has(t.id) ? (t.when === 'angry' ? 'neg' : 'pos') : 'muted'} title={traitText(t)}>{t.vi} <span class="dim">({t.when === 'angry' ? `≤ ${IG_TRAIT_AT.angry}` : `≥ ${IG_TRAIT_AT[t.when]}`}: {traitText(t)})</span></span>)}</div>
+            {mine && <div class="btns" style="margin-top:6px">
+              <button class={`btn sm${s === 'bolster' ? ' on' : ''}`} onClick={() => send({ type: 'ig_stance', ig: g, stance: s === 'bolster' ? null : 'bolster' }, s === 'bolster' ? 'Thôi nâng đỡ' : `Nâng đỡ: ${IG_VI[g]}`)}>{s === 'bolster' ? 'Thôi nâng đỡ' : 'Nâng đỡ'}</button>
+              <button class={`btn sm danger${s === 'suppress' ? ' on' : ''}`} onClick={() => send({ type: 'ig_stance', ig: g, stance: s === 'suppress' ? null : 'suppress' }, s === 'suppress' ? 'Thôi đàn áp' : `Đàn áp: ${IG_VI[g]}`)}>{s === 'suppress' ? 'Thôi đàn áp' : 'Đàn áp'}</button>
+            </div>}
+          </div>); })}
+        <div class="note">Mỗi nhóm có 3 đặc điểm: hai đặc điểm tốt bật khi thái độ ≥ {IG_TRAIT_AT.loyal} và ≥ {IG_TRAIT_AT.devoted}, một đặc điểm xấu bật khi thái độ ≤ {IG_TRAIT_AT.angry} (nhóm có ảnh hưởng dưới 2% không tính). Nâng đỡ tăng ảnh hưởng ×{IG_STANCE.bolster.clout} và thái độ +{IG_STANCE.bolster.approval}; đàn áp giảm ảnh hưởng ×{IG_STANCE.suppress.clout} và thái độ {IG_STANCE.suppress.approval}. Mỗi nhóm bị tác động tốn {IG_STANCE.legitimacyCost} chính danh; tối đa {IG_STANCE.max} nhóm. Trong chế độ Lịch sử, đặc điểm chỉ tác động lên quốc gia của người chơi.</div>
+      </Sec>
     </div>
   );
+}
+const MOD_VI: Record<string, string> = { tax: 'thu thuế', construction: 'xây dựng', research: 'tiếp thu công nghệ', innovation: 'đổi mới', trade: 'thương mại', army: 'chất lượng quân', police: 'cảnh sát', reform: 'tiến độ cải cách', radicalism: 'cấp tiến', legitimacy: 'chính danh', literacy: 'tăng biết chữ', birth: 'tỉ lệ sinh' };
+function traitText(t: { mods: Record<string, number> }): string {
+  return Object.entries(t.mods).map(([k, v]) => `${MOD_VI[k] ?? k} ${v >= 0 ? '+' : '−'}${k === 'legitimacy' ? fmt(Math.abs(v)) : k === 'birth' ? `${fmt(Math.abs(v) * 1000, 1)}‰` : `${fmt(Math.abs(v) * 100)}%`}`).join(', ');
 }
 
 function LawsTab({ st }: { st: GameState }) {

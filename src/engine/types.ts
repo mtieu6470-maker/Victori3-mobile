@@ -166,6 +166,10 @@ export interface Country {
   igLeaders?: Partial<Record<IG, import('./systems/igLeaders').IGLeader>>;
   /** POL-04: political movements (activism, agitator, repression) by movement id. */
   polMovements?: Record<string, import('./systems/politicalMovements').MovementState>;
+  /** IG-02: modifiers of the interest-group traits now active (derived monthly; Sandbox / player only). */
+  igMods?: Record<string, number>;
+  /** IG-02: the player's bolster / suppress stance toward interest groups. */
+  igStance?: Partial<Record<IG, import('./systems/igTraits').IGStance>>;
   /** POL-03: the interest groups in government, elections. */
   government?: import('./systems/government').Government;
   /** TREATY-01: modifier contributions of treaty articles (derived). */
