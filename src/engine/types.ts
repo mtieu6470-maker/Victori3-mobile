@@ -2,10 +2,13 @@ import type { Laws, LawGroup, Personality, Quality } from './data/dbTypes';
 
 export type GameMode = 'historical' | 'sandbox';
 
-export const GOODS = ['grain', 'cash_crops', 'cotton', 'timber', 'coal', 'iron', 'steel', 'textiles', 'tools', 'arms', 'luxury', 'opium'] as const;
+export const GOODS = ['grain', 'cash_crops', 'cotton', 'timber', 'coal', 'iron', 'steel', 'textiles', 'tools', 'arms', 'luxury', 'opium',
+  // CG72-S1 (ChatGPT CG-72 research; original recipes): industries unlocked by technology
+  'clothes', 'furniture', 'paper', 'chemicals', 'engines', 'electricity'] as const;
 export type Good = (typeof GOODS)[number];
 
-export const BUILDINGS = ['plantation', 'mine', 'logging', 'textile_mill', 'ironworks', 'tool_works', 'arms_works', 'luxury_workshop', 'railway', 'university'] as const;
+export const BUILDINGS = ['plantation', 'mine', 'logging', 'textile_mill', 'ironworks', 'tool_works', 'arms_works', 'luxury_workshop', 'railway', 'university',
+  'clothing_workshop', 'furniture_workshop', 'paper_mill', 'chemical_plant', 'motor_industry', 'power_plant'] as const;
 export type Building = (typeof BUILDINGS)[number];
 
 /** Population strata (shares of a region's population). */

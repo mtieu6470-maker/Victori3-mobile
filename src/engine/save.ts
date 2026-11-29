@@ -10,6 +10,7 @@ import { parseSpeedSetting, type SpeedSetting } from './clock/pace';
 import { ENGINE_VERSION } from './version';
 import { data } from './data/db';
 import { ensureExtLaws } from './lawsExtended';
+import { BUILDINGS, GOODS } from './types';
 
 export const SAVE_FORMAT = 'currents-of-history-save';
 export const SAVE_SCHEMA_VERSION = 3;
@@ -247,7 +248,14 @@ export function deserializeWithMeta(text: string): { state: GameState; meta: Sav
   validateIndustryState(st);
 
   // LAW-EXT-01: saves made before the extended law groups get their documented starting values
-  const finish = (state: GameState) => { for (const c of Object.values(state.countries ?? {})) if (c?.laws) ensureExtLaws(c); validateGameStateContract(state); return { state, meta }; };
+  const finish = (state: GameState) => {
+    for (const c of Object.values(state.countries ?? {})) if (c?.laws) ensureExtLaws(c);
+    // CG72-S1: saves made before the new industries get zero levels and base prices for the new goods
+    for (const r of state.regions ?? []) if (r?.buildings) for (const b of BUILDINGS) r.buildings[b] ??= 0;
+    if (state.worldPrices) for (const g of GOODS) state.worldPrices[g] ??= 1;
+    for (const p of Object.values(state.marketPrices ?? {})) for (const g of GOODS) p[g] ??= state.worldPrices?.[g] ?? 1;
+    validateGameStateContract(state); return { state, meta };
+  };
   if (envelope.version === 1) return finish(migrateV2ToV3(migrateV1ToV2(st)));
 
   if (!st.population) throw new Error(`Save v${envelope.version} is missing its population cohort state`);

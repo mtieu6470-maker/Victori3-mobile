@@ -17,6 +17,7 @@ const TERRAIN_AGRI: Record<string, number> = { pl: 1.15, hi: 0.95, mo: 0.65, fo:
 export const LEVEL_WORKERS = 2000;
 export const BUILD_COST: Record<Building, number> = {
   plantation: 4e6, mine: 6e6, logging: 3e6, textile_mill: 10e6, ironworks: 14e6, tool_works: 11e6, arms_works: 12e6, luxury_workshop: 8e6, railway: 25e6, university: 6e6,
+  clothing_workshop: 8e6, furniture_workshop: 7e6, paper_mill: 9e6, chemical_plant: 14e6, motor_industry: 16e6, power_plant: 20e6,
 };
 /** Factory recipes: annual output per worker and inputs per unit of output. */
 /**
@@ -42,7 +43,20 @@ export const RECIPES: Partial<Record<Building, { out: Good; perWorker: number; i
   tool_works: { out: 'tools', perWorker: 1700, inputs: { steel: 0.4, timber: 0.15 } },
   arms_works: { out: 'arms', perWorker: 1600, inputs: { steel: 0.35, tools: 0.15 } },
   luxury_workshop: { out: 'luxury', perWorker: 1500, inputs: { cash_crops: 0.3 } },
+  // CG72-S1 (CG-72 supply chains; original coefficients: inputs ~30-50% of output value, as above)
+  clothing_workshop: { out: 'clothes', perWorker: 1600, inputs: { textiles: 0.45, tools: 0.02 } },
+  furniture_workshop: { out: 'furniture', perWorker: 1500, inputs: { timber: 0.35, tools: 0.05 } },
+  paper_mill: { out: 'paper', perWorker: 1500, inputs: { timber: 0.3, coal: 0.05 } },
+  chemical_plant: { out: 'chemicals', perWorker: 1700, inputs: { coal: 0.3, iron: 0.05 } },
+  motor_industry: { out: 'engines', perWorker: 1600, inputs: { steel: 0.35, tools: 0.12 } },
+  power_plant: { out: 'electricity', perWorker: 2500, inputs: { coal: 0.4 } },
 };
+/**
+ * CG72-S1: households and industry take up a new good gradually after its enabling invention (30 years to full
+ * demand, never before 1836), so the 1836 economy and its calibration are unchanged.
+ */
+export const eraRamp = (year: number, from: number) => clamp((year - Math.max(1836, from)) / 30, 0, 1);
+export const NEW_INDUSTRY_TECH: Partial<Record<Building, string>> = { clothing_workshop: 'sewing_machine', furniture_workshop: 'interchangeable_parts', paper_mill: 'steam_press', chemical_plant: 'chemical_fertilizers', motor_industry: 'bessemer_steel', power_plant: 'electricity' };
 
 /**
  * ECON-CAL-02: how the Maddison-calibrated country productivity factor enters the economy.
@@ -195,9 +209,9 @@ export const tradeShare = (open: number) => (Number.isFinite(open) ? clamp(open 
 // see realized upstream output. This avoids both phantom intermediate goods and arbitrary
 // textile-vs-steel priority when primary factories share scarce inputs such as coal.
 const FACTORY_PRODUCTION_STAGES: Good[][] = [
-  ['textiles', 'steel', 'luxury'],
+  ['textiles', 'steel', 'luxury', 'paper', 'chemicals', 'electricity'],
   ['tools'],
-  ['arms'],
+  ['arms', 'clothes', 'furniture', 'engines'],
 ];
 
 function clearMarkets(markets: Record<string, MarketAggregate>, marketIds: string[]): MarketClearing {
@@ -383,6 +397,14 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     demand.tools += agriWorkers * 2 + (LF * sh[S.workers]) * 8 + mineWorkers * 6;
     demand.coal += r.pop * 1.5 * wealth * householdCoalAccess(r, coalProducers.has(r.owner));
     demand.opium += r.pop * (c.id === 'QNG' ? 0.6 : 0.03);
+    // CG72-S1: the new industries' goods (gradual uptake after each invention; see eraRamp)
+    const yr = st.date.y; const upper = sh[S.aristocrats] + sh[S.capitalists] + sh[S.middle];
+    demand.clothes += r.pop * 1.5 * Math.pow(wealth, 0.9) * eraRamp(yr, 1850);
+    demand.furniture += r.pop * (1 + 6 * upper) * Math.pow(wealth, 1) * eraRamp(yr, 1853);
+    demand.paper += r.pop * (0.1 + 0.6 * r.literacy) * Math.pow(wealth, 0.8) * eraRamp(yr, 1836);
+    demand.chemicals += (agriWorkers * 0.4 + LF * sh[S.workers] * 1.2) * eraRamp(yr, 1850);
+    demand.engines += (LF * sh[S.workers] * 1.5 + r.buildings.railway * 300) * eraRamp(yr, 1860);
+    demand.electricity += r.pop * (upper + sh[S.workers]) * 2 * wealth * eraRamp(yr, 1882);
     const marketId = marketOf(st, c);
     calc[i] = { supply, demand, services: svc, inputsNeed, factoryOut, factoryInputs, factoryWorkersByGood, marketId, employment, grainLocal: grain, grainNeed, sites };
     const mk = marketId;
@@ -832,6 +854,7 @@ export function canBuild(st: GameState, c: Country, r: Region, b: Building, igno
   if (b === 'ironworks') return hasTech(c, 'puddling_iron') || hasTech(c, 'steam_engines');
   if (b === 'textile_mill') return hasTech(c, 'mechanized_spinning');
   if (b === 'arms_works' || b === 'tool_works') return hasTech(c, 'steam_engines');
+  const t = NEW_INDUSTRY_TECH[b]; if (t) return hasTech(c, t); // CG72-S1
   return true;
 }
 export function buildCost(c: Country, b: Building, st: GameState): number {
