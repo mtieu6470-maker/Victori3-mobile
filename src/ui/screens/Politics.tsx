@@ -13,6 +13,7 @@ import { IDEOLOGIES, type IGLeader } from '../../engine/systems/igLeaders';
 import { coupRisk, partyName, revolutionRisk } from '../../engine/systems/government';
 import { INSTITUTIONS, INSTITUTION_IDS, institutionCap, institutionCostShare, institutionLevel } from '../../engine/systems/institutions';
 import { leaderTitle } from '../../engine/systems/politics';
+import { LOBBY, lobbyAngry } from '../../engine/systems/lobbies';
 import { IG_STANCE, IG_TRAITS, IG_TRAIT_AT, activeTraits } from '../../engine/systems/igTraits';
 import { MOVEMENTS, movementDemand, movementIdeologyVi, movementSupport } from '../../engine/systems/politicalMovements';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
@@ -53,6 +54,7 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
       </div>
       <GovernmentSec st={st} c={c} />
       <MovementsSec st={st} c={c} />
+      <LobbiesSec st={st} c={c} />
       <div class="cols c2">
         <Sec title="Nguyên thủ" icon="crown">
           <div class="kv"><span class="k">Chức danh</span><span class="v">{c.leader.titleVi ?? titleVi(leaderTitle(c))}</span></div>
@@ -121,6 +123,19 @@ function MovementsSec({ st, c }: { st: GameState; c: GameState['countries'][stri
           </div>);
       }) : <div class="empty sm">Chưa có phong trào đáng kể.</div>}
       <div class="note">Phong trào hình thành quanh một hệ tư tưởng: ủng hộ theo ảnh hưởng của các nhóm lợi ích mang tư tưởng đó (nhiều hơn khi lãnh đạo nhóm theo tư tưởng ấy), theo tỉ lệ biết chữ và độ chín của ý tưởng. Khi đòi hỏi chưa được đáp ứng, mức hoạt động tăng dần, đẩy nhanh cải cách họ đòi nhưng làm tăng cấp tiến. Đàn áp hạ mức hoạt động trong 5 năm, đổi lại mất chính danh và tăng cấp tiến. Trong chế độ Lịch sử, phong trào chỉ gây sức ép lên quốc gia của người chơi.</div>
+    </Sec>
+  );
+}
+
+/** LOBBY-01: political lobbies for or against foreign countries. */
+function LobbiesSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const ls = c.lobbies ?? [];
+  return (
+    <Sec title="Nhóm hành lang chính trị" x={`${ls.length} nhóm`} icon="diplomacy">
+      {ls.length ? ls.map((l) => { const angry = lobbyAngry(st, c, l); return (
+        <div class="kv" key={l.target + l.pro}><span class="k">{l.pro ? 'Thân' : 'Chống'} {st.countries[l.target]?.nameVi ?? l.target}<div class="sub">{l.igs.map((g) => IG_VI[g]).join(', ')}</div></span>
+          <span class={`v ${angry ? 'neg' : ''}`}>{angry ? 'Bất mãn: chính sách đi ngược' : l.pro ? 'Kéo quan hệ lên' : 'Kéo quan hệ xuống'}</span></div>); }) : <div class="empty sm">Chưa có nhóm hành lang.</div>}
+      <div class="note">Nhóm hành lang hình thành mỗi năm theo quan hệ, đồng minh và đối thủ (tối đa {LOBBY.max}). Mỗi tháng chúng kéo quan hệ theo hướng mình muốn; nếu chính phủ gây chiến với nước được ủng hộ, hoặc liên minh hay thân thiện với nước bị chống, các nhóm lợi ích đứng sau mất {LOBBY.angry} thái độ. Trong chế độ Lịch sử, chỉ tác động lên quốc gia của người chơi.</div>
     </Sec>
   );
 }

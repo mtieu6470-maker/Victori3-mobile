@@ -178,6 +178,8 @@ export interface Country {
   consumptionTaxes?: string[];
   /** FORM-01: army formations (player only) and the counter that names them. */
   formations?: import('./systems/formations').Formation[];
+  /** LOBBY-01: political lobbies for or against foreign countries. */
+  lobbies?: import('./systems/lobbies').Lobby[];
   formationSeq?: number;
   /** POL-03: the interest groups in government, elections. */
   government?: import('./systems/government').Government;
