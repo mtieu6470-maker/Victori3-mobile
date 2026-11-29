@@ -1,3 +1,26 @@
+## 2026-11-29 (Opus session) — MIL-06 more ship classes and unit types behind the technology tree
+
+Base `f27123c`.
+- **Technologies:** 14 new doctrine-track (unlock-only, no effects) military technologies. Each has `note` naming the first ship or event behind its year.
+  - Navy: monitors 1862, protected cruisers 1883, pre-dreadnought battleships 1892, torpedo-boat destroyers 1893, early submarines 1900, battlecruisers 1909, light cruisers 1910, seaplane tenders 1915, underway replenishment 1944, supercarriers 1955, ballistic-missile submarines 1960.
+  - Army: airborne operations 1940, amphibious warfare 1942, self-propelled guns 1942.
+  - The Historical AI adopts doctrine technologies on their year without research (MIL-04 rule), so research calibration is unchanged. The player researches them.
+  - Seaplane tenders are dated 1915 because the game's `powered_flight` is 1915. Real ones were earlier (Foudre 1912, Ark Royal 1914); the note says so.
+  - Catalogue: 162 technologies, 30 of them doctrine.
+- **Classes and units:**
+  - `SHIP_CLASSES` grows from 10 to 22: monitor, protected/light cruiser, pre-dreadnought, destroyer, coastal submarine, battlecruiser, seaplane tender, landing ship, supply ship, supercarrier, SSBN. Every class has a role in `fleet.ts CLASS_ROLE`; landing and supply ships are `auxiliary` and never take a share of navy.strength.
+  - Unit types: airborne and marine infantry (optional, never the automatic default), self-propelled artillery.
+- **Side effect to know:** `pacts.ts` proposes technology sharing when tech counts differ by more than 5. Doctrine techs already counted there, so the new ones can shift such proposals slightly.
+- **Tests:**
+  - New `tests/mil06-units.test.ts` (3).
+  - `tech-catalogue.test.ts` accepts MIL-04 or MIL-06 sources for doctrine techs (all other checks kept).
+  - `military-units.test.ts` expects all classes reachable (`SHIP_CLASSES.length`) instead of a fixed 10.
+  - `fleet-composition.test.ts` takes the newest carrier class from the list.
+  - Full suite: 89 files, 574 of 575 passed; the one failure was the fixed-10 expectation, fixed after the run and re-run alone (3/3). tsc clean.
+- **Next:** FLEET-03 (fleets with per-class counts, missions, blockade on trade routes), MIL-05 (battalions, barracks, mobilisation options), more society and production technologies.
+
+---
+
 ## 2026-11-29 (Opus session) — NAVY-CAL-01 need-based AI naval share; recalibrated ship price; arms illustration
 
 Base `d2cea09`.

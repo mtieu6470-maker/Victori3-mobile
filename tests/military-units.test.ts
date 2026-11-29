@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
 import { stepMonth } from '../src/engine/simulation';
-import { armyFactors, fieldedUnit, shipClasses, unitType, unlockedUnits, UNIT_TYPES } from '../src/engine/systems/armyComposition';
+import { armyFactors, fieldedUnit, shipClasses, unitType, unlockedUnits, UNIT_TYPES, SHIP_CLASSES } from '../src/engine/systems/armyComposition';
 import { execute } from '../src/engine/commands';
 import { data } from '../src/engine/data/db';
 import { serialize, deserialize } from '../src/engine/save';
@@ -36,7 +36,8 @@ describe('MIL-04 military units and doctrine technologies', () => {
     expect(doctrine.length).toBeGreaterThanOrEqual(16);
     for (const t of doctrine) expect(t.tree).toBe('military');
     const all = { techs: data().db.technologies.map((t) => t.id) };
-    expect(shipClasses(all).length).toBe(10);
+    expect(shipClasses(all).length).toBe(SHIP_CLASSES.length); // every class is reachable (was 10 fixed; MIL-06 added 12)
+    expect(SHIP_CLASSES.length).toBeGreaterThanOrEqual(22);
     expect(unlockedUnits(all, 'cavalry').length).toBe(UNIT_TYPES.cavalry.length);
   });
 

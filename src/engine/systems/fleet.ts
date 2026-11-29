@@ -76,9 +76,13 @@ export const ROLE_MIX: ReadonlyArray<readonly [number, number, Readonly<Partial<
   [2026, 580, { screen: 0.669, submarine: 0.302, carrier: 0.029 }], // H09 eight navies 1 Jan 2026
 ];
 /** Role of each technology class in armyComposition.SHIP_CLASSES (CG-153 ship_classes_mapping.csv). */
-export const CLASS_ROLE: Record<string, FleetRole> = {
+export const CLASS_ROLE: Record<string, FleetRole | 'auxiliary'> = {
   ship_of_the_line: 'capital', screw_frigate: 'cruiser', ironclad: 'capital', torpedo_boat: 'screen', steel_cruiser: 'cruiser',
   dreadnought: 'capital', submarine: 'submarine', aircraft_carrier: 'carrier', nuclear_submarine: 'submarine', missile_destroyer: 'screen',
+  // MIL-06; auxiliaries (landing and supply ships) are not principal combatants and never take a share of navy.strength
+  monitor: 'capital', protected_cruiser: 'cruiser', pre_dreadnought: 'capital', destroyer: 'screen', coastal_submarine: 'submarine',
+  battlecruiser: 'capital', light_cruiser: 'cruiser', seaplane_tender: 'carrier', landing_ship: 'auxiliary', supply_ship: 'auxiliary',
+  supercarrier: 'carrier', ballistic_missile_submarine: 'submarine',
 };
 /** Roles a navy can field without a specific class: capital ships, cruising ships and small escorts exist from 1836. */
 const ALWAYS: FleetRole[] = ['capital', 'cruiser', 'screen'];

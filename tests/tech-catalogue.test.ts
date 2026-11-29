@@ -36,7 +36,7 @@ describe('TECH-01 technology tree', () => {
     const catalogue = techs.filter((t) => t.source && !t.track);
     expect(catalogue.length).toBeGreaterThanOrEqual(80);
     // MIL-04 doctrine technologies are a separate, unlock-only catalogue: they cite MIL-04 and carry no effects
-    for (const t of techs.filter((x) => x.track === 'doctrine')) { expect(t.source).toMatch(/^MIL-04/); expect(t.effects).toEqual({}); expect(t.tree).toBe('military'); }
+    for (const t of techs.filter((x) => x.track === 'doctrine')) { expect(t.source).toMatch(/^MIL-0[46]/); expect(t.effects).toEqual({}); expect(t.tree).toBe('military'); } // MIL-06 extends the doctrine catalogue
     for (const t of catalogue) {
       expect(t.source).toMatch(/^CG-28 catalogue/);
       expect(t.historical_year).toBeGreaterThanOrEqual(1836);

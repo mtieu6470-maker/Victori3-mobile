@@ -13,6 +13,8 @@ export const UNIT_TYPES: Record<Arm, { id: string; vi: string; tech?: string; of
     { id: 'skirmish_infantry', vi: 'Bộ binh tán binh', tech: 'rifled_muskets', off: 1.1, def: 1.15, cost: 1.1 },
     { id: 'trench_infantry', vi: 'Bộ binh chiến hào', tech: 'machine_guns', off: 1.15, def: 1.45, cost: 1.25 },
     { id: 'squad_infantry', vi: 'Bộ binh tiểu đội', tech: 'tanks', off: 1.45, def: 1.6, cost: 1.45 },
+    { id: 'airborne_infantry', vi: 'Lính dù', tech: 'airborne_operations', off: 1.6, def: 1.35, cost: 1.7, optional: true }, // MIL-06: strikes hard, holds less
+    { id: 'marine_infantry', vi: 'Thủy quân lục chiến', tech: 'amphibious_warfare', off: 1.5, def: 1.5, cost: 1.6, optional: true }, // MIL-06
     { id: 'mechanized_infantry', vi: 'Bộ binh cơ giới', tech: 'jet_aircraft', off: 1.8, def: 1.9, cost: 1.8 },
     { id: 'combined_arms_infantry', vi: 'Bộ binh hợp đồng binh chủng', tech: 'combined_arms_doctrine', off: 2.2, def: 2.2, cost: 2.2 },
   ],
@@ -21,6 +23,7 @@ export const UNIT_TYPES: Record<Arm, { id: string; vi: string; tech?: string; of
     { id: 'mobile_artillery', vi: 'Pháo cơ động', tech: 'rifled_artillery', off: 1.2, def: 1.15, cost: 1.15 },
     { id: 'shrapnel_artillery', vi: 'Pháo bắn nhanh', tech: 'quick_firing_artillery', off: 1.5, def: 1.4, cost: 1.35 },
     { id: 'siege_artillery', vi: 'Pháo hạng nặng', tech: 'high_speed_steel', off: 1.75, def: 1.5, cost: 1.55 },
+    { id: 'self_propelled_artillery', vi: 'Pháo tự hành', tech: 'self_propelled_guns', off: 1.95, def: 1.6, cost: 1.75 }, // MIL-06
     { id: 'rocket_artillery', vi: 'Pháo phản lực', tech: 'ballistic_missiles', off: 2.1, def: 1.8, cost: 1.9 },
     { id: 'precision_artillery', vi: 'Pháo dẫn đường chính xác', tech: 'precision_munitions', off: 2.5, def: 2.1, cost: 2.3 },
   ],
@@ -93,12 +96,24 @@ export const SHIP_CLASSES: { id: string; vi: string; tech?: string }[] = [
   { id: 'ship_of_the_line', vi: 'Tàu chiến tuyến buồm' },
   { id: 'screw_frigate', vi: 'Khinh hạm chân vịt', tech: 'screw_frigates' },
   { id: 'ironclad', vi: 'Tàu bọc sắt', tech: 'ironclads' },
+  { id: 'monitor', vi: 'Tàu monitor ven biển', tech: 'monitors' }, // MIL-06
   { id: 'torpedo_boat', vi: 'Tàu phóng lôi', tech: 'torpedo_boats' },
   { id: 'steel_cruiser', vi: 'Tuần dương hạm thép', tech: 'steel_warships' },
+  { id: 'protected_cruiser', vi: 'Tuần dương hạm bảo vệ', tech: 'protected_cruisers' }, // MIL-06
+  { id: 'pre_dreadnought', vi: 'Thiết giáp hạm tiền-dreadnought', tech: 'pre_dreadnought_battleships' }, // MIL-06
+  { id: 'destroyer', vi: 'Khu trục hạm', tech: 'torpedo_boat_destroyers' }, // MIL-06
+  { id: 'coastal_submarine', vi: 'Tàu ngầm đời đầu', tech: 'early_submarines' }, // MIL-06
   { id: 'dreadnought', vi: 'Thiết giáp hạm dreadnought', tech: 'dreadnoughts' },
+  { id: 'battlecruiser', vi: 'Tuần dương chiến đấu', tech: 'battlecruisers' }, // MIL-06
+  { id: 'light_cruiser', vi: 'Tuần dương hạng nhẹ', tech: 'light_cruisers' }, // MIL-06
+  { id: 'seaplane_tender', vi: 'Tàu chở thủy phi cơ', tech: 'seaplane_tenders' }, // MIL-06
   { id: 'submarine', vi: 'Tàu ngầm diesel-điện', tech: 'diesel_electric_submarines' },
   { id: 'aircraft_carrier', vi: 'Tàu sân bay', tech: 'aircraft_carriers' },
+  { id: 'landing_ship', vi: 'Tàu đổ bộ', tech: 'amphibious_warfare' }, // MIL-06 (auxiliary)
+  { id: 'supply_ship', vi: 'Tàu tiếp tế', tech: 'underway_replenishment' }, // MIL-06 (auxiliary)
+  { id: 'supercarrier', vi: 'Siêu hàng không mẫu hạm', tech: 'supercarriers' }, // MIL-06
   { id: 'nuclear_submarine', vi: 'Tàu ngầm hạt nhân', tech: 'nuclear_submarines' },
+  { id: 'ballistic_missile_submarine', vi: 'Tàu ngầm tên lửa đạn đạo', tech: 'ballistic_missile_submarines' }, // MIL-06
   { id: 'missile_destroyer', vi: 'Khu trục hạm tên lửa', tech: 'guided_missile_ships' },
 ];
 export const shipClasses = (c: Pick<Country, 'techs'>) => SHIP_CLASSES.filter((s) => !s.tech || c.techs.includes(s.tech));

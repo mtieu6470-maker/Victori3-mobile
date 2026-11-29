@@ -31,7 +31,7 @@ describe('FLEET-02 fleet composition', () => {
     expect(early.some((p) => p.role === 'submarine' || p.role === 'carrier')).toBe(false);
     expect(early.reduce((s, p) => s + p.ships, 0)).toBeCloseTo(300, 6);
     const late = fleetComposition(c, 1950, SHIP_CLASSES);
-    expect(late.find((p) => p.role === 'carrier')?.lead).toBe('aircraft_carrier');
+    expect(late.find((p) => p.role === 'carrier')?.lead).toBe([...SHIP_CLASSES].reverse().find((k) => CLASS_ROLE[k.id] === 'carrier')!.id); // newest carrier class
     expect(late.reduce((s, p) => s + p.ships, 0)).toBeCloseTo(300, 6);
   });
 });
