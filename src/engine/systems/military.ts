@@ -7,6 +7,7 @@ import { clamp, log, rand, addRel, setRel, dateStr } from '../core';
 import { shipyardEffect, techEffect } from './economy';
 import { navyCapital } from './fleet';
 import { mobCasualties, mobOffence, mobStrength } from './mobilization';
+import { amphibiousFactor } from './amphibious';
 import { setLaw } from './politics';
 import { transferRegion, createNation, makeSubject, killCountry } from '../world';
 import { admiralFactor, casualtyFactor, generalFactor, leadAdmiral, leadGeneral, navalEngagement, recordBattle } from './commanders';
@@ -130,7 +131,10 @@ function warMonth(st: GameState, w: War) {
     // FORM-02: each side's formations on this front (the defender of the region vs the attacking lead)
     const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false) * fd.def * oDef.defence * formationFactor(st.countries[reg.controller] ?? st.countries[dfn[0]], off[0], 'def'), 1.4);
     const effOg = effO * Math.pow(generalFactor(ga?.g, true) * fo.off * oOff.attack * formationFactor(st.countries[off[0]], reg.controller, 'off') * mobOffence(st.countries[off[0]]), 1.4);
-    const win = rand(st) < effOg / Math.max(1, effOg + effD);
+    // AMPHIB-01: a region the attackers cannot reach by land is an amphibious assault
+    const fromSea = !d.landNeighbors[ti].some((n) => off.includes(st.regions[d.regionIndex.get(n)!].controller));
+    const effOgA = fromSea ? effOg * Math.pow(amphibiousFactor(st, st.countries[off[0]]), 1.4) : effOg;
+    const win = rand(st) < effOgA / Math.max(1, effOgA + effD);
     // casualties
     const engaged = Math.min(so, sd) * 0.08;
     let lossTotal = 0;

@@ -1,3 +1,15 @@
+## 2026-11-29 (Opus session) — AMPHIB-01 landing ships and marines
+
+Base `960b944`.
+- **What:** new `src/engine/systems/amphibious.ts`. A battle for a region the attackers cannot reach by land (no land neighbour they control) is an amphibious assault.
+  - The attacker's effective offence is multiplied by `amphibiousFactor^1.4` (same exponent as the other battle factors).
+  - The factor is ×1.25 with landing ships (technology `amphibious_warfare`, MIL-06) and ×1.15 more when the fielded infantry type is marine infantry.
+  - Player and Sandbox AI only; Historical AI battles are unchanged.
+- **UI:** Military shows "Đổ bộ đường biển".
+- **Tests:** new `tests/amphibious.test.ts`. Full suite: 93 files, 586 tests passed. tsc clean.
+
+---
+
 ## 2026-11-29 (Opus session) — AI-MECH-02 Sandbox AI fleets and mobilisation options
 
 Base `06b22fc`. New `src/engine/ai/aiMilitaryMechanics.ts`, called every 3 months (staggered) from `aiMonthInner`; Sandbox only, like AI-MECH-01.

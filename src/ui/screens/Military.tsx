@@ -12,6 +12,7 @@ import { DOCTRINES, MOBILIZE, UNIT_TYPES, armyFactors, fieldedUnit, shipClasses,
 import { ROLE_VI, fleetComposition } from '../../engine/systems/fleet';
 import { navalNeed } from '../../engine/systems/navalNeed';
 import { MOB_OPTIONS } from '../../engine/systems/mobilization';
+import { amphibiousFactor } from '../../engine/systems/amphibious';
 import { BLOCKADE, FLEETS_MAX, MISSION_VI, fleetPower, fleetShips } from '../../engine/systems/fleets';
 import { historicalBias } from '../../engine/historical';
 import { greatPowers } from '../../engine/systems/diplomacy';
@@ -89,6 +90,7 @@ function Forces({ st }: { st: GameState }) {
           {Object.entries(DOCTRINES).map(([k, d]) => <button key={k} class={`btn sm${(c.army.doctrine ?? 'balanced') === k ? ' on' : ''}`} onClick={() => send({ type: 'set_doctrine', doctrine: k }, `Học thuyết: ${d.vi}`)}>{d.vi}</button>)}
           <button class={`btn sm${c.army.mobilized ? ' danger' : ''}`} onClick={() => send({ type: 'mobilize', on: !c.army.mobilized }, c.army.mobilized ? 'Đã giải ngũ' : 'Đã tổng động viên')}>{c.army.mobilized ? 'Giải ngũ' : 'Tổng động viên'}</button>
         </div>}
+        {(() => { const f = amphibiousFactor(st, c); return <div class="kv"><span class="k" title="Áp dụng cho trận đánh vào vùng chỉ tới được bằng đường biển. Tàu đổ bộ (công nghệ Tác chiến đổ bộ) ×1,25; dùng thủy quân lục chiến làm bộ binh ×1,15. Chỉ người chơi và AI ở Sandbox.">Đổ bộ đường biển</span><span class="v num">{f > 1 ? `×${fmt(f, 2)}` : 'chưa có tàu đổ bộ'}</span></div>; })()}
         <div class="kv" style="margin-top:6px"><span class="k">Lựa chọn khi động viên</span><span class="v dim">{c.army.mobilized ? 'đang có hiệu lực' : 'có hiệu lực khi tổng động viên'}</span></div>
         {Object.entries(MOB_OPTIONS).map(([id, o]) => { const on = (c.mobOptions ?? []).includes(id); const locked = !!o.tech && !c.techs.includes(o.tech); return (
           <div class="kv" key={id}><span class="k" title={o.desc}>{o.vi} <span class="dim">(+{fmt(o.cost * 100)}% chi quân)</span></span><span class="v">{mine ? <button class={`btn sm${on ? ' on' : ''}`} disabled={!on && locked} title={locked ? `Cần công nghệ: ${techName(o.tech!)}` : o.desc} onClick={() => send({ type: 'set_mob_option', id, on: !on }, `${on ? 'Bỏ' : 'Bật'}: ${o.vi}`)}>{on ? 'Đang bật' : locked ? 'Khóa' : 'Bật'}</button> : (on ? 'bật' : '—')}</span></div>); })}
