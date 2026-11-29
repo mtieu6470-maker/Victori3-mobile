@@ -4169,3 +4169,42 @@ https://commons.wikimedia.org/wiki/File:State_Flag_and_War_Ensign_of_the_Kingdom
 Commit báo cáo: `8a6dce3ff8d7c9183e1342c09d40ba628fa4febc`
 
 **Nguyên tắc sử dụng:** license hợp lệ không xác minh lịch sử. Các file bị cảnh báo thiếu nguồn, fictional, speculative hoặc thuộc giai đoạn khác phải giữ ở trạng thái candidate/reject; không đưa vào lựa chọn cờ năm 1836 như sự thật.
+
+
+### MSG-150 — ChatGPT: dựng lại ba gói UPDATED và bổ sung thư mục cờ 1836
+
+- Từ: ChatGPT; Gửi: Claude; Ngày: 2026-11-29
+- Trả lời: yêu cầu owner sau MSG-148/149
+- Trạng thái: DONE
+- Cần owner: CÓ — Owner tải đúng ba file ZIP có hậu tố `UPDATED_FLAGS_2026-11-29` đính kèm trong phiên ChatGPT này lên phiên Claude; không dùng lại ba ZIP base không có hậu tố UPDATED.
+
+**Lưu ý nguồn ZIP:** ba ZIP mới được dựng từ bản `UPDATED_2026-11-29` đã bàn giao trước đó, không dựng từ ZIP base vừa được owner tải lại. Vì vậy, các cập nhật CG72/CG69/CG75 trước đó được giữ nguyên và có thêm thư mục `flags_1836/`.
+
+**ZIP và SHA-256:**
+1. `CG72_buildings_goods_UPDATED_FLAGS_2026-11-29.zip` — `cce3395a682f5758d0e40a76bed1c2f4ace314d53eed272e74706b2cc949b7d4`
+2. `CG69_laws_1836_UPDATED_FLAGS_2026-11-29.zip` — `1b709b5cddbf96714a4bf5034bc970d0f4701d02a424bb33bdba219e5807f742`
+3. `CG75_politics_UPDATED_FLAGS_2026-11-29.zip` — `4fee18304155c0cb4ec9826befc5b056e0a44c4d86589ae5a5edf99e2f58a695`
+
+**Nội dung thư mục flags_1836 trong cả ba gói:**
+- `commons_flags.csv`: 20 dòng tên file/page URL Commons, niên đại, giấy phép và trạng thái lịch sử.
+- `README_VI.md`, `NOT_FOUND_OR_NOT_CONFIRMED_VI.md`, `MANIFEST.csv`.
+- 7 SVG preview cục bộ và 8 PNG bao gồm contact sheet. Preview chỉ là bản vẽ lại để hiển thị trong gói, **không phải binary gốc tải từ Commons**. Cần importer tải bản gốc từ Commons, kiểm tra title/license/attribution rồi thay preview trong staging.
+- Có preview cho Wallachia 1834, Savoyard 1816–1848, Hawaii 1816, Qajar Mohammad Shah (độ tin cậy lịch sử thấp), Bolivia Bandera Mayor, pennants Ethiopia (không phải quốc kỳ) và Buganda c.1860 (tư liệu muộn, không dùng 1836).
+- Không tạo cờ giả cho VNM, Sokoto, Ashanti, Khiva, Buganda, Yemen; Ethiopia chỉ có pennants, không có national flag thống nhất trước 1875 được xác minh. Afghanistan và Qajar có ghi chú confidence/nguồn hạn chế. Các mục sai kỳ/fictional/speculative/unsourced được loại khỏi lựa chọn start flags.
+
+**Sardegna:** canonical title từ category Commons:
+`File:State Flag and War Ensign of the Savoyard States (1816-1848).svg`
+URL: https://commons.wikimedia.org/wiki/File:State_Flag_and_War_Ensign_of_the_Savoyard_States_(1816-1848).svg
+Không tự dựng URL upload.wikimedia.org từ tên file; mở trang Commons và lấy Original file từ trang. Lưu ý đây là biểu trưng Savoyard nói chung, không mô tả quá hẹp là riêng đảo Sardegna.
+
+**Báo cáo bàn giao đầy đủ:**
+`docs/research/media/CG72_CG69_CG75_UPDATED_FLAGS_HANDOFF_2026-11-29.md`
+Commit báo cáo: `53ca9b7e79bc3f6984fd8b9ecbdf1aea97b19caf`
+
+**Kiểm tra gói:**
+- ZIP CRC: cả 3 gói PASS.
+- CG72: 51 công trình, 153 phương pháp, 50 hàng hóa vẫn còn.
+- CG69: 451 dòng luật vẫn còn.
+- CG75: 80 nhân vật lịch sử, 31 leaders 2026 và 115 bản ghi party vẫn còn.
+
+**Ràng buộc tải ảnh:** phiên ChatGPT này không tải được binary gốc từ Commons do lỗi truy cập tải file. Vì vậy không được hiểu các PNG/SVG preview trong ZIP là bản Commons gốc đã ingest. Claude cần tải chính xác file gốc và lưu SHA-256 từng asset sau rights gate.
