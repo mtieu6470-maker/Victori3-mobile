@@ -93,6 +93,7 @@ export const TECH_VI: Record<string, string> = {
   scientific_management: 'Quản trị khoa học công nghiệp',
   central_banking: 'Ngân hàng trung ương hiện đại',
   tanks: 'Xe tăng chiến trường',
+  military_statistics: 'Thống kê quân sự', heavy_cavalry_reform: 'Cải cách kỵ binh nặng', lancer_squadrons: 'Đội kỵ binh thương', screw_frigates: 'Khinh hạm chân vịt', field_fortifications: 'Công sự dã chiến', conscription_registers: 'Sổ đăng ký nghĩa vụ', torpedo_boats: 'Tàu phóng lôi', military_aviation: 'Hàng không quân sự', motorized_logistics: 'Hậu cần cơ giới', aircraft_carriers: 'Tàu sân bay', rotary_wing_aircraft: 'Trực thăng', main_battle_tanks: 'Xe tăng chủ lực', guided_missile_ships: 'Tàu tên lửa dẫn đường', nuclear_submarines: 'Tàu ngầm hạt nhân', stealth_aircraft: 'Máy bay tàng hình', combined_arms_doctrine: 'Học thuyết hợp đồng binh chủng',
   nitrogen_fixation: 'Cố định nitơ Haber–Bosch',
   synthetic_polymers: 'Polymer tổng hợp quy mô công nghiệp',
   hybrid_maize: 'Lai tạo ngô ưu thế lai',

@@ -96,7 +96,7 @@ export interface ExogenousEvent {
 
 export interface Milestone { id: string; check_date: string; tolerance_years: number; weight: number; label: string; test: Condition }
 
-export interface TechRecord { id: string; tree: string; cost: number; historical_year: number; prereqs: string[]; effects: Record<string, number | string>; source?: string; note?: string }
+export interface TechRecord { id: string; tree: string; /** MIL-04: 'doctrine' = unlock-only military technology (Historical AI adopts it on its year, see technology.ts). */ track?: 'doctrine'; cost: number; historical_year: number; prereqs: string[]; effects: Record<string, number | string>; source?: string; note?: string }
 
 /** CO-1b: a company kind unlocked by technology (CG-32). `buildings` empty = dormant until its goods exist. */
 export interface CompanyKindRecord {

@@ -21,7 +21,7 @@ import { declareWar, formAlliance, breakAlliance, declareRivalry, guarantee, imp
 import { resolvePlayerDecision } from './systems/events';
 import { endWar, negotiatePeace } from './systems/military';
 import { backDown, joinPlay, startPlay, sway } from './systems/diplomaticPlays';
-import { DOCTRINES } from './systems/armyComposition';
+import { DOCTRINES , unlockedUnits, unitType } from './systems/armyComposition';
 import { breakPact, proposePact, type Article } from './systems/pacts';
 import { setInstitution } from './systems/institutions';
 import { clamp, log } from './core';
@@ -55,6 +55,7 @@ export type Command =
   | { type: 'mobilize'; on: boolean }
   | { type: 'suppress_movement'; id: string }
   | { type: 'ig_stance'; ig: string; stance: 'bolster' | 'suppress' | null }
+  | { type: 'set_unit_type'; arm: 'infantry' | 'artillery' | 'cavalry'; unit: string | null }
   | { type: 'propose_pact'; target: string; articles: Article[]; years: number }
   | { type: 'break_pact'; pact: string }
   | { type: 'negotiate_peace'; war: string; goals: number[] }
@@ -108,6 +109,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'set_doctrine': return typeof cmd.doctrine === 'string' && cmd.doctrine in DOCTRINES ? null : 'Unknown doctrine';
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'suppress_movement': return typeof cmd.id === 'string' && cmd.id in MOVEMENTS ? null : 'Unknown political movement';
+    case 'set_unit_type': return (['infantry', 'artillery', 'cavalry'] as const).includes(cmd.arm) && (cmd.unit === null || unlockedUnits(st.countries[me.id] ?? { techs: [] }, cmd.arm).some((u) => u.id === cmd.unit)) ? null : 'Unknown or locked unit type';
     case 'ig_stance': return (IGS as readonly string[]).includes(cmd.ig) && (cmd.stance === null || cmd.stance === 'bolster' || cmd.stance === 'suppress') ? null : 'Invalid interest-group stance';
     case 'break_pact': return typeof cmd.pact === 'string' ? null : 'Invalid treaty';
     case 'front_order': return typeof cmd.war === 'string' && ['advance', 'balanced', 'defend'].includes(cmd.order) ? null : 'Invalid order';
@@ -191,6 +193,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'set_institution': { const why = setInstitution(me, cmd.institution, cmd.level); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'negotiate_peace': { const w = st.wars.find((x) => x.id === cmd.war); if (!w || !(w.attackers.members.includes(me.id) || w.defenders.members.includes(me.id))) return { ok: false, reason: 'No such war' }; if (w.scripted) return { ok: false, reason: 'This war ends on its historical date' }; return negotiatePeace(st, w, me.id, [...new Set(cmd.goals)].filter((i) => i < w.goals.length)) ? { ok: true } : { ok: false, reason: 'The enemy refuses these terms' }; }
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'set_unit_type': { const ch = { ...(me.army.unitChoice ?? {}) }; if (cmd.unit === null || cmd.unit === unitType(me, cmd.arm).id) delete ch[cmd.arm]; else ch[cmd.arm] = cmd.unit; if (Object.keys(ch).length) me.army.unitChoice = ch; else delete me.army.unitChoice; return { ok: true }; }
     case 'ig_stance': return setIGStance(st, me, cmd.ig as IG, cmd.stance) ? { ok: true } : { ok: false, reason: 'Unchanged, or at most two groups can be targeted' };
     case 'suppress_movement': return suppressMovement(st, me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such active movement, or it is already repressed' };
     case 'mobilize': if (cmd.on) me.army.mobilized = true; else delete me.army.mobilized; return { ok: true };

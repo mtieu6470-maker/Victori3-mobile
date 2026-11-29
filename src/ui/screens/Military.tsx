@@ -7,7 +7,8 @@ import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../e
 import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { ADM_RANK_VI, ADMIRALS, RANK_VI, TRAITS } from '../../engine/systems/commanders';
 import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
-import { DOCTRINES, MOBILIZE, armyFactors, unitType } from '../../engine/systems/armyComposition';
+import { DOCTRINES, MOBILIZE, UNIT_TYPES, armyFactors, fieldedUnit, shipClasses, unitType } from '../../engine/systems/armyComposition';
+import { techName } from '../i18n/vi';
 import { Sec, Metric, DBar, Bar, LineChart, useWidth, modals } from '../components/ui';
 import { Icon } from '../components/icons';
 import { fmt, pct, compact } from '../i18n/vi';
@@ -50,6 +51,7 @@ function Forces({ st }: { st: GameState }) {
           <div class="kv"><span class="k">Số tàu / mục tiêu</span><span class="v num">{fmt(c.navy.strength)} / {fmt(c.navy.target)}</span></div>
           <div class="gauge"><span>Chất lượng</span><Bar frac={c.navy.quality / 2} /><b class="num">{fmt(c.navy.quality, 2)}</b></div>
           <div class="kv"><span class="k">Sức mạnh hải quân</span><span class="v num">{fmt(navalStrength(c))}</span></div>
+          <div class="kv"><span class="k">Lớp tàu</span><span class="v" style="white-space:normal">{shipClasses(c).map((x) => x.vi).reverse().slice(0, 3).join(', ')}</span></div>
           <div class="kv"><span class="k">Chi hải quân / tháng</span><span class="v num">{f ? `¤ ${compact(f.navy)}` : '—'}</span></div>
         </Sec>
       </div>
@@ -63,16 +65,21 @@ function Forces({ st }: { st: GameState }) {
         </Sec>
       )}
       <Sec title="Binh chủng & huy động" x={DOCTRINES[c.army.doctrine ?? 'balanced']?.vi} icon="army">
-        <table class="dt"><thead><tr><th>Binh chủng</th><th>Loại hiện có</th><th class="r">Tỉ lệ</th></tr></thead><tbody>
-          {(['infantry', 'artillery', 'cavalry'] as const).map((a) => <tr key={a} style="cursor:default"><td>{a === 'infantry' ? 'Bộ binh' : a === 'artillery' ? 'Pháo binh' : 'Kỵ binh'}</td><td>{unitType(c, a).vi}</td><td class="r num">{pct((DOCTRINES[c.army.doctrine ?? 'balanced'] ?? DOCTRINES.balanced).mix[a])}</td></tr>)}
-        </tbody></table>
+        {(['infantry', 'artillery', 'cavalry'] as const).map((a) => { const f = fieldedUnit(c, a); const best = unitType(c, a); const all = UNIT_TYPES[a]; return (
+          <div class="option" key={a}>
+            <div class="oh"><span class="ot">{a === 'infantry' ? 'Bộ binh' : a === 'artillery' ? 'Pháo binh' : 'Kỵ binh'} <span class="dim">· {pct((DOCTRINES[c.army.doctrine ?? 'balanced'] ?? DOCTRINES.balanced).mix[a])} quân số</span></span><span class="tag flat">{f.vi}</span></div>
+            <div class="movers">{all.map((u) => { const ok = !u.tech || c.techs.includes(u.tech); return (
+              <span key={u.id} class={u.id === f.id ? 'pos' : ok ? '' : 'muted'} style={mine && ok ? 'cursor:pointer' : ''} title={ok ? '' : `Cần công nghệ: ${techName(u.tech!)}`}
+                onClick={() => { if (mine && ok && u.id !== f.id) void send({ type: 'set_unit_type', arm: a, unit: u.id === best.id ? null : u.id }, `Loại mặc định: ${u.vi}`); }}>
+                {u.vi} <span class="dim">(công {fmt(u.off, 2)} · thủ {fmt(u.def, 2)} · phí ×{fmt(u.cost, 2)}{ok ? '' : ' · khóa'})</span></span>); })}</div>
+          </div>); })}
         {(() => { const f = armyFactors(c); return <div class="kv"><span class="k">Tấn công · phòng thủ · chi phí</span><span class="v num">×{fmt(f.off, 2)} · ×{fmt(f.def, 2)} · ×{fmt(f.cost, 2)}</span></div>; })()}
         <div class="kv"><span class="k">Huy động</span><span class={`v ${c.army.mobilized ? 'warn' : ''}`}>{c.army.mobilized ? `Đang huy động (sức mạnh ×${MOBILIZE.strength}, chi quân sự ×1,4)` : 'Thời bình'}</span></div>
         {mine && <div class="btns" style="margin-top:6px;flex-wrap:wrap">
           {Object.entries(DOCTRINES).map(([k, d]) => <button key={k} class={`btn sm${(c.army.doctrine ?? 'balanced') === k ? ' on' : ''}`} onClick={() => send({ type: 'set_doctrine', doctrine: k }, `Học thuyết: ${d.vi}`)}>{d.vi}</button>)}
           <button class={`btn sm${c.army.mobilized ? ' danger' : ''}`} onClick={() => send({ type: 'mobilize', on: !c.army.mobilized }, c.army.mobilized ? 'Đã giải ngũ' : 'Đã tổng động viên')}>{c.army.mobilized ? 'Giải ngũ' : 'Tổng động viên'}</button>
         </div>}
-        <div class="note">Loại đơn vị nâng cấp theo công nghệ (súng trường, súng máy, pháo bắn nhanh, xe tăng…). Pháo binh mạnh cả công lẫn thủ nhưng đắt; kỵ binh đánh mạnh, giữ yếu. Huy động tăng sức mạnh và trần quân số trong khủng hoảng hoặc chiến tranh, đổi lại tốn ngân khố. AI tự huy động khi vào khủng hoảng hoặc chiến tranh.</div>
+        <div class="note">Mặc định mỗi binh chủng dùng loại đơn vị tốt nhất đã có công nghệ; chạm vào một loại khác (đã mở khóa) để chọn làm loại mặc định — loại cũ yếu hơn nhưng rẻ hơn. Pháo binh mạnh cả công lẫn thủ nhưng đắt; kỵ binh đánh mạnh, giữ yếu. Huy động tăng sức mạnh và trần quân số trong khủng hoảng hoặc chiến tranh, đổi lại tốn ngân khố. AI tự huy động khi vào khủng hoảng hoặc chiến tranh.</div>
       </Sec>
       <Sec title="Tướng lĩnh" x={`${c.generals?.length ?? 0} người`} icon="army">
         {(c.generals ?? []).length ? <table class="dt"><thead><tr><th>Tướng</th><th>Đặc điểm</th><th class="r">Trận (thắng)</th></tr></thead><tbody>

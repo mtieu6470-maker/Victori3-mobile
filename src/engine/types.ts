@@ -80,6 +80,8 @@ export interface Leader {
 export interface Army { manpower: number; target: number; quality: number; morale: number; supply: number
   /** MIL-03: doctrine (composition of arms) and mobilisation. */
   doctrine?: string; mobilized?: boolean;
+  /** MIL-04: the player's default unit type per arm (absent = the best known). */
+  unitChoice?: Partial<Record<'infantry' | 'artillery' | 'cavalry', string>>;
 }
 export interface Navy { strength: number; target: number; quality: number }
 

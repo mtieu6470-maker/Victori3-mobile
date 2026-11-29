@@ -120,8 +120,12 @@ export function techReservedByHistory(st: GameState, c: Country, techId: string)
 export function technologyMonth(st: GameState, chooser: (c: Country, options: string[]) => string | null) {
   for (const c of Object.values(st.countries)) {
     if (!c.alive || c.decentralized) continue;
+    // MIL-04: in Historical Mode the AI adopts doctrine technologies on their historical year (prerequisites known),
+    // without research and without random draws, so its research choices and calibration are unchanged.
+    const autoDoctrine = st.mode === 'historical' && c.id !== st.player;
+    if (autoDoctrine) for (const t of data().db.technologies) if (t.track === 'doctrine' && st.date.y >= t.historical_year && !c.techs.includes(t.id) && t.prereqs.every((q) => c.techs.includes(q))) c.techs.push(t.id);
     if (!c.research.current || c.techs.includes(c.research.current)) {
-      const opts = availableTechs(c).filter((t) => !techReservedByHistory(st, c, t));
+      const opts = availableTechs(c).filter((t) => !techReservedByHistory(st, c, t) && !(autoDoctrine && data().tech.get(t)?.track === 'doctrine'));
       c.research.current = opts.length ? chooser(c, opts) : null;
       c.research.progress = 0;
     }
