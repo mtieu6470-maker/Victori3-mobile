@@ -39,6 +39,13 @@ All on `claude/cg72-phase-2-continue-9pzx7p`. Each item has tests.
   - **MEDIA-ILL-02b:** shipyard illustration is a project original (AI, Canva, owner-approved) with provenance; tools/engines images from Commons.
     - Owner rule: real (Commons) images first; AI only where none exists; never AI flags.
     - grain/coal/arms still missing. Wikimedia now answers 429 "does not comply with our robot policy". Before retrying, change `commons_illustration_ingest.py` to request a standard thumbnail size (see https://w.wiki/GHai) and to wait longer between requests.
+  - **UI-POLISH-01…04:** V3-like bronze frames, wine title band, bevelled buttons, medallion rail, top bar and map chrome. Icons from game-icons.net (CC BY 3.0), credited in System › Ghi công (CREDITS-01) and `docs/CREDITS_ICONS.md`.
+  - **FORM-04:** formations march to a new HQ (1–6 months) and do not fight while marching.
+  - **Commons tools:** one attempt per request; a 429 stops the run (Wikimedia robot policy).
+  - **End-of-day checks on `a3d64a5`:**
+    - Full suite: 79 files, 547 tests passed.
+    - Soak 1836→2026 (Sandbox seed 11 FRA; Historical seed 2): no crash, NaN or save failure; ~3 s per game year at the end (Node).
+    - Historical seed 1 in 1914 vs the NAVY-01 baseline: 1 of 662 regions differs.
 - **Next (gap audit):**
   - Real ship counts (needs recalibration).
   - Formations moving on the map.
