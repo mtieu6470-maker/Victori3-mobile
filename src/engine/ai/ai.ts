@@ -2,6 +2,7 @@
 // function built from the country's state and personality; in Historical Mode the historical layer adds a bias
 // term (historicalBias) to some utilities. Anti-stagnation safeguards: cooldowns, anti-oscillation of laws,
 // war duration caps (military.ts) and minimum activity guarantees.
+import { shipCostAt } from '../systems/fleet';
 import { aiMechanicsMonth } from './aiMechanics';
 import { journalPull, journalGoalValues, regimeLawInertia } from '../systems/regimes';
 import { lawUnlocked } from '../laws';
@@ -12,7 +13,7 @@ import { BUILDINGS, type Building, type Country, type GameState, type Good, type
 import { clamp, count, getRel, rand, chance, relKey } from '../core';
 import { historicalBias } from '../historical';
 import { CATCHUP_FLAGS } from '../systems/technology';
-import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment, SHIP_COST } from '../systems/economy';
+import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment } from '../systems/economy';
 import { reformSupport, startReform, sharesBorder, suffrageMovement, SUFFRAGE_MOVEMENT } from '../systems/politics';
 import { techCost } from '../systems/technology';
 import { joinProbability } from '../systems/diplomacy';
@@ -90,7 +91,7 @@ function budgetAI(st: GameState, c: Country) {
   c.army.target = (c.income * 12 * milShare) / (0.35 * gdpPc + 20);
   if (c.decentralized) c.army.target = c.stats.pop * 0.015;
   const navalBias = c.personality.naval + historicalBias(st, c, 'naval') * 0.3;
-  c.navy.target = c.decentralized ? 0 : (c.income * 12 * clamp(navalBias * 0.3, 0, 0.4)) / SHIP_COST;
+  c.navy.target = c.decentralized ? 0 : (c.income * 12 * clamp(navalBias * 0.3, 0, 0.4)) / shipCostAt(st);
   c.budget.education = clamp(0.02 + c.personality.reformism * 0.08 + (c.laws.education === 'public_schools' ? 0.04 : 0), 0, 0.15);
   c.budget.health = clamp(0.02 + (c.famine > 0.05 ? 0.08 : 0), 0, 0.12);
   c.budget.admin = 0.15;
@@ -379,7 +380,7 @@ function diplomacyAI(st: GameState, c: Country) {
 // ---------------------------------------------------------------- war (targets, expected value, restraint)
 function neighboursOf(st: GameState, c: Country): Set<string> {
   const d = data(); const out = new Set<string>(bordersOf(st, c.id));
-  if (navalStrength(c) > 5) for (const r of regionsOf(st, c.id)) { const i = d.regionIndex.get(r.id)!; for (const s of d.seaNeighbors[i]) if (s.km < 600) { const o = st.regions[d.regionIndex.get(s.r)!].owner; if (o !== c.id) out.add(o); } }
+  if (navalStrength(c, st.date.y) > 5) for (const r of regionsOf(st, c.id)) { const i = d.regionIndex.get(r.id)!; for (const s of d.seaNeighbors[i]) if (s.km < 600) { const o = st.regions[d.regionIndex.get(s.r)!].owner; if (o !== c.id) out.add(o); } }
   return out;
 }
 
@@ -420,7 +421,7 @@ function warAI(st: GameState, c: Country) {
     if (c.decentralized && t.decentralized) continue; // placeholder polities do not conquer each other
     if (st.player === tid && st.tick < 24) continue; // grace period for the player
     const tRegions = regionsOf(st, tid);
-    const reachable = tRegions.filter((r) => { const i = d.regionIndex.get(r.id)!; return d.landNeighbors[i].some((n) => st.regions[d.regionIndex.get(n)!].owner === c.id) || (navalStrength(c) > 5 && d.seaNeighbors[i].some((s) => st.regions[d.regionIndex.get(s.r)!].owner === c.id)) || c.claims.includes(r.id); });
+    const reachable = tRegions.filter((r) => { const i = d.regionIndex.get(r.id)!; return d.landNeighbors[i].some((n) => st.regions[d.regionIndex.get(n)!].owner === c.id) || (navalStrength(c, st.date.y) > 5 && d.seaNeighbors[i].some((s) => st.regions[d.regionIndex.get(s.r)!].owner === c.id)) || c.claims.includes(r.id); });
     if (!reachable.length) continue;
     // goal regions: claimed, same nation, historically prioritised, or (vs decentralized) adjacent land
     const myNation = coreNationOf(st, c);
@@ -446,9 +447,9 @@ function warAI(st: GameState, c: Country) {
     const regionsAtStake = goalRegs.length ? goalRegs : reachable;
     const overland = regionsAtStake.some((r) => d.landNeighbors[d.regionIndex.get(r.id)!].some((n) => st.regions[d.regionIndex.get(n)!].owner === c.id));
     if (!overland && !t.decentralized) {
-      let theirNavy = navalStrength(t);
-      for (const m of helpers) if (st.countries[m]?.alive) theirNavy += navalStrength(st.countries[m]) * joinProbability(st, m, c.id, tid);
-      if (navalStrength(c) < theirNavy * AMPHIBIOUS.superiority) continue;
+      let theirNavy = navalStrength(t, st.date.y);
+      for (const m of helpers) if (st.countries[m]?.alive) theirNavy += navalStrength(st.countries[m], st.date.y) * joinProbability(st, m, c.id, tid);
+      if (navalStrength(c, st.date.y) < theirNavy * AMPHIBIOUS.superiority) continue;
       pWin *= AMPHIBIOUS.risk;
     }
     // DIPLO-NORM-01: the infamy this war would add counts in the decision (heavier after 1945).

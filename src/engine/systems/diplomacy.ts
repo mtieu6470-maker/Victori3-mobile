@@ -4,6 +4,7 @@ import { data } from '../data/db';
 import type { Country, GameState, War, WarGoal } from '../types';
 import { clamp, getRel, addRel, relKey, log, newId, rand } from '../core';
 import { armyStrength, atWar, navalStrength } from './military';
+import { navyCapital } from './fleet';
 import { sharesBorder } from './politics';
 import { coreNationOf } from './population';
 import { nonAggression } from './pacts';
@@ -12,7 +13,7 @@ export const allied = (st: GameState, a: string, b: string) => st.treaties.some(
 export const rivals = (st: GameState, a: string, b: string) => st.rivalries.includes(relKey(a, b));
 
 export function powerScore(st: GameState, c: Country): number {
-  return Math.sqrt(Math.max(0, c.gdp) / 1e9) * 10 + armyStrength(st, c) / 20000 + c.navy.strength * c.navy.quality * 0.6 + c.prestige * 0.2;
+  return Math.sqrt(Math.max(0, c.gdp) / 1e9) * 10 + armyStrength(st, c) / 20000 + navyCapital(c, st.date.y) * c.navy.quality * 0.6 + c.prestige * 0.2;
 }
 let gpCache: { st: GameState; tick: number; list: string[] } | null = null;
 export function greatPowers(st: GameState): string[] {
@@ -276,7 +277,7 @@ export function joinInterest(st: GameState, who: string, attacker: string, defen
   if (def?.overlord === who) s += JOIN_INTEREST.subject;
   if (c.overlord === attacker) s -= JOIN_INTEREST.subject;
   if (allied(st, who, attacker)) s -= JOIN_INTEREST.conflicted;
-  if (!sharesBorder(st, who, defender) && !sharesBorder(st, who, attacker) && navalStrength(c) <= 5) s -= JOIN_INTEREST.distance;
+  if (!sharesBorder(st, who, defender) && !sharesBorder(st, who, attacker) && navalStrength(c, st.date.y) <= 5) s -= JOIN_INTEREST.distance;
   // PB-01: members of one power bloc with defensive cooperation stand by each other
   // (PB-02: the strength comes from the bloc's principles in force — Country.blocMods.defend)
   if (c.bloc && c.bloc === def?.bloc) s += c.blocMods?.defend ?? 0;

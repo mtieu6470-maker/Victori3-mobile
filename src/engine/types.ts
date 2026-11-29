@@ -318,6 +318,8 @@ export interface Company {
 
 export interface GameState {
   version: number;
+  /** FLEET-01: `navy.strength`/`target` are ship counts; absent on older saves (migrated on load). */
+  fleetUnit?: 'ships';
   seed: number; rng: [number, number, number, number];
   mode: GameMode;
   player: string | null;

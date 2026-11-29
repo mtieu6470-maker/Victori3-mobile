@@ -55,12 +55,14 @@ describe('DIPLO-UN-01 power seat and succession (owner 2026-11-23)', () => {
     const fixedOwners = Object.values(UN_PARAMS.seatRegions).map((rid) => st.regions.find((r) => r.id === rid)!.owner);
     const strong = Object.values(st.countries).find((c) => c.alive && !c.overlord && !c.decentralized && !fixedOwners.includes(c.id) && !fixedOwners.some((f) => st.rivalries.includes([f, c.id].sort().join('|'))))!.id;
     for (const f of fixedOwners) st.relations[[f, strong].sort().join('|')] = 50;
-    st.countries[strong].gdp = 1e15;
+    // FLEET-01: this state is a 1836 start with the date forced to 1945, so starting fleets are priced at 1945 ship
+    // prices; the GDP term must dominate that, hence 1e18 (was 1e15) and 1e19 (was 1e16) below.
+    st.countries[strong].gdp = 1e18;
     st.date = { y: 1945, m: 10 }; st.tick += 1; unMonth(st);
     expect(st.un!.powerSeat).toBe(strong);
     // a stronger newcomer does not take a seat from a holder that still has standing
     const other = st.un!.members.find((m) => !st.un!.permanent.includes(m))!;
-    st.countries[other].gdp = 1e16; st.date = { y: 1946, m: 1 }; st.tick += 3; unMonth(st);
+    st.countries[other].gdp = 1e19; st.date = { y: 1946, m: 1 }; st.tick += 3; unMonth(st);
     expect(st.un!.powerSeat).toBe(strong);
   });
 

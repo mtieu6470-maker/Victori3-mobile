@@ -1,3 +1,24 @@
+## 2026-11-29 (Opus session) — FLEET-01 real ship counts
+
+Base `5987ceb`, branch `claude/cg72-phase-2-continue-9pzx7p`.
+- **What:** `Country.navy.strength`/`target` are now ship counts (principal-warship equivalents). New `src/engine/systems/fleet.ts`: `shipCost(year)` (¤ per ship per year, 4.2M in 1836 → 1.8B in 2026, log-linear between anchors), `shipCostAt(st)`, `capitalFactor`, `navyCapital`, `migrateFleetUnits`.
+  - Upkeep = ships × price / 12. AI target = income × 12 × share / price.
+  - Steel demand, `powerScore` and `navalStrength` (combat ratios, sea-reach thresholds) use `navyCapital` = ships × price / 150 000, the old magnitude for the same capital. `navalStrength(c, year)` takes the year; the default 1836 exists only for tests that pass the function as a callback, production callers pass `st.date.y`.
+  - Counts now drive admirals (1 per 25 ships, max 4), the >20 ships event gate, the >15 isolation-pressure gate and the UI ("Số tàu").
+- **Saves:** no schema bump. `GameState.fleetUnit?: 'ships'`; `deserialize` → `finish()` calls `migrateFleetUnits` for older saves (capital kept: ships = old value × 150 000 / price at the save date; history `navy` rescaled too). Idempotent. Old early-game saves therefore show few ships.
+- **Calibration (Historical seed 1, old = `aa36d12`, new = this change; `tools`-style script, not committed):**
+  - GBR ships: 1840 335→300, 1850 3 852→337, 1880 31 481→287, 1914 112 664→492, 1950 219 136→310, 2026 1 186 823→101. FRA 1914: 126, RUS 38, USA 61.
+  - Regions changed since 1836 (identical to old at every sampled year 1840–1930): 1860 51, 1880 125, 1900 142, 1914 151, 1930 180. After that old/new diverge: 1950 210/228, 1980 231/248, 2026 242/259. Cause not investigated (probably small steel-price and fleet differences feeding the WWII-era wars).
+  - GDP and treasury of the four powers stay within a few percent through 1930; steel price 1914 1.21→1.11.
+  - Run 1836→2026 without crash or NaN. The price table is my calibration for round Royal Navy numbers, **not sourced data**. AI naval share (30–40 % of income for Britain) is unchanged and above real life; not touched.
+- **Behaviour changes to know:** small navies now fall below thresholds that were always true before (e.g. 1.6 ships → no admirals, no overseas AI reach by `navalStrength > 5` only when capital < 750 000, otherwise unchanged); starting fleets are priced at 4.2M each, so Britain starts spending ~14 % of income on the navy instead of 0.5 %.
+- **Tests:** new `tests/fleet.test.ts` (4). `tests/united-nations.test.ts` first test: GDP term raised 1e15→1e18 and 1e16→1e19, because that test forces the date to 1945 on a 1836 state, so starting fleets are priced at 1945 prices (NED power ≈ 8 000 beat the 1e15 GDP term ≈ 10 000). Intent unchanged.
+  - Full suite on this change: 84 files, 556 of 557 passed; the one failure is the united-nations test above. After the test edit I re-ran only `united-nations`, `fleet`, `navy-admirals` (14/14 passed); the full suite was not re-run after that one-test edit.
+  - `npx tsc --noEmit` clean.
+- **Not done / next:** fleets by class and escorts (P2), trade routes (P2), royal decrees and character roles (P3), Commons illustrations for grain/coal/arms (blocked by 429).
+
+---
+
 ## 2026-11-29 (session check, Sonnet) — baseline verified, remaining items need Opus
 
 Branch `claude/cg72-phase-2-continue-9pzx7p`, base `aa36d12` (equals origin at start; the container began on a different branch and was moved to this one).

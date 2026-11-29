@@ -15,7 +15,12 @@ Mức ưu tiên: **P1** làm trước, **P3** làm sau cùng.
    - Ngay từ 1836, mục tiêu AI của Anh đã khoảng 7.000 trong khi hạm đội khởi đầu là 117. "Số tàu" thực chất là vốn đầu tư chia cho 150.000.
    - Con số này dùng trong nhiều chỗ: nhu cầu thép, sức mạnh quốc gia, ngưỡng sự kiện và AI. Đổi đơn vị là phải cân chỉnh lại toàn bộ.
    - **Đã làm (2026-11-29):** giao diện gọi đúng là "quy mô hạm đội", tức chỉ số theo vốn đầu tư, và hiện lớp tàu theo công nghệ.
-   - **Còn lại:** đổi sang số tàu thật theo lớp tàu, có cân chỉnh lại (Opus; so sánh mô phỏng 1914 và kinh tế thép).
+   - **Đã xong (FLEET-01, 2026-11-29):** `navy.strength` nay là số tàu chiến chủ lực quy đổi. Giá tàu theo năm (`shipCost`, `src/engine/systems/fleet.ts`) từ 4,2 triệu (1836) đến 1,8 tỉ (2026). Chi hải quân bằng số tàu × giá; mục tiêu AI bằng thu nhập × tỉ lệ / giá.
+     - Công thức cần độ lớn cũ (thép, sức mạnh quốc gia, so sánh chiến đấu) dùng "vốn tương đương" `strength × giá / 150.000`.
+     - Kết quả Historical seed 1: Anh 337 tàu (1850), 492 (1914), 101 (2026); trước đây 3.852, 112.664 và 1,19 triệu.
+     - Bảng giá là **hiệu chỉnh**, không phải số liệu có nguồn: neo sao cho Anh cỡ 250 tàu năm 1850 và khoảng 500 năm 1914. Các nước khác theo vốn họ đầu tư.
+     - Tỉ lệ ngân sách hải quân của AI (30–40% thu nhập với Anh) vẫn giữ nguyên, cao hơn thực tế. Chưa chỉnh để không đổi cân bằng chung.
+     - **Còn lại:** hạm đội theo lớp tàu (chủ lực, tuần dương, phóng lôi) thay cho một con số chung.
 2. **Mô phỏng chậm dần (P1).**
    - Trên Node: 1,5 giây mỗi năm game (năm 1840), lên 5,6 giây (năm 2026). File lưu tăng từ 5 MB lên 10,5 MB.
    - Ở tốc độ 12 giờ/giây vẫn còn dư, nhưng trên điện thoại cần đo thật và tìm điểm nóng (profile).

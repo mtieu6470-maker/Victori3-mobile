@@ -7,6 +7,7 @@ import { validateNestedState } from './stateContract';
 import { createPopulationState, validatePopulationState } from './systems/populationCohorts';
 import { hourToDateTime, isValidCampaignHour, monthIndexOfHour, monthStartHour, CAMPAIGN_FINAL_HOUR } from './clock/calendar';
 import { parseSpeedSetting, type SpeedSetting } from './clock/pace';
+import { migrateFleetUnits } from './systems/fleet';
 import { ENGINE_VERSION } from './version';
 import { data } from './data/db';
 import { ensureExtLaws } from './lawsExtended';
@@ -249,6 +250,7 @@ export function deserializeWithMeta(text: string): { state: GameState; meta: Sav
 
   // LAW-EXT-01: saves made before the extended law groups get their documented starting values
   const finish = (state: GameState) => {
+    migrateFleetUnits(state); // FLEET-01
     for (const c of Object.values(state.countries ?? {})) if (c?.laws) ensureExtLaws(c);
     // CG72-S1: saves made before the new industries get zero levels and base prices for the new goods
     for (const r of state.regions ?? []) if (r?.buildings) for (const b of BUILDINGS) r.buildings[b] ??= 0;

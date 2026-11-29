@@ -1,5 +1,6 @@
 // Economy Engine (shared by both modes): production by sector, national/customs-union markets blended with a
 // world market, prices, food security, standard of living, state finance and private investment.
+import { navyCapital, shipCostAt } from './fleet';
 import { decreeFactor } from './decrees';
 import { consumptionSolCost, consumptionTaxIncome } from './consumptionTax';
 import { mod } from '../mods';
@@ -426,7 +427,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const m = markets[marketOf(st, c)]; if (!m) continue;
     const atWar = st.wars.some((w) => w.attackers.members.includes(c.id) || w.defenders.members.includes(c.id));
     m.dm.arms += c.army.manpower * 15 * (atWar ? 3 : 1);
-    m.dm.steel += c.navy.strength * 1500;
+    m.dm.steel += navyCapital(c, st.date.y) * 1500;
   }
   // ---- 2. markets: local clearing blended with a world market
   const mIds = Object.keys(markets);
@@ -620,7 +621,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
 }
 
 const SOLDIER_COST = (gdpPc: number) => 0.35 * gdpPc + 20;
-export const SHIP_COST = 150000;
+export { SHIP_COST_BASE as SHIP_COST } from './fleet'; // FLEET-01: legacy flat price; the era price is shipCost()
 /** CG72-S2 design parameters: port infrastructure per level (coastal regions, at most `max` levels); shipyards add
  * navy growth and cut navy upkeep per level country-wide, capped. */
 export const PORT = { infra: 0.03, max: 5, yardGrowth: 0.1, yardCost: 0.02, yardGrowthCap: 1, yardCostCap: 0.2 } as const;
@@ -639,7 +640,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   const consumption = consumptionTaxIncome(st, c, marketOf(st, c)); // TAX-01 (player only)
   const income = tax + tariff + consumption;
   const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1); // MIL-03
-  const navyCost = (c.navy.strength * SHIP_COST) / 12 * (1 - shipyardEffect(st, c).cost); // CG72-S2 shipyards
+  const navyCost = (c.navy.strength * shipCostAt(st)) / 12 * (1 - shipyardEffect(st, c).cost); // CG72-S2 shipyards
   const instCost = income * institutionCostShare(c); // INST-01
   const civil = income * (c.budget.admin + c.budget.education + c.budget.health) + instCost;
   const plannedConstruction = income * c.budget.construction;

@@ -49,9 +49,9 @@ function Forces({ st }: { st: GameState }) {
           <div class="kv"><span class="k">Mệt mỏi chiến tranh</span><span class="v num">{fmt(c.warExhaustion)}</span></div>
         </Sec>
         <Sec title="Hải quân">
-          <div class="kv"><span class="k" title="Chỉ số tỉ lệ với vốn đầu tư vào hạm đội, không phải số tàu thật">Quy mô hạm đội / mục tiêu</span><span class="v num">{fmt(c.navy.strength)} / {fmt(c.navy.target)}</span></div>
+          <div class="kv"><span class="k" title="Số tàu chiến chủ lực quy đổi (thiết giáp hạm, tuần dương, khu trục, tàu sân bay, tàu ngầm của thời đại, mỗi loại tính một). Giá một tàu tăng theo thời đại.">Số tàu / mục tiêu</span><span class="v num">{fmt(c.navy.strength)} / {fmt(c.navy.target)}</span></div>
           <div class="gauge"><span>Chất lượng</span><Bar frac={c.navy.quality / 2} /><b class="num">{fmt(c.navy.quality, 2)}</b></div>
-          <div class="kv"><span class="k">Sức mạnh hải quân</span><span class="v num">{fmt(navalStrength(c))}</span></div>
+          <div class="kv"><span class="k">Sức mạnh hải quân</span><span class="v num">{fmt(navalStrength(c, st.date.y))}</span></div>
           <div class="kv"><span class="k">Lớp tàu</span><span class="v" style="white-space:normal">{shipClasses(c).map((x) => x.vi).reverse().slice(0, 3).join(', ')}</span></div>
           <div class="kv"><span class="k">Chi hải quân / tháng</span><span class="v num">{f ? `¤ ${compact(f.navy)}` : '—'}</span></div>
         </Sec>
@@ -60,8 +60,8 @@ function Forces({ st }: { st: GameState }) {
         <Sec title="Mục tiêu lực lượng">
           <div class="slider-row"><div class="lab"><span>Quân số mục tiêu</span><b class="num">{compact(army)}</b></div>
             <input type="range" aria-label="Quân số mục tiêu" min={0} max={Math.max(50000, Math.round(c.stats.pop * 0.03))} step={1000} value={army} onInput={(e) => setArmy(Number((e.target as HTMLInputElement).value))} onChange={() => send({ type: 'set_army_target', manpower: army }, `Quân số mục tiêu: ${compact(army)}`)} /></div>
-          <div class="slider-row"><div class="lab"><span>Quy mô hạm đội mục tiêu</span><b class="num">{fmt(navy)}</b></div>
-            <input type="range" aria-label="Quy mô hạm đội mục tiêu" min={0} max={Math.max(50, Math.round(c.navy.strength * 3 + 50))} step={1} value={navy} onInput={(e) => setNavy(Number((e.target as HTMLInputElement).value))} onChange={() => send({ type: 'set_navy_target', ships: navy }, `Số tàu mục tiêu: ${fmt(navy)}`)} /></div>
+          <div class="slider-row"><div class="lab"><span>Số tàu mục tiêu</span><b class="num">{fmt(navy)}</b></div>
+            <input type="range" aria-label="Số tàu mục tiêu" min={0} max={Math.max(50, Math.round(c.navy.strength * 3 + 50))} step={1} value={navy} onInput={(e) => setNavy(Number((e.target as HTMLInputElement).value))} onChange={() => send({ type: 'set_navy_target', ships: navy }, `Số tàu mục tiêu: ${fmt(navy)}`)} /></div>
           <div class="note">Lực lượng tăng hoặc giảm dần về mục tiêu mỗi tháng; chi phí trả từ ngân khố.</div>
         </Sec>
       )}
@@ -118,8 +118,8 @@ function Forces({ st }: { st: GameState }) {
             <tr key={g.id} style="cursor:default"><td><div class="nm">{g.name}{g.historical ? <span class="dim"> · lịch sử</span> : null}</div><div class="sub">{ADM_RANK_VI[g.rank]} · {st.date.y - g.born} tuổi</div></td>
               <td style="white-space:normal">{g.traits.map((t) => <span key={t} class={`tag ${(TRAITS[t]?.off ?? 0) + (TRAITS[t]?.def ?? 0) >= 0 ? 'up' : 'down'}`} style="margin-right:6px">{TRAITS[t]?.vi ?? t}</span>)}</td>
               <td class="r num">{g.battles} ({g.wins})</td></tr>))}
-        </tbody></table> : <div class="empty sm">Chưa có đô đốc (cần quy mô hạm đội ít nhất {ADMIRALS.minShips}).</div>}
-        <div class="note">Số đô đốc theo quy mô hạm đội (1 đô đốc / {ADMIRALS.perShips} đơn vị hạm đội, tối đa {ADMIRALS.max}). Khi chiến tranh, mỗi tháng hai hạm đội giao chiến một lần; đô đốc giỏi nhất chỉ huy. Bên làm chủ biển đổ bộ dễ hơn; nếu hạm đội lớn gấp rưỡi thì phong tỏa và được cộng điểm chiến tranh.</div>
+        </tbody></table> : <div class="empty sm">Chưa có đô đốc (cần ít nhất {ADMIRALS.minShips} tàu).</div>}
+        <div class="note">Số đô đốc theo số tàu (1 đô đốc / {ADMIRALS.perShips} tàu, tối đa {ADMIRALS.max}). Khi chiến tranh, mỗi tháng hai hạm đội giao chiến một lần; đô đốc giỏi nhất chỉ huy. Bên làm chủ biển đổ bộ dễ hơn; nếu hạm đội lớn gấp rưỡi thì phong tỏa và được cộng điểm chiến tranh.</div>
       </Sec>
       <Sec title="Các lục quân mạnh nhất" x="sức mạnh hiệu dụng">
         <table class="dt">

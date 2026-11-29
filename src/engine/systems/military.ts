@@ -5,6 +5,7 @@ import { data } from '../data/db';
 import type { Country, GameState, War, WarGoal } from '../types';
 import { clamp, log, rand, addRel, setRel, dateStr } from '../core';
 import { shipyardEffect, techEffect } from './economy';
+import { navyCapital } from './fleet';
 import { setLaw } from './politics';
 import { transferRegion, createNation, makeSubject, killCountry } from '../world';
 import { admiralFactor, casualtyFactor, generalFactor, leadAdmiral, leadGeneral, navalEngagement, recordBattle } from './commanders';
@@ -27,7 +28,7 @@ export function armyStrength(st: GameState, c: Country): number {
 }
 /** NAVY-01: war-score target added by a blockade (a won engagement with 1.5× the enemy fleet). */
 export const NAVAL_BLOCKADE_SCORE = 4;
-export function navalStrength(c: Country) { return c.navy.strength * c.navy.quality * (1 + techEffect(c, 'navy_quality')); }
+export function navalStrength(c: Country, year = 1836) { return navyCapital(c, year) * c.navy.quality * (1 + techEffect(c, 'navy_quality')); }
 
 export function militaryMonth(st: GameState) {
   // LAW-CAL-01: record mass mobilisation (fighting members of great wars) for the suffrage movement
@@ -85,9 +86,9 @@ function warMonth(st: GameState, w: War) {
   const actA = active(w.attackers.members), actD = active(w.defenders.members);
   const A = sideStrength(st, actA, enemyCount), D = sideStrength(st, actD, enemyCount);
   // NAVY-01: a monthly fleet engagement (deterministic, no random draws), then each side's fleet led by its admiral
-  const seaWin = navalEngagement(st, w, actA, actD, navalStrength);
-  const navA = actA.reduce((s, m) => s + navalStrength(st.countries[m]), 0) * admiralFactor(leadAdmiral(st, actA)?.g);
-  const navD = actD.reduce((s, m) => s + navalStrength(st.countries[m]), 0) * admiralFactor(leadAdmiral(st, actD)?.g);
+  const seaWin = navalEngagement(st, w, actA, actD, (x) => navalStrength(x, st.date.y));
+  const navA = actA.reduce((s, m) => s + navalStrength(st.countries[m], st.date.y), 0) * admiralFactor(leadAdmiral(st, actA)?.g);
+  const navD = actD.reduce((s, m) => s + navalStrength(st.countries[m], st.date.y), 0) * admiralFactor(leadAdmiral(st, actD)?.g);
   // FRONT-01: AI war leaders in Sandbox order an advance when clearly stronger, a defence when clearly weaker
   // (Historical Mode AI keeps the balanced order, so its calibration is unchanged)
   if (st.mode === 'sandbox') for (const side of ['a', 'd'] as const) {
