@@ -7,7 +7,7 @@ import { Sec, Metric, Seg, LineChart, modals, useWidth } from '../components/ui'
 import { Icon } from '../components/icons';
 import { LOG_TYPE_VI, GROUP_VI, lawVi, pct } from '../i18n/vi';
 import { shortName } from '../game/names';
-import { viewedId, send, canCommand, Flag, focusRegion, regionName, LOG_ICON } from './common';
+import { viewedId, send, canCommand, Flag, focusRegion, regionName, LOG_ICON, openCountry } from './common';
 import { game } from '../game/controller';
 import type { LawGroup } from '../../engine/data/dbTypes';
 import { journalGoals, regimeEvent, regimeEntryKind } from '../../engine/systems/regimes';
@@ -266,12 +266,21 @@ function HistoryTab({ st }: { st: GameState }) {
 }
 
 /** Notification inbox: log entries involving the viewed country since the last time the inbox was opened. */
+/** NOTIF-01: notification centre (V3 reference: categorised notifications with counts and links). */
+const NOTIF_CAT: Record<string, string> = { war: 'war', revolution: 'politics', law: 'politics', state: 'politics', succession: 'politics', politics: 'politics', diplomacy: 'diplomacy', territory: 'diplomacy', economy: 'economy', tech: 'economy', disaster: 'economy', event: 'other', decision: 'other' };
+const NOTIF_TABS = [['all', 'Tất cả'], ['war', 'Chiến tranh'], ['politics', 'Chính trị'], ['diplomacy', 'Ngoại giao'], ['economy', 'Kinh tế'], ['other', 'Khác']] as const;
 export function InboxScreen({ st }: { st: GameState }) {
   const id = viewedId(st); const since = game.readLogCount;
-  const items = st.log.slice(since).filter((l) => l.actors.includes(id) || ['war', 'revolution', 'state'].includes(l.type)).reverse();
+  const [cat, setCat] = useState<(typeof NOTIF_TABS)[number][0]>('all');
+  const all = st.log.slice(since).filter((l) => l.actors.includes(id) || ['war', 'revolution', 'state'].includes(l.type)).reverse();
+  const count = (k: string) => (k === 'all' ? all.length : all.filter((l) => (NOTIF_CAT[l.type] ?? 'other') === k).length);
+  const items = cat === 'all' ? all : all.filter((l) => (NOTIF_CAT[l.type] ?? 'other') === cat);
   return (
     <div>
-      {items.length ? items.map((l, i) => <div class="logline" key={i}><span class="dt">{l.date.slice(0, 7)}</span><span title={LOG_TYPE_VI[l.type] ?? l.type}><Icon name={LOG_ICON[l.type] ?? 'scroll'} /></span><span>{l.textVi ?? l.text}</span></div>) : <div class="empty">Không có thông báo mới.</div>}
+      <Seg value={cat} onChange={setCat} options={NOTIF_TABS.filter(([k]) => k === 'all' || count(k) > 0).map(([k, l]) => [k, `${l} (${count(k)})`] as const)} />
+      <div style="margin-top:8px">{items.length ? items.slice(0, 200).map((l, i) => (
+        <div class="logline" key={i}><span class="dt">{l.date.slice(0, 7)}</span><span title={LOG_TYPE_VI[l.type] ?? l.type}><Icon name={LOG_ICON[l.type] ?? 'scroll'} /></span>
+          <span>{l.textVi ?? l.text}{l.actors.filter((a) => a !== id && st.countries[a]).slice(0, 3).map((a) => <a key={a} class="lnk" style="margin-left:6px" onClick={() => { modals.close(); openCountry(a); }}><Flag c={st.countries[a]} sm /></a>)}</span></div>)) : <div class="empty">Không có thông báo mới.</div>}</div>
       <div class="btns" style="margin-top:10px"><button class="btn" onClick={() => { game.readLogCount = st.log.length; game.emit(); modals.close(); }}>Đánh dấu đã đọc</button></div>
     </div>
   );
