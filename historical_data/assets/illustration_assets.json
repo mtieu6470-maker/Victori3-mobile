@@ -11761,6 +11761,130 @@
       "author": "AMITIGRA",
       "credit": "http://www.amitigra.org/nwm/pub/la_tigra_20.php",
       "review_note": "CG72 candidate good:electricity (direct); pack note: Nhà máy điện, dùng cho điện lực/điện khí; hình cuối thế kỷ XIX."
+    },
+    {
+      "id": "ill_good_tools",
+      "type": "illustration_good",
+      "subject": "tools",
+      "name": "Công cụ",
+      "description": "Photograph of an engraving by Watkins of Rothwell Hick &amp; Co. Steam engine manufactory and Iron-Works, Bolton.",
+      "path": "content/illustrations/goods/tools.webp",
+      "thumbnail_path": "content/illustrations/goods/tools_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "Unknown date",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Rothwell_Hick_%26_Co_Steam-Engine_Manufactory_and_Iron-Works,_Bolton.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+        "source_pixels": [
+          428,
+          315
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Harwood (Life time: Unknown)",
+      "credit": "Original publication: 1832 engraved by Watkins Immediate source: http://www.ssplprints.com/image/106514/watkins-steam-engine-manufactory-and-iron-works-bolton-lancashire-1832",
+      "review_note": "CG72 candidate good:tools (direct); pack note: Dùng trực tiếp cho cơ khí/chế tạo máy; đại diện máy móc và công cụ."
+    },
+    {
+      "id": "ill_good_engines",
+      "type": "illustration_good",
+      "subject": "engines",
+      "name": "Động cơ",
+      "description": "Photograph of an engraving by Watkins of Rothwell Hick &amp; Co. Steam engine manufactory and Iron-Works, Bolton.",
+      "path": "content/illustrations/goods/engines.webp",
+      "thumbnail_path": "content/illustrations/goods/engines_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "Unknown date",
+      "source": {
+        "repository": "Wikimedia Commons",
+        "file": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Rothwell_Hick_%26_Co_Steam-Engine_Manufactory_and_Iron-Works,_Bolton.jpg",
+        "statement": "MEDIA-ILL-02 (CG72 candidate; licence checked through the Commons API at ingest)",
+        "title": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+        "source_pixels": [
+          428,
+          315
+        ],
+        "crop": {
+          "fit": "cover",
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "license": {
+        "short": "Public domain",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": "Harwood (Life time: Unknown)",
+      "credit": "Original publication: 1832 engraved by Watkins Immediate source: http://www.ssplprints.com/image/106514/watkins-steam-engine-manufactory-and-iron-works-bolton-lancashire-1832",
+      "review_note": "CG72 candidate good:engines (direct); pack note: Dùng trực tiếp cho cơ khí/chế tạo máy; đại diện máy móc và công cụ."
+    },
+    {
+      "id": "ill_shipyard",
+      "type": "illustration_building",
+      "subject": "shipyard",
+      "name": "Xưởng đóng tàu",
+      "description": "Original illustration: a 19th-century shipyard with a steam-era hull on the slipway, scaffolding, cranes and shipwrights (engraving style).",
+      "path": "content/illustrations/buildings/shipyard.webp",
+      "thumbnail_path": "content/illustrations/buildings/shipyard_480.webp",
+      "width": 1280,
+      "height": 720,
+      "period": {
+        "from": 1836,
+        "to": null
+      },
+      "quality": "supported",
+      "date": "2026-11-29",
+      "source": {
+        "repository": "Project original",
+        "file": "canva:MAHcR0PZUfk",
+        "page": null,
+        "statement": "MEDIA-ILL-02: no suitable public-domain shipyard image among the CG72 candidates; generated at the owner's request"
+      },
+      "license": {
+        "short": "Project original",
+        "url": null,
+        "attribution_required": false
+      },
+      "author": null,
+      "credit": "Minh họa gốc của dự án (tạo bằng AI, Canva)",
+      "provenance": {
+        "method": "ai_generated",
+        "tool": "Canva AI image generation",
+        "creator": "Claude (prompted), owner-approved",
+        "created": "2026-11-29",
+        "prompt": "19th-century shipyard: a wooden-and-iron steamship hull on the slipway with scaffolding, shipwrights and cranes, harbour in the background, engraving style, muted sepia tones, no text"
+      },
+      "review_note": "Visually reviewed; generic scene, not a depiction of a specific historical yard."
     }
   ],
   "rejected": [
