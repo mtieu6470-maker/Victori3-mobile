@@ -46,6 +46,15 @@ All on `claude/cg72-phase-2-continue-9pzx7p`. Each item has tests.
     - Full suite: 79 files, 547 tests passed.
     - Soak 1836→2026 (Sandbox seed 11 FRA; Historical seed 2): no crash, NaN or save failure; ~3 s per game year at the end (Node).
     - Historical seed 1 in 1914 vs the NAVY-01 baseline: 1 of 662 regions differs.
+  - **Evening batch (all with tests):**
+    - **ATT-01:** AI attitudes (Diplomacy › Relations column).
+    - **HEIR-01:** heirs of historical monarchs.
+    - **LENS-03:** colonial-reach and infrastructure layers.
+    - **NOTIF-01:** notification centre with categories.
+    - **WMKT-02:** trade partners (implied flows).
+    - **COLONY-01:** peaceful colonisation by the player (18+ months, authority and money; Historical AI unchanged).
+  - **Pitfall:** events can replace a country object mid-run. Do not hold `const c = st.countries.X` across `stepMonth` in tests or tools.
+  - Full suite: 82 files, 552 tests passed at `c5bb2a1`.
 - **Next (gap audit):**
   - Real ship counts (needs recalibration).
   - Formations moving on the map.
