@@ -1,7 +1,8 @@
 {
  "_meta": {
   "id": "CG-75",
-  "by": "ChatGPT research pack CG75_politics (2026-11-28)"
+  "by": "ChatGPT research pack CG75_politics (2026-11-28)",
+  "updated": "CG75 UPDATED_FLAGS pack (2026-11-29): +72 parties; leaders_2026 kept as unverified data, not shipped to the game (tools/build-data.ts passes figures and parties only)."
  },
  "figures": [
   {
@@ -1149,6 +1150,956 @@
    "to": 1941,
    "family": "social_democrat",
    "source": "https://en.wikipedia.org/wiki/Democratic_Party_(Chile)"
+  },
+  {
+   "country": "GBR",
+   "name": "Liberal Democrats",
+   "from": 1988,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Liberal_Democrats_(UK)"
+  },
+  {
+   "country": "GBR",
+   "name": "Reform UK",
+   "from": 2018,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Reform_UK"
+  },
+  {
+   "country": "FRA",
+   "name": "The Republicans (Les Républicains)",
+   "from": 2015,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/The_Republicans_(France)"
+  },
+  {
+   "country": "FRA",
+   "name": "National Rally (Rassemblement national)",
+   "from": 1972,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/National_Rally"
+  },
+  {
+   "country": "FRA",
+   "name": "Renaissance",
+   "from": 2016,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Renaissance_(French_political_party)"
+  },
+  {
+   "country": "GER",
+   "name": "Christian Democratic Union (CDU)",
+   "from": 1945,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Christian_Democratic_Union_of_Germany"
+  },
+  {
+   "country": "GER",
+   "name": "Alliance 90/The Greens",
+   "from": 1980,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Alliance_90/The_Greens"
+  },
+  {
+   "country": "GER",
+   "name": "Alternative for Germany (AfD)",
+   "from": 2013,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Alternative_for_Germany"
+  },
+  {
+   "country": "RUS",
+   "name": "United Russia",
+   "from": 2001,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/United_Russia"
+  },
+  {
+   "country": "RUS",
+   "name": "Communist Party of the Russian Federation",
+   "from": 1993,
+   "to": null,
+   "family": "communist",
+   "source": "https://en.wikipedia.org/wiki/Communist_Party_of_the_Russian_Federation"
+  },
+  {
+   "country": "RUS",
+   "name": "Liberal Democratic Party of Russia",
+   "from": 1992,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Liberal_Democratic_Party_of_Russia"
+  },
+  {
+   "country": "JAP",
+   "name": "Liberal Democratic Party of Japan",
+   "from": 1955,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Liberal_Democratic_Party_(Japan)"
+  },
+  {
+   "country": "JAP",
+   "name": "Constitutional Democratic Party of Japan",
+   "from": 2017,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Constitutional_Democratic_Party_of_Japan"
+  },
+  {
+   "country": "JAP",
+   "name": "Japan Innovation Party",
+   "from": 2015,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Japan_Innovation_Party"
+  },
+  {
+   "country": "QNG",
+   "name": "Chinese Communist Party",
+   "from": 1921,
+   "to": null,
+   "family": "communist",
+   "source": "https://en.wikipedia.org/wiki/Chinese_Communist_Party"
+  },
+  {
+   "country": "TUR",
+   "name": "Justice and Development Party (AK Party)",
+   "from": 2001,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Justice_and_Development_Party_(Turkey)"
+  },
+  {
+   "country": "TUR",
+   "name": "Republican People's Party (CHP)",
+   "from": 1923,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Republican_People%27s_Party"
+  },
+  {
+   "country": "TUR",
+   "name": "Nationalist Movement Party (MHP)",
+   "from": 1969,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Nationalist_Movement_Party"
+  },
+  {
+   "country": "SPA",
+   "name": "People's Party (Partido Popular)",
+   "from": 1989,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/People%27s_Party_(Spain)"
+  },
+  {
+   "country": "SPA",
+   "name": "Vox",
+   "from": 2013,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Vox_(political_party)"
+  },
+  {
+   "country": "POR",
+   "name": "Socialist Party (Portugal)",
+   "from": 1973,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Socialist_Party_(Portugal)"
+  },
+  {
+   "country": "POR",
+   "name": "Social Democratic Party (Portugal)",
+   "from": 1974,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Social_Democratic_Party_(Portugal)"
+  },
+  {
+   "country": "POR",
+   "name": "CHEGA",
+   "from": 2019,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Chega"
+  },
+  {
+   "country": "NED",
+   "name": "People's Party for Freedom and Democracy (VVD)",
+   "from": 1948,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/People%27s_Party_for_Freedom_and_Democracy"
+  },
+  {
+   "country": "NED",
+   "name": "Democrats 66 (D66)",
+   "from": 1966,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Democrats_66"
+  },
+  {
+   "country": "NED",
+   "name": "Party for Freedom (PVV)",
+   "from": 2006,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Party_for_Freedom"
+  },
+  {
+   "country": "BEL",
+   "name": "New Flemish Alliance (N-VA)",
+   "from": 2001,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/New_Flemish_Alliance"
+  },
+  {
+   "country": "BEL",
+   "name": "Socialist Party (Belgium)",
+   "from": 1978,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Socialist_Party_(Belgium)"
+  },
+  {
+   "country": "BEL",
+   "name": "Reformist Movement (MR)",
+   "from": 2002,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Reformist_Movement"
+  },
+  {
+   "country": "SWI",
+   "name": "Swiss People's Party (SVP/UDC)",
+   "from": 1971,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Swiss_People%27s_Party"
+  },
+  {
+   "country": "SWI",
+   "name": "Social Democratic Party of Switzerland",
+   "from": 1888,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Social_Democratic_Party_of_Switzerland"
+  },
+  {
+   "country": "SWI",
+   "name": "FDP.The Liberals",
+   "from": 1894,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/FDP.The_Liberals"
+  },
+  {
+   "country": "DEN",
+   "name": "Social Democrats (Denmark)",
+   "from": 1871,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Social_Democrats_(Denmark)"
+  },
+  {
+   "country": "DEN",
+   "name": "The Moderates (Denmark)",
+   "from": 2022,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Moderates_(Denmark)"
+  },
+  {
+   "country": "SWE",
+   "name": "Sweden Democrats",
+   "from": 1988,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Sweden_Democrats"
+  },
+  {
+   "country": "ITA",
+   "name": "Brothers of Italy (Fratelli d'Italia)",
+   "from": 2012,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Brothers_of_Italy"
+  },
+  {
+   "country": "ITA",
+   "name": "Democratic Party (Italy)",
+   "from": 2007,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Democratic_Party_(Italy)"
+  },
+  {
+   "country": "ITA",
+   "name": "Lega",
+   "from": 1991,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Lega_(political_party)"
+  },
+  {
+   "country": "ARG",
+   "name": "Justicialist Party",
+   "from": 1946,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Justicialist_Party"
+  },
+  {
+   "country": "ARG",
+   "name": "La Libertad Avanza",
+   "from": 2021,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/La_Libertad_Avanza"
+  },
+  {
+   "country": "BRA",
+   "name": "Workers' Party (Brazil)",
+   "from": 1980,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Workers%27_Party_(Brazil)"
+  },
+  {
+   "country": "BRA",
+   "name": "Liberal Party (Brazil, modern)",
+   "from": 2006,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Liberal_Party_(Brazil)"
+  },
+  {
+   "country": "BRA",
+   "name": "Socialism and Liberty Party (PSOL)",
+   "from": 2004,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Socialism_and_Liberty_Party"
+  },
+  {
+   "country": "MEX",
+   "name": "National Action Party (PAN)",
+   "from": 1939,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/National_Action_Party_(Mexico)"
+  },
+  {
+   "country": "MEX",
+   "name": "Institutional Revolutionary Party (PRI)",
+   "from": 1929,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Institutional_Revolutionary_Party"
+  },
+  {
+   "country": "MEX",
+   "name": "Morena",
+   "from": 2011,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Morena_(political_party)"
+  },
+  {
+   "country": "CHL",
+   "name": "Socialist Party of Chile",
+   "from": 1933,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Socialist_Party_of_Chile"
+  },
+  {
+   "country": "CHL",
+   "name": "National Renewal (Chile)",
+   "from": 1987,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/National_Renewal_(Chile)"
+  },
+  {
+   "country": "CHL",
+   "name": "Republican Party (Chile)",
+   "from": 2019,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Republican_Party_(Chile)"
+  },
+  {
+   "country": "VNM",
+   "name": "Communist Party of Vietnam",
+   "from": 1930,
+   "to": null,
+   "family": "communist",
+   "source": "https://en.wikipedia.org/wiki/Communist_Party_of_Vietnam"
+  },
+  {
+   "country": "KOR",
+   "name": "Democratic Party of Korea",
+   "from": 2014,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Democratic_Party_of_Korea"
+  },
+  {
+   "country": "KOR",
+   "name": "People Power Party",
+   "from": 2020,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/People_Power_Party_(South_Korea)"
+  },
+  {
+   "country": "ETH",
+   "name": "Prosperity Party",
+   "from": 2019,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Prosperity_Party"
+  },
+  {
+   "country": "SIA",
+   "name": "Bhumjaithai Party",
+   "from": 2008,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Bhumjaithai_Party"
+  },
+  {
+   "country": "SIA",
+   "name": "Pheu Thai Party",
+   "from": 2008,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Pheu_Thai_Party"
+  },
+  {
+   "country": "SIA",
+   "name": "People's Party (Thailand)",
+   "from": 2024,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/People%27s_Party_(Thailand)"
+  },
+  {
+   "country": "MLY",
+   "name": "United Malays National Organisation (UMNO)",
+   "from": 1946,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/United_Malays_National_Organisation"
+  },
+  {
+   "country": "MLY",
+   "name": "People's Justice Party (PKR)",
+   "from": 1999,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/People%27s_Justice_Party_(Malaysia)"
+  },
+  {
+   "country": "MLY",
+   "name": "Democratic Action Party (DAP)",
+   "from": 1966,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Democratic_Action_Party_(Malaysia)"
+  },
+  {
+   "country": "NOR",
+   "name": "Labour Party (Norway)",
+   "from": 1887,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Labour_Party_(Norway)"
+  },
+  {
+   "country": "NOR",
+   "name": "Conservative Party (Norway)",
+   "from": 1884,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Conservative_Party_(Norway)"
+  },
+  {
+   "country": "NOR",
+   "name": "Progress Party (Norway)",
+   "from": 1973,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Progress_Party_(Norway)"
+  },
+  {
+   "country": "BUL",
+   "name": "GERB",
+   "from": 2006,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/GERB"
+  },
+  {
+   "country": "BUL",
+   "name": "Bulgarian Socialist Party",
+   "from": 1990,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Bulgarian_Socialist_Party"
+  },
+  {
+   "country": "CAN",
+   "name": "Liberal Party of Canada",
+   "from": 1867,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/Liberal_Party_of_Canada"
+  },
+  {
+   "country": "CAN",
+   "name": "Conservative Party of Canada",
+   "from": 2003,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Conservative_Party_of_Canada"
+  },
+  {
+   "country": "CAN",
+   "name": "New Democratic Party",
+   "from": 1961,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/New_Democratic_Party"
+  },
+  {
+   "country": "AUS",
+   "name": "Austrian People's Party (ÖVP)",
+   "from": 1945,
+   "to": null,
+   "family": "conservative",
+   "source": "https://en.wikipedia.org/wiki/Austrian_People%27s_Party"
+  },
+  {
+   "country": "AUS",
+   "name": "Social Democratic Party of Austria (SPÖ)",
+   "from": 1889,
+   "to": null,
+   "family": "social_democrat",
+   "source": "https://en.wikipedia.org/wiki/Social_Democratic_Party_of_Austria"
+  },
+  {
+   "country": "AUS",
+   "name": "Freedom Party of Austria (FPÖ)",
+   "from": 1956,
+   "to": null,
+   "family": "nationalist",
+   "source": "https://en.wikipedia.org/wiki/Freedom_Party_of_Austria"
+  },
+  {
+   "country": "AUS",
+   "name": "The Greens – The Green Alternative",
+   "from": 1986,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/The_Greens_%E2%80%93_The_Green_Alternative"
+  },
+  {
+   "country": "AUS",
+   "name": "NEOS – The New Austria and Liberal Forum",
+   "from": 2012,
+   "to": null,
+   "family": "liberal",
+   "source": "https://en.wikipedia.org/wiki/NEOS_%E2%80%93_The_New_Austria_and_Liberal_Forum"
+  }
+ ],
+ "leaders_2026": [
+  {
+   "country": "GBR",
+   "name": "Andy Burnham",
+   "born": 1970,
+   "role": "Prime Minister; Labour Party leader",
+   "ideology_hint": "socialist",
+   "party": "Labour Party",
+   "since": "2026-07-20",
+   "as_of": "2026-11-29",
+   "source": "https://www.gov.uk/government/ministers/prime-minister",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "FRA",
+   "name": "Emmanuel Macron",
+   "born": 1977,
+   "role": "President of the Republic",
+   "ideology_hint": "liberal",
+   "party": "Renaissance",
+   "since": "2017-05-14",
+   "as_of": "2026-11-29",
+   "source": "https://www.elysee.fr/en/emmanuel-macron",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "GER",
+   "name": "Friedrich Merz",
+   "born": 1955,
+   "role": "Federal Chancellor",
+   "ideology_hint": "conservative",
+   "party": "CDU",
+   "since": "2025-05-06",
+   "as_of": "2026-11-29",
+   "source": "https://www.bundesregierung.de/breg-en/federal-cabinet/2343412-2343412",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "AUS",
+   "name": "Christian Stocker",
+   "born": 1960,
+   "role": "Federal Chancellor of Austria",
+   "ideology_hint": "conservative",
+   "party": "Austrian People's Party (ÖVP)",
+   "since": "2025-03-03",
+   "as_of": "2026-11-29",
+   "source": "https://www.bundeskanzleramt.gv.at/en/federal-chancellery/federal-chancellor-christian-stocker.html",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; AUS IS THE AUSTRIAN EMPIRE/AUSTRIA ENTITY IN GAME REGISTRY; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING)"
+  },
+  {
+   "country": "USA",
+   "name": "Donald Trump",
+   "born": 1946,
+   "role": "President of the United States",
+   "ideology_hint": "conservative",
+   "party": "Republican Party",
+   "since": "2025-01-20",
+   "as_of": "2026-11-29",
+   "source": "https://www.usa.gov/presidents",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "JAP",
+   "name": "Sanae Takaichi",
+   "born": 1961,
+   "role": "Prime Minister",
+   "ideology_hint": "conservative",
+   "party": "Liberal Democratic Party",
+   "since": "2026-02-18",
+   "as_of": "2026-11-29",
+   "source": "https://japan.kantei.go.jp/105/meibo/daijin/takaichi_sanae.html",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "QNG",
+   "name": "Xi Jinping",
+   "born": 1953,
+   "role": "President; CCP General Secretary",
+   "ideology_hint": "communist",
+   "party": "Chinese Communist Party",
+   "since": "2013-03-14",
+   "as_of": "2026-11-29",
+   "source": "https://english.www.gov.cn/news/topnews/202303/10/content_WS640b5070c6d0a757729e7f51.html",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "TUR",
+   "name": "Recep Tayyip Erdoğan",
+   "born": 1954,
+   "role": "President",
+   "ideology_hint": "conservative",
+   "party": "Justice and Development Party",
+   "since": "2014-08-28",
+   "as_of": "2026-11-29",
+   "source": "https://www.tccb.gov.tr/en/",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "RUS",
+   "name": "Vladimir Putin",
+   "born": 1952,
+   "role": "President",
+   "ideology_hint": "nationalist",
+   "party": "United Russia (aligned; not a claim of direct office party)",
+   "since": "2012-05-07",
+   "as_of": "2026-11-29",
+   "source": "https://kremlin.ru/structure/president",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "SPA",
+   "name": "Pedro Sánchez",
+   "born": 1972,
+   "role": "President of the Government",
+   "ideology_hint": "socialist",
+   "party": "Spanish Socialist Workers' Party",
+   "since": "2018-06-02",
+   "as_of": "2026-11-29",
+   "source": "https://www.lamoncloa.gob.es/lang/en/presidente/biografia/paginas/index.aspx",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "POR",
+   "name": "Luís Montenegro",
+   "born": 1973,
+   "role": "Prime Minister",
+   "ideology_hint": "conservative",
+   "party": "Social Democratic Party",
+   "since": "2025-06-05",
+   "as_of": "2026-11-29",
+   "source": "https://portugal.gov.pt/en/gc25/prime-minister/about",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "NED",
+   "name": "Rob Jetten",
+   "born": 1987,
+   "role": "Prime Minister",
+   "ideology_hint": "liberal",
+   "party": "Democrats 66",
+   "since": "2026-07-01",
+   "as_of": "2026-11-29",
+   "source": "https://www.government.nl/government/members-of-cabinet/rob-jetten",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "BEL",
+   "name": "Bart De Wever",
+   "born": 1970,
+   "role": "Prime Minister",
+   "ideology_hint": "nationalist",
+   "party": "New Flemish Alliance",
+   "since": "2025-02-03",
+   "as_of": "2026-11-29",
+   "source": "https://premier.be/en/biography",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "SWI",
+   "name": "Guy Parmelin",
+   "born": 1959,
+   "role": "President of the Swiss Confederation (2026)",
+   "ideology_hint": "conservative",
+   "party": "Swiss People's Party",
+   "since": "2026-01-01",
+   "as_of": "2026-11-29",
+   "source": "https://www.admin.ch/en/federal-councillor-guy-parmelin",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "DEN",
+   "name": "Mette Frederiksen",
+   "born": 1977,
+   "role": "Prime Minister",
+   "ideology_hint": "socialist",
+   "party": "Social Democrats",
+   "since": "2019-06-27",
+   "as_of": "2026-11-29",
+   "source": "https://stm.dk/statsministeren/cv/",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "SWE",
+   "name": "Ulf Kristersson",
+   "born": 1963,
+   "role": "Prime Minister; caretaker government context as of 2026",
+   "ideology_hint": "conservative",
+   "party": "Moderate Party",
+   "since": "2022-10-18",
+   "as_of": "2026-11-29",
+   "source": "https://www.government.se/government-of-sweden/",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "ITA",
+   "name": "Giorgia Meloni",
+   "born": 1977,
+   "role": "President of the Council of Ministers",
+   "ideology_hint": "conservative",
+   "party": "Brothers of Italy",
+   "since": "2022-10-22",
+   "as_of": "2026-11-29",
+   "source": "https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/OrganiIndirizzoPolitico/GovernoMeloni/Pres_Meloni.html",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "ARG",
+   "name": "Javier Milei",
+   "born": 1970,
+   "role": "President",
+   "ideology_hint": "liberal",
+   "party": "La Libertad Avanza",
+   "since": "2023-12-10",
+   "as_of": "2026-11-29",
+   "source": "https://www.argentina.gob.ar/presidencia",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "BRA",
+   "name": "Luiz Inácio Lula da Silva",
+   "born": 1945,
+   "role": "President",
+   "ideology_hint": "socialist",
+   "party": "Workers' Party",
+   "since": "2023-01-01",
+   "as_of": "2026-11-29",
+   "source": "https://www.gov.br/planalto/pt-br",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "MEX",
+   "name": "Claudia Sheinbaum",
+   "born": 1962,
+   "role": "President",
+   "ideology_hint": "socialist",
+   "party": "Morena",
+   "since": "2024-10-01",
+   "as_of": "2026-11-29",
+   "source": "https://www.gob.mx/presidencia",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "CHL",
+   "name": "José Antonio Kast",
+   "born": 1966,
+   "role": "President",
+   "ideology_hint": "conservative",
+   "party": "Republican Party",
+   "since": "2026-03-11",
+   "as_of": "2026-11-29",
+   "source": "https://www.gob.cl/en/institutions/presidency/",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "EGY",
+   "name": "Abdel Fattah el-Sisi",
+   "born": 1954,
+   "role": "President",
+   "ideology_hint": "nationalist",
+   "party": "Independent / state-backed electoral alignment; do not map to a party",
+   "since": "2014-06-08",
+   "as_of": "2026-11-29",
+   "source": "https://www.presidency.eg/en/",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "VNM",
+   "name": "Lê Minh Hưng",
+   "born": 1970,
+   "role": "Prime Minister",
+   "ideology_hint": "communist",
+   "party": "Communist Party of Vietnam",
+   "since": "2026-04-07",
+   "as_of": "2026-11-29",
+   "source": "https://en.baochinhphu.vn/le-minh-hung-unanimously-elected-as-new-prime-minister-of-viet-nam-111260407121245654.htm",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "KOR",
+   "name": "Lee Jae-myung",
+   "born": 1964,
+   "role": "President",
+   "ideology_hint": "liberal",
+   "party": "Democratic Party of Korea",
+   "since": "2025-06-04",
+   "as_of": "2026-11-29",
+   "source": "https://en.president.go.kr/president",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "ETH",
+   "name": "Abiy Ahmed",
+   "born": 1976,
+   "role": "Prime Minister",
+   "ideology_hint": "reformer",
+   "party": "Prosperity Party",
+   "since": "2018-04-02",
+   "as_of": "2026-11-29",
+   "source": "https://pmo.gov.et/administration",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "SIA",
+   "name": "Anutin Charnvirakul",
+   "born": 1966,
+   "role": "Prime Minister",
+   "ideology_hint": "conservative",
+   "party": "Bhumjaithai Party",
+   "since": "2025-09-07",
+   "as_of": "2026-11-29",
+   "source": "https://thailand.prd.go.th/en/content/category/detail/id/48/iid/421551",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; APPOINTED 2025-09-07; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING)"
+  },
+  {
+   "country": "MLY",
+   "name": "Anwar Ibrahim",
+   "born": 1947,
+   "role": "Prime Minister",
+   "ideology_hint": "socialist",
+   "party": "People's Justice Party",
+   "since": "2022-11-24",
+   "as_of": "2026-11-29",
+   "source": "https://www.malaysia.gov.my/en/government/perdana-menteri-malaysia/perdana-menteri-malaysia",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "BRN",
+   "name": "Hassanal Bolkiah",
+   "born": 1946,
+   "role": "Sultan and Prime Minister",
+   "ideology_hint": "royalist",
+   "party": "No competitive party affiliation; absolute monarchy context",
+   "since": "1984-01-01",
+   "as_of": "2026-11-29",
+   "source": "https://www.mindef.gov.bn/his-majesty/",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "NOR",
+   "name": "Jonas Gahr Støre",
+   "born": 1960,
+   "role": "Prime Minister",
+   "ideology_hint": "socialist",
+   "party": "Labour Party",
+   "since": "2021-10-14",
+   "as_of": "2026-11-29",
+   "source": "https://www.regjeringen.no/en/dep/smk/organization-map/prime-minister-jonas-gahr-store/id2877186/",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "BUL",
+   "name": "Rumen Radev",
+   "born": 1963,
+   "role": "Prime Minister; Progressive Bulgaria coalition founder",
+   "ideology_hint": "nationalist",
+   "party": "Progressive Bulgaria (coalition; not coded as party without separate registration check)",
+   "since": "2026-05-08",
+   "as_of": "2026-11-29",
+   "source": "https://gov.bg/en/Cabinet/Prime-Minister/Rumen-Radev",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
+  },
+  {
+   "country": "CAN",
+   "name": "Mark Carney",
+   "born": null,
+   "role": "Prime Minister; Liberal Party leader",
+   "ideology_hint": "liberal",
+   "party": "Liberal Party of Canada",
+   "since": "2025-03-14",
+   "as_of": "2026-11-29",
+   "source": "https://www.pm.gc.ca/en/about",
+   "status": "UNVERIFIED_DATA_ONLY (pack note: CURRENT_ROLE_CHECKED; PARTY/IDEOLOGY IS A GAMEPLAY MAPPING; VERIFY BEFORE DIRECT INGEST)"
   }
  ]
 }

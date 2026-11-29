@@ -1,0 +1,815 @@
+{
+ "description": "CG72 UPDATED pack (ChatGPT, 2026-11-29): Commons filename candidates for building and good illustrations. Candidates only — each must pass the illustration ingest licence and provenance gate before shipping (pack note: not a claim that the assets are rights-cleared).",
+ "buildings": [
+  {
+   "subject_id": "wheat_farm",
+   "subject_vi": "Lúa mì",
+   "candidate_filename": "Wheat Harvest JH508.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; PD-Art; PDM; Commons page states no known restrictions; territorial PD-Art caveat",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Wheat_Harvest_JH508.jpg"
+  },
+  {
+   "subject_id": "rice_farm",
+   "subject_vi": "Lúa nước",
+   "candidate_filename": "Rice harvest in 1790s India.gif",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD; PDM; Commons page states free of known restrictions",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Rice_harvest_in_1790s_India.gif"
+  },
+  {
+   "subject_id": "maize_farm",
+   "subject_vi": "Ngô",
+   "candidate_filename": "Farmers of forty centuries - Gathering wheat, harvested by being pulled and tied in bundles.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US; kiểm tra trang Commons cụ thể",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Farmers_of_forty_centuries_-_Gathering_wheat,_harvested_by_being_pulled_and_tied_in_bundles.jpg"
+  },
+  {
+   "subject_id": "rye_farm",
+   "subject_vi": "Lúa mạch đen",
+   "candidate_filename": "Wheat Harvest JH508.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; PD-Art; PDM; Commons page states no known restrictions; territorial PD-Art caveat",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Wheat_Harvest_JH508.jpg"
+  },
+  {
+   "subject_id": "millet_farm",
+   "subject_vi": "Kê",
+   "candidate_filename": "Harvesting Millet.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "chưa xác minh; importer phải mở trang file",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Harvesting_Millet.jpg"
+  },
+  {
+   "subject_id": "cotton_plantation",
+   "subject_vi": "Đồn điền bông",
+   "candidate_filename": "Cotton picking in a Louisiana plantation, 19th century.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US; trang Commons cần rà lại tag PD-old cho quốc gia ngoài Hoa Kỳ",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Cotton_picking_in_a_Louisiana_plantation,_19th_century.jpg"
+  },
+  {
+   "subject_id": "sugar_plantation",
+   "subject_vi": "Đồn điền mía",
+   "candidate_filename": "Enslaved Africans harvesting sugar cane in a colonial plantation in the Caribbean.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "trang Commons có nhãn Public domain; kiểm tra jurisdiction và metadata",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Enslaved_Africans_harvesting_sugar_cane_in_a_colonial_plantation_in_the_Caribbean.jpg"
+  },
+  {
+   "subject_id": "coffee_plantation",
+   "subject_vi": "Đồn điền cà phê",
+   "candidate_filename": "Johann Jacob Steinmann - Plantação de café.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; PD-Art; PDM; US PD; có caveat lãnh thổ PD-Art",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Johann_Jacob_Steinmann_-_Planta%C3%A7%C3%A3o_de_caf%C3%A9.jpg"
+  },
+  {
+   "subject_id": "tea_plantation",
+   "subject_vi": "Đồn điền chè",
+   "candidate_filename": "Nine scenes showing tea cultivation and preparation on an Indian plantation. Engraving by T. Brown, c. 1850, after J. L. Williams.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "chưa xác minh tag cụ thể trong phiên này; importer phải kiểm tra",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Nine_scenes_showing_tea_cultivation_and_preparation_on_an_Indian_plantation._Engraving_by_T._Brown,_c._1850,_after_J._L._Williams.jpg"
+  },
+  {
+   "subject_id": "tobacco_plantation",
+   "subject_vi": "Đồn điền thuốc lá",
+   "candidate_filename": "Tobacco Plantation 1855.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70; PD-US; PDM (theo trang file trước đó; cần importer đối chiếu lại)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Tobacco_Plantation_1855.jpg"
+  },
+  {
+   "subject_id": "livestock_ranch",
+   "subject_vi": "Trang trại chăn nuôi",
+   "candidate_filename": "The Yorkshire Cow engraving by Harrison Weir 1850.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70; Commons page marks public domain",
+   "source_url": "https://commons.wikimedia.org/wiki/File:The_Yorkshire_Cow_engraving_by_Harrison_Weir_1850.jpg"
+  },
+  {
+   "subject_id": "dairy_farm",
+   "subject_vi": "Trang trại bò sữa",
+   "candidate_filename": "The Yorkshire Cow engraving by Harrison Weir 1850.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70; Commons page marks public domain",
+   "source_url": "https://commons.wikimedia.org/wiki/File:The_Yorkshire_Cow_engraving_by_Harrison_Weir_1850.jpg"
+  },
+  {
+   "subject_id": "fishing_wharf",
+   "subject_vi": "Bến cá",
+   "candidate_filename": "A FISHING BOAT.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PDM và PD-US (theo trang file; rà lại quốc gia sử dụng)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:A_FISHING_BOAT.jpg"
+  },
+  {
+   "subject_id": "whaling_station",
+   "subject_vi": "Trạm săn cá voi",
+   "candidate_filename": "A Whale Brought alongside a Ship - J.H. Clark.png",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old; tác giả John Heaviside Clark (1771–1863); kiểm tra tag hiện tại",
+   "source_url": "https://commons.wikimedia.org/wiki/File:A_Whale_Brought_alongside_a_Ship_-_J.H._Clark.png"
+  },
+  {
+   "subject_id": "logging_camp",
+   "subject_vi": "Trại khai thác gỗ",
+   "candidate_filename": "Logging camp near Bridal Veil, Oregon, 1897 (INDOCC 736).jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US (nguồn ảnh tư liệu Hoa Kỳ)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Logging_camp_near_Bridal_Veil,_Oregon,_1897_(INDOCC_736).jpg"
+  },
+  {
+   "subject_id": "hardwood_logging_camp",
+   "subject_vi": "Trại khai thác gỗ cứng",
+   "candidate_filename": "Sawmill 19th century.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "cần importer kiểm tra license của trang cụ thể",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Sawmill_19th_century.jpg"
+  },
+  {
+   "subject_id": "coal_mine",
+   "subject_vi": "Mỏ than",
+   "candidate_filename": "Coal mining.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD (theo trang file đã tra cứu trước đó; importer rà lại tag)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Coal_mining.jpg"
+  },
+  {
+   "subject_id": "iron_mine",
+   "subject_vi": "Mỏ sắt",
+   "candidate_filename": "PhoenixvilleIronWorks.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US",
+   "source_url": "https://commons.wikimedia.org/wiki/File:PhoenixvilleIronWorks.jpg"
+  },
+  {
+   "subject_id": "lead_mine",
+   "subject_vi": "Mỏ chì",
+   "candidate_filename": "19th Century Lead Mine - 22437278048.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PDM theo nguồn file; cần kiểm tra bản quyền và tác giả ở trang Commons",
+   "source_url": "https://commons.wikimedia.org/wiki/File:19th_Century_Lead_Mine_-_22437278048.jpg"
+  },
+  {
+   "subject_id": "sulfur_mine",
+   "subject_vi": "Mỏ lưu huỳnh",
+   "candidate_filename": "Una miniera di zolfo presso Girgenti.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70; tác giả Louis Figuier mất năm 1894",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Una_miniera_di_zolfo_presso_Girgenti.jpg"
+  },
+  {
+   "subject_id": "gold_mine",
+   "subject_vi": "Mỏ vàng",
+   "candidate_filename": "Gold mining in California LCCN2001700204.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "Library of Congress; no known restrictions on publication / PD-US",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Gold_mining_in_California_LCCN2001700204.jpg"
+  },
+  {
+   "subject_id": "oil_rig",
+   "subject_vi": "Giếng dầu",
+   "candidate_filename": "OilwellUSA19thcent.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "cần importer kiểm tra trang Commons, tác giả và license",
+   "source_url": "https://commons.wikimedia.org/wiki/File:OilwellUSA19thcent.jpg"
+  },
+  {
+   "subject_id": "copper_mine",
+   "subject_vi": "Mỏ đồng",
+   "candidate_filename": "1871 Wood Engraving Cobre Copper Mine.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70; PDM và US PD theo trang file đã tra cứu trước đó",
+   "source_url": "https://commons.wikimedia.org/wiki/File:1871_Wood_Engraving_Cobre_Copper_Mine.jpg"
+  },
+  {
+   "subject_id": "quarry",
+   "subject_vi": "Mỏ đá",
+   "candidate_filename": "Quarryman 1833.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "cần importer kiểm tra tag của trang file cụ thể",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Quarryman_1833.jpg"
+  },
+  {
+   "subject_id": "textile_mill",
+   "subject_vi": "Nhà máy dệt",
+   "candidate_filename": "Powerloom weaving in 1835.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; CC-PD-Mark / PD-scan",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Powerloom_weaving_in_1835.jpg"
+  },
+  {
+   "subject_id": "clothing_workshop",
+   "subject_vi": "Xưởng may mặc",
+   "candidate_filename": "Print, Tailleur d'Habits, outils, from Diderot's Encyclopaedia, 1763 (CH 18613527).jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-Art; tác phẩm thế kỷ XVIII; importer kiểm tra cụ thể",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Print,_Tailleur_d'Habits,_outils,_from_Diderot's_Encyclopaedia,_1763_(CH_18613527).jpg"
+  },
+  {
+   "subject_id": "furniture_manufactory",
+   "subject_vi": "Xưởng đồ gỗ",
+   "candidate_filename": "Furniture from the 19th century.JPG",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD theo thông tin ứng viên trước; importer rà soát tag",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Furniture_from_the_19th_century.JPG"
+  },
+  {
+   "subject_id": "food_industry",
+   "subject_vi": "Công nghiệp thực phẩm",
+   "candidate_filename": "Meat Market, from the pair Meat Market and Vegetable Market MET DP864816.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "CC0 1.0 Met Open Access",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Meat_Market,_from_the_pair_Meat_Market_and_Vegetable_Market_MET_DP864816.jpg"
+  },
+  {
+   "subject_id": "paper_mill",
+   "subject_vi": "Nhà máy giấy",
+   "candidate_filename": "South Hadley paper mill. One ream superfine vellum post. Lathrop & Willard. Massachusetts - O. Pelton & Co. LCCN2014649029.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US; PD-old-100/PDM theo Commons; LoC ghi no known restrictions",
+   "source_url": "https://commons.wikimedia.org/wiki/File:South_Hadley_paper_mill._One_ream_superfine_vellum_post._Lathrop_%26_Willard._Massachusetts_-_O._Pelton_%26_Co._LCCN2014649029.jpg"
+  },
+  {
+   "subject_id": "glassworks",
+   "subject_vi": "Nhà máy thủy tinh",
+   "candidate_filename": "Glass; men at work inside a plate glass factory. Engraving, Wellcome V0024057.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "CC BY 4.0 (không phải PD/CC0); phải ghi attribution Wellcome Collection",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Glass%3B_men_at_work_inside_a_plate_glass_factory._Engraving,_Wellcome_V0024057.jpg"
+  },
+  {
+   "subject_id": "brewery",
+   "subject_vi": "Nhà máy bia",
+   "candidate_filename": "Brewery of 19th Century.png",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD (ứng viên trước; importer kiểm tra lại tag)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Brewery_of_19th_Century.png"
+  },
+  {
+   "subject_id": "sawmill",
+   "subject_vi": "Xưởng cưa",
+   "candidate_filename": "Sawmill 19th century.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "cần importer kiểm tra license của trang cụ thể",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Sawmill_19th_century.jpg"
+  },
+  {
+   "subject_id": "tooling_workshop",
+   "subject_vi": "Xưởng công cụ",
+   "candidate_filename": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US (theo nguồn trước; importer kiểm tra trang file)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Rothwell_Hick_%26_Co_Steam-Engine_Manufactory_and_Iron-Works,_Bolton.jpg"
+  },
+  {
+   "subject_id": "steel_mill",
+   "subject_vi": "Nhà máy thép",
+   "candidate_filename": "Bessemer steel manufacture - A.R. Waud. LCCN90715021.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "LoC; PD-US / no known restrictions (xác nhận importer)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Bessemer_steel_manufacture_-_A.R._Waud._LCCN90715021.jpg"
+  },
+  {
+   "subject_id": "motor_industry",
+   "subject_vi": "Nhà máy động cơ",
+   "candidate_filename": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US (theo nguồn trước; importer kiểm tra trang file)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Rothwell_Hick_%26_Co_Steam-Engine_Manufactory_and_Iron-Works,_Bolton.jpg"
+  },
+  {
+   "subject_id": "chemical_plant",
+   "subject_vi": "Nhà máy hóa chất",
+   "candidate_filename": "Friars Goose Alkali Works Engraving.png",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; PDM; PD-US theo trang Commons, nhưng nguồn xuất bản gốc không rõ",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Friars_Goose_Alkali_Works_Engraving.png"
+  },
+  {
+   "subject_id": "explosives_factory",
+   "subject_vi": "Nhà máy thuốc nổ",
+   "candidate_filename": "Factory of mortar ammunition.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-self theo trang Commons; bản tải lên 2007",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Factory_of_mortar_ammunition.jpg"
+  },
+  {
+   "subject_id": "fertilizer_plant",
+   "subject_vi": "Nhà máy phân bón",
+   "candidate_filename": "Lewis William lab.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; tác giả William Lewis mất 1781",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Lewis_William_lab.jpg"
+  },
+  {
+   "subject_id": "electrics_industry",
+   "subject_vi": "Nhà máy điện khí",
+   "candidate_filename": "Electric Plant.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70 theo trang file trước; importer rà soát",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Electric_Plant.jpg"
+  },
+  {
+   "subject_id": "automotive_industry",
+   "subject_vi": "Nhà máy ô tô",
+   "candidate_filename": "First Hudson Motor Car Company Factory.png",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US expired theo tag Commons; cần kiểm tra tác giả và quyền ở quốc gia khác",
+   "source_url": "https://commons.wikimedia.org/wiki/File:First_Hudson_Motor_Car_Company_Factory.png"
+  },
+  {
+   "subject_id": "arms_industry",
+   "subject_vi": "Nhà máy vũ khí",
+   "candidate_filename": "Klingenthal-Manufacture d'armes.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD France (tác giả Nicolas Karth; kiểm tra điều kiện quốc gia đích)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Klingenthal-Manufacture_d'armes.jpg"
+  },
+  {
+   "subject_id": "artillery_foundry",
+   "subject_vi": "Xưởng đúc pháo",
+   "candidate_filename": "Cannon foundry, Tophana - Lewis John F - 1838.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD (theo ứng viên nghiên cứu; importer kiểm tra lại)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Cannon_foundry,_Tophana_-_Lewis_John_F_-_1838.jpg"
+  },
+  {
+   "subject_id": "munitions_plant",
+   "subject_vi": "Nhà máy đạn dược",
+   "candidate_filename": "Factory of mortar ammunition.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-self theo trang Commons; bản tải lên 2007",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Factory_of_mortar_ammunition.jpg"
+  },
+  {
+   "subject_id": "shipyard",
+   "subject_vi": "Xưởng đóng tàu",
+   "candidate_filename": "Bocca Tigris c. 1850.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PDM / US PD theo trang file đã tra cứu trước; kiểm tra PD-Art caveat",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Bocca_Tigris_c._1850.jpg"
+  },
+  {
+   "subject_id": "railway",
+   "subject_vi": "Đường sắt",
+   "candidate_filename": "Spa Road railway station 1836.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-Art; tác giả Robert Blemmell Schnebbelie mất 1847",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Spa_Road_railway_station_1836.jpg"
+  },
+  {
+   "subject_id": "port",
+   "subject_vi": "Cảng biển",
+   "candidate_filename": "Porto ships c1835.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US reproduction; cần kiểm tra quyền ngoài Hoa Kỳ",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Porto_ships_c1835.jpg"
+  },
+  {
+   "subject_id": "power_plant",
+   "subject_vi": "Nhà máy điện",
+   "candidate_filename": "Electric Plant.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70 theo trang file trước; importer rà soát",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Electric_Plant.jpg"
+  },
+  {
+   "subject_id": "urban_center",
+   "subject_vi": "Trung tâm đô thị",
+   "candidate_filename": "Georgetown 1829 original.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD (theo ứng viên nghiên cứu; importer kiểm tra)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Georgetown_1829_original.jpg"
+  },
+  {
+   "subject_id": "government_administration",
+   "subject_vi": "Cơ quan hành chính",
+   "candidate_filename": "U.S. Treasury Building, 19th century.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US candidate; importer kiểm tra metadata và tag",
+   "source_url": "https://commons.wikimedia.org/wiki/File:U.S._Treasury_Building,_19th_century.jpg"
+  },
+  {
+   "subject_id": "university",
+   "subject_vi": "Đại học",
+   "candidate_filename": "Georgetown 1829 original.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD (theo ứng viên nghiên cứu; importer kiểm tra)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Georgetown_1829_original.jpg"
+  },
+  {
+   "subject_id": "barracks",
+   "subject_vi": "Doanh trại",
+   "candidate_filename": "Victoria Barracks, Melbourne 1872.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "CC BY-SA 4.0; không phải PD, ảnh hiện đại",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Victoria_Barracks,_Melbourne_1872.jpg"
+  }
+ ],
+ "goods": [
+  {
+   "subject_id": "grain",
+   "subject_vi": "Ngũ cốc",
+   "candidate_filename": "Wheat Harvest JH508.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; PD-Art; PDM; Commons page states no known restrictions; territorial PD-Art caveat",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Wheat_Harvest_JH508.jpg"
+  },
+  {
+   "subject_id": "rice",
+   "subject_vi": "Gạo",
+   "candidate_filename": "Rice harvest in 1790s India.gif",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD; PDM; Commons page states free of known restrictions",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Rice_harvest_in_1790s_India.gif"
+  },
+  {
+   "subject_id": "maize",
+   "subject_vi": "Ngô",
+   "candidate_filename": "Farmers of forty centuries - Gathering wheat, harvested by being pulled and tied in bundles.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US; kiểm tra trang Commons cụ thể",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Farmers_of_forty_centuries_-_Gathering_wheat,_harvested_by_being_pulled_and_tied_in_bundles.jpg"
+  },
+  {
+   "subject_id": "millet",
+   "subject_vi": "Kê",
+   "candidate_filename": "Harvesting Millet.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "chưa xác minh; importer phải mở trang file",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Harvesting_Millet.jpg"
+  },
+  {
+   "subject_id": "meat",
+   "subject_vi": "Thịt",
+   "candidate_filename": "Meat Market, from the pair Meat Market and Vegetable Market MET DP864816.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "CC0 1.0 Met Open Access",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Meat_Market,_from_the_pair_Meat_Market_and_Vegetable_Market_MET_DP864816.jpg"
+  },
+  {
+   "subject_id": "fish",
+   "subject_vi": "Cá",
+   "candidate_filename": "A FISHING BOAT.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PDM và PD-US (theo trang file; rà lại quốc gia sử dụng)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:A_FISHING_BOAT.jpg"
+  },
+  {
+   "subject_id": "fruit",
+   "subject_vi": "Trái cây",
+   "candidate_filename": "Lucas van Valckenborch and Georg Flegel - A fruit and vegetable stall above the Weinmarkt in Frankfurt (Allegory of Autumn).jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-Art; tác phẩm thế kỷ XVI",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Lucas_van_Valckenborch_and_Georg_Flegel_-_A_fruit_and_vegetable_stall_above_the_Weinmarkt_in_Frankfurt_(Allegory_of_Autumn).jpg"
+  },
+  {
+   "subject_id": "vegetables",
+   "subject_vi": "Rau củ",
+   "candidate_filename": "Lucas van Valckenborch and Georg Flegel - A fruit and vegetable stall above the Weinmarkt in Frankfurt (Allegory of Autumn).jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-Art; tác phẩm thế kỷ XVI",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Lucas_van_Valckenborch_and_Georg_Flegel_-_A_fruit_and_vegetable_stall_above_the_Weinmarkt_in_Frankfurt_(Allegory_of_Autumn).jpg"
+  },
+  {
+   "subject_id": "milk",
+   "subject_vi": "Sữa",
+   "candidate_filename": "The Yorkshire Cow engraving by Harrison Weir 1850.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70; Commons page marks public domain",
+   "source_url": "https://commons.wikimedia.org/wiki/File:The_Yorkshire_Cow_engraving_by_Harrison_Weir_1850.jpg"
+  },
+  {
+   "subject_id": "sugar",
+   "subject_vi": "Đường",
+   "candidate_filename": "Sugarcane and sugar production in 1790s India.gif",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD; PDM theo bộ etching Solvyns; xác minh trang file",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Sugarcane_and_sugar_production_in_1790s_India.gif"
+  },
+  {
+   "subject_id": "clothes",
+   "subject_vi": "Quần áo",
+   "candidate_filename": "Print, Tailleur d'Habits, outils, from Diderot's Encyclopaedia, 1763 (CH 18613527).jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-Art; tác phẩm thế kỷ XVIII; importer kiểm tra cụ thể",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Print,_Tailleur_d'Habits,_outils,_from_Diderot's_Encyclopaedia,_1763_(CH_18613527).jpg"
+  },
+  {
+   "subject_id": "fabric",
+   "subject_vi": "Vải",
+   "candidate_filename": "Powerloom weaving in 1835.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; CC-PD-Mark / PD-scan",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Powerloom_weaving_in_1835.jpg"
+  },
+  {
+   "subject_id": "wood",
+   "subject_vi": "Gỗ mềm",
+   "candidate_filename": "Logging camp near Bridal Veil, Oregon, 1897 (INDOCC 736).jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US (nguồn ảnh tư liệu Hoa Kỳ)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Logging_camp_near_Bridal_Veil,_Oregon,_1897_(INDOCC_736).jpg"
+  },
+  {
+   "subject_id": "hardwood",
+   "subject_vi": "Gỗ cứng",
+   "candidate_filename": "Sawmill 19th century.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "cần importer kiểm tra license của trang cụ thể",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Sawmill_19th_century.jpg"
+  },
+  {
+   "subject_id": "coal",
+   "subject_vi": "Than",
+   "candidate_filename": "Coal mining.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD (theo trang file đã tra cứu trước đó; importer rà lại tag)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Coal_mining.jpg"
+  },
+  {
+   "subject_id": "iron",
+   "subject_vi": "Quặng sắt",
+   "candidate_filename": "PhoenixvilleIronWorks.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US",
+   "source_url": "https://commons.wikimedia.org/wiki/File:PhoenixvilleIronWorks.jpg"
+  },
+  {
+   "subject_id": "steel",
+   "subject_vi": "Thép",
+   "candidate_filename": "Bessemer steel manufacture - A.R. Waud. LCCN90715021.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "LoC; PD-US / no known restrictions (xác nhận importer)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Bessemer_steel_manufacture_-_A.R._Waud._LCCN90715021.jpg"
+  },
+  {
+   "subject_id": "lead",
+   "subject_vi": "Chì",
+   "candidate_filename": "19th Century Lead Mine - 22437278048.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PDM theo nguồn file; cần kiểm tra bản quyền và tác giả ở trang Commons",
+   "source_url": "https://commons.wikimedia.org/wiki/File:19th_Century_Lead_Mine_-_22437278048.jpg"
+  },
+  {
+   "subject_id": "sulfur",
+   "subject_vi": "Lưu huỳnh",
+   "candidate_filename": "Una miniera di zolfo presso Girgenti.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70; tác giả Louis Figuier mất năm 1894",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Una_miniera_di_zolfo_presso_Girgenti.jpg"
+  },
+  {
+   "subject_id": "copper",
+   "subject_vi": "Đồng",
+   "candidate_filename": "1871 Wood Engraving Cobre Copper Mine.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70; PDM và US PD theo trang file đã tra cứu trước đó",
+   "source_url": "https://commons.wikimedia.org/wiki/File:1871_Wood_Engraving_Cobre_Copper_Mine.jpg"
+  },
+  {
+   "subject_id": "oil",
+   "subject_vi": "Dầu mỏ",
+   "candidate_filename": "OilwellUSA19thcent.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "cần importer kiểm tra trang Commons, tác giả và license",
+   "source_url": "https://commons.wikimedia.org/wiki/File:OilwellUSA19thcent.jpg"
+  },
+  {
+   "subject_id": "rubber",
+   "subject_vi": "Cao su",
+   "candidate_filename": "COLLECTIE TROPENMUSEUM Rubberonderneming TMnr 60016913.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "CC BY-SA 3.0; attribution and ShareAlike required; date straddles 1931, not PD",
+   "source_url": "https://commons.wikimedia.org/wiki/File:COLLECTIE_TROPENMUSEUM_Rubberonderneming_TMnr_60016913.jpg"
+  },
+  {
+   "subject_id": "tools",
+   "subject_vi": "Công cụ",
+   "candidate_filename": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US (theo nguồn trước; importer kiểm tra trang file)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Rothwell_Hick_%26_Co_Steam-Engine_Manufactory_and_Iron-Works,_Bolton.jpg"
+  },
+  {
+   "subject_id": "engines",
+   "subject_vi": "Động cơ",
+   "candidate_filename": "Rothwell Hick & Co Steam-Engine Manufactory and Iron-Works, Bolton.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US (theo nguồn trước; importer kiểm tra trang file)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Rothwell_Hick_%26_Co_Steam-Engine_Manufactory_and_Iron-Works,_Bolton.jpg"
+  },
+  {
+   "subject_id": "paper",
+   "subject_vi": "Giấy",
+   "candidate_filename": "South Hadley paper mill. One ream superfine vellum post. Lathrop & Willard. Massachusetts - O. Pelton & Co. LCCN2014649029.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-US; PD-old-100/PDM theo Commons; LoC ghi no known restrictions",
+   "source_url": "https://commons.wikimedia.org/wiki/File:South_Hadley_paper_mill._One_ream_superfine_vellum_post._Lathrop_%26_Willard._Massachusetts_-_O._Pelton_%26_Co._LCCN2014649029.jpg"
+  },
+  {
+   "subject_id": "glass",
+   "subject_vi": "Thủy tinh",
+   "candidate_filename": "Glass; men at work inside a plate glass factory. Engraving, Wellcome V0024057.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "CC BY 4.0 (không phải PD/CC0); phải ghi attribution Wellcome Collection",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Glass%3B_men_at_work_inside_a_plate_glass_factory._Engraving,_Wellcome_V0024057.jpg"
+  },
+  {
+   "subject_id": "furniture",
+   "subject_vi": "Đồ nội thất",
+   "candidate_filename": "Furniture from the 19th century.JPG",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD theo thông tin ứng viên trước; importer rà soát tag",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Furniture_from_the_19th_century.JPG"
+  },
+  {
+   "subject_id": "groceries",
+   "subject_vi": "Thực phẩm chế biến",
+   "candidate_filename": "Meat Market, from the pair Meat Market and Vegetable Market MET DP864816.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "CC0 1.0 Met Open Access",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Meat_Market,_from_the_pair_Meat_Market_and_Vegetable_Market_MET_DP864816.jpg"
+  },
+  {
+   "subject_id": "liquor",
+   "subject_vi": "Rượu mạnh",
+   "candidate_filename": "Brewery of 19th Century.png",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD (ứng viên trước; importer kiểm tra lại tag)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Brewery_of_19th_Century.png"
+  },
+  {
+   "subject_id": "beer",
+   "subject_vi": "Bia",
+   "candidate_filename": "Brewery of 19th Century.png",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD (ứng viên trước; importer kiểm tra lại tag)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Brewery_of_19th_Century.png"
+  },
+  {
+   "subject_id": "coffee",
+   "subject_vi": "Cà phê",
+   "candidate_filename": "Johann Jacob Steinmann - Plantação de café.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; PD-Art; PDM; US PD; có caveat lãnh thổ PD-Art",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Johann_Jacob_Steinmann_-_Planta%C3%A7%C3%A3o_de_caf%C3%A9.jpg"
+  },
+  {
+   "subject_id": "tea",
+   "subject_vi": "Trà",
+   "candidate_filename": "Nine scenes showing tea cultivation and preparation on an Indian plantation. Engraving by T. Brown, c. 1850, after J. L. Williams.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "chưa xác minh tag cụ thể trong phiên này; importer phải kiểm tra",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Nine_scenes_showing_tea_cultivation_and_preparation_on_an_Indian_plantation._Engraving_by_T._Brown,_c._1850,_after_J._L._Williams.jpg"
+  },
+  {
+   "subject_id": "tobacco",
+   "subject_vi": "Thuốc lá",
+   "candidate_filename": "Tobacco Plantation 1855.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70; PD-US; PDM (theo trang file trước đó; cần importer đối chiếu lại)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Tobacco_Plantation_1855.jpg"
+  },
+  {
+   "subject_id": "opium",
+   "subject_vi": "Thuốc phiện",
+   "candidate_filename": "Opium poppy flower.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-self theo ứng viên trước; importer xác nhận",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Opium_poppy_flower.jpg"
+  },
+  {
+   "subject_id": "dye",
+   "subject_vi": "Thuốc nhuộm",
+   "candidate_filename": "Powerloom weaving in 1835.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; CC-PD-Mark / PD-scan",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Powerloom_weaving_in_1835.jpg"
+  },
+  {
+   "subject_id": "chemicals",
+   "subject_vi": "Hóa chất",
+   "candidate_filename": "Friars Goose Alkali Works Engraving.png",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; PDM; PD-US theo trang Commons, nhưng nguồn xuất bản gốc không rõ",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Friars_Goose_Alkali_Works_Engraving.png"
+  },
+  {
+   "subject_id": "fertilizer",
+   "subject_vi": "Phân bón",
+   "candidate_filename": "Lewis William lab.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-100; tác giả William Lewis mất 1781",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Lewis_William_lab.jpg"
+  },
+  {
+   "subject_id": "explosives",
+   "subject_vi": "Thuốc nổ",
+   "candidate_filename": "Factory of mortar ammunition.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-self theo trang Commons; bản tải lên 2007",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Factory_of_mortar_ammunition.jpg"
+  },
+  {
+   "subject_id": "ammunition",
+   "subject_vi": "Đạn dược",
+   "candidate_filename": "Factory of mortar ammunition.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-self theo trang Commons; bản tải lên 2007",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Factory_of_mortar_ammunition.jpg"
+  },
+  {
+   "subject_id": "small_arms",
+   "subject_vi": "Súng bộ binh",
+   "candidate_filename": "Klingenthal-Manufacture d'armes.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD France (tác giả Nicolas Karth; kiểm tra điều kiện quốc gia đích)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Klingenthal-Manufacture_d'armes.jpg"
+  },
+  {
+   "subject_id": "artillery",
+   "subject_vi": "Pháo",
+   "candidate_filename": "Cannon foundry, Tophana - Lewis John F - 1838.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD (theo ứng viên nghiên cứu; importer kiểm tra lại)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Cannon_foundry,_Tophana_-_Lewis_John_F_-_1838.jpg"
+  },
+  {
+   "subject_id": "clippers",
+   "subject_vi": "Tàu buồm",
+   "candidate_filename": "Bocca Tigris c. 1850.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PDM / US PD theo trang file đã tra cứu trước; kiểm tra PD-Art caveat",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Bocca_Tigris_c._1850.jpg"
+  },
+  {
+   "subject_id": "steamers",
+   "subject_vi": "Tàu hơi nước",
+   "candidate_filename": "Bocca Tigris c. 1850.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PDM / US PD theo trang file đã tra cứu trước; kiểm tra PD-Art caveat",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Bocca_Tigris_c._1850.jpg"
+  },
+  {
+   "subject_id": "transportation",
+   "subject_vi": "Vận tải",
+   "candidate_filename": "Spa Road railway station 1836.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-Art; tác giả Robert Blemmell Schnebbelie mất 1847",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Spa_Road_railway_station_1836.jpg"
+  },
+  {
+   "subject_id": "electricity",
+   "subject_vi": "Điện",
+   "candidate_filename": "Electric Plant.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-old-70 theo trang file trước; importer rà soát",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Electric_Plant.jpg"
+  },
+  {
+   "subject_id": "services",
+   "subject_vi": "Dịch vụ",
+   "candidate_filename": "Lucas van Valckenborch and Georg Flegel - A fruit and vegetable stall above the Weinmarkt in Frankfurt (Allegory of Autumn).jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-Art; tác phẩm thế kỷ XVI",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Lucas_van_Valckenborch_and_Georg_Flegel_-_A_fruit_and_vegetable_stall_above_the_Weinmarkt_in_Frankfurt_(Allegory_of_Autumn).jpg"
+  },
+  {
+   "subject_id": "fine_art",
+   "subject_vi": "Mỹ thuật",
+   "candidate_filename": "Lucas van Valckenborch and Georg Flegel - A fruit and vegetable stall above the Weinmarkt in Frankfurt (Allegory of Autumn).jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "PD-Art; tác phẩm thế kỷ XVI",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Lucas_van_Valckenborch_and_Georg_Flegel_-_A_fruit_and_vegetable_stall_above_the_Weinmarkt_in_Frankfurt_(Allegory_of_Autumn).jpg"
+  },
+  {
+   "subject_id": "gold",
+   "subject_vi": "Vàng",
+   "candidate_filename": "Gold mining in California LCCN2001700204.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "Library of Congress; no known restrictions on publication / PD-US",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Gold_mining_in_California_LCCN2001700204.jpg"
+  },
+  {
+   "subject_id": "oil_fuel",
+   "subject_vi": "Nhiên liệu dầu",
+   "candidate_filename": "OilwellUSA19thcent.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "cần importer kiểm tra trang Commons, tác giả và license",
+   "source_url": "https://commons.wikimedia.org/wiki/File:OilwellUSA19thcent.jpg"
+  },
+  {
+   "subject_id": "construction_materials",
+   "subject_vi": "Vật liệu xây dựng",
+   "candidate_filename": "Quarryman 1833.jpg",
+   "candidate_status": "TÊN FILE CỤ THỂ — cần công cụ nhập xác minh lại trang file, niên đại và quyền trước khi dùng",
+   "license": "cần importer kiểm tra tag của trang file cụ thể",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Quarryman_1833.jpg"
+  }
+ ]
+}

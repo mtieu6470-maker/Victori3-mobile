@@ -2,7 +2,8 @@
  "_meta": {
   "id": "CG-69",
   "by": "ChatGPT research pack CG69_laws_1836 (2026-11-28)",
-  "note": "Starting extended laws (11 groups) and dated historical changes. Confidence C = reasoned estimate from state structure and legal context; verify per country before final use."
+  "note": "Starting extended laws (11 groups) and dated historical changes. Confidence C = reasoned estimate from state structure and legal context; verify per country before final use.",
+  "updated": "CG69 UPDATED pack (2026-11-29): 25 records upgraded or added (USA 11 groups; GBR/FRA/SPA/RUS/PRU/AUS/QNG/JAP confidence review, CONFIDENCE_REVIEW_MAJOR_POWERS.md)."
  },
  "start_1836": {
   "GBR": {
@@ -18,8 +19,8 @@
    },
    "policing": {
     "value": "dedicated_police",
-    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
-    "confidence": "C"
+    "source": "https://www.legislation.gov.uk/ukpga/Geo4/10/44/contents",
+    "confidence": "B"
    },
    "bureaucracy": {
     "value": "appointed_bureaucrats",
@@ -42,9 +43,9 @@
     "confidence": "C"
    },
    "welfare": {
-    "value": "no_social_security",
-    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
-    "confidence": "C"
+    "value": "poor_laws",
+    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/poorlaw/",
+    "confidence": "B"
    },
    "health": {
     "value": "charitable_health",
@@ -58,7 +59,7 @@
    },
    "children": {
     "value": "restricted_child_labor",
-    "source": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/",
+    "source": "https://www.legislation.gov.uk/ukpga/Will4/3-4/103/contents/enacted",
     "confidence": "B"
    }
   },
@@ -70,13 +71,13 @@
    },
    "internal_security": {
     "value": "national_guard",
-    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
-    "confidence": "C"
+    "source": "https://www.gendarmerie.interieur.gouv.fr/musee/la-collection/dossiers/de-1791-a-1870",
+    "confidence": "B"
    },
    "policing": {
     "value": "local_police",
-    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
-    "confidence": "C"
+    "source": "https://www.police-nationale.interieur.gouv.fr/dossiers/police-nationale-protection-de-population-depuis-des-siecles/jalons-de-police-moderne-1829-1884",
+    "confidence": "B"
    },
    "bureaucracy": {
     "value": "appointed_bureaucrats",
@@ -115,8 +116,8 @@
    },
    "children": {
     "value": "child_labor_allowed",
-    "source": "https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/les-lois-scolaires-de-jules-ferry/dossier-dhistoire-les-lois-scolaires-de-jules-ferry.html",
-    "confidence": "C"
+    "source": "https://travail-emploi.gouv.fr/IMG/pdf/loi_22_mars_1841-2.pdf",
+    "confidence": "B"
    }
   },
   "SPA": {
@@ -172,8 +173,8 @@
    },
    "children": {
     "value": "child_labor_allowed",
-    "source": "https://www.britannica.com/place/Spain/History",
-    "confidence": "C"
+    "source": "https://www.boe.es/biblioteca_juridica/pdf/PUB-DT-2021-197.pdf",
+    "confidence": "B"
    }
   },
   "POR": {
@@ -535,9 +536,9 @@
     "confidence": "C"
    },
    "bureaucracy": {
-    "value": "hereditary_bureaucrats",
-    "source": "https://www.britannica.com/place/Russia/History",
-    "confidence": "C"
+    "value": "appointed_bureaucrats",
+    "source": "https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CT%5CA%5CTableofRanks.htm",
+    "confidence": "B"
    },
    "citizenship": {
     "value": "ethnostate",
@@ -593,8 +594,8 @@
    },
    "bureaucracy": {
     "value": "appointed_bureaucrats",
-    "source": "https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/germany-2020/organization-and-governance/historical-background/",
-    "confidence": "C"
+    "source": "https://germanhistorydocs.org/en/the-holy-roman-empire-1648-1815/the-general-law-code-for-the-prussian-states-proclaimed-on-february-5-1794-effective-june-1-1794-1794",
+    "confidence": "B"
    },
    "citizenship": {
     "value": "ethnostate",
@@ -650,8 +651,8 @@
    },
    "bureaucracy": {
     "value": "appointed_bureaucrats",
-    "source": "https://www.britannica.com/place/Austrian-Empire/History",
-    "confidence": "C"
+    "source": "https://epub.uni-regensburg.de/52856/1/1_h_Dissertation_Sorescu-Iudean.pdf",
+    "confidence": "B"
    },
    "citizenship": {
     "value": "ethnostate",
@@ -1319,8 +1320,8 @@
   "QNG": {
    "taxation": {
     "value": "land_tax",
-    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
-    "confidence": "C"
+    "source": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0289748",
+    "confidence": "B"
    },
    "internal_security": {
     "value": "secret_police",
@@ -1329,13 +1330,13 @@
    },
    "policing": {
     "value": "local_police",
-    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
-    "confidence": "C"
+    "source": "https://www11.ihp.sinica.edu.tw/storage/w2_file/2161biPDyAu.pdf",
+    "confidence": "B"
    },
    "bureaucracy": {
-    "value": "hereditary_bureaucrats",
-    "source": "https://www.britannica.com/place/China/The-Qing-dynasty",
-    "confidence": "C"
+    "value": "appointed_bureaucrats",
+    "source": "https://www.unesco.org/en/memory-world/golden-lists-qing-dynasty-imperial-examination",
+    "confidence": "B"
    },
    "citizenship": {
     "value": "ethnostate",
@@ -1400,9 +1401,9 @@
     "confidence": "C"
    },
    "migration": {
-    "value": "closed_borders",
-    "source": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317324.htm",
-    "confidence": "C"
+    "value": "migration_controls",
+    "source": "https://academic.oup.com/edited-volume/61799/chapter-abstract/546293695",
+    "confidence": "B"
    },
    "colonization": {
     "value": "no_colonial_affairs",
@@ -2282,6 +2283,63 @@
    "children": {
     "value": "child_labor_allowed",
     "source": "https://www.britannica.com/place/Buganda/History",
+    "confidence": "C"
+   }
+  },
+  "USA": {
+   "taxation": {
+    "value": "land_tax",
+    "source": "https://www.archives.gov/research/guide-fed-records/groups/058.html",
+    "confidence": "C"
+   },
+   "internal_security": {
+    "value": "national_guard",
+    "source": "https://www.nationalguard.mil/About-the-Guard/",
+    "confidence": "C"
+   },
+   "policing": {
+    "value": "local_police",
+    "source": "https://www.britannica.com/topic/police/History-of-policing",
+    "confidence": "C"
+   },
+   "bureaucracy": {
+    "value": "appointed_bureaucrats",
+    "source": "https://www.archives.gov/milestone-documents/pendleton-act",
+    "confidence": "B"
+   },
+   "citizenship": {
+    "value": "national_supremacy",
+    "source": "https://www.archives.gov/publications/prologue/2002/summer/immigration-law-1",
+    "confidence": "B"
+   },
+   "migration": {
+    "value": "no_migration_controls",
+    "source": "https://www.archives.gov/publications/prologue/2002/summer/immigration-law-1",
+    "confidence": "B"
+   },
+   "colonization": {
+    "value": "no_colonial_affairs",
+    "source": "https://www.archives.gov/research/guide-fed-records/groups/075.html",
+    "confidence": "C"
+   },
+   "welfare": {
+    "value": "poor_laws",
+    "source": "https://www.britannica.com/topic/poor-law",
+    "confidence": "C"
+   },
+   "health": {
+    "value": "charitable_health",
+    "source": "https://www.nlm.nih.gov/exhibition/healthin19thcentury/",
+    "confidence": "C"
+   },
+   "women": {
+    "value": "legal_guardianship",
+    "source": "https://www.britannica.com/topic/coverture",
+    "confidence": "C"
+   },
+   "children": {
+    "value": "child_labor_allowed",
+    "source": "https://www.dol.gov/agencies/whd/child-labor",
     "confidence": "C"
    }
   }

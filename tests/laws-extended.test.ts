@@ -16,7 +16,8 @@ describe('LAW-EXT-01 extended laws', () => {
   it('every country starts with a valid value in every extended group, from documented rules', () => {
     const st = createGame({ mode: 'historical', seed: 1, player: null });
     for (const c of Object.values(st.countries)) for (const g of EXT_LAW_GROUPS) expect(EXT_LAWS[g], `${c.id}.${g}`).toContain(c.laws[g]);
-    expect(st.countries.JAP.laws.migration).toBe('closed_borders');
+    // CG69 UPDATED (2026-11-29, confidence B): Tokugawa Japan kept limited, controlled foreign trade — not closed borders
+    expect(st.countries.JAP.laws.migration).toBe('migration_controls');
     expect(st.countries.GBR.laws.colonization).toBe('colonial_resettlement');
     expect(st.countries.RUS.laws.internal_security).toBe(defaultExtLaws('RUS', st.countries.RUS.laws).internal_security);
     for (const g of EXT_LAW_GROUPS) expect(REFORMABLE_LAWS[g]).toEqual(EXT_LAWS[g]);
@@ -46,7 +47,9 @@ describe('LAW-EXT-01 extended laws', () => {
     const st = createGame({ mode: 'sandbox', seed: 1, player: 'GBR' });
     expect(execute(st, { type: 'start_reform', group: 'policing', value: 'dedicated_police' }).ok).toBe(st.countries.GBR.techs.includes('telegraph'));
     st.countries.GBR.reform = null;
-    expect(execute(st, { type: 'start_reform', group: 'welfare', value: 'poor_laws' }).ok).toBe(true);
+    // GBR starts with poor_laws since CG69 UPDATED (Poor Law Amendment Act 1834); reform toward another unlocked value
+    expect(st.countries.GBR.laws.welfare).toBe('poor_laws');
+    expect(execute(st, { type: 'start_reform', group: 'welfare', value: 'no_social_security' }).ok).toBe(true);
   });
 
   it('a save without extended laws loads with documented starting values', () => {
