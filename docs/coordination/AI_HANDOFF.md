@@ -15,7 +15,20 @@ Branch `claude/cg72-phase-2-continue-9pzx7p` (built on `ccr-b27f3fb8-epfpd6` at 
   - Agitator: a CG-75 figure of the ideology who leads no IG.
   - Pressure (radicalism, plus faster reform of the demanded law) applies in Sandbox and in the player's country only. Historical AI is untouched; a test checks this.
   - Player: "Đáp ứng" opens the demanded reform; `suppress_movement` command (activism ×0.3 for 5 years, −6 legitimacy, +0.03 radicalism).
-- **Tests:** `tests/navy-admirals.test.ts` (3), `tests/political-movements.test.ts` (3). Commanders, fronts, peace, modes and command-validation tests pass. Full suite: see the commit message.
+- **Tests:** `tests/navy-admirals.test.ts` (3), `tests/political-movements.test.ts` (3).
+- **Later the same day:**
+  - **MEDIA-FLAG-02:** `tools/media/flag_ingest.py` checks the licence of each requested Commons flag, then fetches it, keeping provenance.
+    - 28 flags added for states alive in 1836 (176 → 204), each image reviewed. The Sulu and Wallachia files were rejected.
+    - Four flags from ChatGPT's MSG-147 are queued in `historical_data/assets/flag_requests_2026-11-29.json`, waiting because Commons rate-limited this environment (429).
+    - MSG-149 gives the corrected Sardinia title; Sonnet may continue with `--direct`.
+  - **WMKT-01:** world market window (Economy › Thế giới), with goods and participants tabs. The engine part, `systems/worldMarket.ts`, is read-only.
+  - **IG-02:** interest-group traits (`systems/igTraits.ts`); Sandbox and player only.
+    - Player command `ig_stance` (bolster or suppress, at most 2 groups).
+    - UI: Politics › Interest groups.
+  - **STAB-01:** `tools/soak-campaign.ts` runs 1836→2026 and checks every 5 years.
+    - Historical seed 1: clean to Dec 2026, 1.5 → 5.6 s per game year in Node, save 5 → 10.5 MB.
+    - Sandbox seed 7 (GBR) could not be saved from ~2015: a tiny negative `employment[workers]` (float rounding) failed the state contract. Fixed in `economy.ts` (floor at 0).
+- **Full suite:** 527/527 on `b27ffa8`. Later slices ran targeted tests only. Commanders, fronts, peace, modes and command-validation tests pass. Full suite: see the commit message.
 - **Next:**
   - CG72-S2 (farms by crop, ports, shipyards linked to the navy), once the owner forwards ChatGPT's files.
   - CG-69/75 updates when they arrive.
