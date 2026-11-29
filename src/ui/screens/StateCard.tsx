@@ -9,6 +9,7 @@ import { STRATA_VI, BUILD_VI, fmt, pct, compact, money } from '../i18n/vi';
 import { shortName } from '../game/names';
 import { Flag, openCountry, canCommand, STRATA_COL, regionName, send } from './common';
 import { DECREES, authorityCapacity, authorityFree } from '../../engine/systems/decrees';
+import { COLONY, colonyMonths, colonyTargets } from '../../engine/systems/colonization';
 import { ui } from '../game/ui';
 import { mapControls } from '../map/MapView';
 import { openCountryActions } from './Diplomacy';
@@ -66,6 +67,12 @@ export function RegionWindow({ st, id, style, portrait, onGrip }: { st: GameStat
               <div class="kv" key={k}><span class="k" title={d.desc}>{d.vi}<div class="sub" style="white-space:normal">{d.desc}</div></span>
                 <span class="v"><button class={`btn sm${on ? ' on' : ''}`} disabled={!on && authorityFree(c) < d.cost} onClick={() => send(on ? { type: 'revoke_decree', id: k, region: r.id } : { type: 'issue_decree', id: k, region: r.id }, on ? `Thu hồi: ${d.vi}` : `Ban sắc lệnh: ${d.vi}`)}>{on ? 'Thu hồi' : `Ban (${d.cost})`}</button></span></div>); })}
             <div class="note">Thẩm quyền theo cơ cấu quyền lực, chính danh trên 50 và ngân sách hành chính. Sắc lệnh giữ thẩm quyền khi còn hiệu lực; mất vùng thì sắc lệnh hết hiệu lực.</div>
+          </Sec>); })()}
+        {owner?.decentralized && st.player && (() => { const me = st.countries[st.player!]; const proj = me?.colonyProjects?.find((p) => p.region === r.id); const ok = me && colonyTargets(st, me).includes(r.id); if (!proj && !ok) return null; return (
+          <Sec title="Lập thuộc địa" icon="navy" x={proj ? `còn ${Math.max(0, proj.until - st.tick)} tháng` : `${colonyMonths(st, r.id)} tháng`}>
+            {proj ? <div class="btns"><span class="v">Đang lập thuộc địa</span><button class="btn sm danger" onClick={() => send({ type: 'colony_abandon', region: r.id }, 'Đã bỏ dự án thuộc địa')}>Bỏ dự án</button></div>
+              : <div class="btns"><button class="btn sm" disabled={authorityFree(me) < COLONY.authority || (me.colonyProjects?.length ?? 0) >= COLONY.max} onClick={() => send({ type: 'colony_start', region: r.id }, 'Bắt đầu lập thuộc địa')}>Lập thuộc địa ({COLONY.authority} thẩm quyền)</button></div>}
+            <div class="note">Cần luật thuộc địa cho phép. Vùng chưa ai quản lý giáp lãnh thổ ta hoặc trong tầm hải trình {COLONY.seaKm} km. Mỗi dự án tốn {Math.round(COLONY.costShare * 100)}% thu nhập mỗi tháng và giữ {COLONY.authority} thẩm quyền; tối đa {COLONY.max} dự án; rừng rậm, sa mạc, núi chậm hơn.</div>
           </Sec>); })()}
         {ops.length > 0 && (
           <Sec title="Có thể xây" icon="construction" go={() => ui.go('economy', 'construction')}>

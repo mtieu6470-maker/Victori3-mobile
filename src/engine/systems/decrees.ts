@@ -9,6 +9,7 @@ import type { Country, GameState, Region } from '../types';
 import { clamp, log } from '../core';
 import { consumptionTaxAuthority } from './consumptionTax';
 import { invitedAuthority } from './politicalMovements';
+import { colonyAuthority } from './colonization';
 
 export interface DecreeDef { vi: string; en: string; desc: string; cost: number; effects: Partial<Record<DecreeKey, number>> }
 export type DecreeKey = 'infra' | 'factory' | 'farm' | 'extraction' | 'radical' | 'sol' | 'literacy';
@@ -30,7 +31,7 @@ const AUTH_BASE: Record<string, number> = { autocracy: 180, theocracy: 170, one_
 export function authorityCapacity(c: Country): number {
   return Math.round((AUTH_BASE[c.laws.power] ?? 140) + Math.max(0, c.legitimacy - 50) * 1.2 + c.budget.admin * 200);
 }
-export const authorityUsed = (c: Country) => (c.decrees ?? []).reduce((s, d) => s + (DECREES[d.id]?.cost ?? 0), 0) + consumptionTaxAuthority(c) + invitedAuthority(c); // TAX-01, AGIT-01
+export const authorityUsed = (c: Country) => (c.decrees ?? []).reduce((s, d) => s + (DECREES[d.id]?.cost ?? 0), 0) + consumptionTaxAuthority(c) + invitedAuthority(c) + colonyAuthority(c); // TAX-01, AGIT-01, COLONY-01
 export const authorityFree = (c: Country) => authorityCapacity(c) - authorityUsed(c);
 
 /** Summed effect of the decrees active on a region (0 without decrees). */

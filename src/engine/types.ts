@@ -180,6 +180,8 @@ export interface Country {
   formations?: import('./systems/formations').Formation[];
   /** LOBBY-01: political lobbies for or against foreign countries. */
   lobbies?: import('./systems/lobbies').Lobby[];
+  /** COLONY-01: colonies being established (player only). */
+  colonyProjects?: import('./systems/colonization').ColonyProject[];
   formationSeq?: number;
   /** POL-03: the interest groups in government, elections. */
   government?: import('./systems/government').Government;
