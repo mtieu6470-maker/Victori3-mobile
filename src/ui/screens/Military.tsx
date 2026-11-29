@@ -6,6 +6,7 @@ import type { GameState, War } from '../../engine/types';
 import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
 import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { ADM_RANK_VI, ADMIRALS, RANK_VI, TRAITS } from '../../engine/systems/commanders';
+import { FORMATION, formationEffect, formationFactor, formationGenerals, formationLimit, formationManpower } from '../../engine/systems/formations';
 import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
 import { DOCTRINES, MOBILIZE, UNIT_TYPES, armyFactors, fieldedUnit, shipClasses, unitType } from '../../engine/systems/armyComposition';
 import { techName } from '../i18n/vi';
@@ -80,6 +81,23 @@ function Forces({ st }: { st: GameState }) {
           <button class={`btn sm${c.army.mobilized ? ' danger' : ''}`} onClick={() => send({ type: 'mobilize', on: !c.army.mobilized }, c.army.mobilized ? 'Đã giải ngũ' : 'Đã tổng động viên')}>{c.army.mobilized ? 'Giải ngũ' : 'Tổng động viên'}</button>
         </div>}
         <div class="note">Mặc định mỗi binh chủng dùng loại đơn vị tốt nhất đã có công nghệ; chạm vào một loại khác (đã mở khóa) để chọn làm loại mặc định — loại cũ yếu hơn nhưng rẻ hơn. Pháo binh mạnh cả công lẫn thủ nhưng đắt; kỵ binh đánh mạnh, giữ yếu. Huy động tăng sức mạnh và trần quân số trong khủng hoảng hoặc chiến tranh, đổi lại tốn ngân khố. AI tự huy động khi vào khủng hoảng hoặc chiến tranh.</div>
+      </Sec>
+      <Sec title="Quân đoàn" x={`${c.formations?.length ?? 0}/${FORMATION.max}`} icon="army">
+        {(c.formations ?? []).map((f) => { const gs = formationGenerals(c, f); const n = formationManpower(c, f); const lim = formationLimit(c, f); const free = (c.generals ?? []).filter((x) => !(c.formations ?? []).some((o) => o.generals?.includes(x.id))); const eff = formationEffect(c, f); return (
+          <div class="option" key={f.id}>
+            <div class="oh"><span class="ot">{f.name} <span class="dim">· tổng hành dinh {regionName(f.hq)}</span></span><span class={`tag ${eff >= 1 ? 'up' : 'down'}`}>×{fmt(eff, 2)}</span></div>
+            <div class="kv"><span class="k">Quân số</span><span class={`v num ${gs.length && n > lim ? 'neg' : ''}`}>{compact(n)}{gs.length ? ` / giới hạn ${compact(lim)}` : ' (không có chỉ huy)'}</span></div>
+            <div class="kv"><span class="k">Chỉ huy</span><span class="v" style="white-space:normal">{gs.length ? gs.map((x) => <span key={x.id} style="margin-right:8px">{x.name} <span class="dim">({RANK_VI[x.rank]})</span>{mine && <a class="lnk" onClick={() => send({ type: 'formation_update', id: f.id, removeGeneral: x.id }, 'Đã gỡ chỉ huy')}> ✕</a>}</span>) : '—'}</span></div>
+            {mine && free.length > 0 && <div class="kv"><span class="k">Thêm chỉ huy</span><span class="v"><select value="" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) void send({ type: 'formation_update', id: f.id, addGeneral: v }, 'Đã bổ nhiệm chỉ huy'); }}><option value="">— chọn tướng —</option>{free.map((x) => <option key={x.id} value={x.id}>{x.name} · {RANK_VI[x.rank]} (+{compact(FORMATION.commandLimit[x.rank])})</option>)}</select></span></div>}
+            {mine && <div class="btns" style="margin-top:4px">
+              <button class="btn sm" onClick={() => send({ type: 'formation_update', id: f.id, share: Math.max(0, f.share - 0.5) }, 'Giảm quân')}>− quân</button>
+              <button class="btn sm" onClick={() => send({ type: 'formation_update', id: f.id, share: Math.min(10, f.share + 0.5) }, 'Tăng quân')}>+ quân</button>
+              <button class="btn sm danger" onClick={() => send({ type: 'formation_delete', id: f.id }, 'Đã giải thể quân đoàn')}>Giải thể</button>
+            </div>}
+          </div>); })}
+        {mine && (c.formations?.length ?? 0) < FORMATION.max && <div class="btns"><button class="btn sm" onClick={() => send({ type: 'formation_create', name: `Quân đoàn ${(c.formationSeq ?? 0) + 1}`, hq: c.capital }, 'Đã lập quân đoàn')}>+ Lập quân đoàn</button></div>}
+        {(c.formations?.length ?? 0) > 0 && <div class="kv"><span class="k">Hiệu quả tổ chức (so với một tướng giỏi nhất)</span><span class={`v num ${formationFactor(c) >= 1 ? 'pos' : 'neg'}`}>×{fmt(formationFactor(c), 2)}</span></div>}
+        <div class="note">Chia lục quân thành tối đa {FORMATION.max} quân đoàn; quân số chia theo tỉ phần. Một quân đoàn có thể có nhiều chỉ huy: tướng giỏi nhất cầm quân, mỗi tướng cộng thêm giới hạn {compact(FORMATION.commandLimit[1])} / {compact(FORMATION.commandLimit[2])} / {compact(FORMATION.commandLimit[3])} quân theo cấp. Mỗi chỉ huy phụ cộng +2% (tối đa +10%). Quân đoàn vượt giới hạn hoặc không có chỉ huy đánh kém hơn. Không lập quân đoàn thì cả lục quân do tướng giỏi nhất chỉ huy.</div>
       </Sec>
       <Sec title="Tướng lĩnh" x={`${c.generals?.length ?? 0} người`} icon="army">
         {(c.generals ?? []).length ? <table class="dt"><thead><tr><th>Tướng</th><th>Đặc điểm</th><th class="r">Trận (thắng)</th></tr></thead><tbody>

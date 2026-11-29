@@ -1,0 +1,86 @@
+// FORM-01: army formations with commanders (V3 reference: the army is organised in formations, each stationed at
+// a headquarters and led by commanders whose rank sets how many battalions they can command; original rules,
+// limits and numbers). Player only: without formations (every AI country, and a player who has not set them up)
+// the army fights exactly as before, so Historical Mode and seeded campaigns are unchanged. Deterministic, no RNG.
+import type { Country, GameState } from '../types';
+import { GENERALS, generalFactor, type General } from './commanders';
+
+export interface Formation { id: string; name: string; hq: string; share: number; generals?: string[] }
+
+/** Design parameters: soldiers a general can command by rank, maximum formations, effectiveness without a
+ * commander, the floor of the over-limit penalty, and the staff bonus per additional commander (capped). */
+export const FORMATION = { commandLimit: [0, 100000, 180000, 300000] as const, max: 8, noCommander: 0.85, overLimitFloor: 0.7, staffBonus: 0.02, staffMax: 5 } as const;
+
+const total = (c: Country) => (c.formations ?? []).reduce((s, f) => s + Math.max(0, f.share), 0);
+/** Soldiers in a formation (its share of the army). */
+export const formationManpower = (c: Country, f: Formation) => { const t = total(c); return t > 0 ? c.army.manpower * Math.max(0, f.share) / t : 0; };
+/** The formation's commanders (in assignment order). */
+export const formationGenerals = (c: Country, f: Formation): General[] => (f.generals ?? []).map((id) => c.generals?.find((g) => g.id === id)).filter((g): g is General => !!g);
+/** Soldiers the formation's commanders can lead together. */
+export const formationLimit = (c: Country, f: Formation) => formationGenerals(c, f).reduce((s, g) => s + (FORMATION.commandLimit[g.rank] ?? FORMATION.commandLimit[1]), 0);
+
+/** Effectiveness of one formation: its commander's skill (attack + defence averaged), reduced when it holds more
+ * soldiers than the commander's limit; a formation without a commander fights worse. */
+export function formationEffect(c: Country, f: Formation): number {
+  const gs = formationGenerals(c, f); if (!gs.length) return FORMATION.noCommander;
+  // the best commander leads; the others add command capacity (V3: several commanders per formation)
+  const lead = [...gs].sort((a, b) => generalFactor(b, true) + generalFactor(b, false) - generalFactor(a, true) - generalFactor(a, false))[0];
+  const staff = 1 + FORMATION.staffBonus * Math.min(FORMATION.staffMax, gs.length - 1); // other commanders as staff
+  const skill = (generalFactor(lead, true) + generalFactor(lead, false)) / 2 * staff;
+  const n = formationManpower(c, f); const lim = formationLimit(c, f);
+  return skill * (n > lim ? Math.max(FORMATION.overLimitFloor, lim / n) : 1);
+}
+
+/**
+ * The army's battle multiplier from its formations (manpower-weighted), relative to the single best general who
+ * leads without formations — so organising well (enough commanders, none overloaded) pays, overloading costs.
+ * 1 when the country has no formations.
+ */
+export function formationFactor(c: Country | undefined): number {
+  if (!c?.formations?.length || c.army.manpower <= 0) return 1;
+  const t = total(c); if (t <= 0) return 1;
+  const w = c.formations.reduce((s, f) => s + formationEffect(c, f) * Math.max(0, f.share), 0) / t;
+  const best = [...(c.generals ?? [])].sort((a, b) => generalFactor(b, true) - generalFactor(a, true))[0];
+  const base = best ? (generalFactor(best, true) + generalFactor(best, false)) / 2 : 0.95;
+  return w / base;
+}
+
+/** Player commands. */
+export function createFormation(st: GameState, c: Country, name: string, hq: string): string | null {
+  if ((c.formations?.length ?? 0) >= FORMATION.max) return 'Too many formations';
+  const r = st.regions.find((x) => x.id === hq); if (!r || r.owner !== c.id) return 'Headquarters must be a region of this country';
+  c.formationSeq = (c.formationSeq ?? 0) + 1;
+  (c.formations ??= []).push({ id: `${c.id}_f${c.formationSeq}`, name: name.trim().slice(0, 40) || `Quân đoàn ${c.formationSeq}`, hq, share: 1 });
+  return null;
+}
+export function updateFormation(c: Country, id: string, patch: { share?: number; addGeneral?: string; removeGeneral?: string; name?: string }): string | null {
+  const f = c.formations?.find((x) => x.id === id); if (!f) return 'No such formation';
+  if (patch.share !== undefined) { if (!Number.isFinite(patch.share) || patch.share < 0 || patch.share > 10) return 'Invalid share'; f.share = patch.share; }
+  if (patch.addGeneral !== undefined) {
+    if (!c.generals?.some((g) => g.id === patch.addGeneral)) return 'No such general';
+    for (const o of c.formations!) { o.generals = (o.generals ?? []).filter((x) => x !== patch.addGeneral); if (!o.generals.length) delete o.generals; } // a general serves in one formation
+    (f.generals ??= []).push(patch.addGeneral);
+  }
+  if (patch.removeGeneral !== undefined) { f.generals = (f.generals ?? []).filter((x) => x !== patch.removeGeneral); if (!f.generals.length) delete f.generals; }
+  if (patch.name !== undefined) f.name = patch.name.trim().slice(0, 40) || f.name;
+  return null;
+}
+export function deleteFormation(c: Country, id: string): boolean {
+  const n = c.formations?.length ?? 0; c.formations = (c.formations ?? []).filter((f) => f.id !== id);
+  if (!c.formations.length) delete c.formations;
+  return (c.formations?.length ?? 0) !== n;
+}
+
+/** Monthly: commanders who retired or died leave their formation; formations whose headquarters was lost move
+ * to the capital. */
+export function formationsMonth(st: GameState): void {
+  for (const c of Object.values(st.countries)) {
+    if (!c.formations) continue;
+    if (!c.alive) { delete c.formations; continue; }
+    for (const f of c.formations) {
+      if (f.generals) { f.generals = f.generals.filter((id) => c.generals?.some((g) => g.id === id)); if (!f.generals.length) delete f.generals; }
+      if (st.regions.find((r) => r.id === f.hq)?.owner !== c.id) f.hq = c.capital;
+    }
+  }
+}
+void GENERALS;

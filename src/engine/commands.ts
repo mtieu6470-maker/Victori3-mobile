@@ -2,6 +2,7 @@
 // The UI layer must only issue these commands (no rule logic in the UI).
 import { DECREES, authorityFree, issueDecree, revokeDecree } from './systems/decrees';
 import { setConsumptionTax } from './systems/consumptionTax';
+import { createFormation, deleteFormation, updateFormation } from './systems/formations';
 import { IGS, type IG } from './types';
 import { setIGStance } from './systems/igTraits';
 import { MOVEMENTS, suppressMovement } from './systems/politicalMovements';
@@ -59,6 +60,9 @@ export type Command =
   | { type: 'ig_stance'; ig: string; stance: 'bolster' | 'suppress' | null }
   | { type: 'issue_decree'; id: string; region: string }
   | { type: 'consumption_tax'; good: string; on: boolean }
+  | { type: 'formation_create'; name: string; hq: string }
+  | { type: 'formation_update'; id: string; share?: number; addGeneral?: string; removeGeneral?: string; name?: string }
+  | { type: 'formation_delete'; id: string }
   | { type: 'revoke_decree'; id: string; region: string }
   | { type: 'set_unit_type'; arm: 'infantry' | 'artillery' | 'cavalry'; unit: string | null }
   | { type: 'propose_pact'; target: string; articles: Article[]; years: number }
@@ -114,6 +118,9 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'set_doctrine': return typeof cmd.doctrine === 'string' && cmd.doctrine in DOCTRINES ? null : 'Unknown doctrine';
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'suppress_movement': return typeof cmd.id === 'string' && cmd.id in MOVEMENTS ? null : 'Unknown political movement';
+    case 'formation_create': return typeof cmd.name === 'string' && typeof cmd.hq === 'string' ? null : 'Invalid formation';
+    case 'formation_update': return typeof cmd.id === 'string' && (cmd.share === undefined || typeof cmd.share === 'number') && (cmd.addGeneral === undefined || typeof cmd.addGeneral === 'string') && (cmd.removeGeneral === undefined || typeof cmd.removeGeneral === 'string') && (cmd.name === undefined || typeof cmd.name === 'string') ? null : 'Invalid formation change';
+    case 'formation_delete': return typeof cmd.id === 'string' ? null : 'Invalid formation';
     case 'consumption_tax': return typeof cmd.good === 'string' && typeof cmd.on === 'boolean' ? null : 'Invalid consumption tax';
     case 'issue_decree': case 'revoke_decree': return typeof cmd.id === 'string' && cmd.id in DECREES && typeof cmd.region === 'string' ? null : 'Unknown decree';
     case 'set_unit_type': return (['infantry', 'artillery', 'cavalry'] as const).includes(cmd.arm) && (cmd.unit === null || unlockedUnits(st.countries[me.id] ?? { techs: [] }, cmd.arm).some((u) => u.id === cmd.unit)) ? null : 'Unknown or locked unit type';
@@ -200,6 +207,9 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'set_institution': { const why = setInstitution(me, cmd.institution, cmd.level); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'negotiate_peace': { const w = st.wars.find((x) => x.id === cmd.war); if (!w || !(w.attackers.members.includes(me.id) || w.defenders.members.includes(me.id))) return { ok: false, reason: 'No such war' }; if (w.scripted) return { ok: false, reason: 'This war ends on its historical date' }; return negotiatePeace(st, w, me.id, [...new Set(cmd.goals)].filter((i) => i < w.goals.length)) ? { ok: true } : { ok: false, reason: 'The enemy refuses these terms' }; }
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'formation_create': { const why = createFormation(st, me, cmd.name, cmd.hq); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'formation_update': { const why = updateFormation(me, cmd.id, { share: cmd.share, addGeneral: cmd.addGeneral, removeGeneral: cmd.removeGeneral, name: cmd.name }); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'formation_delete': return deleteFormation(me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such formation' };
     case 'consumption_tax': { const why = setConsumptionTax(me, cmd.good, cmd.on, authorityFree(me)); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'issue_decree': { const why = issueDecree(st, me, cmd.id, cmd.region); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'revoke_decree': return revokeDecree(me, cmd.id, cmd.region) ? { ok: true } : { ok: false, reason: 'No such decree' };

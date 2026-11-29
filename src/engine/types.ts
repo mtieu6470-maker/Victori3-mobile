@@ -176,6 +176,9 @@ export interface Country {
   decrees?: import('./systems/decrees').Decree[];
   /** TAX-01: goods with a consumption tax (player only). */
   consumptionTaxes?: string[];
+  /** FORM-01: army formations (player only) and the counter that names them. */
+  formations?: import('./systems/formations').Formation[];
+  formationSeq?: number;
   /** POL-03: the interest groups in government, elections. */
   government?: import('./systems/government').Government;
   /** TREATY-01: modifier contributions of treaty articles (derived). */

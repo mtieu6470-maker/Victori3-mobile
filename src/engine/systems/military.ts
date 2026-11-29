@@ -10,6 +10,7 @@ import { transferRegion, createNation, makeSubject, killCountry } from '../world
 import { admiralFactor, casualtyFactor, generalFactor, leadAdmiral, leadGeneral, navalEngagement, recordBattle } from './commanders';
 import { MOBILIZE, armyFactors } from './armyComposition';
 import { ORDER, orderOf } from './fronts';
+import { formationFactor } from './formations';
 
 const ARMY_LAW: Record<string, number> = { feudal_levies: 0.75, professional_army: 1.15, mass_conscription: 1.05 };
 const MOBILIZATION: Record<string, number> = { feudal_levies: 0.02, professional_army: 0.012, mass_conscription: 0.035 };
@@ -123,8 +124,9 @@ function warMonth(st: GameState, w: War) {
     const ga = leadGeneral(st, off), gd = leadGeneral(st, dfn);
     // MIL-03: doctrine (normalised: the balanced mix is 1); mobilisation is already in armyStrength
     const fo = armyFactors(st.countries[off[0]]), fd = armyFactors(st.countries[dfn[0]]);
-    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false) * fd.def * oDef.defence, 1.4);
-    const effOg = effO * Math.pow(generalFactor(ga?.g, true) * fo.off * oOff.attack, 1.4);
+    // FORM-01: formations and their commanders (1 for a country without formations)
+    const effD = Math.pow(sd * terrainDef * generalFactor(gd?.g, false) * fd.def * oDef.defence * formationFactor(st.countries[dfn[0]]), 1.4);
+    const effOg = effO * Math.pow(generalFactor(ga?.g, true) * fo.off * oOff.attack * formationFactor(st.countries[off[0]]), 1.4);
     const win = rand(st) < effOg / Math.max(1, effOg + effD);
     // casualties
     const engaged = Math.min(so, sd) * 0.08;
