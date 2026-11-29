@@ -25,6 +25,7 @@ Mức ưu tiên: **P1** làm trước, **P3** làm sau cùng.
    - Lý do chọn như vậy: giữ cân chỉnh Lịch sử.
    - Ở Sandbox, AI nên dùng các cơ chế này cho cân bằng.
 4. **Phong trào chính trị và đặc điểm nhóm lợi ích chỉ tác động lên nước người chơi ở chế độ Lịch sử.** Có chủ đích, nhưng nên hiện chú thích rõ hơn trong giao diện.
+   - **Đã có (kiểm tra lại 2026-11-29):** `Politics.tsx` đã ghi chú "Trong chế độ Lịch sử … chỉ …" cho cả phong trào lẫn đặc điểm nhóm lợi ích. Mục này đã xong.
 5. **Chưa có quốc kỳ 1836 đã xác minh cho Việt Nam nhà Nguyễn** và một số nước khác (Sokoto, Ashanti, Khiva, Yemen...). Không bịa cờ; nếu cần, dùng huy hiệu do game tạo.
 
 ## B. Chức năng V3 còn thiếu (theo ảnh tham chiếu)

@@ -1,3 +1,17 @@
+## 2026-11-29 (session check, Sonnet) — baseline verified, remaining items need Opus
+
+Branch `claude/cg72-phase-2-continue-9pzx7p`, base `aa36d12` (equals origin at start; the container began on a different branch and was moved to this one).
+- **Baseline:** `npm ci && npm test` on `aa36d12`: 83 files, 553 tests passed (8 min 42 s). No code changed in this session, so this is also the result for the commit below.
+- **Commons illustrations (grain, coal, arms):** one run of `commons_illustration_ingest.py` got HTTP 429 at once; no files changed. The tool already requests width 1280, which is a standard Wikimedia thumbnail size, so the "non-standard size" theory in the earlier note is probably wrong; the block looks IP-level. Not retried; retry hours later or from another network.
+- **Gap audit A.4:** already shown in the UI (`Politics.tsx`); audit text updated.
+- **Not started, by policy (`MODEL_USAGE_POLICY_VI.md` section 3) — switch to Opus first:**
+  1. Real ship counts by class (P1): recalibrates steel demand, national power, event thresholds and AI; needs multi-decade simulation comparison.
+  2. Separate fleets and escorts (P2) and trade routes/hubs (P2): new systems across several modules.
+  3. Royal decrees and character roles (P3).
+- The message that started this session ended at "priority order below" with no list; the gap audit P1→P3 order was used instead.
+
+---
+
 ## 2026-11-29 (later) — V3 mechanics batch, ChatGPT packs, performance
 
 All on `claude/cg72-phase-2-continue-9pzx7p`. Each item has tests.
