@@ -1,3 +1,4 @@
+import { GI } from './gameIcons';
 // Original icons (24×24): a tinted fill under a round-capped line drawing, two-tone. Drawn for this project; no
 // third-party icon assets. Shown bare, or inside a bronze medallion (components/ui.tsx `Mdl`).
 const P: Record<string, string> = {
@@ -118,6 +119,9 @@ export const ICON_DEFS: Record<string, Def> = {
   pin: { b: 'M12 21.6s6.8-7.3 6.8-12.7a6.8 6.8 0 0 0-13.6 0c0 5.4 6.8 12.7 6.8 12.7z', l: c(12, 9, 2.6) },
 };
 export function Icon({ name, size, class: cls }: { name: string; size?: number; class?: string }) {
+  // UI-POLISH-02: game-icons.net silhouettes for the main modules and stats (CC BY 3.0; see gameIcons.ts)
+  const gi = GI[name];
+  if (gi) return <svg class={cls} viewBox="0 0 512 512" width={size} height={size} fill="currentColor" aria-hidden="true"><path d={gi} /></svg>;
   const v = ICON_DEFS[name];
   if (v) return (
     <svg class={cls} viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
