@@ -14,7 +14,7 @@ Usage: python3 -I tools/media/flag_ingest.py historical_data/assets/flag_request
 the API (with "license_checked" = date) are fetched from upload.wikimedia.org directly; the record says so
 and keeps the source page for attribution.
 """
-import hashlib, io, json, re, sys, time, urllib.parse, urllib.request
+import hashlib, io, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from PIL import Image
 
@@ -25,14 +25,14 @@ UA = {'User-Agent': 'HistoricalGameAssetIngest/1.0 (public-domain flag licensing
 ALLOWED = re.compile(r'^(public domain|pd\b|pd-|cc0|cc[ -]by(-sa)?[ -]\d|cc[ -]by(-sa)?$)', re.I)
 
 
-def get(url, tries=5):
-    for i in range(tries):
-        try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
-        except urllib.error.HTTPError as e:
-            if e.code != 429 or i == tries - 1:
-                raise
-            time.sleep(60 * (i + 1))
+def get(url):
+    """One request; HTTP 429 aborts the whole run (Wikimedia robot policy: back off, never hammer)."""
+    try:
+        return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            print('Wikimedia answered 429: stopping this run. Retry later (hours, not minutes).'); sys.exit(2)
+        raise
 
 
 def strip(html):
@@ -52,7 +52,7 @@ def main(req_path):
             if not ALLOWED.match(r['license']):
                 skipped.append(f'{e}: licence not allowed ({r["license"]}): {f}'); continue
             name = f.replace(' ', '_'); h = hashlib.md5(name.encode()).hexdigest()
-            time.sleep(3)
+            time.sleep(8)
             try:
                 raw = Image.open(io.BytesIO(get(f'https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{urllib.parse.quote(name)}/330px-{urllib.parse.quote(name)}.png'))).convert('RGBA')
             except urllib.error.HTTPError as err:
@@ -63,7 +63,7 @@ def main(req_path):
             m = {'Credit': {'value': 'Wikimedia Commons contributors; see the source page for authorship'}}
             review_note = f'Licence checked through {r.get("license_source", "the Commons API")} on {r.get("license_checked")}; image fetched directly (API rate-limited)'
         else:
-          time.sleep(10)
+          time.sleep(12)
           q = urllib.parse.urlencode({'action': 'query', 'titles': 'File:' + f, 'prop': 'imageinfo', 'iiprop': 'url|size|mime|extmetadata', 'iiurlwidth': 300, 'format': 'json', 'redirects': 1})
           page = next(iter(json.loads(get('https://commons.wikimedia.org/w/api.php?' + q))['query']['pages'].values()))
           if 'missing' in page or 'imageinfo' not in page:
@@ -73,7 +73,7 @@ def main(req_path):
           lic = strip(m.get('LicenseShortName', {}).get('value'))
           if not ALLOWED.match(lic):
               skipped.append(f'{e}: licence not allowed ({lic}): {title}'); continue
-          time.sleep(2)
+          time.sleep(6)
           img = Image.open(io.BytesIO(get(ii['thumburl']))).convert('RGBA')
           review_note = 'Licence checked through the Commons API at ingest.'
         n = 0

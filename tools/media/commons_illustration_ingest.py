@@ -20,14 +20,14 @@ ALLOWED = re.compile(r'^(public domain|pd\b|pd-|cc0|cc[ -]by(-sa)?[ -]\d|cc[ -]b
 DIRS = {'illustration_building': 'buildings', 'illustration_good': 'goods'}
 
 
-def get(url, tries=4):
-    for i in range(tries):
-        try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
-        except urllib.error.HTTPError as e:
-            if e.code != 429 or i == tries - 1:
-                raise
-            time.sleep(30 * (i + 1))
+def get(url):
+    """One request; HTTP 429 aborts the whole run (Wikimedia robot policy: back off, never hammer)."""
+    try:
+        return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            print('Wikimedia answered 429: stopping this run. Retry later (hours, not minutes).'); sys.exit(2)
+        raise
 
 
 def strip(html):
@@ -49,7 +49,7 @@ def main(path):
         aid = f"ill_{'good_' if r['type'] == 'illustration_good' else ''}{r['subject']}"
         if any(a['id'] == aid for a in assets):
             skipped.append(f'{aid}: already present'); continue
-        time.sleep(4)
+        time.sleep(12)
         q = urllib.parse.urlencode({'action': 'query', 'titles': 'File:' + r['file'], 'prop': 'imageinfo', 'iiprop': 'url|size|extmetadata', 'iiurlwidth': 1280, 'format': 'json', 'redirects': 1})
         try:
             page = next(iter(json.loads(get('https://commons.wikimedia.org/w/api.php?' + q))['query']['pages'].values()))
@@ -61,7 +61,7 @@ def main(path):
         lic = strip(m.get('LicenseShortName', {}).get('value'))
         if not ALLOWED.match(lic):
             skipped.append(f'{aid}: licence not allowed ({lic})'); continue
-        time.sleep(2)
+        time.sleep(6)
         try:
             img = Image.open(io.BytesIO(get(ii.get('thumburl') or ii['url']))).convert('RGB')
         except Exception as e:  # noqa: BLE001 - report and continue
