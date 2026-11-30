@@ -1,5 +1,19 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Sonnet session) — DIPLO-PLAY-01b crisis card and home strain (plan item 2.4, Ván ngoại giao)
+
+Base `40aca3c`.
+- **Engine (`diplomaticPlays.ts`):** `playStrain(st, who)` = fiscal × 0.08 + unrest × 0.05 (from `pacts.homePressure`), capped at `PLAY.strain.max` = 0.3.
+  - An AI target concedes at `need × (1 − strain)` of the usual strength edge; an AI initiator withdraws below `withdrawRatio + strain` (0.8 → up to 1.1).
+  - `stance` of a third party drops by 0.3 × fiscal + 0.2 × unrest, so a country in trouble keeps out of other people's crises.
+  - Weights are my design choices, not calibrated; they are in `PLAY.strain` and `stance`. Applies to all countries and modes (full suite passed).
+- **UI (Diplomacy › Crises):** the card shows the three-phase strip (current one lit), a portrait card for each leader (same `PartyCard` as the treaty window), army and member count per side, and under each leader "Áp lực trong nước: …" with "— dễ lùi bước" when strain > 0.1. Back-down, sway and join actions are unchanged.
+- **Checked in the browser:** Prussia vs Bavaria crisis opened by the player (portrait of Frederick William III, Bavaria falls back to a monogram, phase strip on "Mở màn").
+- **Tests:** `tests/diplomatic-plays.test.ts` +1: strain is 0 when healthy and capped; a target with the same edge holds when calm and concedes when in deficit and unrest; a third party's stance is lower when it is in trouble. Full suite: 97 files, 600 tests passed. tsc clean.
+- **Not done:** no per-side demand layout beyond the existing list; the crisis is still reached through Diplomacy › Crises, not from the map; no screenshot of the "dễ lùi bước" line (the shot had no strained leader).
+
+---
+
 ## 2026-11-30 (Sonnet session) — TREATY-02b economy and home pressure in treaty value
 
 Base `96acf35`. Owner: a treaty also depends on the economy and on trouble at home.

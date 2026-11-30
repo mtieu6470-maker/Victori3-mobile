@@ -12,7 +12,7 @@ import type { GameState, WarGoal } from '../types';
 import { armyStrength, atWar, enforceGoal } from './military';
 import { allied, declareWar, greatPowers, powerScore, rivals, warInfamy, warSides } from './diplomacy';
 import { sharesBorder } from './politics';
-import { nonAggression } from './pacts';
+import { homePressure, nonAggression } from './pacts';
 
 export type PlayPhase = 'opening' | 'maneuvering' | 'countdown';
 export interface SwayOffer { to: string; side: 'a' | 'd'; goal: WarGoal; tick: number }
@@ -43,6 +43,8 @@ export const PLAY = {
   swayThreshold: 0.9, leanThreshold: 1.6,
   /** Value of a promised region (per region, capped) and of a humiliation goal. */
   regionValue: 0.9, humiliateValue: 0.35,
+  /** Home strain (per unit of fiscal / unrest pressure) and its cap: a share of the concede ratio, and added to the withdraw ratio. */
+  strain: { fiscal: 0.08, unrest: 0.05, max: 0.3 },
   prestige: { concede: 12, win: 8, withdraw: 10 },
   maxSwaysPerMonth: 1,
 } as const;
@@ -184,6 +186,7 @@ export function stance(st: GameState, p: DiplomaticPlay, side: 'a' | 'd', who: s
   if (!gp && powerScore(st, c) < 0.1 * Math.min(powerScore(st, L), powerScore(st, E))) s -= 0.8;
   if (atWar(st, who)) s -= 2;
   s -= c.warExhaustion / 30;
+  { const h = homePressure(st, who); s -= h.fiscal * 0.3 + h.unrest * 0.2; } // a state with an empty budget or trouble at home keeps out
   return s;
 }
 /** A leader offers `who` a promised war goal to join its side; the AI accepts by interest + value. */
@@ -223,15 +226,23 @@ export function swayCandidates(st: GameState, p: DiplomaticPlay): string[] {
 }
 
 /** AI leader decision: back down if clearly outmatched (the player decides for itself). */
+/**
+ * DIPLO-PLAY-01b: how much a leader's home situation (empty budget, unrest; see pacts.homePressure) weakens its nerve,
+ * 0..PLAY.strain.max. A strained target concedes at a smaller edge; a strained initiator withdraws unless clearly stronger.
+ */
+export function playStrain(st: GameState, who: string): number {
+  const h = homePressure(st, who);
+  return clamp(h.fiscal * PLAY.strain.fiscal + h.unrest * PLAY.strain.unrest, 0, PLAY.strain.max);
+}
 function aiBackDown(st: GameState, p: DiplomaticPlay): boolean {
   const { a, d } = playStrength(st, p);
   if (p.target !== st.player) {
     const need = PLAY.concedeRatio[p.goals[0].type] ?? 2.5;
     const t = st.countries[p.target];
     const pride = 1 + clamp(t.legitimacy - 50, -40, 40) / 200;
-    if (a > d * need * pride) { resolve(st, p, 'concede'); return true; }
+    if (a > d * need * pride * (1 - playStrain(st, p.target))) { resolve(st, p, 'concede'); return true; }
   }
-  if (p.initiator !== st.player && a < d * PLAY.withdrawRatio) { resolve(st, p, 'withdraw'); return true; }
+  if (p.initiator !== st.player && a < d * (PLAY.withdrawRatio + playStrain(st, p.initiator))) { resolve(st, p, 'withdraw'); return true; }
   return false;
 }
 

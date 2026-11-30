@@ -2,11 +2,13 @@
 // mobilised strength, demands (primary first), the third parties leaning each way or on the fence (the engine's own
 // stance() rule), and the player's actions — back down, court a country with a promised war goal, or take a side.
 import type { GameState } from '../../engine/types';
-import { PLAY, goalTextVi, playStrength, stance, swayCandidates, swayOffer, type DiplomaticPlay } from '../../engine/systems/diplomaticPlays';
+import { PLAY, goalTextVi, playStrain, playStrength, stance, swayCandidates, swayOffer, type DiplomaticPlay } from '../../engine/systems/diplomaticPlays';
 import { Sec } from '../components/ui';
 import { compact, fmt } from '../i18n/vi';
 import { shortName } from '../game/names';
 import { CountryLink, Flag, canCommand, send } from './common';
+import { PartyCard } from './Pacts';
+import { homePressure } from '../../engine/systems/pacts';
 
 const PHASE_VI: Record<string, string> = { opening: 'Mở màn', maneuvering: 'Vận động', countdown: 'Đếm ngược tới chiến tranh' };
 
@@ -28,19 +30,23 @@ function PlayCard({ st, p }: { st: GameState; p: DiplomaticPlay }) {
   const cands = p.phase === 'countdown' ? [] : swayCandidates(st, p);
   const lean = (who: string) => { const sa = stance(st, p, 'a', who), sd = stance(st, p, 'd', who); return sa >= PLAY.leanThreshold * 0.6 && sa > sd ? 'a' : sd >= PLAY.leanThreshold * 0.6 && sd > sa ? 'd' : 'f'; };
   const groups = { a: cands.filter((c) => lean(c) === 'a'), f: cands.filter((c) => lean(c) === 'f'), d: cands.filter((c) => lean(c) === 'd') };
+  const strainNote = (who: string) => { const h = homePressure(st, who); const w = [h.fiscal > 0.5 && 'ngân sách thâm hụt', h.unrest > 1 && 'bất ổn trong nước'].filter(Boolean).join(', '); return w ? <div class={`s ${playStrain(st, who) > 0.1 ? 'neg' : 'dim'}`}>Áp lực trong nước: {w}{playStrain(st, who) > 0.1 ? ' — dễ lùi bước' : ''}</div> : null; };
   const Side = ({ ids, lead, label, str }: { ids: string[]; lead: string; label: string; str: number }) => (
     <div style="flex:1;min-width:0">
       <div class="sub">{label}</div>
-      <div class="cell-ic"><Flag c={st.countries[lead]} /><span class="nm">{shortName(st, lead)}</span></div>
-      <div class="kv"><span class="k">Lục quân</span><span class="v num">{compact(str)}</span></div>
+      <PartyCard st={st} id={lead} />
+      <div class="kv"><span class="k">Lục quân (cả phe)</span><span class="v num">{compact(str)}</span></div>
+      <div class="kv"><span class="k">Thành viên</span><span class="v num">{ids.length}</span></div>
       <div class="links" style="font-size:12px">{ids.filter((x) => x !== lead).map((x) => <CountryLink key={x} st={st} id={x} />)}{ids.length <= 1 && <span class="dim">Không có nước ủng hộ</span>}</div>
+      {strainNote(lead)}
     </div>
   );
   return (
     <Sec title={`Khủng hoảng: ${shortName(st, p.initiator)} – ${shortName(st, p.target)}`} x={`${PHASE_VI[p.phase]} · còn ${monthsLeft} tháng`} icon="diplomacy">
       <div class="hbar" style="height:8px;margin-bottom:6px" title="Leo thang"><i style={`width:${p.escalation}%;background:var(--neg)`} /><i style="flex:1;background:var(--line)" /></div>
       <div class="kv"><span class="k">Leo thang</span><span class="v num">{fmt(p.escalation)}/100 {p.escalation >= 100 ? '— chiến tranh' : ''}</span></div>
-      <div style="display:flex;gap:12px;margin:8px 0">
+      <div class="phases" aria-label="Giai đoạn">{(['opening', 'maneuvering', 'countdown'] as const).map((k) => <span key={k} class={`ph ${p.phase === k ? 'on' : ''}`}>{PHASE_VI[k]}</span>)}</div>
+      <div style="display:flex;gap:12px;margin:8px 0" data-testid="play-sides">
         <Side ids={p.attackers} lead={p.initiator} label="Bên khởi xướng" str={a} />
         <div style="align-self:center;text-align:center"><div class="num" style="font-size:18px">{fmt((a / Math.max(1, a + d)) * 100)}%</div><div class="dim" style="font-size:11px">tương quan</div></div>
         <Side ids={p.defenders} lead={p.target} label="Bên mục tiêu" str={d} />

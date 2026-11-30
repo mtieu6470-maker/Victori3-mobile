@@ -783,3 +783,8 @@ button.cocard:hover { border-color: var(--line-3); }
 .pact2 .art > span { display: flex; flex-direction: column; min-width: 0; }
 .pact2 .cols.c2 { grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .pact2 .art .s { font-size: 12px; line-height: 1.25; }
+
+/* DIPLO-PLAY-01b: phase strip of the crisis card */
+.phases { display: flex; gap: 4px; margin: 6px 0; }
+.phases .ph { flex: 1; text-align: center; font-size: 12px; padding: 4px 2px; color: var(--text-2); border: 1px solid rgba(201, 164, 94, 0.14); }
+.phases .ph.on { color: var(--text); border-color: var(--gold-2); background: rgba(201, 164, 94, 0.1); }

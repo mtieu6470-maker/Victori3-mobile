@@ -34,7 +34,7 @@ const ORDER: ArticleType[] = ['most_favoured_nation', 'trade_privilege', 'techno
 export function openPactDialog(st: GameState, target: string) { modals.open(`Hiệp ước với ${shortName(st, target)}`, () => <PactDialog st={st} target={target} />); }
 
 /** Two-column treaty window (V3 style): our side gives on the left, theirs on the right, mutual articles in the middle. */
-function PartyCard({ st, id }: { st: GameState; id: string }) {
+export function PartyCard({ st, id }: { st: GameState; id: string }) {
   useContent();
   const c = st.countries[id]; const ch = characterByName(id, c.leader.name);
   return (

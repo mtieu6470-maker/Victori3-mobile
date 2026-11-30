@@ -5,7 +5,7 @@ import { createGame } from '../src/engine/init';
 import { execute } from '../src/engine/commands';
 import { stepMonth } from '../src/engine/simulation';
 import { validateNestedState } from '../src/engine/stateContract';
-import { PLAY, backDown, diplomaticPlaysMonth, joinPlay, playOf, startPlay, type DiplomaticPlay } from '../src/engine/systems/diplomaticPlays';
+import { PLAY, playStrain, stance, backDown, diplomaticPlaysMonth, joinPlay, playOf, startPlay, type DiplomaticPlay } from '../src/engine/systems/diplomaticPlays';
 import type { GameState } from '../src/engine/types';
 
 loadNodeData();
@@ -82,4 +82,27 @@ describe('DIPLO-PLAY-01 diplomatic plays', () => {
     expect(a.wars.length).toBe(b.wars.length);
     expect(() => validateNestedState(a)).not.toThrow();
   }, 240_000);
+
+  it('DIPLO-PLAY-01b: trouble at home weakens a leader\'s nerve and a third party\'s appetite', () => {
+    const st = createGame({ mode: 'sandbox', seed: 1, player: null });
+    const b = st.countries.BAV; b.income = 1e6; b.expense = 1e6; b.treasury = 1e6; b.legitimacy = 70; b.radicalism = 0;
+    expect(playStrain(st, 'BAV')).toBe(0);
+    b.expense = 2e6; b.legitimacy = 20; b.radicalism = 0.3;
+    expect(playStrain(st, 'BAV')).toBeGreaterThan(0.1); expect(playStrain(st, 'BAV')).toBeLessThanOrEqual(PLAY.strain.max);
+    // a target that is not clearly outmatched concedes when strained, but holds when calm
+    const mk = (strained: boolean) => {
+      const s = createGame({ mode: 'sandbox', seed: 1, player: null });
+      const bav = s.countries.BAV; bav.income = 1e6; bav.expense = strained ? 2e6 : 1e6; bav.treasury = 1e6; bav.legitimacy = 50; bav.radicalism = strained ? 0.3 : 0;
+      const need = PLAY.concedeRatio.conquer;
+      bav.army.manpower = s.countries.PRU.army.manpower / (need * 0.85); // PRU is 0.85 x the calm threshold ahead: calm holds, strained concedes
+      const r = regionOf(s, 'BAV'); startPlay(s, 'PRU', 'BAV', [{ by: 'PRU', type: 'conquer', target: 'BAV', regions: [r] }]);
+      month(s, 2); return s.regions.find((x) => x.id === r)!.owner === 'PRU';
+    };
+    expect(mk(false)).toBe(false); expect(mk(true)).toBe(true);
+    // stance of a third party is lower when it is itself in trouble
+    const s3 = createGame({ mode: 'sandbox', seed: 1, player: null }); const pl = startPlay(s3, 'PRU', 'BAV', [{ by: 'PRU', type: 'conquer', target: 'BAV', regions: [regionOf(s3, 'BAV')] }]) as DiplomaticPlay;
+    const c = s3.countries.AUS; c.income = 1e6; c.expense = 1e6; c.treasury = 1e6; c.legitimacy = 70; c.radicalism = 0;
+    const calm = stance(s3, pl, 'a', 'AUS'); c.expense = 2e6; c.radicalism = 0.3;
+    expect(stance(s3, pl, 'a', 'AUS')).toBeLessThan(calm);
+  });
 });
