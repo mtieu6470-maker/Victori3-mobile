@@ -15,7 +15,14 @@ export interface SimHost {
   dispose(): void;
 }
 
-const cloneResponse = (r: SimResponse): SimResponse => structuredClone(r);
+/** ECON-ORDERS-01: move the order book report that came with a snapshot onto the UI copy of the state. */
+function adoptReports(r: SimResponse): SimResponse {
+  const x = r as { ok?: boolean; snapshot?: { orderBook?: unknown }; orderBook?: unknown };
+  if (x.ok && x.snapshot && x.orderBook) x.snapshot.orderBook = x.orderBook;
+  delete x.orderBook;
+  return r;
+}
+const cloneResponse = (r: SimResponse): SimResponse => adoptReports(structuredClone(r));
 
 export class InlineSimHost implements SimHost {
   readonly kind = 'inline' as const;
@@ -101,7 +108,7 @@ export class WorkerSimHost implements SimHost {
       if (!isValidReply(p, data.res)) { this.fail(`Simulation worker sent an invalid reply to a ${p.kind} request`); return; }
       this.pending.delete(data.id);
       if (p.timer) clearTimeout(p.timer);
-      p.resolve(data.res);
+      p.resolve(adoptReports(data.res));
     };
     worker.onerror = (e) => { this.fail(e?.message || 'Simulation worker error'); };
     worker.onmessageerror = () => { this.fail('Simulation worker message could not be decoded'); };

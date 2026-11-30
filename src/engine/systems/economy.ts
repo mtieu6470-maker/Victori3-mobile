@@ -600,6 +600,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   }
   // ---- 3b. IND-02a: site profitability and next month's utilization (not during calibration)
   if (!calibrate && ECONOMY_FLAGS.siteOperations) updateSiteOperations(st, calc, plannedFactoryTotals);
+  if (!calibrate) recordOrderBook(st, calc, plannedFactoryTotals, baseDemand, finalClearing, markets, mIds); // ECON-ORDERS-01 (report only)
   // ---- 4. calibration: productivity so that GDP matches the Maddison-based starting value
   if (calibrate) {
     for (const c of Object.values(st.countries)) {
@@ -1245,6 +1246,48 @@ export function marketLedgerAudit(st: GameState): { worstMarketResidual: number;
  * input use and wages, then the next month's utilization decision (industry.ts). Sites whose
  * building no longer exists are dropped.
  */
+/**
+ * ECON-ORDERS-01: last month's sell and buy orders of each market and good, by source (V3 goods window: who sells,
+ * who buys). Sellers: each building type (realized output), smaller producers (the rest of the market's supply), and
+ * imports; buyers: each building type (realized inputs), households/army/construction, and exports. A report only:
+ * kept beside the state (never in it: save/load determinism compares whole states). The simulation host sends it with
+ * each snapshot and the UI copy carries it as `GameState.orderBook` (left out of saves); empty after a load until the
+ * next month.
+ */
+export interface OrderBook { sell: Record<string, number>; buy: Record<string, number> }
+const orderBooks = new WeakMap<GameState, Record<string, Partial<Record<Good, OrderBook>>>>();
+/** The whole order book of a state (simulation side), for the host to send with snapshots. */
+export const orderBookFor = (st: GameState) => orderBooks.get(st);
+export const orderBookOf = (st: GameState, market: string, good: Good): OrderBook | null => (st.orderBook ?? orderBooks.get(st))?.[market]?.[good] ?? null;
+function recordOrderBook(st: GameState, calc: RegionCalc[], plannedFactoryTotals: (Record<Good, number> | null)[], baseDemand: Record<string, Record<Good, number>>,
+  clearing: MarketClearing, markets: Record<string, MarketAggregate>, mIds: string[]): void {
+  const out: Record<string, Partial<Record<Good, OrderBook>>> = {};
+  const add = (mk: string, g: Good, side: 'sell' | 'buy', key: string, q: number) => {
+    if (!(q > 1e-9) || !Number.isFinite(q)) return;
+    const b = ((out[mk] ??= {})[g] ??= { sell: {}, buy: {} }); b[side][key] = (b[side][key] ?? 0) + q;
+  };
+  for (let i = 0; i < calc.length; i++) {
+    const k = calc[i]; if (!k) continue;
+    for (const site of k.sites) {
+      let realized = 1;
+      if (site.plannedFactoryOut !== undefined) {
+        const good = Object.keys(site.outputs)[0] as Good; const planned = plannedFactoryTotals[i]?.[good] ?? 0;
+        realized = planned > 0 ? clamp(k.factoryOut[good] / planned, 0, 1) : 0;
+      }
+      for (const [g, q] of Object.entries(site.outputs)) add(k.marketId, g as Good, 'sell', site.b, (q ?? 0) * realized);
+      for (const [g, q] of Object.entries(site.inputs)) add(k.marketId, g as Good, 'buy', site.b, (q ?? 0) * realized);
+    }
+  }
+  for (const mk of mIds) for (const g of GOODS) {
+    const bySites = Object.values(out[mk]?.[g]?.sell ?? {}).reduce((a, b) => a + b, 0);
+    add(mk, g, 'sell', 'small_producers', markets[mk].s[g] - bySites);
+    add(mk, g, 'sell', 'imports', clearing.imports[mk][g]);
+    add(mk, g, 'buy', 'households', baseDemand[mk]?.[g] ?? 0);
+    add(mk, g, 'buy', 'exports', clearing.exports[mk][g]);
+  }
+  orderBooks.set(st, out);
+}
+
 function updateSiteOperations(st: GameState, calc: RegionCalc[], plannedFactoryTotals: (Record<Good, number> | null)[]): void {
   const next: Record<string, SiteOps> = {};
   for (let i = 0; i < st.regions.length; i++) {

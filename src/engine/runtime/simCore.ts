@@ -10,6 +10,7 @@
 // - Responses include a full state snapshot only when the state changed beyond the clock: after
 //   newGame/load, a monthly boundary, a command or a month step. Between monthly boundaries only the
 //   canonical hour changes (no hourly/daily systems exist yet), so the UI patches `clock.hour`.
+import { orderBookFor } from '../systems/economy';
 import { createGame } from '../init';
 import { advanceHours, stepMonth } from '../simulation';
 import { execute, type Command } from '../commands';
@@ -43,7 +44,14 @@ export class SimCore {
   /** Authoritative state (for tests/diagnostics only; never hand this object to UI code in-process). */
   get state(): GameState | null { return this.st; }
 
+  /** ECON-ORDERS-01: a response carrying a snapshot also carries the order book report (kept outside the state). */
   handle(req: SimRequest): SimResponse {
+    const r = this.handleInner(req);
+    if (r.ok && 'snapshot' in r && r.snapshot) { const ob = orderBookFor(r.snapshot); if (ob) (r as { orderBook?: unknown }).orderBook = ob; }
+    return r;
+  }
+
+  private handleInner(req: SimRequest): SimResponse {
     try {
       if (req.kind === 'newGame' || req.kind === 'load') {
         if (!Number.isSafeInteger(req.gen) || req.gen <= this.gen) return { ok: false, gen: req.gen, error: 'Stale generation', stale: true };

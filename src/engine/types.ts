@@ -332,6 +332,8 @@ export interface Company {
 
 export interface GameState {
   version: number;
+  /** ECON-ORDERS-01: last month's sell/buy orders by source (report only; never read by the simulation, not saved). */
+  orderBook?: Record<string, Partial<Record<Good, import('./systems/economy').OrderBook>>>;
   /** FLEET-01: `navy.strength`/`target` are ship counts; absent on older saves (migrated on load). */
   fleetUnit?: 'ships';
   seed: number; rng: [number, number, number, number];

@@ -44,7 +44,7 @@ function RoutesView({ st }: { st: GameState }) {
 import { useState } from 'preact/hooks';
 import type { GameState, Good, Building, Region } from '../../engine/types';
 import { GOODS, BUILDINGS } from '../../engine/types';
-import { marketOf, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor } from '../../engine/systems/economy';
+import { marketOf, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor, orderBookOf } from '../../engine/systems/economy';
 import { Icon } from '../components/icons';
 import { Illustration } from '../components/Illustration';
 import { CompaniesTab } from './Companies';
@@ -194,6 +194,7 @@ function GoodDetail({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
         <div class="kv"><span class="k">Đã được sử dụng</span><span class="v num">{r.usedU !== null ? compact(r.usedU) : '—'}</span></div>
         <div class="kv"><span class="k">Dư không bán được (chưa có kho)</span><span class="v num">{r.unsoldU !== null ? compact(r.unsoldU) : '—'}</span></div>
       </Sec>
+      <OrdersSec st={st} mk={mk} g={g} />
       {(makers.length > 0 || users.length > 0) && (
         <Sec title="Chuỗi sản xuất">
           {makers.map((b) => <div class="kv" key={b}><span class="k">Sản xuất bởi</span><span class="v"><a class="lnk" onClick={() => { ui.tab('economy', 'buildings'); openBuilding(st, b, `economy:buildings:${ui.get().country ?? ''}`); }}>{BUILD_VI[b]} ›</a> · {fmt(regs.reduce((t, x) => t + x.buildings[b], 0))} cấp trong nước</span></div>)}
@@ -486,3 +487,22 @@ export function EconomyScreen({ st, tab }: { st: GameState; tab: string }) {
 }
 export const ECONOMY_TABS: [string, string][] = [['overview', 'Tổng quan'], ['market', 'Thị trường'], ['world_market', 'Thế giới'], ['buildings', 'Công trình'], ['companies', 'Công ty'], ['construction', 'Xây dựng'], ['budget', 'Ngân sách']];
 export { CountryLink };
+
+/** ECON-ORDERS-01: who sold and who bought the good in this market last month (V3 goods window). */
+const ORDER_VI: Record<string, string> = { small_producers: 'Sản xuất nhỏ, thủ công', imports: 'Nhập khẩu', households: 'Dân cư, quân đội, xây dựng', exports: 'Xuất khẩu' };
+function OrdersSec({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
+  const ob = orderBookOf(st, mk, g);
+  const col = (title: string, side: Record<string, number>) => {
+    const rows = Object.entries(side).sort((a, b) => b[1] - a[1]); const tot = rows.reduce((t, [, v]) => t + v, 0);
+    return (
+      <div class="ordcol"><div class="ordh"><span>{title}</span><b class="num">{compact(tot)}</b></div>
+        {rows.map(([k, v]) => <div class="kv" key={k}><span class="k">{ORDER_VI[k] ?? BUILD_VI[k as Building] ?? k}</span><span class="v num">{compact(v)} <span class="dim">{pct(tot > 0 ? v / tot : 0)}</span></span></div>)}
+      </div>
+    );
+  };
+  return (
+    <Sec title="Đơn bán · Đơn mua" x="tháng trước">
+      {ob ? <div class="ordgrid">{col('Bán bởi', ob.sell)}{col('Mua bởi', ob.buy)}</div> : <div class="empty sm">Có số liệu sau tháng mô phỏng tiếp theo.</div>}
+    </Sec>
+  );
+}

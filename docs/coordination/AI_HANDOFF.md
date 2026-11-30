@@ -1,3 +1,20 @@
+## 2026-11-30 (Opus session) — ECON-ORDERS-01 sell and buy orders (V3 goods window)
+
+Base `f3b3ca5`.
+- **Engine:** `economy.ts` `recordOrderBook`, run after site operations (not in calibration runs). For each market and good it records last month's sellers and buyers.
+  - Sellers: each building type (realized output, same rule as `updateSiteOperations`), "small_producers" (the rest of the market supply), "imports".
+  - Buyers: each building type (realized inputs), "households" (base demand: pops, army, construction), "exports".
+- **Kept outside the game state.** A first version put it on `GameState` and broke the save/load determinism characterisation; it was moved out before commit.
+  - The simulation side keeps it in a WeakMap; `SimCore.handle` attaches it to responses that carry a snapshot (`orderBookFor`).
+  - `simHost.adoptReports`, for both the inline and the worker host, moves it onto the UI copy as `GameState.orderBook`.
+  - `serialize` drops the `orderBook` key, so saves are unchanged. After a load the panel says data arrives next month.
+- **UI:** goods detail › "Đơn bán · Đơn mua", two columns: source, units, share.
+- **Checked in a browser:** British textiles 1836. Sold: small producers 3.4 bn (73 %), textile mills 1.3 bn (27 %). Bought: households 2.6 bn, exports 40 M. The gap equals "unsold".
+- **Tests:** new `tests/order-book.test.ts` (2): ledger bounds, not saved, host carries it to the UI copy and not to the core state. Full suite: 96 files, 594 tests passed. tsc clean.
+- **Not done:** tariffs per good (V3 tariff per good); a local price chart (no price history is stored).
+
+---
+
 ## 2026-11-30 (Opus session) — MIL-05b recruitment limit
 
 Base `e2d9be4`.

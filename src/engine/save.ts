@@ -139,7 +139,8 @@ export function serialize(st: GameState, meta: SaveMeta = {}): string {
   if (fingerprint) envelope.dataFingerprint = fingerprint;
   if (meta.clockPreference) envelope.clockPreference = parseSpeedSetting(meta.clockPreference);
   envelope.state = st;
-  return JSON.stringify(envelope);
+  // ECON-ORDERS-01: the order book is a report rebuilt every month, not game state
+  return JSON.stringify(envelope, (k, v) => (k === 'orderBook' ? undefined : v));
 }
 
 function normalizeLegacyFields(st: GameState): void {
