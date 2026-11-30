@@ -3,6 +3,7 @@
 import type { Building, Company, GameState } from '../../engine/types';
 import { charterBlocker, charterLimit, CHARTER_PARAMS, companyLawAllows, companySlots, COMPANY_PARAMS, foundCompanyBlocker, LEVELS_PER_SLOT, SLOTS_BY_ECONOMY_LAW, unlockedOperationalKinds } from '../../engine/systems/companies';
 import { data } from '../../engine/data/db';
+import { COMPANY_THROUGHPUT } from '../../engine/systems/economy';
 import { Illustration } from '../components/Illustration';
 import { illustrationFor } from '../game/content';
 import { Sec, Metric, DBar, details } from '../components/ui';
@@ -32,6 +33,7 @@ export function openCompany(st: GameState, co: Company) {
       <div class="kv"><span class="k">Thành lập</span><span class="v">tháng {founded.m}/{founded.y}</span></div>
       {kind && <div class="kv"><span class="k">Mở khóa bởi</span><span class="v">{kind.unlocked_by.map(techName).join(' · ')}</span></div>}
       <div class="kv"><span class="k">Thịnh vượng</span><span class="v"><DBar v={co.prosperity} w={90} /> <span class="num">{fmt(co.prosperity * 100, 0)}</span></span></div>
+      <div class="kv"><span class="k">Năng suất cơ sở của công ty</span><span class="v num pos">+{pct(COMPANY_THROUGHPUT.base + COMPANY_THROUGHPUT.prosperity * Math.max(0, Math.min(1, co.prosperity)))}</span></div>
       <Sec title="Tài chính (tháng gần nhất)" icon="treasury">
         <div class="kv"><span class="k">Doanh thu</span><span class="v num">{money(co.lastRevenue)}</span></div>
         <div class="kv"><span class="k">Chi phí (nguyên liệu, lương)</span><span class="v num">{money(co.lastCost)}</span></div>

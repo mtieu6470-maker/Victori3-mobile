@@ -16,7 +16,7 @@
 // dissolution. Companies spend cash on their own construction (expanding or adding sites of their
 // kind's buildings) and release cash they cannot use back to the private pool. All sites are in the
 // home country, so GDP = GNI for companies until foreign ownership exists (CG-33 §3).
-// Rights stay inactive until a legal basis exists (CG-30). No productivity or price bonus.
+// Rights stay inactive until a legal basis exists (CG-30). CO-4: owned sites get a throughput bonus (economy.ts COMPANY_THROUGHPUT).
 import { data } from '../data/db';
 import { log } from '../core';
 import type { Building, Company, Country, GameState } from '../types';

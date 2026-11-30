@@ -1,5 +1,15 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — CO-4 company throughput (V3 company bonus)
+
+Base `779284a`. Owner: companies as in V3.
+- **Already in the engine before this:** companies own building sites (CO-1); prosperity follows the sites' real margins; dividends, retained cash and own construction (CO-2); monopoly charters (CO-3b); historical seeded companies; slots by economy law; Economy › Companies UI. The V3 feature that was missing is that company-owned buildings work better.
+- **CO-4 (`economy.ts`):** sites a company owns get throughput × (1 + 0.05 + 0.10 × max(0, prosperity)), so output and inputs scale together, as V3 throughput does. Applied to plantations, mines, logging and factories. Parameters in `COMPANY_THROUGHPUT`. The company card shows "Năng suất cơ sở của công ty +N %".
+- **Tests:** new `tests/company-throughput.test.ts`: owned mill output > unowned, rises with prosperity, at most base + bonus. Full suite: 107 files, 634 tests passed. tsc clean.
+- **Not done (V3 parts still missing):** prestige goods, a headquarters building, foreign investment (companies building abroad), country-wide prosperity bonuses per company type.
+
+---
+
 ## 2026-11-30 (Opus session) — TREATY-TRADE-01 surplus sold to treaty partners
 
 Base `cb00c27`. Owner: a surplus can be exported abroad through treaties.
