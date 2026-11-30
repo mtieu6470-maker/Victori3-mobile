@@ -1,3 +1,5 @@
+> **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
+
 ## 2026-11-30 (Opus session) — ECON-ORDERS-01 sell and buy orders (V3 goods window)
 
 Base `f3b3ca5`.
