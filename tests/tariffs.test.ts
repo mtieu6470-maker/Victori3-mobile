@@ -73,11 +73,14 @@ describe('TARIFF-02 per-good tariffs', () => {
   it('TARIFF-03: Sandbox AI owners set per-good tariffs from their market stats, one 5 % step at a time; Historical AI and members never do', () => {
     const st = createGame({ mode: 'sandbox', seed: 1, player: null }); stepMonth(st);
     const owners = Object.values(st.countries).filter((c) => c.alive && !c.decentralized && marketOwner(st, marketOf(st, c)) === c.id);
+    // stepMonth may already have run some owners' staggered review, so compare each review with the rate before it
+    const before = new Map(owners.map((c) => [c.id, { ...(c.goodTariffs ?? {}) }]));
     for (const c of owners) aiGoodTariffs(st, c);
     const set = owners.filter((c) => c.goodTariffs && Object.keys(c.goodTariffs).length);
     expect(set.length).toBeGreaterThan(0);
     for (const c of set) for (const [g, r] of Object.entries(c.goodTariffs!)) {
-      expect(Math.abs(r!)).toBeCloseTo(0.05, 9); // first review: one step
+      const was = (before.get(c.id) as Record<string, number>)[g] ?? 0;
+      expect(Math.abs(r! - was)).toBeLessThanOrEqual(0.05 + 1e-9); // one 5 % step per review
       const ms = st.marketStats[marketOf(st, c)][g as (typeof GOODS)[number]];
       if (r! > 0) { expect(ms.supply).toBeGreaterThanOrEqual(AI_TARIFF.made * ms.demand); expect(ms.imports).toBeGreaterThanOrEqual(AI_TARIFF.flood * ms.demand); }
       else expect(ms.short).toBeGreaterThanOrEqual(AI_TARIFF.short);

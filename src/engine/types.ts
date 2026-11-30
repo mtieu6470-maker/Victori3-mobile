@@ -334,6 +334,8 @@ export interface Company {
 
 export interface GameState {
   version: number;
+  /** REVOLT-01: local uprisings under way (absent when none). */
+  revolts?: import('./systems/revolts').Revolt[];
   /** ECON-ORDERS-01: last month's sell/buy orders by source (report only; never read by the simulation, not saved). */
   orderBook?: Record<string, Partial<Record<Good, import('./systems/economy').OrderBook>>>;
   /** FLEET-01: `navy.strength`/`target` are ship counts; absent on older saves (migrated on load). */

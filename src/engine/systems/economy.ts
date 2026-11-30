@@ -3,6 +3,7 @@
 import { navyCapital, shipCostAt } from './fleet';
 import { OPENNESS_PER_TARIFF } from './tariffs';
 import { routeOpenBonus } from './tradeRoutes';
+import { revoltFactor } from './revolts';
 import { mobCost, mobGoods } from './mobilization';
 import { decreeFactor } from './decrees';
 import { consumptionSolCost, consumptionTaxIncome } from './consumptionTax';
@@ -264,6 +265,13 @@ const zero = () => Object.fromEntries(GOODS.map((g) => [g, 0])) as Record<Good, 
  * supplied. Saturating at TRADE_FULL_ACCESS: free-trade markets clear fully, a 20% protective
  * tariff (openness ≈0.31) clears ≈62%, isolation (≈0.03) ≈6%.
  */
+/**
+ * PRICE-01: supply and demand set prices. Local price index = (demand / available)^local, clamped; world price =
+ * (world deficit / world surplus)^world, clamped. A glut makes a good cheap, a shortage dear.
+ */
+export const PRICE_CURVE = { local: 0.6, localMin: 0.25, localMax: 3, world: 0.3, worldMin: 0.5, worldMax: 2.5 };
+export const localPriceIndex = (demand: number, available: number) => clamp(Math.pow((demand + 1) / (available + 1), PRICE_CURVE.local), PRICE_CURVE.localMin, PRICE_CURVE.localMax);
+export const worldPriceIndex = (deficit: number, surplus: number) => clamp(Math.pow((deficit + 1) / (surplus + 1), PRICE_CURVE.world), PRICE_CURVE.worldMin, PRICE_CURVE.worldMax);
 export const TRADE_FULL_ACCESS = 0.5;
 export const tradeShare = (open: number) => (Number.isFinite(open) ? clamp(open / TRADE_FULL_ACCESS, 0, 1) : 0);
 // Primary factories compete in the same market-clearing stage; downstream stages only
@@ -340,7 +348,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const sh = r.strata;
     const rail = railCoverage(r);
     const infra = (1 + 0.05 * rail + PORT.infra * Math.min(PORT.max, r.buildings.port ?? 0)) * (1 + decreeFactor(st, r, 'infra')); // AUTH-01 road maintenance; CG72-S2 port
-    const occupied = r.controller !== r.owner ? 0.7 : 1;
+    const occupied = (r.controller !== r.owner ? 0.7 : 1) * revoltFactor(st, r.id); // REVOLT-01: a rising cuts output
     const dev = 1 - r.devastation;
     const blight = r.blight && r.blight.until > st.tick ? 1 - r.blight.severity : 1;
     const supply = zero(), demand = zero(), inputsNeed = zero(), factoryOut = zero();
@@ -579,7 +587,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   const finalClearing = clearMarkets(markets, mIds);
   for (const g of GOODS) {
     const balance = finalClearing.world[g];
-    const target = clamp(Math.pow((balance.deficit + 1) / (balance.surplus + 1), 0.25), 0.6, 2.2);
+    const target = worldPriceIndex(balance.deficit, balance.surplus);
     st.worldPrices[g] = st.worldPrices[g] * 0.8 + target * 0.2;
   }
   const marketShort = finalClearing.short;
@@ -599,7 +607,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       importsValue += imports * st.worldPrices[good];
       if (leaderT?.[good]) goodTariffValue += imports * st.worldPrices[good] * leaderT[good]!; // TARIFF-02
       const available = m.s[good] + imports;
-      const local = clamp(Math.pow((m.dm[good] + 1) / (available + 1), 0.5), 0.45, 3);
+      const local = localPriceIndex(m.dm[good], available);
       const target = (1 - m.open[good]) * local + m.open[good] * st.worldPrices[good];
       prices[good] = calibrate ? target : prices[good] * 0.7 + target * 0.3;
       const exports = finalClearing.exports[id][good];

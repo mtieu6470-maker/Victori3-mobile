@@ -1,5 +1,30 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — PRICE-01 steeper supply and demand; REVOLT-01 local uprisings
+
+Base `83189f4`. Owner: a glut makes a good dirt cheap, a shortage dear; well-being (standard of living) must feed unrest; add uprising events.
+- **PRICE-01 (`economy.ts`):** `localPriceIndex(demand, available)` = (demand / available)^0.6 in [0.25, 3] (was ^0.5 in [0.45, 3]). `worldPriceIndex` = (deficit / surplus)^0.3 in [0.5, 2.5] (was ^0.25 in [0.6, 2.2]). Parameters in `PRICE_CURVE`.
+  - Examples: a 10× glut gives 0.25 (was 0.45); a 4× shortage gives 2.3 (was 2.0).
+  - Steeper curves (^0.75 / ^0.4) broke the 1836 GDP calibration (Qing +10 %); this one keeps GBR, FRA, USA, QNG and RUS within 2 %.
+- **Price → unrest chain (already in the engine, checked):** the standard of living (`r.sol`) uses a basket of grain and textile prices against income; radicalism rises by 0.6 × (0.5 − sol) plus famine, so dearer food or cloth means poorer, more radical states.
+- **REVOLT-01 (new `systems/revolts.ts`, monthly after politics):**
+  - A state rises with monthly chance 0.06 × (radical − 0.2) × (1 + famine) × 1.6 if poor (sol < 0.35).
+  - The cause is named: bread riot (famine), rising of the poor, nationalist rising, political insurrection.
+  - While it lasts, output × (1 − 0.5 × strength) and legitimacy −3.
+  - **Concede:** half a year's income × ½, radicals −0.2, legitimacy +1.
+  - **Repress:** people −0.4 to −0.6 %, radicals −0.1, neighbouring own states +0.03, legitimacy −2.
+  - AI: autocracies or empty treasuries repress, others concede, a month after the rising. Player: Politics › "Nổi loạn" with both buttons and the three states most at risk; unanswered, the local forces repress after 3 months.
+  - Chances use a hash of seed, month and state, not the game's random stream, so no other random outcome shifts.
+  - `GameState.revolts` is optional and validated by `stateContract`; the command is `answer_revolt`.
+  - **Checked (historical seed 1, 1836–1851):** about 25 risings, many in Brazil (historically the Cabanagem, Sabinada and Balaiada years), Russia, the Ottoman Empire and Egypt.
+- **Tests:**
+  - New `tests/price-curve.test.ts` (2) and `tests/revolts.test.ts` (3: chance and cause, rising, output factor, RNG untouched, AI answer, save round trip, concede/repress/grace).
+  - `tests/tariffs.test.ts` TARIFF-03 now compares each review with the rate just before it. stepMonth can already run some owners' staggered review, which the old test did not allow for; the condition checked is the same.
+  - Full suite: 103 files, 625 tests passed. tsc clean.
+- **Next (owner):** V3-style revolutions from movements (progress bar, then a civil war), surplus exports through treaties, companies as in V3.
+
+---
+
 ## 2026-11-30 (Opus session) — CAL-COTTON-02 V3 market access for subjects' plantations (drift fixed)
 
 Base `a6876ab`.

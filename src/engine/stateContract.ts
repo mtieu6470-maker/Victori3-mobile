@@ -276,6 +276,10 @@ export function validateNestedState(st: GameState): void {
   for (const f of ['storyFired', 'flags'] as const) if (s[f] !== undefined) arr(s[f], f).forEach((x, i) => str(x, `${f}[${i}]`));
   if (s.pendingStory !== undefined) arr(s.pendingStory, 'pendingStory').forEach((p, i) => { const x = obj(p, `pendingStory[${i}]`); for (const f of ['id', 'event', 'country'] as const) str(x[f], `pendingStory[${i}].${f}`); num(x.firedAt, `pendingStory[${i}].firedAt`); num(x.expires, `pendingStory[${i}].expires`); });
   if (s.storyJournals !== undefined) arr(s.storyJournals, 'storyJournals').forEach((p, i) => { const x = obj(p, `storyJournals[${i}]`); str(x.id, `storyJournals[${i}].id`); str(x.country, `storyJournals[${i}].country`); num(x.started, `storyJournals[${i}].started`); num(x.progress, `storyJournals[${i}].progress`); if (x.awarded !== undefined) arr(x.awarded, `storyJournals[${i}].awarded`).forEach((a, k) => str(a, `storyJournals[${i}].awarded[${k}]`)); });
+  if (s.revolts !== undefined) arr(s.revolts, 'revolts').forEach((v, i) => { // REVOLT-01
+    const x = obj(v, `revolts[${i}]`); for (const f of ['id', 'country', 'region', 'cause'] as const) str(x[f], `revolts[${i}].${f}`);
+    num(x.start, `revolts[${i}].start`); num(x.until, `revolts[${i}].until`); if (!fin(x.strength) || x.strength < 0 || x.strength > 1) fail(`revolts[${i}].strength`, 'must be 0..1');
+  });
   if (s.pacts !== undefined) arr(s.pacts, 'pacts').forEach((p, i) => {
     const x = obj(p, `pacts[${i}]`); for (const f of ['id', 'a', 'b'] as const) str(x[f], `pacts[${i}].${f}`); num(x.start, `pacts[${i}].start`); num(x.until, `pacts[${i}].until`);
     arr(x.articles, `pacts[${i}].articles`).forEach((ar, k) => { const y = obj(ar, `pacts[${i}].articles[${k}]`); for (const f of ['type', 'from', 'to'] as const) str(y[f], `pacts[${i}].articles[${k}].${f}`); if (y.amount !== undefined) num(y.amount, `pacts[${i}].articles[${k}].amount`); });

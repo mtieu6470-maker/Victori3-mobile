@@ -23,6 +23,8 @@ import { AGITATOR_INVITE, MOVEMENTS, exiledAgitators, movementDemand, movementId
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
 import { politicalOverview } from '../../engine/systems/politicalOverview';
+import { CAUSE_VI, REVOLT, concessionCost, revoltChance, revoltsOf } from '../../engine/systems/revolts';
+import { regionName } from './common';
 import { AssetImg } from '../components/identity';
 import { useContent, characterByName } from '../game/content';
 import { Monogram } from './Country';
@@ -56,6 +58,7 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
         <div style="min-width:0"><h3>{govVi(c.govLabel)}</h3><div class="meta">{lawVi(c.laws.governance)} · {lawVi(c.laws.power)} · {lawVi(c.laws.army)}</div>{c.regimeChangedAt !== null && <div class="meta dim">Thay đổi chế độ gần nhất: {year(c.regimeChangedAt)}</div>}</div>
       </div>
       <OverviewSec st={st} c={c} />
+      <RevoltsSec st={st} c={c} />
       <div class="metrics">
         <Metric label="Chính danh" icon="legitimacy" value={fmt(c.legitimacy)} spark={h.map((x) => x.legitimacy)} tip={{ title: 'Chính danh', note: 'Thang 0–100. Giảm khi nhóm có ảnh hưởng bất mãn, khi thua trận hoặc vỡ nợ; thấp kéo dài làm tăng nguy cơ cách mạng.' }} />
         <Metric label="Dân cực đoan" icon="radical" value={pct(c.radicalism)} d={<span class="dim">tỷ lệ dân số</span>} />
@@ -319,6 +322,31 @@ function OverviewSec({ st, c }: { st: GameState; c: GameState['countries'][strin
         <div class="kv"><span class="k">Hành lang bất mãn</span><span class={`v num ${o.angryLobbies ? 'neg' : ''}`}>{o.angryLobbies} / {(c.lobbies ?? []).length}</span></div>
         <div class="kv"><span class="k">Bầu cử kế tiếp</span><span class="v num">{o.electionIn === null ? 'không có bầu cử' : `${Math.floor(o.electionIn / 12)} năm ${o.electionIn % 12} tháng${gov?.party ? ` · đảng cầm quyền ${partyName(st, c, gov.party)}` : ''}`}</span></div>
       </div>
+    </Sec>
+  );
+}
+
+/** REVOLT-01: uprisings under way in our states and the states closest to rising; concessions or repression. */
+function RevoltsSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const mine = canCommand(st, c.id); const vs = revoltsOf(st, c.id);
+  const risk = st.regions.filter((r) => r.owner === c.id && !vs.some((v) => v.region === r.id)).map((r) => ({ r, p: revoltChance(r) })).filter((x) => x.p > 0).sort((a, b) => b.p - a.p).slice(0, 3);
+  if (!vs.length && !risk.length) return null;
+  const cost = concessionCost(c);
+  return (
+    <Sec title="Nổi loạn" x={vs.length ? `${vs.length} nơi đang nổi dậy` : 'chưa có'} icon="radical">
+      {vs.map((v) => (
+        <div class="option" key={v.id} data-testid="revolt">
+          <div class="oh"><span class="ot">{regionName(v.region)}</span><span class="tag down">{CAUSE_VI[v.cause]}</span></div>
+          <div class="gauge"><span>Sức mạnh</span><Bar frac={v.strength} /><b class="num">{pct(v.strength)}</b></div>
+          <div class="s">Sản xuất của bang giảm {pct(REVOLT.hit * v.strength)}. {st.player === c.id ? `Nếu không xử lý, quân địa phương sẽ đàn áp sau ${Math.max(0, v.start + REVOLT.playerGrace - st.tick)} tháng.` : ''}</div>
+          {mine && <div class="btns" style="margin-top:4px">
+            <button class="btn sm" disabled={c.treasury < cost} onClick={() => send({ type: 'answer_revolt', revolt: v.id, how: 'concede' }, `Nhượng bộ ở ${regionName(v.region)}`)}>Nhượng bộ (¤{fmt(cost / 1e6, 1)} tr)</button>
+            <button class="btn sm danger" onClick={() => send({ type: 'answer_revolt', revolt: v.id, how: 'repress' }, `Đàn áp ở ${regionName(v.region)}`)}>Đàn áp</button>
+          </div>}
+        </div>))}
+      {risk.length > 0 && <div class="sub" style="margin-top:6px">Nguy cơ nổi dậy (mỗi tháng)</div>}
+      {risk.map(({ r, p }) => <div class="kv" key={r.id}><span class="k">{regionName(r.id)} <span class="dim">· cực đoan {pct(r.radical)} · mức sống {fmt(r.sol, 2)}</span></span><span class="v num neg">{fmt(p * 100, 1)}%</span></div>)}
+      <div class="note">Bang nổi dậy khi dân cực đoan đông, mức sống thấp hoặc thiếu lương thực; giá lương thực và vải đắt làm mức sống giảm. Nhượng bộ tốn tiền nhưng làm dịu bang; đàn áp mất dân, mất chính danh và làm các bang bên cạnh cực đoan hơn.</div>
     </Sec>
   );
 }
