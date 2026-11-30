@@ -12,6 +12,8 @@ import { hourToDateTime } from '../engine/clock/calendar';
 import { FIXED_RATES_HPS, nextSpeedSetting, RATE_LABEL, realSecondsPerDay } from '../engine/clock/pace';
 import { paceStatusLabelVi } from '../engine/clock/governor';
 import { ui, useUI, useGame, useGameClock, type ScreenId, type LensId } from './game/ui';
+import { notices, NOTICE_MAX } from './game/notices';
+import type { GameState } from '../engine/types';
 import { MapView, mapControls, type MapAssets } from './map/MapView';
 import { LENSES, lensById } from './map/lenses';
 import { Icon, MODULE_COLOR } from './components/icons';
@@ -211,6 +213,7 @@ export function App({ assets }: { assets: MapAssets }) {
       {portrait && <nav class="dock hud-fade" aria-label="Điều hướng">{DOCK.map((id) => <DockBtn key={id} id={id} on={u.screen === id || (id === 'more' && MORE.includes(u.screen))} />)}</nav>}
       <ModalHost />
       <TipHost />
+      <Notices st={st} />
       <Toasts />
     </div>
   );
@@ -219,6 +222,23 @@ export function App({ assets }: { assets: MapAssets }) {
 function Loading() {
   const b = game.busy!;
   return <div class="loading"><div class="box"><h1>Dòng chảy Lịch sử</h1><div class="serif muted" style="margin-bottom:10px">{b.label} — {b.done}/{b.total} tháng</div><div class="bar"><i style={`width:${(b.done / b.total) * 100}%`} /></div></div></div>;
+}
+function Notices({ st }: { st: GameState }) {
+  const [, force] = useState(0);
+  useEffect(() => notices.subscribe(() => force((x) => x + 1)), []);
+  useEffect(() => { notices.scan(st.log, st.player, st.tick); }, [st.tick, st.log.length, st.player]);
+  const list = notices.items.slice(-NOTICE_MAX).reverse(); const more = notices.items.length - list.length;
+  if (!list.length) return null;
+  return (
+    <div class="notices" aria-live="polite" data-testid="notices">
+      {list.map((n) => (
+        <div class="notice" key={n.id}>
+          <button class="nb" onClick={() => { notices.dismiss(n.id); ui.go(n.go[0], n.go[1]); }}><Mdl icon={n.icon} color="#e3a7a0" /><span class="nt">{n.text}</span></button>
+          <button class="nx" aria-label="Bỏ thông báo" onClick={() => notices.dismiss(n.id)}>×</button>
+        </div>))}
+      {more > 0 || list.length > 1 ? <button class="nclear" onClick={() => notices.clear()}>{more > 0 ? `+${more} · ` : ''}Xóa tất cả</button> : null}
+    </div>
+  );
 }
 function Toasts() { const g = useGame(); return <div class="toasts" aria-live="polite">{g.toasts.map((t) => <div class={`toast ${t.kind}`} key={t.id}>{t.text}</div>)}</div>; }
 

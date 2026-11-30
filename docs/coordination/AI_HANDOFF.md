@@ -1,5 +1,16 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Sonnet session) — UI-NOTICE-01 notification list (plan item 1)
+
+Base `e8312c1`. UI only, no engine change.
+- `src/ui/game/notices.ts`: `collectNotices(log, player, sinceTick, seen)` (pure) picks log entries that name the player with a known type (war, diplomacy, decision, politics, revolution, succession, disaster, law), each with an icon and a target screen (war → Military, treaty → Diplomacy › Treaties, crisis call → Diplomacy › Crises, politics → Politics). A small store keeps them: entries present at the first scan count as history, each entry shows once, a notice stays until dismissed or 12 months old, at most 5 are shown ("Xóa tất cả" clears; older ones are counted). A time reset (load / new game) clears the list. Observer mode collects nothing.
+- `App.tsx` `Notices`: tap a notice to open its screen and dismiss it; × dismisses. Landscape: placed left of the outliner column; portrait: above the dock.
+- **Checked in a browser** (915×412 and 412×915): two injected entries (a treaty broken by France, a war call) show as two cards; tapping one opens its screen and leaves one.
+- **Tests:** new `tests/notices.test.ts` (4): filtering and targets, Vietnamese text, store behaviour (history, no duplicates, dismiss, expiry, reset), observer. `ui` tests pass. tsc clean. Full suite not run (no engine change).
+- **Not done:** the cards appear for log entries the engine already writes; events that never reach the log (for example a treaty an AI leaves is logged, but some AI-only moves are not) give no notice. No sound or map ping. State-pick mode for decrees and the portrait state-action bar are still open.
+
+---
+
 ## 2026-11-30 (Sonnet session) — DIPLO-PLAY-01b crisis card and home strain (plan item 2.4, Ván ngoại giao)
 
 Base `40aca3c`.
