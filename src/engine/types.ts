@@ -332,6 +332,8 @@ export interface Company {
   charter?: { since: number; expires: number };
   /** Set only for companies seeded from verified historical evidence (CG-31). */
   historicalId?: string;
+  /** CO-5: month since which prosperity has stayed at or above COMPANY_V3.prestigeAt (absent when below). */
+  prosperSince?: number;
 }
 
 export interface GameState {

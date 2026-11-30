@@ -209,6 +209,7 @@ export function validateCompanies(st: Obj): void {
       seen.add(s as string);
     });
     if (!fin(c.prosperity) || c.prosperity < -1 || c.prosperity > 1) fail(`${p}.prosperity`, 'must be within -1..1');
+    if (c.prosperSince !== undefined) tick(c.prosperSince, `${p}.prosperSince`); // CO-5
     nonNeg(c.lastRevenue, `${p}.lastRevenue`); nonNeg(c.lastCost, `${p}.lastCost`); tick(c.lossMonths, `${p}.lossMonths`);
     nonNeg(c.cash, `${p}.cash`); num(c.lastProfit, `${p}.lastProfit`); nonNeg(c.lastDividend, `${p}.lastDividend`);
     nonNeg(c.lastRetained, `${p}.lastRetained`); nonNeg(c.invested, `${p}.invested`);

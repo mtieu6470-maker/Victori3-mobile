@@ -3,6 +3,7 @@
 import { navyCapital, shipCostAt } from './fleet';
 import { OPENNESS_PER_TARIFF } from './tariffs';
 import { routeOpenBonus } from './tradeRoutes';
+import { COMPANY_V3 } from './companies';
 import { revoltFactor } from './revolts';
 import { mobCost, mobGoods } from './mobilization';
 import { decreeFactor } from './decrees';
@@ -381,7 +382,14 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   // company prospers. Built once per month from the companies' site lists.
   const coBonus = new Map<string, number>();
   for (const co of Object.values(st.companies ?? {})) for (const site of co.sites) coBonus.set(site, 1 + COMPANY_THROUGHPUT.base + COMPANY_THROUGHPUT.prosperity * clamp(co.prosperity, 0, 1));
-  const cob = (regionId: string, b: Building) => coBonus.get(siteKey(regionId, b)) ?? 1;
+  // CO-5: headquarters regions, and country-wide bonuses for the building types of prosperous companies' kinds.
+  const hqRegions = new Set<string>(); const kindB = new Set<string>();
+  const kinds = new Map(d.db.company_kinds.map((k) => [k.id, k.buildings]));
+  for (const co of Object.values(st.companies ?? {})) {
+    hqRegions.add(co.hq);
+    if (co.prosperity >= COMPANY_V3.kindBonusAt) for (const b of kinds.get(co.kind) ?? []) kindB.add(`${co.home}|${b}`);
+  }
+  const cob = (regionId: string, b: Building, owner?: string) => (coBonus.get(siteKey(regionId, b)) ?? 1) * (hqRegions.has(regionId) ? 1 + COMPANY_V3.hqBonus : 1) * (owner && kindB.has(`${owner}|${b}`) ? 1 + COMPANY_V3.kindBonus : 1);
   // ---- 1. physical production and demand per region
   for (let i = 0; i < st.regions.length; i++) {
     const r = st.regions[i]; const c = st.countries[r.owner]; if (!c) continue;
@@ -416,7 +424,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       const kinds: Good[] = []; if (r.res.includes('cott')) kinds.push('cotton'); if (r.res.includes('opium')) kinds.push('opium'); if (r.res.includes('cash')) kinds.push('cash_crops');
       if (!kinds.length) kinds.push('cash_crops');
       const outputs: Partial<Record<Good, number>> = {};
-      for (const k of kinds) { const q = (plantWorkers * 900 * A * infra * dev * occupied * (1 + decreeFactor(st, r, 'farm')) * cob(r.id, 'plantation')) / kinds.length; supply[k] += q; outputs[k] = (outputs[k] ?? 0) + q; }
+      for (const k of kinds) { const q = (plantWorkers * 900 * A * infra * dev * occupied * (1 + decreeFactor(st, r, 'farm')) * cob(r.id, 'plantation', r.owner)) / kinds.length; supply[k] += q; outputs[k] = (outputs[k] ?? 0) + q; }
       sites.push({ b: 'plantation', outputs, inputs: {}, workers: plantWorkers, stratum: plantSlaveWorkers >= plantLaborerWorkers ? S.slaves : S.laborers });
     }
     // slaves outside plantations work the fields
@@ -429,12 +437,12 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       const kinds: Good[] = []; if (r.res.includes('coal')) kinds.push('coal'); if (r.res.includes('iron')) kinds.push('iron'); if (r.res.includes('gold') || r.res.includes('silv')) kinds.push('luxury');
       if (!kinds.length) kinds.push('iron');
       const outputs: Partial<Record<Good, number>> = {};
-      for (const k of kinds) { const q = (mineWorkers * 900 * (1 + techEffect(c, 'mine_efficiency', r)) * A * infra * dev * occupied * (1 + decreeFactor(st, r, 'extraction')) * cob(r.id, 'mine')) / kinds.length; supply[k] += q; outputs[k] = (outputs[k] ?? 0) + q; }
+      for (const k of kinds) { const q = (mineWorkers * 900 * (1 + techEffect(c, 'mine_efficiency', r)) * A * infra * dev * occupied * (1 + decreeFactor(st, r, 'extraction')) * cob(r.id, 'mine', r.owner)) / kinds.length; supply[k] += q; outputs[k] = (outputs[k] ?? 0) + q; }
       sites.push({ b: 'mine', outputs, inputs: {}, workers: mineWorkers, stratum: S.laborers });
     }
     const logWorkers = Math.min(r.buildings.logging * LEVEL_WORKERS * siteUtil(st, r.id, 'logging'), Math.max(0, LF * sh[S.laborers] - employment[S.laborers]));
     employment[S.laborers] += logWorkers;
-    const loggedTimber = logWorkers * 900 * A * dev * occupied * (1 + decreeFactor(st, r, 'extraction')) * cob(r.id, 'logging');
+    const loggedTimber = logWorkers * 900 * A * dev * occupied * (1 + decreeFactor(st, r, 'extraction')) * cob(r.id, 'logging', r.owner);
     supply.timber += loggedTimber + LF * sh[S.peasants] * 15 * A; // farm-side timber
     if (logWorkers > 0) sites.push({ b: 'logging', outputs: { timber: loggedTimber }, inputs: {}, workers: logWorkers, stratum: S.laborers });
     // Factories compete for the same worker pool. Allocate scarce workers proportionally
@@ -456,7 +464,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       factoryWorkersEmployed += w;
       if (w <= 0) continue;
       const eff = facEff * (1 + (b === 'textile_mill' ? techEffect(c, 'textile_efficiency', r) : b === 'ironworks' ? techEffect(c, 'iron_efficiency', r) + techEffect(c, 'steel_efficiency', r) : b === 'arms_works' ? techEffect(c, 'arms_efficiency', r) : 0));
-      const out = w * rec.perWorker * eff * Am * infra * dev * occupied * (1 + decreeFactor(st, r, 'factory')) * cob(r.id, b);
+      const out = w * rec.perWorker * eff * Am * infra * dev * occupied * (1 + decreeFactor(st, r, 'factory')) * cob(r.id, b, r.owner);
       factoryOut[rec.out] += out;
       factoryWorkersByGood[rec.out] = (factoryWorkersByGood[rec.out] ?? 0) + w;
       const recipeInputs = (factoryInputs[rec.out] ??= {});

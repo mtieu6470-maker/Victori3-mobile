@@ -73,6 +73,15 @@ function stagger(id: string, tick: number, period: number): boolean {
  */
 export const CHARTER_LAWS = new Set(['mercantilism', 'interventionism']);
 /**
+ * CO-5 (V3 reference, original numbers): a company whose prosperity stays >= prestigeAt for prestigeMonths makes
+ * prestige goods (its home gains `prestige` a month, at most `maxPrestigeCompanies` count); a company at >=
+ * kindBonusAt gives every building of its kind's types in its home country `kindBonus` throughput; the region of its
+ * headquarters gets `hqBonus` throughput on all buildings.
+ */
+export const COMPANY_V3 = { prestigeAt: 0.6, prestigeMonths: 24, prestige: 0.3, maxPrestigeCompanies: 3, kindBonusAt: 0.5, kindBonus: 0.03, hqBonus: 0.02 } as const;
+/** CO-5: does the company make prestige goods now? */
+export const makesPrestigeGoods = (st: GameState, co: Company) => co.prosperSince !== undefined && st.tick - co.prosperSince >= COMPANY_V3.prestigeMonths;
+/**
  * CO-3b design parameters: prosperity needed for a charter; one charter per this many company slots
  * (at least one); term in years. Historical concession terms varied widely (French railway concessions
  * after 1859: 99 years; Suez 1854: 99 years from opening); 30 years is a project design value.
@@ -280,6 +289,7 @@ export function companiesMonth(st: GameState): void {
     const margin = cost > 0 ? Math.max(-1, Math.min(1, (revenue - cost) / cost)) : 0;
     co.prosperity = Math.max(-1, Math.min(1, co.prosperity * (1 - COMPANY_PARAMS.prosperityAlpha) + margin * COMPANY_PARAMS.prosperityAlpha));
     co.lossMonths = cost > 0 && revenue < cost ? co.lossMonths + 1 : 0;
+    if (co.prosperity >= COMPANY_V3.prestigeAt) co.prosperSince ??= st.tick; else delete co.prosperSince; // CO-5
     const home = st.countries[co.home];
     companyFinance(co, home?.alive ? home : undefined);
     if (co.charter && st.tick >= co.charter.expires) revokeCharter(st, co, ' (term ended)');
@@ -295,6 +305,10 @@ export function companiesMonth(st: GameState): void {
       if (st.player === co.home) log(st, { type: 'economy', text: nationalised ? `${co.name} is nationalised.` : `${co.name} is dissolved.`, textVi: nationalised ? `${co.name} bị quốc hữu hóa.` : `${co.name} giải thể.`, actors: [co.home] });
     }
   }
+  // ---- 1b. CO-5: prestige goods raise the home country's prestige (at most a few companies count)
+  const pc = new Map<string, number>();
+  for (const co of Object.values(st.companies).sort((a, b) => a.id.localeCompare(b.id))) if (makesPrestigeGoods(st, co)) pc.set(co.home, (pc.get(co.home) ?? 0) + 1);
+  for (const [home, n] of pc) { const h = st.countries[home]; if (h?.alive) h.prestige += COMPANY_V3.prestige * Math.min(n, COMPANY_V3.maxPrestigeCompanies); }
   // ---- 2. formation (yearly, staggered per country). The player's country never forms companies by
   // itself: the player founds them (foundCompany), like every other economic decision.
   const owners = siteOwners(st);

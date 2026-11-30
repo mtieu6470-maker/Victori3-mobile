@@ -1,5 +1,18 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — CO-5 prestige goods, headquarters and industry-wide company bonuses (V3)
+
+Base `f720815`. Owner: continue V3 on everything.
+- **Prestige goods (`companies.ts`):** a company whose prosperity stays ≥ 0.6 for 24 months makes prestige goods; its home country gains +0.3 prestige a month for each, counting at most 3 companies. Optional field `Company.prosperSince`, validated by `stateContract`.
+- **Headquarters and industry-wide bonus (`economy.ts`):** every building in a company's headquarters region gets +2 % throughput. A company with prosperity ≥ 0.5 gives every building of its kind's types in its home country +3 % throughput, owned or not.
+  - These multiply with CO-4's owned-site bonus.
+  - Parameters in `COMPANY_V3`.
+- **UI:** the company card shows prestige goods (or the months still needed), and the headquarters and industry-wide bonuses.
+- **Tests:** `tests/company-throughput.test.ts` +2 (HQ raises the British mills' total by at most +2 %; the industry-wide bonus switches on at 0.5 prosperity; prestige goods after 24 months raise prestige). Full suite: 107 files, 636 tests passed. tsc clean.
+- **Not done:** foreign investment (companies and investors building abroad under investment rights).
+
+---
+
 ## 2026-11-30 (Opus session) — CO-4 company throughput (V3 company bonus)
 
 Base `779284a`. Owner: companies as in V3.

@@ -1,7 +1,7 @@
 // CO-5: companies of the viewed country (CO-1 ownership, CO-2 money). Read-only view of engine state:
 // no simulation rule lives here. Names are shown in Vietnamese from the kind and headquarters region.
 import type { Building, Company, GameState } from '../../engine/types';
-import { charterBlocker, charterLimit, CHARTER_PARAMS, companyLawAllows, companySlots, COMPANY_PARAMS, foundCompanyBlocker, LEVELS_PER_SLOT, SLOTS_BY_ECONOMY_LAW, unlockedOperationalKinds } from '../../engine/systems/companies';
+import { COMPANY_V3, makesPrestigeGoods, charterBlocker, charterLimit, CHARTER_PARAMS, companyLawAllows, companySlots, COMPANY_PARAMS, foundCompanyBlocker, LEVELS_PER_SLOT, SLOTS_BY_ECONOMY_LAW, unlockedOperationalKinds } from '../../engine/systems/companies';
 import { data } from '../../engine/data/db';
 import { COMPANY_THROUGHPUT } from '../../engine/systems/economy';
 import { Illustration } from '../components/Illustration';
@@ -33,6 +33,8 @@ export function openCompany(st: GameState, co: Company) {
       <div class="kv"><span class="k">Thành lập</span><span class="v">tháng {founded.m}/{founded.y}</span></div>
       {kind && <div class="kv"><span class="k">Mở khóa bởi</span><span class="v">{kind.unlocked_by.map(techName).join(' · ')}</span></div>}
       <div class="kv"><span class="k">Thịnh vượng</span><span class="v"><DBar v={co.prosperity} w={90} /> <span class="num">{fmt(co.prosperity * 100, 0)}</span></span></div>
+      <div class="kv"><span class="k">Hàng uy tín</span><span class="v">{makesPrestigeGoods(st, co) ? <span class="pos">có · uy tín quốc gia +{COMPANY_V3.prestige}/tháng</span> : co.prosperSince !== undefined ? `sau ${Math.max(0, COMPANY_V3.prestigeMonths - (st.tick - co.prosperSince))} tháng thịnh vượng nữa` : `cần thịnh vượng ≥ ${Math.round(COMPANY_V3.prestigeAt * 100)}`}</span></div>
+      <div class="kv"><span class="k">Trụ sở · toàn ngành</span><span class="v">vùng trụ sở +{pct(COMPANY_V3.hqBonus)} năng suất{co.prosperity >= COMPANY_V3.kindBonusAt ? ` · mọi cơ sở cùng ngành trong nước +${pct(COMPANY_V3.kindBonus)}` : ''}</span></div>
       <div class="kv"><span class="k">Năng suất cơ sở của công ty</span><span class="v num pos">+{pct(COMPANY_THROUGHPUT.base + COMPANY_THROUGHPUT.prosperity * Math.max(0, Math.min(1, co.prosperity)))}</span></div>
       <Sec title="Tài chính (tháng gần nhất)" icon="treasury">
         <div class="kv"><span class="k">Doanh thu</span><span class="v num">{money(co.lastRevenue)}</span></div>
