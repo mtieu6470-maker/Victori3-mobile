@@ -84,6 +84,7 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
   if (c.crisis !== undefined) { const k = obj(c.crisis, `${path}.crisis`); num(k.until, `${path}.crisis.until`); if (!fin(k.delta) || k.delta > 0 || k.delta < -60) fail(`${path}.crisis.delta`, 'must be within -60..0'); str(k.source, `${path}.crisis.source`); }
   for (const k of ['treasury', 'taxRate', 'statePool', 'privatePool', 'gdp', 'income', 'expense', 'tariffIncome', 'prestige', 'infamy', 'warExhaustion', 'foreignPressure'] as const) num(c[k], `${path}.${k}`);
   nonNeg(c.debt, `${path}.debt`);
+  if (c.revolution !== undefined) { const v = obj(c.revolution, `${path}.revolution`); str(v.movement, `${path}.revolution.movement`); num(v.since, `${path}.revolution.since`); if (!fin(v.progress) || v.progress < 0 || v.progress > 1) fail(`${path}.revolution.progress`, 'must be 0..1'); } // REVOLUTION-01
   if (c.goodTariffs !== undefined) for (const [g, r] of Object.entries(obj(c.goodTariffs, `${path}.goodTariffs`))) { if (!fin(r) || r < -0.1 - 1e-9 || r > 0.4 + 1e-9) fail(`${path}.goodTariffs.${g}`, 'must be a rate between -0.1 and 0.4'); }
   if (!fin(c.productivity) || c.productivity <= 0) fail(`${path}.productivity`, 'must be a finite positive number');
   if (c.pm !== undefined) for (const [b, m] of Object.entries(obj(c.pm, `${path}.pm`))) str(m, `${path}.pm.${b}`);

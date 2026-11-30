@@ -170,6 +170,8 @@ export interface Country {
   igLeaders?: Partial<Record<IG, import('./systems/igLeaders').IGLeader>>;
   /** POL-04: political movements (activism, agitator, repression) by movement id. */
   polMovements?: Record<string, import('./systems/politicalMovements').MovementState>;
+  /** REVOLUTION-01: a revolution building from a refused movement (absent when none). */
+  revolution?: import('./systems/revolution').Revolution;
   /** IG-02: modifiers of the interest-group traits now active (derived monthly; Sandbox / player only). */
   igMods?: Record<string, number>;
   /** ROYAL-01: royal prerogatives in force, their rest periods (prerogative id -> tick it may be invoked again) and

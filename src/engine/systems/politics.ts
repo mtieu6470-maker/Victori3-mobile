@@ -1,4 +1,5 @@
 // Political Engine (shared): interest groups, legitimacy, radicalism, law reforms, revolutions and secession.
+import { movementsBite } from './politicalMovements';
 import { decreeFactor } from './decrees';
 import { stanceCost, stanceEffect } from './igTraits';
 import { mod } from '../mods';
@@ -222,6 +223,7 @@ export function politicsMonth(st: GameState) {
 /** Revolutions emerge from radicalism and low legitimacy (same rule in both modes). */
 function revolutionCheck(st: GameState, c: Country) {
   if (c.decentralized || c.radicalism < 0.16 || c.legitimacy > 50) return;
+  if (movementsBite(st, c)) return; // REVOLUTION-01: where movements bite, revolutions grow from them (revolution.ts)
   const p = (c.radicalism - 0.14) * (55 - c.legitimacy) * 0.003;
   if (!chance(st, p)) return;
   const armyLoyalty = c.igs.armed_forces.approval;

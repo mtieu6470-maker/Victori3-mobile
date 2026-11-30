@@ -1,5 +1,23 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — REVOLUTION-01 V3-style revolutions from movements, ending in civil war
+
+Base `e05e8eb`. Owner: revolts as in Victoria 3.
+- **Two layers now:** REVOLT-01 local uprisings (turmoil in single states) and REVOLUTION-01 (below).
+- **REVOLUTION-01 (new `systems/revolution.ts`, monthly after political movements):** applies where movements bite (Sandbox and the player's own country). There the old instant `revolutionCheck` no longer fires; Historical Mode AI keeps it, so its calibrated regime timeline is unchanged.
+- **How a revolution runs:**
+  - A movement with activism ≥ 0.5 and support ≥ 0.2 whose demand is unmet (and not repressed) starts a revolution.
+  - Monthly progress = 0.01 + 0.25 × activism × support × (1 + 2 × radicalism) × legitimacy factor (0.3–1.5, higher when legitimacy is low). It falls 5 %/month once the movement no longer qualifies.
+  - **At 100 %:** the most radical 35 % of states (never the capital) form a revolutionary government (`kind: 'rebel'`) with the movement's law. It takes 40 % of the army, its leader is the movement's agitator when there is one, and it declares a civil war with the goal 'overthrow'. The existing war resolution applies: a rebel win installs their laws and leader, a loss ends the rebels.
+  - **Player:** Politics › "Cách mạng" shows progress, demand, monthly rate and the estimated months left. Buttons: "Chấp nhận yêu cầu" (law enacted now, legitimacy −8, revolution ends; command `concede_revolution`) or "Đàn áp phong trào" (the existing `suppress_movement`). During the war the section shows the civil war.
+  - **Sandbox AI:** acts at 50 %; autocracies repress, others concede.
+  - Optional field `Country.revolution`, validated by `stateContract`.
+  - A country only skips its own civil war, not one it intervenes in (France is in the First Carlist War at start).
+- **Tests:** new `tests/revolution.test.ts` (4): start and growth, decay once every demand is met, concession, break-out (states, law, army split, civil war with 'overthrow', capital kept), Sandbox AI concede/repress, no movement revolutions for Historical AI. Full suite: 105 files, 631 tests passed. tsc clean.
+- **Checked in a browser:** Austria with a liberal revolution at 42 % (progress bar, demand "free press", buttons).
+
+---
+
 ## 2026-11-30 (Opus session) — PRICE-01 steeper supply and demand; REVOLT-01 local uprisings
 
 Base `83189f4`. Owner: a glut makes a good dirt cheap, a shortage dear; well-being (standard of living) must feed unrest; add uprising events.

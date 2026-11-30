@@ -23,6 +23,7 @@ import { AGITATOR_INVITE, MOVEMENTS, exiledAgitators, movementDemand, movementId
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
 import { politicalOverview } from '../../engine/systems/politicalOverview';
+import { REVOLUTION, revolutionRate } from '../../engine/systems/revolution';
 import { CAUSE_VI, REVOLT, concessionCost, revoltChance, revoltsOf } from '../../engine/systems/revolts';
 import { regionName } from './common';
 import { AssetImg } from '../components/identity';
@@ -58,6 +59,7 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
         <div style="min-width:0"><h3>{govVi(c.govLabel)}</h3><div class="meta">{lawVi(c.laws.governance)} · {lawVi(c.laws.power)} · {lawVi(c.laws.army)}</div>{c.regimeChangedAt !== null && <div class="meta dim">Thay đổi chế độ gần nhất: {year(c.regimeChangedAt)}</div>}</div>
       </div>
       <OverviewSec st={st} c={c} />
+      <RevolutionSec st={st} c={c} />
       <RevoltsSec st={st} c={c} />
       <div class="metrics">
         <Metric label="Chính danh" icon="legitimacy" value={fmt(c.legitimacy)} spark={h.map((x) => x.legitimacy)} tip={{ title: 'Chính danh', note: 'Thang 0–100. Giảm khi nhóm có ảnh hưởng bất mãn, khi thua trận hoặc vỡ nợ; thấp kéo dài làm tăng nguy cơ cách mạng.' }} />
@@ -347,6 +349,30 @@ function RevoltsSec({ st, c }: { st: GameState; c: GameState['countries'][string
       {risk.length > 0 && <div class="sub" style="margin-top:6px">Nguy cơ nổi dậy (mỗi tháng)</div>}
       {risk.map(({ r, p }) => <div class="kv" key={r.id}><span class="k">{regionName(r.id)} <span class="dim">· cực đoan {pct(r.radical)} · mức sống {fmt(r.sol, 2)}</span></span><span class="v num neg">{fmt(p * 100, 1)}%</span></div>)}
       <div class="note">Bang nổi dậy khi dân cực đoan đông, mức sống thấp hoặc thiếu lương thực; giá lương thực và vải đắt làm mức sống giảm. Nhượng bộ tốn tiền nhưng làm dịu bang; đàn áp mất dân, mất chính danh và làm các bang bên cạnh cực đoan hơn.</div>
+    </Sec>
+  );
+}
+
+/** REVOLUTION-01: a revolution building from a refused movement (V3): progress, demand, and the two answers. */
+function RevolutionSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const r = c.revolution; const mine = canCommand(st, c.id);
+  const war = st.wars.find((w) => w.kind === 'civil' && w.defenders.leader === c.id);
+  if (!r && !war) return null;
+  if (!r && war) return <Sec title="Nội chiến" icon="radical"><div class="kv"><span class="k">{war.name}</span><span class="v">quân cách mạng đang chiến đấu để lật đổ chính phủ</span></div><div class="note">Nếu phe cách mạng thắng, luật và người đứng đầu của họ thay chính phủ hiện tại. Xem Quân sự › Chiến tranh.</div></Sec>;
+  const dem = movementDemand(c, r!.movement); const rate = revolutionRate(st, c, r!.movement);
+  const months = rate > 0 ? Math.ceil((1 - r!.progress) / rate) : null;
+  return (
+    <Sec title="Cách mạng" x={`${MOVEMENTS[r!.movement].vi}`} icon="radical">
+      <div data-testid="revolution">
+        <div class="gauge"><span>Tiến độ</span><Bar frac={r!.progress} /><b class="num">{pct(r!.progress)}</b></div>
+        <div class="kv"><span class="k">Yêu cầu</span><span class="v">{dem ? `${GROUP_VI[dem[0]]}: ${lawVi(dem[1])}` : '—'}</span></div>
+        <div class="kv"><span class="k">Mỗi tháng</span><span class={`v num ${rate > 0 ? 'neg' : 'pos'}`}>{rate > 0 ? '+' : '−'}{pct(Math.abs(rate))}{months !== null ? ` · nổ ra sau khoảng ${months} tháng` : ' · đang lắng xuống'}</span></div>
+        {mine && <div class="btns" style="margin-top:4px">
+          <button class="btn sm" disabled={!dem} onClick={() => send({ type: 'concede_revolution' }, 'Đã nhượng bộ phong trào')}>Chấp nhận yêu cầu (chính danh −{REVOLUTION.concedeLegitimacy})</button>
+          <button class="btn sm danger" onClick={() => send({ type: 'suppress_movement', id: r!.movement }, 'Đã đàn áp phong trào')}>Đàn áp phong trào</button>
+        </div>}
+        <div class="note">Phong trào có hoạt động và ủng hộ cao mà yêu cầu bị từ chối sẽ dựng cách mạng. Đến 100%, các bang cực đoan nhất ly khai thành chính phủ cách mạng mang luật họ đòi, lấy {pct(REVOLUTION.armyShare)} quân đội, và nội chiến bắt đầu. Chấp nhận yêu cầu ban hành luật ngay; đàn áp làm hoạt động giảm nhưng tăng cực đoan.</div>
+      </div>
     </Sec>
   );
 }

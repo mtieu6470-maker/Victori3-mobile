@@ -54,6 +54,7 @@ import { computeEconomy } from './systems/economy';
 import { populationMonth } from './systems/population';
 import { politicsMonth, secessionCheck } from './systems/politics';
 import { revoltsMonth } from './systems/revolts';
+import { revolutionMonth } from './systems/revolution';
 import { technologyMonth } from './systems/technology';
 import { diplomacyMonth, declareWar } from './systems/diplomacy';
 import { militaryMonth } from './systems/military';
@@ -82,6 +83,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'politics', run: politicsMonth },
   { name: 'revolts', run: revoltsMonth },
   { name: 'political-movements', run: movementsMonth },
+  { name: 'revolution', run: revolutionMonth },
   { name: 'ig-traits', run: igTraitsMonth },
   { name: 'lobbies', run: lobbiesMonth },
   { name: 'colonization', run: colonizationMonth },
