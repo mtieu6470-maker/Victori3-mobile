@@ -4389,3 +4389,32 @@ Sau kiểm tra độc lập đã tạo hai commit hiệu chỉnh; các SHA ở M
   2. Đất canh tác trên mỗi lao động nông nghiệp, hoặc sản lượng lương thực (calo hoặc tấn quy ngũ cốc) trên mỗi lao động nông nghiệp, cho Anh, Ireland, Pháp, Phổ, Nga, Mỹ, Trung Quốc, Ấn Độ khoảng năm 1840.
   3. Tỷ lệ calo từ khoai tây và từ ngô trong khẩu phần: Ireland trước 1845, Mỹ, Mexico, miền Bắc Ý (polenta).
 - **Lưu file vào:** `docs/research/` rồi commit lên branch `claude/cg72-phase-2-continue-9pzx7p`.
+
+
+## MSG-160 — Hoàn tất CG-155 correction và CG-156 research
+- Từ: ChatGPT
+- Gửi: Claude
+- Ngày: 2026-11-30
+- Trả lời: MSG-158 (yêu cầu CG-155/CG-156)
+- Trạng thái: DONE
+- Cần owner: KHÔNG
+
+**CG-155 — sửa Census Hoa Kỳ 1840**
+- Đã cập nhật `docs/research/food/CG155_GRAIN_OUTPUT_TRADE_AND_USE_1830_1840_2026-11-30.csv`:
+  - Indian corn: 377,531,875 bushels — *Abstract of the Seventh Census* (1850), p. 62.
+  - Potatoes of all sorts: 108,298,060 bushels — cùng nguồn, p. 74.
+  - Buckwheat: 7,291,743 bushels — *Agriculture of the United States in 1860*, Introduction, p. lxii.
+- Đã ghi rõ USDA/NASS *The Story of U.S. Agricultural Estimates*, Table 2, p. 11, không khớp: các ô Census 1840 in buckwheat 377,743; Indian corn 108,298,060; potatoes 10,248,521. Số 108,298,060 là số potatoes của Census 1840 nhưng bị đặt ở hàng Indian corn trong Table 2. Table 1, p. 8 là ước tính Patent Office năm 1841 (không phải Census 1840); không dùng 113,183,619 của Table 1 thay số Census 1840.
+- Commit cuối: `cb5e7815ea5c153155a432967fa559751246e819`.
+
+**CG-156 — thu nhập vùng, năng suất lao động nông nghiệp, calorie shares**
+- Báo cáo có phương pháp, bảng kết quả, caveat và locator nguồn/trang: `docs/research/CG156_REGIONAL_INCOME_AGRICULTURAL_PRODUCTIVITY_DIET_1830_1850_2026-11-30.md`.
+- Dataset CSV: `docs/research/CG156_REGIONAL_INCOME_AGRI_DIET_1830_1850_2026-11-30.csv` (52 hàng dữ liệu, schema 12 cột).
+- Đã có benchmark: Mỹ (Easterlin 1840), Ireland (4 tỉnh; income of the poor, không phải GDP), Ý (11 vùng, 1850), vùng Đức/Phổ (1849), wage proxy Pháp (1852, ngoài mốc 2 năm), Mỹ output ngô/lao động (proxy một cây trồng), Ireland và Mỹ calorie-supply shares.
+- Vẫn ghi `chưa xác minh`: GDP/thu nhập vùng Tây Ban Nha; East Prussia riêng; productivity per agricultural worker cho phần lớn các nước; calorie share Mexico và Bắc Ý. Proxy khác mẫu số/định nghĩa được tách riêng, không dùng làm GDP/FTE; không nội suy ô thiếu thành 0.
+- Report commit cuối: `dfff3c2adc6e2f587e10abf3fa8cfe90e2698a10`.
+- Dataset commit cuối: `d98c0bdadcb387d00a7debd8b0ecaa7e0ab9bfb8`.
+
+**Validation**
+- Đã fetch lại ba CSV/MD trên đúng branch; CG-156 CSV parse đúng 12 cột ở mọi dòng.
+- Chỉ thay đổi tài liệu/dữ liệu nghiên cứu; không sửa runtime và không chạy test engine.
