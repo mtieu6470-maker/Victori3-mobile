@@ -49,7 +49,7 @@ Bảng “Personal income of the Irish poor (per person)” được dẫn lại
 
 Tính chỉ số = tổng tỉnh / 4.19 × 100. Đây là phép chuẩn hóa trực tiếp từ cùng một bảng, không phải ước lượng GDP mới.
 
-**Ireland so với Anh/Great Britain:** Clark, *The Political Economy of Poor Law Reform* (2005), printed p. 26, mô tả mức lương Ireland năm 1846 chỉ khoảng một nửa Britain. Dùng đây như **proxy tiền lương quốc gia**, không gộp với bảng thu nhập người nghèo của Mokyr và không gắn nhãn GDP. Nguồn không cung cấp chỉ số GDP đầu người so sánh trực tiếp bốn tỉnh Ireland với England.
+**Ireland so với Anh/Great Britain:** Clark, “The Continuing Problem of Poverty: Welfare after the Industrial Revolution”, ECN 110B, Spring 2005, ch. 7, printed p. 26, mô tả mức lương Ireland năm 1846 chỉ khoảng một nửa Britain. Dùng đây như **proxy tiền lương quốc gia**, không gộp với bảng thu nhập người nghèo của Mokyr và không gắn nhãn GDP. Nguồn không cung cấp chỉ số GDP đầu người so sánh trực tiếp bốn tỉnh Ireland với England.
 
 ### 1.3 Ý — vùng tiền thống nhất, benchmark 1850
 
@@ -70,7 +70,7 @@ Federico et al., “Italy’s Long-Term Economic Performance: GDP Estimates from
 | Sardegna (đảo) | 665 | 58.6 |
 | Italy | 1,134 | 100.0 |
 
-Không tính chỉ số tổng hợp Bắc/Nam vì bảng này không cung cấp trọng số dân số vùng ngay trong Table 2; không lấy trung bình số học các vùng để giả làm GDP macro-region.
+Không tính chỉ số tổng hợp Bắc/Nam vì bảng này không cung cấp trọng số dân số vùng ngay trong Table 2; không lấy trung bình số học các vùng để giả làm GDP macro-region. Phạm vi 11 vùng là bản giản lược NUTS2: Piemonte gồm Valle d’Aosta; Veneto gồm Friuli-Venezia Giulia; Lazio gồm Marche và Umbria; Campania gồm Abruzzo và Molise; Puglia gồm Basilicata và Calabria; Trentino-Alto Adige bị loại do khác ranh giới 1911 (Table 2 note, p. 14).
 
 ### 1.4 Pháp — proxy tiền công vùng, 1852 (ngoài mốc 1850 hai năm)
 
@@ -105,7 +105,7 @@ GDP/thu nhập đầu người theo vùng khoảng 1830–1850: **chưa xác min
 
 | Nước | Kết quả trong cửa sổ 1830–1850 | Nguồn/trang và giới hạn |
 |---|---|---|
-| Mỹ, Census 1840 | 3,719,951 người khai làm nông nghiệp; ngô 377,531,875 bushels ⇒ khoảng **101.5 bushels ngô/lao động nông nghiệp** (phép chia) | *Bulletin of the Department of Labor*, No. 11, Vol. II (1897), printed p. 394, bảng “Persons Engaged in Gainful Occupations, by Selected Classes, 1840” (3,719,951 in agriculture); sản lượng ngô được Census 1850 tái xác nhận, printed p. 62. Chỉ là sản lượng một cây trồng, gross output; không đại diện tổng lương thực và không trừ giống/thức ăn. |
+| Mỹ, Census 1840 | 3,719,951 người trong nhóm nghề nghiệp nông nghiệp; ngô 377,531,875 bushels ⇒ khoảng **101.5 bushels ngô/người được phân loại nông nghiệp** (phép chia) | *Bulletin of the Department of Labor*, No. 11, Vol. II (1897), printed p. 394, bảng “Persons Engaged in Gainful Occupations, by Selected Classes, 1840”; sản lượng ngô được Census 1850 tái xác nhận, printed p. 62. Đây là nhóm nghề nghiệp rộng của Census 1840, không phải FTE hiện đại; nguồn p. 394 cảnh báo cách phân loại năm 1840 không đồng nhất. Chỉ là sản lượng một cây trồng, gross output; không đại diện tổng lương thực và không trừ giống/thức ăn. |
 | Anh/Great Britain | 8 acres đất trên mỗi cư dân nông thôn năm 1840 | Clark (2005), printed p. 27. Mẫu số là **cư dân nông thôn**, không phải lao động nông nghiệp; chỉ dùng làm proxy đất/người. |
 | Ireland | 3 acres đất trên mỗi cư dân nông thôn năm 1840 | Clark (2005), printed p. 27. Cùng giới hạn mẫu số như Great Britain. |
 | Trung Quốc | 1.15 tỷ shih mou đất canh tác năm 1840; không có số lao động nông nghiệp cùng định nghĩa để chia | Ma et al., “Agricultural Output and Economic Development in China, 1840–1912”, printed p. 10, dẫn Shi (1989) và Zhang (1991). Không chuyển thành acres/lao động. |
@@ -140,13 +140,14 @@ GDP/thu nhập đầu người theo vùng khoảng 1830–1850: **chưa xác min
 3. U.S. Census, *Agriculture of the United States in 1860*, Introduction, “Buckwheat”, p. lxii: https://www.nass.usda.gov/AgCensus/archive/files/1860b-03.pdf
 4. Easterlin, “Interregional Differences in Per Capita Income, Population, and Total Income, 1840–1950”, Appendix Table D-2, p. 137: https://www.nber.org/system/files/chapters/c2475/c2475.pdf
 5. Joel Mokyr, *Why Ireland Starved*, 2nd ed., Table 2.1, p. 10; reproduced in *Microfinance Institutions in Nineteenth-Century Ireland*, p. 76: https://core.ac.uk/download/pdf/297011962.pdf
-6. Gregory Clark, *The Political Economy of Poor Law Reform* (2005), pp. 26–28: https://www.econ.ucdavis.edu/faculty/gclark/ecn110b/readings/chapter7-2005.pdf
+6. Gregory Clark, “The Continuing Problem of Poverty: Welfare after the Industrial Revolution”, ECN 110B, Spring 2005, ch. 7, pp. 26–28: https://www.econ.ucdavis.edu/faculty/gclark/ecn110b/readings/chapter7-2005.pdf
 7. Federico et al., “Italy’s Long-Term Economic Performance: GDP Estimates from 1300 to 1861”, Table 2, p. 14: https://iris.santannapisa.it/retrieve/b4fbbe56-04a7-4cb1-8b53-122b0d4e6a52/Italy%20GDP%201300-1861%20EHR.pdf
 8. Chanut, Heffer, Mairesse & Postel-Vinay, “Les disparités de salaires en France au XIXe siècle”, *Histoire & Mesure* 10(3–4), p. 385: https://www.persee.fr/doc/hism_0982-1783_1995_num_10_3_1562
 9. Daniel Ziblatt, *Structuring the State*, Table 3.1, p. 36: https://www.academia.edu/7920521/Structuring_the_State_The_Formation_of_Italy_and_Germany_and_the_Puzzle_of_Federalism
 10. Gallman & Wallis, “Introduction to American Economic Growth and Standards of Living before the Civil War”, Table 2 Panel B, p. 8: https://www.nber.org/system/files/chapters/c8006/c8006.pdf
 11. Ma, de Jong & Chu, “Living Standards in China between 1840 and 1912”, p. 10: https://www.rug.nl/ggdc/html_publications/memorandum/gd147.pdf
 12. John H. Coatsworth, “Producción de alimentos durante el Porfiriato”, Cuadro V.6, p. 122, in *La economía mexicana: siglos XIX y XX*: https://archivohistoriaeconomicamexico.com/uploads/MarichalHistEcoSXIX-XXl.pdf
+13. U.S. Bureau of Labor, *Bulletin of the Department of Labor*, No. 11, Vol. II (July 1897), p. 394: https://fraser.stlouisfed.org/files/docs/publications/bls/bls_v02_0011_1897.pdf
 
 ## 6. Hạn chế còn mở
 
