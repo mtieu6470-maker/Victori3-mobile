@@ -10,7 +10,7 @@ import { shortName } from '../game/names';
 import { Flag } from '../screens/common';
 import { IG_COL } from '../screens/common';
 import { IG_VI, GOOD_VI, fmt, pct } from '../i18n/vi';
-import { marketOf } from '../../engine/systems/economy';
+import { marketOf, marketOwner } from '../../engine/systems/economy';
 import { igApproval } from '../../engine/systems/politics';
 import { MOVEMENTS, movementSupport } from '../../engine/systems/politicalMovements';
 import { pactsOf } from '../../engine/systems/pacts';
@@ -49,7 +49,7 @@ export function Outliner({ st, id, journal, x, y, h }: { st: GameState; id: stri
   // market
   const mk = marketOf(st, c); const stats = st.marketStats?.[mk] ?? {};
   const short = Object.entries(stats).filter(([, v]) => v.short >= 0.1).sort((a, b) => b[1].short - a[1].short);
-  const market = [<Row key="m" onClick={() => ui.go('economy', 'market')}><Flag c={st.countries[mk]} sm /><span class="ol-name">Thị trường {shortName(st, mk)}</span><span class={`ol-v ${short.length ? 'neg' : 'pos'}`}>{short.length ? `thiếu ${short.length}` : 'đủ hàng'}</span></Row>,
+  const market = [<Row key="m" onClick={() => ui.go('economy', 'market')}><Flag c={st.countries[marketOwner(st, mk) ?? mk]} sm /><span class="ol-name">{st.countries[mk] ? `Thị trường ${shortName(st, mk)}` : `Thị trường chung · ${shortName(st, marketOwner(st, mk) ?? mk)}`}</span><span class={`ol-v ${short.length ? 'neg' : 'pos'}`}>{short.length ? `thiếu ${short.length}` : 'đủ hàng'}</span></Row>,
     ...short.slice(0, 3).map(([g, v]) => <Row key={g} warn onClick={() => ui.go('economy', 'market')}><span class="ol-name">· {GOOD_VI[g] ?? g}</span><span class="ol-v neg">−{pct(v.short)}</span></Row>)];
   // interest groups by clout
   const igs = [...IGS].filter((g) => (c.igs[g]?.clout ?? 0) >= 0.02).sort((a, b) => c.igs[b].clout - c.igs[a].clout);

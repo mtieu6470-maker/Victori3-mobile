@@ -22,7 +22,7 @@ import { journalAction } from './systems/regimes';
 import type { LawGroup } from './data/dbTypes';
 import type { Building, GameState, WarGoal } from './types';
 const SUBJECT_ACTIONS: SubjectAction[] = ['raise_pay', 'reduce_pay', 'knowledge', 'exempt', 'support', 'more_autonomy', 'less_autonomy', 'annex', 'release'];
-import { enqueueConstruction, cancelConstruction, marketOf } from './systems/economy';
+import { enqueueConstruction, cancelConstruction, marketOf, marketOwner } from './systems/economy';
 import { setProductionMethod } from './systems/productionMethods';
 import { foundCompany, foundCompanyBlocker, charterBlocker, grantCharter, revokeCharter } from './systems/companies';
 import { startReform, reformSupport } from './systems/politics';
@@ -189,7 +189,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
   if (invalid) return { ok: false, reason: invalid };
   switch (cmd.type) {
     case 'set_tax': me.taxRate = clamp(cmd.rate, 0.01, 0.3); return { ok: true };
-    case 'set_good_tariff': if (marketOf(st, me) !== me.id) return { ok: false, reason: 'Only the leader of a market sets its tariffs' }; setGoodTariff(me, cmd.good, cmd.rate); return { ok: true };
+    case 'set_good_tariff': if (marketOwner(st, marketOf(st, me)) !== me.id) return { ok: false, reason: 'Only the owner of a market sets its tariffs' }; setGoodTariff(me, cmd.good, cmd.rate); return { ok: true };
     case 'set_budget': me.budget[cmd.key] = clamp(cmd.value, 0, 0.8); return { ok: true };
     case 'set_army_target': me.army.target = Math.max(0, cmd.manpower); return { ok: true };
     case 'set_navy_target': me.navy.target = Math.max(0, cmd.ships); return { ok: true };

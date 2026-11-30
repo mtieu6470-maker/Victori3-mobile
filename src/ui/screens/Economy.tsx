@@ -44,7 +44,7 @@ function RoutesView({ st }: { st: GameState }) {
 import { useState } from 'preact/hooks';
 import type { GameState, Good, Building, Region } from '../../engine/types';
 import { GOODS, BUILDINGS } from '../../engine/types';
-import { marketOf, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor, orderBookOf } from '../../engine/systems/economy';
+import { marketOf, marketOwner, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor, orderBookOf } from '../../engine/systems/economy';
 import { Icon } from '../components/icons';
 import { Illustration } from '../components/Illustration';
 import { CompaniesTab } from './Companies';
@@ -135,15 +135,17 @@ export function MarketTab({ st }: { st: GameState }) {
   const val = (r: Row) => (sort.k === 'g' ? GOOD_VI[r.g] : (r[sort.k] as number | null) ?? -1);
   rows = [...rows].sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'string' ? x.localeCompare(y as string) : (x as number) - (y as number)) * sort.dir; });
   const members = Object.values(st.countries).filter((x) => x.alive && marketOf(st, x) === mk).map((x) => x.id);
+  const owner = marketOwner(st, mk); // MARKET-01
   const hasStats = !!st.marketStats?.[mk];
   const mid = w >= 470, wide = w >= 600;
-  const open = (g: Good) => details.toggle({ key: `good:${g}`, title: GOOD_VI[g], ctx: mk === id ? 'thị trường quốc gia' : `thị trường ${shortName(st, mk)}`, body: () => <LiveGoodDetail mk={mk} g={g} fallback={st} /> });
+  const open = (g: Good) => details.toggle({ key: `good:${g}`, title: GOOD_VI[g], ctx: mk === id ? 'thị trường quốc gia' : `thị trường chung của ${owner ? shortName(st, owner) : '?'}`, body: () => <LiveGoodDetail mk={mk} g={g} fallback={st} /> });
   return (
     <div class="pad" ref={ref}>
       <div class="toolrow">
-        <div class="grow"><div class="t-s">{mk === id ? `Thị trường quốc gia ${shortName(st, id)}` : `Thị trường chung — ${shortName(st, mk)} dẫn đầu`}</div><div class="s">{lawVi(c.laws.trade)} · {members.length} thành viên · {monthYear(st)}</div></div>
+        <div class="grow"><div class="t-s">{mk === id ? `Thị trường quốc gia ${shortName(st, id)}` : `Thị trường chung — ${owner ? shortName(st, owner) : '?'} làm chủ`}</div><div class="s">{lawVi(st.countries[owner ?? id]?.laws.trade ?? c.laws.trade)}{owner && owner !== id ? ` (luật của ${shortName(st, owner)})` : ''} · {members.length} thành viên · {monthYear(st)}</div></div>
         <Seg value={filter} onChange={setFilter} options={[['all', 'Tất cả'], ['short', 'Thiếu hụt'], ['surplus', 'Dư thừa']] as const} />
       </div>
+      {members.length > 1 && <CommonMarketStrip st={st} owner={owner} members={members} />}
       <table class="dt">
         <thead><tr>{th('g', 'Hàng hóa')}{th('price', 'Giá', 'r')}{hasStats && th('ratio', 'Cung / cầu')}{hasStats && mid && th('supply', 'Cung', 'r')}{hasStats && mid && th('demand', 'Cầu', 'r')}{hasStats && wide && th('imports', 'Nhập', 'r')}{wide && th('world', 'Giá TG', 'r')}</tr></thead>
         <tbody>
@@ -514,7 +516,12 @@ function OrdersSec({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
 
 /** TARIFF-02: the player's tariff on this good, on top of the trade law (V3 goods window). Only the market leader sets it. */
 function TariffSec({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
-  const me = st.player; if (!me || !canCommand(st, me) || mk !== me) return null;
+  const me = st.player; if (!me || !canCommand(st, me)) return null;
+  const owner = marketOwner(st, mk); if (!owner) return null;
+  if (owner !== me) { // MARKET-01: in a common market the owner sets the tariffs for every member
+    const ot = goodTariff(st.countries[owner], g);
+    return <Sec title="Thuế quan theo hàng" x="thị trường chung"><div class="kv"><span class="k">Do {shortName(st, owner)} đặt cho cả thị trường</span><span class="v num">{ot === 0 ? 'theo luật' : `${ot > 0 ? '+' : '−'}${Math.round(Math.abs(ot) * 100)}%`}</span></div><div class="note">Thành viên thị trường chung dùng luật thương mại và thuế theo hàng của nước làm chủ.</div></Sec>;
+  }
   const c = st.countries[me]; const t = goodTariff(c, g);
   const set = (r: number) => void send({ type: 'set_good_tariff', good: g, rate: r }, r === 0 ? `Bỏ thuế riêng ${GOOD_VI[g]}` : `Thuế ${GOOD_VI[g]}: ${r > 0 ? '+' : '−'}${Math.round(Math.abs(r) * 100)}%`);
   return (
@@ -539,5 +546,17 @@ function PriceSec({ mk, g }: { mk: string; g: Good }) {
         series={[{ name: 'Giá thị trường', color: '#d9bd7c', values: h.local }, { name: 'Giá thế giới', color: '#7fb0c8', values: h.world }]} />
       <div class="note">Giá là chỉ số (1,00 = giá gốc). Lịch sử ghi từ khi mở phiên hoặc nạp bản lưu, tối đa 20 năm; không lưu vào bản lưu.</div>
     </Sec>
+  );
+}
+
+/** MARKET-01: the common market at a glance (V3 market panel): owner, members with their share of the market's GDP. */
+function CommonMarketStrip({ st, owner, members }: { st: GameState; owner: string | null; members: string[] }) {
+  const gdp = members.reduce((t, m) => t + Math.max(0, st.countries[m].gdp), 0) || 1;
+  const list = [...members].sort((a, b) => (a === owner ? -1 : b === owner ? 1 : st.countries[b].gdp - st.countries[a].gdp));
+  return (
+    <div class="cmkt" data-testid="common-market">
+      <span class="lbl">Thị trường chung · {members.length} nước</span>
+      <span class="flags">{list.slice(0, 14).map((m) => <span key={m} class={`cm${m === owner ? ' own' : ''}`} title={`${shortName(st, m)}${m === owner ? ' (làm chủ)' : ''} · ${pct(Math.max(0, st.countries[m].gdp) / gdp)} GDP`}><CountryLink st={st} id={m} /></span>)}{list.length > 14 && <span class="dim">+{list.length - 14}</span>}</span>
+    </div>
   );
 }

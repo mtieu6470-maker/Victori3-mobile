@@ -6,8 +6,10 @@ import { execute } from '../src/engine/commands';
 import { stepMonth } from '../src/engine/simulation';
 import { serialize, deserialize } from '../src/engine/save';
 import { validateNestedState } from '../src/engine/stateContract';
-import { goodOpenness } from '../src/engine/systems/economy';
+import { goodOpenness, marketOf, marketOwner } from '../src/engine/systems/economy';
 import { setGoodTariff, goodTariff } from '../src/engine/systems/tariffs';
+import { aiGoodTariffs, AI_TARIFF } from '../src/engine/ai/aiMechanics';
+import { GOODS } from '../src/engine/types';
 
 loadNodeData();
 const mkt = (st: ReturnType<typeof createGame>, id: string) => { const l = st.countries[id]; return { l, coastal: st.regions.some((r) => r.owner === id && r.coastal) }; };
@@ -51,5 +53,37 @@ describe('TARIFF-02 per-good tariffs', () => {
     const back = deserialize(serialize(a)); expect(back.countries.GBR.goodTariffs?.iron).toBeCloseTo(0.2);
     expect(() => validateNestedState(JSON.parse(JSON.stringify(a)))).not.toThrow();
     const bad = JSON.parse(JSON.stringify(a)); bad.countries.GBR.goodTariffs.iron = 9; expect(() => validateNestedState(bad)).toThrow();
+  });
+
+  it('MARKET-01: a common market has one owner (the union leader) who sets tariffs for every member', () => {
+    const st = createGame({ mode: 'sandbox', seed: 1, player: 'PRU' });
+    expect(marketOf(st, st.countries.BAV)).toBe('zollverein'); expect(marketOwner(st, 'zollverein')).toBe('PRU'); expect(marketOwner(st, 'GBR')).toBe('GBR');
+    expect(execute(st, { type: 'set_good_tariff', good: 'textiles', rate: 0.2 }).ok).toBe(true); // the owner of the common market
+    const member = createGame({ mode: 'sandbox', seed: 1, player: 'BAV' });
+    expect(execute(member, { type: 'set_good_tariff', good: 'textiles', rate: 0.2 }).ok).toBe(false); // a member does not
+    // the owner's tariff changes the openness of the whole common market, and only the owner collects the per-good part
+    const a = createGame({ mode: 'sandbox', seed: 1, player: 'PRU' }); const b = createGame({ mode: 'sandbox', seed: 1, player: 'PRU' });
+    execute(b, { type: 'set_good_tariff', good: 'grain', rate: 0.4 }); stepMonth(a); stepMonth(b);
+    expect(b.marketStats.zollverein.grain.imports).toBeLessThanOrEqual(a.marketStats.zollverein.grain.imports + 1e-9);
+    expect(b.countries.BAV.tariffIncome).toBeCloseTo(a.countries.BAV.tariffIncome, 0); // members: law part only, unchanged rule
+    // a dead or departed leader hands the market to the first living member
+    const c = createGame({ mode: 'sandbox', seed: 1, player: null }); c.countries.PRU.alive = false; expect(marketOwner(c, 'zollverein')).not.toBe('PRU');
+  });
+
+  it('TARIFF-03: Sandbox AI owners set per-good tariffs from their market stats, one 5 % step at a time; Historical AI and members never do', () => {
+    const st = createGame({ mode: 'sandbox', seed: 1, player: null }); stepMonth(st);
+    const owners = Object.values(st.countries).filter((c) => c.alive && !c.decentralized && marketOwner(st, marketOf(st, c)) === c.id);
+    for (const c of owners) aiGoodTariffs(st, c);
+    const set = owners.filter((c) => c.goodTariffs && Object.keys(c.goodTariffs).length);
+    expect(set.length).toBeGreaterThan(0);
+    for (const c of set) for (const [g, r] of Object.entries(c.goodTariffs!)) {
+      expect(Math.abs(r!)).toBeCloseTo(0.05, 9); // first review: one step
+      const ms = st.marketStats[marketOf(st, c)][g as (typeof GOODS)[number]];
+      if (r! > 0) { expect(ms.supply).toBeGreaterThanOrEqual(AI_TARIFF.made * ms.demand); expect(ms.imports).toBeGreaterThanOrEqual(AI_TARIFF.flood * ms.demand); }
+      else expect(ms.short).toBeGreaterThanOrEqual(AI_TARIFF.short);
+    }
+    const bav = st.countries.BAV; aiGoodTariffs(st, bav); expect(bav.goodTariffs).toBeUndefined(); // a member of the Zollverein
+    const hist = createGame({ mode: 'historical', seed: 1, player: null }); stepMonth(hist);
+    for (const c of Object.values(hist.countries)) { aiGoodTariffs(hist, c); expect(c.goodTariffs).toBeUndefined(); }
   });
 });

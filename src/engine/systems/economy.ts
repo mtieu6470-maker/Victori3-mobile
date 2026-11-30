@@ -115,6 +115,17 @@ export function techUseIntensity(literacy: number | undefined): number {
 }
 export function hasTech(c: Country, id: string) { return c.techs.includes(id); }
 
+/**
+ * MARKET-01: the country that owns a market (V3 market owner). A national market is owned by its country; a common
+ * market (customs union) by the union's leader while it is alive and a member, else by its first living member.
+ * The owner's trade law and per-good tariffs govern the whole common market.
+ */
+export function marketOwner(st: GameState, marketId: string): string | null {
+  if (st.countries[marketId]) return marketId;
+  const u = st.treaties.find((t) => t.id === marketId && t.type === 'customs_union'); if (!u) return null;
+  if (u.leader && u.members.includes(u.leader) && st.countries[u.leader]?.alive) return u.leader;
+  return u.members.find((m) => st.countries[m]?.alive) ?? null;
+}
 export function marketOf(st: GameState, c: Country): string { return c.customsUnion ?? (c.overlord && st.countries[c.overlord]?.subjectType !== 'personal_union' && c.subjectType === 'chartered_company' ? c.overlord : c.id); }
 
 export function openness(c: Country, coastal: boolean): number {
@@ -439,7 +450,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   const routeBonus = routeOpenBonus(st, (c) => marketOf(st, c)); // TRADE-01 (empty unless the player opened routes)
   for (const id of mIds) {
     const m = markets[id];
-    const leader = st.countries[id] ?? st.countries[m.members[0]];
+    const leader = st.countries[marketOwner(st, id) ?? ''] ?? st.countries[m.members[0]]; // MARKET-01: the union leader's policy
     const coastal = st.regions.some((r) => m.members.includes(r.owner) && r.coastal);
     const rb = routeBonus.get(id);
     for (const g of GOODS) m.open[g] = rb?.[g] ? Math.min(0.92, goodOpenness(st, id, leader, coastal, g) + rb[g]!) : goodOpenness(st, id, leader, coastal, g);
@@ -543,7 +554,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   for (const id of mIds) {
     const m = markets[id]; const prices = (st.marketPrices[id] ??= { ...st.worldPrices });
     let importsValue = 0; let goodTariffValue = 0;
-    const leaderT = st.countries[id]?.goodTariffs;
+    const leaderT = st.countries[marketOwner(st, id) ?? '']?.goodTariffs; // MARKET-01: the owner's tariffs cover the common market
     const stats = (freshStats[id] = {} as Record<Good, MarketGoodStats>);
     for (const good of GOODS) {
       const imports = finalClearing.imports[id][good];
@@ -626,7 +637,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const pop = (regionsBy[c.id] ?? []).reduce((s, r) => s + r.pop, 0);
     const famine = (regionsBy[c.id] ?? []).reduce((s, r) => s + ((r as any).famine ?? 0) * r.pop, 0) / Math.max(1, pop);
     c.famine = famine;
-    financeMonth(st, c, g, pop, (marketImports[marketOf(st, c)] ?? 0) * (marketOf(st, c) === c.id ? 1 : 0.2), (marketTariffExtra[marketOf(st, c)] ?? 0) * (marketOf(st, c) === c.id ? 1 : 0));
+    financeMonth(st, c, g, pop, (marketImports[marketOf(st, c)] ?? 0) * (marketOf(st, c) === c.id ? 1 : 0.2), (marketTariffExtra[marketOf(st, c)] ?? 0) * (marketOwner(st, marketOf(st, c)) === c.id ? 1 : 0));
   }
   constructionMonth(st);
 }

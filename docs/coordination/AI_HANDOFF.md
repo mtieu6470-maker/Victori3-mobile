@@ -1,5 +1,20 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — MARKET-01 common market owner, TARIFF-03 AI per-good tariffs
+
+Base `9701a6a`. Owner: "nhớ có kiểu thị trường chung như Victoria 3".
+- **Found:** a customs union's market id is the treaty id (`zollverein`, `cu_…`), and the code took `members[0]` as its leader; a player leading a union could not set per-good tariffs at all (`marketOf !== me.id`), and the UI showed "Thị trường zollverein" with an unknown flag.
+- **Engine:** `economy.ts` `marketOwner(st, marketId)`: a national market's own country; a common market's union leader while alive and a member, else its first living member.
+  - The owner's trade law and per-good tariffs now govern the whole common market (openness loop and per-good customs value use the owner). For the Zollverein the owner was already PRU (first member), so nothing changes there; for other unions it changes only if the first member was not the leader.
+  - `set_good_tariff`: allowed for the market owner (union leader included); members are refused. The per-good customs part goes to the owner; members keep the law-rate share they had (unchanged rule, so AI budgets are not moved).
+- **AI (`aiMechanics.ts` `aiGoodTariffs`, Sandbox AI only, every 6 months with the other AI mechanics):** the owner of a market reads last month's market stats per good: protects an industrial good the market already makes (supply ≥ 50 % of demand) while imports take ≥ 15 % (+15 %, +10 % more under isolationism, at most +5 % under free trade); subsidises imports (−5 %) of a good short by ≥ 25 % that the market does not make, unless its budget is strained (`homePressure`); otherwise back to the law. One 5 % step per review. Parameters in `AI_TARIFF`. Historical AI and market members never set them.
+- **UI:** Market tab header "Thị trường chung — <owner> làm chủ", the owner's trade law, and a one-line strip of the members (owner first). The goods window title says "thị trường chung của <owner>"; a member sees the owner's tariff read-only. Outliner: "Thị trường chung · <owner>" with the owner's flag.
+- **Checked in a browser:** Bavaria 1836: header, member strip (Prussia, Bavaria, Saxony…), outliner row, read-only tariff in the textiles window.
+- **Tests:** `tests/tariffs.test.ts` +2: owner of the Zollverein is PRU, PRU may set tariffs and BAV may not, the owner's tariff cuts the union's imports, a dead leader hands the market on; AI owners set one step per review with the stated conditions, members and Historical AI never do. Full suite: 100 files, 614 tests passed. tsc clean.
+- **Not done:** members still collect a law-rate share of the union's customs (V3 gives customs to the owner); changing it moves AI budgets and needs a calibration pass. AI does not join or leave unions over tariffs.
+
+---
+
 ## 2026-11-30 (Opus session) — ECON-PRICE-01 price chart per good; notices only on free map (plan item 3)
 
 Base `b35c97d`. UI only; no engine, state or save change.

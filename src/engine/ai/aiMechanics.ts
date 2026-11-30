@@ -7,6 +7,9 @@ import { GOODS } from '../types';
 import { regionsOf } from '../cache';
 import { DECREES, authorityFree, issueDecree, revokeDecree } from '../systems/decrees';
 import { setConsumptionTax, taxedGoods, CONSUMPTION_TAX } from '../systems/consumptionTax';
+import { RECIPES, marketOf, marketOwner } from '../systems/economy';
+import { goodTariff, setGoodTariff } from '../systems/tariffs';
+import { homePressure } from '../systems/pacts';
 
 /** Design parameters: radicalism that calls for relief / suppression and when it is over; debt (months of
  * income) that calls for consumption taxes and when they are lifted; goods the AI taxes first (non-staples). */
@@ -41,5 +44,35 @@ export function aiMechanicsMonth(st: GameState, c: Country): void {
     if (g && authorityFree(c) >= CONSUMPTION_TAX.authority) setConsumptionTax(c, g, true, authorityFree(c), toolOk(st, c, 'consumption_tax'));
   } else if (months < AI_MECH.debtUntax && taxedGoods(c).length) {
     setConsumptionTax(c, taxedGoods(c)[taxedGoods(c).length - 1], false, authorityFree(c));
+  }
+  aiGoodTariffs(st, c); // MARKET-01 / TARIFF-03
+}
+
+/**
+ * TARIFF-03: design parameters for the AI owner of a market (national or common) setting per-good tariffs.
+ * protect: an industrial good the market already makes (supply >= `made` x demand) while imports take >= `flood`
+ * of demand gets `protect` (+`isolation` under isolationism; at most `freeCap` under free trade).
+ * relieve: a good short by >= `short` with supply < `made` x demand gets `subsidy` when the budget is not strained.
+ * Otherwise the rate returns to 0 (the trade law alone). Moves one step (5 %) per review so policy changes slowly.
+ */
+export const AI_TARIFF = { made: 0.5, flood: 0.15, protect: 0.15, isolation: 0.1, freeCap: 0.05, short: 0.25, subsidy: -0.05, strain: 0.5 } as const;
+const INDUSTRIAL = new Set(Object.values(RECIPES).map((r) => r!.out));
+
+/** The AI owner of a market sets per-good tariffs from last month's market stats, for the whole common market. */
+export function aiGoodTariffs(st: GameState, c: Country): void {
+  if (st.mode !== 'sandbox' || c.id === st.player || !c.alive || c.decentralized) return;
+  const mk = marketOf(st, c); if (marketOwner(st, mk) !== c.id) return; // members of a common market follow the owner
+  const ms = st.marketStats?.[mk]; if (!ms) return;
+  const strained = homePressure(st, c.id).fiscal >= AI_TARIFF.strain;
+  for (const g of GOODS) {
+    const s = ms[g]; if (!s || s.demand <= 0) continue;
+    const made = s.supply >= AI_TARIFF.made * s.demand;
+    let target = 0;
+    if (INDUSTRIAL.has(g) && made && s.imports >= AI_TARIFF.flood * s.demand) {
+      target = AI_TARIFF.protect + (c.laws.trade === 'isolationism' ? AI_TARIFF.isolation : 0);
+      if (c.laws.trade === 'free_trade') target = Math.min(target, AI_TARIFF.freeCap);
+    } else if (!made && s.short >= AI_TARIFF.short && !strained) target = AI_TARIFF.subsidy;
+    const now = goodTariff(c, g); if (Math.abs(target - now) < 1e-9) continue;
+    setGoodTariff(c, g, now + Math.sign(target - now) * 0.05);
   }
 }
