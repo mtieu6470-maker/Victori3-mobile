@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
 import { stepMonth } from '../src/engine/simulation';
-import { NEEDS, basketCost, needMet, needPrice, strataSol, substitute } from '../src/engine/systems/needs';
+import { NEEDS, SOL_EFFECT, basketCost, explainSol, needMet, needPrice, solLabel, solLevel, strataSol, substitute } from '../src/engine/systems/needs';
+import { solExplainFor } from '../src/engine/systems/solContext';
 import { STRATA, type Good } from '../src/engine/types';
 
 loadNodeData();
@@ -43,4 +44,24 @@ describe('NEEDS-01 population needs', () => {
     const s = strataSol(r); const ar = STRATA.indexOf('aristocrats' as never), lab = STRATA.indexOf('laborers' as never);
     if (s[ar] !== null && s[lab] !== null) expect(s[ar]!).toBeGreaterThan(s[lab]!);
   }, 600_000);
+
+  it('SOL-SCALE-01: V3-style level without a ceiling, +5 per doubling of real income', () => {
+    expect(solLevel(0.5)).toBeCloseTo(10); expect(solLevel(0.5 + 0.33 * Math.LN2)).toBeCloseTo(15);
+    expect(solLabel(3)).toBe('Bần cùng'); expect(solLabel(12)).toBe('Tạm đủ'); expect(solLabel(31)).toBe('Giàu có');
+    const st = createGame({ mode: 'historical', seed: 1, player: null }); stepMonth(st);
+    const g = st.countries.GBR.stats.solLevel!, q = st.countries.QNG.stats.solLevel!;
+    expect(g).toBeGreaterThan(13); expect(g).toBeLessThan(20); expect(q).toBeLessThan(g);
+    expect(st.regions.some((r) => r.solRaw !== undefined && Math.abs(r.solRaw - r.sol) < 1e-9)).toBe(true); // same index below the old ceiling
+  });
+
+  it('SOL-EFFECT-01: each standard of living explains its causes and its effects with the simulation coefficients', () => {
+    const poor = explainSol({ sol: 0.3, solRaw: 0.3, coastal: true }, { income: 300, basket: 212, famine: 0.2, taxRate: 0.1, laborShare: 0.72, serfdom: false, poorSol: 0.35 });
+    expect(poor.effects.find((e) => e.label.startsWith('Dân cực đoan'))!.value).toBe(`+${(0.2 * SOL_EFFECT.radical * 100).toFixed(1)} điểm %`);
+    expect(poor.effects.some((e) => e.label.startsWith('Di cư'))).toBe(true); expect(poor.effects.some((e) => e.label.startsWith('Nguy cơ nổi loạn'))).toBe(true);
+    expect(poor.drivers.find((d) => d.label.startsWith('Nạn đói'))!.level).toBeLessThan(0);
+    const rich = explainSol({ sol: 0.8, solRaw: 1.2, coastal: true }, { income: 3000, basket: 212, famine: 0, taxRate: 0.05, laborShare: 0.72, serfdom: false, poorSol: 0.35 });
+    expect(rich.level).toBeGreaterThan(solLevel(1)); expect(rich.effects.some((e) => e.label.startsWith('Thu hút'))).toBe(true);
+    const st = createGame({ mode: 'historical', seed: 1, player: null }); stepMonth(st);
+    const e = solExplainFor(st, st.regions.find((r) => r.id === 'GBR_LON')!)!; expect(e.drivers.length).toBeGreaterThan(0); expect(e.effects.length).toBeGreaterThan(2);
+  });
 });

@@ -233,7 +233,7 @@ export interface Country {
   priorities: string[]; // ids of historical priorities (Historical Mode only uses them)
   foreignPressure: number;
   famine: number; // 0..1 food shortage share last month
-  stats: { pop: number; literacy: number; sol: number; industry: number };
+  stats: { pop: number; literacy: number; sol: number; industry: number; /** SOL-SCALE-01: population-weighted V3-style level. */ solLevel?: number };
 }
 
 export interface Region {
@@ -259,6 +259,8 @@ export interface Region {
   agriK?: number;
   /** AGRI-02: farm workers at the start; output grows with fewer than proportional returns to more workers on the same land. */
   agriW0?: number;
+  /** SOL-SCALE-01: standard of living before the 0..1 clamp (smoothed like `sol`); the V3-style level is read from it. */
+  solRaw?: number;
 }
 
 /**

@@ -1,5 +1,6 @@
 // Population Engine (shared): births/deaths, famine and epidemics, strata change following jobs and laws,
 // literacy, migration (internal and international) and nationalism.
+import { SOL_EFFECT } from './needs';
 import { decreeFactor } from './decrees';
 import { mod } from '../mods';
 import { data } from '../data/db';
@@ -30,7 +31,7 @@ export function populationMonth(st: GameState) {
     const epi = r.epidemic && r.epidemic.until > st.tick ? r.epidemic.rate * 12 : 0;
     // DEMO-01: medical technology lowers mortality gradually (scale 0.04, was 0.1, which pushed death
     // rates to the floor by the 1880s); the floor is a modern crude death rate.
-    let death = 0.033 - 0.02 * (r.sol - 0.5) + techEffect(c, 'mortality') * MORTALITY_TECH_SCALE - c.budget.health * 0.02 + famine * 0.16 + epi + r.devastation * 0.02;
+    let death = 0.033 - SOL_EFFECT.mortality * (r.sol - 0.5) + techEffect(c, 'mortality') * MORTALITY_TECH_SCALE - c.budget.health * 0.02 + famine * 0.16 + epi + r.devastation * 0.02;
     if (r.terrain === 'ju' || r.terrain === 'ma') death += 0.002;
     death = Math.max(DEATH_RATE_FLOOR, death);
     // DEMO-01 demographic transition: fertility falls once mortality has fallen and literacy is high,
@@ -39,10 +40,10 @@ export function populationMonth(st: GameState) {
     const birth = mod(c, 'birth') + 0.037 - 0.008 * r.literacy - 0.006 * urban + 0.012 * frontier + ((c as any).fertilityAdj ?? 0) - FERTILITY_TRANSITION_DROP * transition;
     r.pop = Math.max(100, r.pop * (1 + (birth - death) / 12));
     // emigration from distress (coastal regions can reach overseas destinations)
-    if ((r.sol < 0.42 || famine > 0.1) && r.coastal && c.laws.labor !== 'serfdom' && c.laws.trade !== 'isolationism') {
+    if ((r.sol < SOL_EFFECT.emigrationBelow || famine > 0.1) && r.coastal && c.laws.labor !== 'serfdom' && c.laws.trade !== 'isolationism') {
       // FAMINE-01: famine drives emigration much harder than poverty (Ireland 1846–50: about 1 M of 8 M left in four
       // years, ~3 %/year at a famine level near 0.3; ChatGPT CG-155, World Bank Econ. Rev. 32(2))
-      const n = r.pop * ((Math.max(0, 0.42 - r.sol) * 0.004 + famine * FAMINE_EMIGRATION) / 12);
+      const n = r.pop * ((Math.max(0, SOL_EFFECT.emigrationBelow - r.sol) * SOL_EFFECT.emigration + famine * FAMINE_EMIGRATION) / 12);
       if (n > 50) { r.pop -= n; emig.push({ from: r, n }); }
     }
     // literacy
@@ -57,7 +58,7 @@ export function populationMonth(st: GameState) {
     const press = c.laws.press === 'free_press' ? 1 : c.laws.press === 'limited_press' ? 0.7 : 0.4;
     // DECOL-03: in colonies the anti-colonial wave mobilises people beyond the literate elite
     const wave = foreign && overseasColonial(st, r) ? eraWave(st.date.y) * WAVE_NATIONALISM : 0;
-    const nTarget = foreign ? clamp(0.1 + r.literacy * 0.6 * press + (1 - r.sol) * 0.2 + wave, 0, 1) : 0.02;
+    const nTarget = foreign ? clamp(0.1 + r.literacy * 0.6 * press + (1 - r.sol) * SOL_EFFECT.nationalism + wave, 0, 1) : 0.02;
     r.nationalism = clamp(r.nationalism + (nTarget - r.nationalism) * 0.01, 0, 1);
   }
   // international migration: to open, attractive, low-density destinations
@@ -69,7 +70,7 @@ export function populationMonth(st: GameState) {
       if (!regs.length) continue;
       const sol = regs.reduce((s, r) => s + r.sol * r.pop, 0) / Math.max(1, regs.reduce((s, r) => s + r.pop, 0));
       const space = regs.reduce((s, r) => s + Math.max(0, 1 - r.pop / Math.max(50, r.area) / 25) * r.area, 0);
-      const w = Math.max(0, sol - 0.55) * Math.sqrt(space) * (1 + mod(c, 'attraction'));
+      const w = Math.max(0, sol - SOL_EFFECT.attractionAbove) * Math.sqrt(space) * (1 + mod(c, 'attraction'));
       if (w > 0) dests.push({ c, w, regions: regs.filter((r) => r.pop / Math.max(50, r.area) < 25) });
     }
     dests.sort((a, b) => b.w - a.w);

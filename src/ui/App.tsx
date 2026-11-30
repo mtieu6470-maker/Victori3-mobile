@@ -3,6 +3,7 @@
 // map-mode dock, zoom, legend and outliner in the corners of the free map area, a context card where the player
 // taps a region, and framed windows that can be collapsed to their title strip, widened or closed. Windows never
 // take the full height of the screen in landscape and are bottom sheets with three heights in portrait.
+import { regionSolLevel, solLabel, solLevel } from '../engine/systems/needs';
 import { StoryEventCard } from './screens/StoryEvents';
 import { journalDef } from '../engine/systems/storyEvents';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -287,7 +288,7 @@ function TopBar({ portrait }: { portrait: boolean }) {
       tip: { title: 'GDP / năm', lines: [['Biến động năm', gdpYoY !== null ? `${gdpYoY >= 0 ? '+' : '−'}${fmt(Math.abs(gdpYoY) * 100, 1)}%` : '—'], ['GDP / người', `¤ ${fmt(c.gdp / Math.max(1, c.stats.pop), 1)}`], ['Hạng GDP thế giới', `#${gdpRank || '—'}`], ['Công nghiệp hóa', pct(c.stats.industry, 1)]], note: g1 && g0 ? `Biến động: mẫu ngày 1/1/${g1.y} so với 1/1/${g0.y}.` : 'Chưa có hai mẫu năm để so sánh.' } },
     { icon: 'legitimacy', mc: '#e3a7a0', v: fmt(c.legitimacy), go: () => ui.go('politics', 'gov'), open: 'Chính phủ', tip: { title: 'Chính danh', lines: [['Chính thể', govVi(c.govLabel)], ['Dân cực đoan', pct(c.radicalism)]], note: 'Thang 0–100. Chính danh thấp làm tăng nguy cơ cách mạng.' } },
     { icon: 'prestige', mc: '#ecd39a', v: `#${rank || '—'}`, go: () => ui.go('world'), open: 'Thế giới', tip: { title: 'Xếp hạng sức mạnh', lines: [['Hạng', `#${rank || '—'} / ${rk.length}`], ['Uy tín', fmt(c.prestige)], ['Tiếng xấu', fmt(c.infamy)]] } },
-    { icon: 'population', mc: '#e0b07a', v: compact(c.stats.pop), go: () => ui.go('society', 'pop'), open: 'Dân số', tip: { title: 'Dân số', lines: [['Biết chữ', pct(c.stats.literacy)], ['Mức sống TB', fmt(c.stats.sol, 2)], ['Số vùng', fmt(st.regions.filter((r) => r.owner === id).length)]] } },
+    { icon: 'population', mc: '#e0b07a', v: compact(c.stats.pop), go: () => ui.go('society', 'pop'), open: 'Dân số', tip: { title: 'Dân số', lines: [['Biết chữ', pct(c.stats.literacy)], ['Mức sống TB', `${fmt(c.stats.solLevel ?? solLevel(c.stats.sol), 1)} · ${solLabel(c.stats.solLevel ?? solLevel(c.stats.sol))}`], ['Số vùng', fmt(st.regions.filter((r) => r.owner === id).length)]] } },
     { icon: 'research', mc: '#7fc7c2', v: research !== null ? pct(research) : 'Chọn', go: () => ui.go('tech', 'production'), open: 'Công nghệ', tip: { title: 'Nghiên cứu', lines: [['Đang nghiên cứu', c.research.current ? techName(c.research.current) : '—'], ['Điểm / tháng', compact(pts)], ['Đã biết', `${c.techs.length} công nghệ`]] } },
     { icon: 'army', mc: '#e38c7c', v: compact(c.army.manpower), go: () => ui.go('military', 'forces'), open: 'Quân sự', tip: { title: 'Lực lượng', lines: [['Lục quân', `${compact(c.army.manpower)} / mục tiêu ${compact(c.army.target)}`], ['Hải quân', `${fmt(c.navy.strength)} tàu`], ['Chiến tranh', fmt(st.wars.filter((w) => w.attackers.members.includes(id) || w.defenders.members.includes(id)).length)]] } },
   ];
@@ -437,7 +438,7 @@ function ContextCard({ id, x, y, w }: { id: string; x: number; y: number; w: num
         <OwnerLine id={r.owner} />
         <div class="stats">
           <div><div class="l">Dân số</div><div class="v num">{compact(r.pop)}</div></div>
-          <div><div class="l">Mức sống</div><div class="v num">{fmt(r.sol, 2)}</div></div>
+          <div><div class="l">Mức sống</div><div class="v num">{fmt(regionSolLevel(r), 1)} <span class="dim">{solLabel(regionSolLevel(r))}</span></div></div>
           <div><div class="l">Biết chữ</div><div class="v num">{pct(r.literacy)}</div></div>
         </div>
         <div class="btns">

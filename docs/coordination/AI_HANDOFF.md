@@ -1,5 +1,41 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — SOL-SCALE-01 V3-style standard of living without a ceiling; SOL-EFFECT-01 causes and effects shown
+
+Base `69c813d`. Owner:
+- yes to a V3-style standard of living (Britain had reached the 0..1 ceiling);
+- "a figure must show what it does, not stand bare".
+
+**SOL-SCALE-01**
+- `Region.solRaw`: the index before the 0..1 clamp, smoothed like `sol`.
+- `needs.ts solLevel`: level = 10 + 5 × log2(real income ÷ the old 0.5 mark), i.e. +5 per doubling of real income, with no ceiling.
+- Labels: Bần cùng (< 5), Chật vật, Tạm đủ, Ổn định, Sung túc, Khá giả, Giàu có (≥ 30).
+- `Country.stats.solLevel` is the population-weighted level. In 1836: GBR 16.4, London 17.3, Munster 13.3; Qing lower.
+- The simulation's formulas still use the 0..1 index, so the calibration is unchanged. Every UI display of the standard of living now shows the level and its label.
+
+**SOL-EFFECT-01**
+- `needs.ts SOL_EFFECT` holds the coefficients the simulation applies to the standard of living: group approval 6, radicalism 0.6, mortality 0.02, emigration below 0.42 × 0.004, immigration above 0.55, nationalism 0.2. `politics.ts` and `population.ts` now read them; the values are unchanged.
+- `explainSol` and `solContext.ts solExplainFor` give for a region:
+  - **Causes:** income per head against the needs basket, tax, famine, serfdom.
+  - **Effects:** approval of every group, radical target, death rate in ‰ a year, emigration, immigration, poverty revolt ×1.6.
+- **UI:** the region card has "Mức sống: vì sao và tác động"; tapping the standard-of-living metric in Population opens the same for the capital.
+- Example, Connacht 1847: 11.1 "Tạm đủ" = income 16.3, tax −0.4, famine 30 % −4.0. Smoothing over months makes the parts differ slightly from the total.
+
+**My own bug, caught by the tests**
+- A `// SOL-SCALE-01` comment placed mid-line commented out `c.stats.literacy`, so national literacy read 0 % (`econ-growth.test`, 3 failures, and "Biết chữ 0 %" in the landscape screenshot).
+- Fixed; `econ-growth.test` 12/12.
+
+**Found, not fixed (pre-existing, checked against `21d7d10` in a temporary worktree)**
+- With the player on GBR and idle, REVOLUTION-01 lets the liberal movement start a revolution every 2–3 years (1841, 1843, 1846/48), with rebels taking Connacht, Jamaica and Barbados. This happens in both versions.
+- Britain had no revolution, and the Chartists only petitioned. REVOLUTION-01 needs rebalancing for a reforming census-suffrage state.
+
+**Tests**
+- `tests/needs.test.ts` +2: the level scale and its labels; the explanation uses the simulation coefficients, with the London explanation non-empty.
+
+**Full suite:** 114 files, 667 tests passed. tsc clean.
+
+---
+
 ## 2026-12-01 (Opus session) — VOTP-01 Voice of the People: Bonapartism and French figures (plan item 3.4)
 
 Base `5641a9c`.

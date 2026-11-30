@@ -767,8 +767,10 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0, foodP
     const wageIncomePerCapita = (r.wages ?? []).reduce((sum, wage, si) => sum + wage * (r.employment?.[si] ?? 0), 0) * 12 / Math.max(1, r.pop);
     const disposableIncome = gdpPc * 0.7 + wageIncomePerCapita * 0.3;
     const raw = 0.5 + 0.33 * Math.log(Math.max(1e-3, (disposableIncome * (1 - c.taxRate) * laborShare) / (basket * 2)));
-    const target = clamp(raw - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0) + decreeFactor(st, r, 'sol') - consumptionSolCost(c), 0, 1); // AUTH-01, TAX-01
+    const targetRaw = raw - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0) + decreeFactor(st, r, 'sol') - consumptionSolCost(c); // AUTH-01, TAX-01
+    const target = clamp(targetRaw, 0, 1);
     r.sol = calibrate ? target : r.sol * 0.85 + target * 0.15;
+    r.solRaw = calibrate || r.solRaw === undefined ? targetRaw : r.solRaw * 0.85 + targetRaw * 0.15; // SOL-SCALE-01
     (r as Region & { famine?: number }).famine = famine;
   }
   // ---- 3b. IND-02a: site profitability and next month's utilization (not during calibration)

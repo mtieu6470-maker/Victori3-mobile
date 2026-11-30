@@ -44,6 +44,7 @@ export function validateRegionRecord(v: unknown, path: string): void {
   strings(r.res, `${path}.res`);
   bool(r.coastal, `${path}.coastal`);
   if (r.agriK !== undefined && (!fin(r.agriK) || r.agriK <= 0)) fail(`${path}.agriK`, 'must be a finite positive number'); // AGRI-01
+  if (r.solRaw !== undefined && !fin(r.solRaw)) fail(`${path}.solRaw`, 'must be a finite number'); // SOL-SCALE-01
   if (r.agriW0 !== undefined && (!fin(r.agriW0) || r.agriW0 < 0)) fail(`${path}.agriW0`, 'must be a finite non-negative number'); // AGRI-02
   if (r.blight !== null) { const b = obj(r.blight, `${path}.blight`); num(b.until, `${path}.blight.until`); unit(b.severity, `${path}.blight.severity`); }
   if (r.epidemic !== null) { const e = obj(r.epidemic, `${path}.epidemic`); num(e.until, `${path}.epidemic.until`); nonNeg(e.rate, `${path}.epidemic.rate`); }

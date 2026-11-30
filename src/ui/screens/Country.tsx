@@ -1,6 +1,7 @@
 // Country window. Overview = a two-column ledger of the country's current simulated state (identity, headline
 // figures with yearly trend, government, economy & society, foreign affairs, world standing, territory, recent
 // events). Historical dossier = the 1836 research record and its completeness, kept apart from performance.
+import { solLabel, solLevel } from '../../engine/systems/needs';
 import { leaderTitle } from '../../engine/systems/politics';
 import { titleVi } from '../i18n/vi';
 import type { GameState } from '../../engine/types';
@@ -70,7 +71,7 @@ export function CountryScreen({ st, id, tab }: { st: GameState; id: string; tab:
             <div class="kv"><span class="k">Luật kinh tế · thương mại</span><span class="v">{lawVi(c.laws.economy)} · {lawVi(c.laws.trade)}</span></div>
             <div class="kv"><span class="k">Thuế suất</span><span class="v num">{pct(c.taxRate, 1)}</span></div>
             <div class="kv"><span class="k">Lao động</span><span class="v">{lawVi(c.laws.labor)}</span></div>
-            <div class="kv"><span class="k">Mức sống trung bình</span><span class="v num">{fmt(c.stats.sol, 2)}</span></div>
+            <div class="kv"><span class="k">Mức sống trung bình</span><span class="v num">{fmt(c.stats.solLevel ?? solLevel(c.stats.sol), 1)} · {solLabel(c.stats.solLevel ?? solLevel(c.stats.sol))}</span></div>
             {c.famine > 0.01 && <div class="kv"><span class="k">Thiếu lương thực</span><span class="v num neg">{pct(c.famine)}</span></div>}
             <div class="kv"><span class="k">Nghiên cứu</span><span class="v">{c.research.current ? `${techName(c.research.current)} · ${pct(research ?? 0)}` : 'Chưa chọn'}</span></div>
           </Sec>

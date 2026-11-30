@@ -1,5 +1,7 @@
 // Region ("state") context window opened by selecting the map: docked at the right edge in landscape, a bottom
 // sheet in portrait. Everything shown is the region's current simulated state plus its 1836 provenance mark.
+import { SolExplainBlock } from '../components/SolExplain';
+import { regionSolLevel, solLabel } from '../../engine/systems/needs';
 import type { GameState } from '../../engine/types';
 import { STRATA, BUILDINGS } from '../../engine/types';
 import { data } from '../../engine/data/db';
@@ -40,7 +42,7 @@ export function RegionWindow({ st, id, style, portrait, onGrip }: { st: GameStat
         </div>
         <div class="metrics">
           <Metric label="Dân số" value={compact(r.pop)} q={dbr ? { quality: dbr.pop_quality } : null} />
-          <Metric label="Mức sống" value={fmt(r.sol, 2)} />
+          <Metric label="Mức sống" value={`${fmt(regionSolLevel(r), 1)} · ${solLabel(regionSolLevel(r))}`} />
           <Metric label="Biết chữ" value={pct(r.literacy)} />
           <Metric label="Sản lượng" value={`¤ ${compact(r.output)}`} d={<span class="dim">/ tháng</span>} />
         </div>
@@ -49,6 +51,7 @@ export function RegionWindow({ st, id, style, portrait, onGrip }: { st: GameStat
           {owner && !owner.decentralized && st.player && r.owner !== st.player && <button class="btn sm" onClick={() => openCountryActions(st, r.owner)}>Ngoại giao</button>}
           <button class="btn sm" onClick={() => mapControls.focusRegion(id, 0.012)}>Phóng tới vùng</button>
         </div>
+        <Sec title="Mức sống: vì sao và tác động" icon="society"><SolExplainBlock st={st} r={r} /></Sec>
         <Sec title="Xã hội" icon="society">
           <div class="kv"><span class="k">Văn hóa</span><span class="v">{pretty(r.culture)}{r.culture2 ? ` · ${pretty(r.culture2)} (${pct(r.c2)})` : ''}</span></div>
           <div class="kv"><span class="k">Tôn giáo</span><span class="v">{pretty(r.religion)}</span></div>

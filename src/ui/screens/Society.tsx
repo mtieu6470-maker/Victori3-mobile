@@ -1,9 +1,11 @@
 // Population window: structure (strata), distributions of standard of living and literacy across the
 // population (weighted by regional population, from engine state), regions ledger and culture / religion shares.
+import { SolExplainBlock } from '../components/SolExplain';
+import { regionSolLevel, solLabel, solLevel } from '../../engine/systems/needs';
 import type { GameState } from '../../engine/types';
 import { STRATA } from '../../engine/types';
 import { data } from '../../engine/data/db';
-import { Sec, Metric, LineChart, QualityMark, HBars, Donut, useWidth, useSort } from '../components/ui';
+import { Sec, Metric, LineChart, QualityMark, HBars, Donut, useWidth, useSort, details } from '../components/ui';
 import { STRATA_VI, fmt, pct, compact, money } from '../i18n/vi';
 import { viewedId, monthYear, focusRegion, regionName, STRATA_COL, YoY } from './common';
 import { ui } from '../game/ui';
@@ -28,9 +30,9 @@ export function SocietyScreen({ st, tab }: { st: GameState; tab: string }) {
   const id = viewedId(st); const c = st.countries[id]; const regs = st.regions.filter((r) => r.owner === id); const pop = regs.reduce((s, r) => s + r.pop, 0) || 1;
   const strata = STRATA.map((_, i) => regs.reduce((s, r) => s + r.strata[i] * r.pop, 0) / pop);
   const h = st.history[id] ?? []; const e = data().entity.get(id);
-  const sols = regs.map((r) => r.sol); const lo = Math.min(...sols), hi = Math.max(...sols);
+  const sols = regs.map((r) => regionSolLevel(r)); const lo = Math.min(...sols), hi = Math.max(...sols);
   const step = (hi - lo) / 5 || 1; const solEdges = [0, 1, 2, 3, 4, 5].map((k) => lo + k * step); solEdges[5] = hi + 1e-9;
-  const solB = bins(regs.map((r) => ({ pop: r.pop, v: r.sol })), solEdges);
+  const solB = bins(regs.map((r) => ({ pop: r.pop, v: regionSolLevel(r) })), solEdges);
   const litEdges = [0, 0.1, 0.25, 0.5, 0.75, 1.0001]; const litB = bins(regs.map((r) => ({ pop: r.pop, v: r.literacy })), litEdges);
   const radical = regs.reduce((s, r) => s + r.radical * r.pop, 0) / pop; const unrest = regs.reduce((s, r) => s + r.unrest * r.pop, 0) / pop;
   return (
@@ -38,7 +40,7 @@ export function SocietyScreen({ st, tab }: { st: GameState; tab: string }) {
       <div class="metrics">
         <Metric label="Dân số" icon="population" value={compact(c.stats.pop)} d={<YoY h={h} k="pop" />} spark={h.map((x) => x.pop)} q={e ? { quality: e.population.quality, sources: e.population.sources as any, method: e.population.method } : null} tip={{ title: 'Dân số', lines: e ? [['Khởi đầu 1836 (CSDL)', compact((e.population as any).value ?? 0)], ['Hiện tại (mô phỏng)', compact(c.stats.pop)]] : [['Hiện tại', compact(c.stats.pop)]], note: `Số liệu ${monthYear(st)}. Ký hiệu cạnh nhãn: độ tin cậy của số liệu khởi đầu.` }} />
         <Metric label="Biết chữ" icon="literacy" value={pct(c.stats.literacy)} d={<YoY h={h} k="literacy" />} spark={h.map((x) => x.literacy)} />
-        <Metric label="Mức sống TB" icon="society" value={fmt(c.stats.sol, 2)} d={<span class="dim">chỉ số mô phỏng</span>} />
+        <Metric label="Mức sống TB" icon="society" onClick={() => { const cap = st.regions.find((r) => r.id === c.capital); if (cap) details.toggle({ key: `sol:${cap.id}`, title: 'Mức sống', ctx: `vùng thủ đô · ${c.nameVi}`, body: () => <SolExplainBlock st={st} r={cap} /> }); }} value={fmt(c.stats.solLevel ?? solLevel(c.stats.sol), 1)} d={<span class="dim">{solLabel(c.stats.solLevel ?? solLevel(c.stats.sol))} · +5 mỗi lần thu nhập thực gấp đôi</span>} />
         <Metric label="Cực đoan · bất ổn" icon="radical" value={`${pct(radical)} · ${pct(unrest)}`} d={c.famine > 0.01 ? <span class="neg">thiếu lương thực {pct(c.famine)}</span> : <span class="dim">không có nạn đói</span>} />
       </div>
       <Sec title="Cơ cấu tầng lớp" icon="people" x={`${regs.length} vùng`}>
@@ -78,7 +80,7 @@ export function SocietyScreen({ st, tab }: { st: GameState; tab: string }) {
       </Sec>
       <div class="cols c2">
         <Sec title="Phân bố mức sống" icon="society" x="theo dân số">
-          <HBars rows={solB.map((v, k) => ({ label: `${fmt(solEdges[k], 2)}–${fmt(Math.min(hi, solEdges[k + 1]), 2)}`, v: v / pop }))} max={1} fmtV={(v) => pct(v)} color="#c7ad6a" />
+          <HBars rows={solB.map((v, k) => ({ label: `${fmt(solEdges[k], 1)}–${fmt(Math.min(hi, solEdges[k + 1]), 1)}`, v: v / pop }))} max={1} fmtV={(v) => pct(v)} color="#c7ad6a" />
         </Sec>
         <Sec title="Phân bố biết chữ" icon="literacy" x="theo dân số">
           <HBars rows={litB.map((v, k) => ({ label: `${fmt(litEdges[k] * 100)}–${fmt(Math.min(100, litEdges[k + 1] * 100))}%`, v: v / pop }))} max={1} fmtV={(v) => pct(v)} color="#93bad6" />
@@ -103,7 +105,7 @@ function Regions({ st }: { st: GameState }) {
         <tbody>{rows.map((r) => { const q = data().region.get(r.id)?.pop_quality; return (
           <tr key={r.id} class={sel === r.id ? 'on' : ''} onClick={() => focusRegion(r.id)}>
             <td><div class="nm ellipsis" style="max-width:200px">{regionName(r.id)}</div>{r.controller !== r.owner && <div class="sub tag down">bị chiếm</div>}</td>
-            <td class="r num">{compact(r.pop)}{q && <QualityMark quality={q} />}</td><td class="r num">{fmt(r.sol, 2)}</td><td class="r num">{pct(r.literacy)}</td>
+            <td class="r num">{compact(r.pop)}{q && <QualityMark quality={q} />}</td><td class="r num">{fmt(regionSolLevel(r), 1)}</td><td class="r num">{pct(r.literacy)}</td>
             {w >= 470 && <td class="r num">{pct(r.radical)}</td>}{w >= 560 && <td class="r num">{pct(r.unrest)}</td>}{w >= 640 && <td class="r num">¤ {compact(r.output)}</td>}
           </tr>); })}</tbody>
       </table>
@@ -153,7 +155,7 @@ function Needs({ st }: { st: GameState }) {
         <table class="dt">
           <thead><tr><th>Tầng lớp</th><th class="r">Mức sống</th><th style="width:40%" /></tr></thead>
           <tbody>{STRATA.map((s, i) => sols[i] !== null && (
-            <tr key={s} style="cursor:default"><td><span class="cell-ic"><span class="sw" style={`background:${STRATA_COL[i]}`} />{STRATA_VI[s]}</span></td><td class="r num">{fmt(sols[i]!, 2)}</td><td><span class="bar"><i style={`width:${sols[i]! * 100}%;background:${STRATA_COL[i]}`} /></span></td></tr>
+            <tr key={s} style="cursor:default"><td><span class="cell-ic"><span class="sw" style={`background:${STRATA_COL[i]}`} />{STRATA_VI[s]}</span></td><td class="r num">{fmt(solLevel(sols[i]!), 1)} <span class="dim">{solLabel(solLevel(sols[i]!))}</span></td><td><span class="bar"><i style={`width:${Math.max(0, Math.min(100, solLevel(sols[i]!) * 100 / 40))}%;background:${STRATA_COL[i]}`} /></span></td></tr>
           ))}</tbody>
         </table>
         <div class="note">Mức sống của vùng dịch theo thu nhập của từng tầng lớp so với lương trung bình (thang log như quy tắc của vùng). Địa chủ, nhà tư bản, giáo sĩ không có lương ghi nhận nên dùng hệ số thu nhập thiết kế. Mô phỏng chính trị vẫn dùng mức sống của vùng; bảng này để xem, dân số {compact(pop)}.</div>
