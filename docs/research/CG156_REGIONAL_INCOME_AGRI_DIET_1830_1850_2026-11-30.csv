@@ -34,7 +34,7 @@ income,Rhineland/Westphalia selected districts,1849,GDP per capita index,120,ind
 income,Prussia-East Prussia,1849,GDP per capita,chưa xác minh,RM/person,Prussia national mean,chưa xác minh,,,"chưa xác minh","East Prussia not separately identified in consulted table"
 income,Spain-regions,1840s,GDP or income per capita,chưa xác minh,unknown,Spain national mean,chưa xác minh,,,"chưa xác minh","Madoz taxable wealth is not accepted as GDP/income"
 income,France-regions-1840,1840,GDP per capita,chưa xác minh,unknown,France national mean,chưa xác minh,,,chưa xác minh,Only 1852 wage proxy located
-agri_productivity,USA,1840,corn output per agricultural worker,101.5,bushels/worker,one crop only,,Bulletin of the Department of Labor No. 11 Vol. II; Census 1850 Abstract,p.394; p.62,proxy,"377531875 bushels / 3719951 agricultural workers; gross output, not net food supply"
+agri_productivity,USA,1840,corn output per agricultural worker,101.5,bushels/worker,one crop only,,Bulletin of the Department of Labor No. 11 Vol. II; Census 1850 Abstract,p.394; p.62,proxy,"3,719,951 is a broad 1840 occupational class, not a modern FTE; see Bulletin p.394 caution. Gross output for one crop only."
 agri_productivity,Great Britain,1840,rural land per rural resident,8,acres/person,,,"Clark, Political Economy of Poor Law Reform",p.27,proxy,Not per agricultural worker
 agri_productivity,Ireland,1840,rural land per rural resident,3,acres/person,,,"Clark, Political Economy of Poor Law Reform",p.27,proxy,Not per agricultural worker
 agri_productivity,China,1840,cultivated area,1150000000,shih mou,,,"Ma et al., Agricultural Output and Economic Development in China",p.10,proxy,No agricultural-worker denominator; estimate based on Shi 1989 and Zhang 1991
