@@ -1,5 +1,38 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — PARL-01c ChatGPT CG-154 audit ingested: sourced electoral table, franchise apart from ballot, fitted seat formula
+
+Base `c9c515d` (ChatGPT CG-154 research commits on top of `99f59f5`). Review and decisions: AI_MESSAGE_BOARD MSG-156.
+- **Accepted from CG-154:**
+  - Ballot and franchise are separate axes: a class or curia franchise is `Parliament.franchise = 'curial'`, not a ballot.
+  - New ballots `indirect`, `mixed` and `preferential`; new upper house `mixed` (half peers, half chosen by elected bodies).
+  - The PARL-01b seat exponents (plurality 2) were wrong.
+- **Table:** new generated `src/engine/data/electoralHistory.ts` from `tools/import-cg154-electoral.py`.
+  - It takes CG-154 rows that have a source, a registry country id and known values: 56 rows.
+  - It keeps 21 PARL-01b rows that no sourced row replaces, marked `verified: false`.
+  - "chưa xác minh" rows are not loaded, nor ids missing from the registry (AUS_FED, NZL, PER, COL, ROC). SAR ends in 1861.
+  - The old table is kept as `docs/research/parliament/PARL01B_ORIGINAL_TABLE.json` (input of the script).
+  - Single-list periods (GER 1933, ITA 1929) apply only when the country's laws are a one-party state, so a democratic Sandbox Germany is not given one.
+- **Seat formula fitted to CG-154 benchmarks:**
+
+  | Ballot | Exponent n | Fitted to |
+  |---|---|---|
+  | plurality | 1.2 | UK 1835 / 1841 best 1.15–1.2 |
+  | two-round | 1.2, socialist votes × 0.7 (`RUNOFF_LEFT`) | Reichstag 1871 + 1912, fitted jointly by party family |
+  | SNTV / PR | 1.1 | — |
+  | indirect | 1.5 | design value, no benchmark yet |
+  | mixed | 1.2 | design value, no benchmark yet |
+  | preferential | 1.3 | design value, no benchmark yet |
+
+  The test checks each benchmark's RMSE is < 5 points and that the total error is less than 75 % of the PARL-01b exponents'. GBR 1836 is now 256 / 53 / 1 seats (was 289 / 21).
+- **UI:** names of the new ballots, the curial franchise line, and "có nguồn (CG-154)" or "chưa kiểm nguồn" for the country's row.
+- **Tests:** `tests/parliament.test.ts` now has 10 tests. New: the generated table (no overlaps, known values, sourced rows have URLs, SAR 1861, Prussia indirect + curial + mixed upper), Norway indirect in 1850, single-list only under one-party laws, the mixed upper house and the benchmark fit. The exponent ordering checks were updated to the fitted values.
+- **Full suite:** 109 files, 649 tests passed. tsc clean.
+- **Screenshot:** GBR 1836 lower house with the fitted plurality formula and the "có nguồn (CG-154)" label.
+- **Next (PARL-02, agreed with CG-154):** popular vote separate from interest-group clout. That is the remaining cause of the GBR skew. It changes government composition everywhere, so it needs the law-calibration tests and CG-154b family vote shares (requested in MSG-156).
+
+---
+
 ## 2026-12-01 (Opus session) — PARL-01b electoral systems per country, upper houses, chance for opposed bills, V3 ideologies
 
 Base `a80200c`. Owner feedback on PARL-01 (screenshot of a V3 ideology tooltip): (1) an opposed bill must keep a very small chance, or pass only after a long time; (2) ideologies as in V3; (3) seats elected differently in each country, by regime.

@@ -3,6 +3,9 @@
 // Original rules and numbers: the readings below are our design built on those V3 parts, because the V3 wiki cannot
 // be read from here).
 // - Size: the cube-root law of assembly size (Taagepera 1972), seats ≈ population^(1/3), kept in [50, 700].
+// - PARL-01c (ChatGPT CG-154 audit): the table now holds CG-154's sourced rows (src/engine/data/electoralHistory.ts,
+//   generated); ballot and franchise are separate (a class/curia franchise is not a ballot); indirect, mixed and
+//   preferential ballots and mixed upper houses exist; the votes → seats exponents are fitted to real results.
 // - Electoral system (PARL-01b, owner: each country its own kind, by regime): from the historical table
 //   `ELECTORAL_HISTORY` when the country and year are listed, else from its laws. Seats per party follow the system:
 //   first past the post magnifies the largest party (seat share ∝ votes^n, the cube law of Kendall and Stuart 1950;
@@ -30,14 +33,21 @@ import type { LawGroup } from '../data/dbTypes';
 import { movementsBite } from './politicalMovements';
 import { ELECTORAL, partyName, partyOfIG } from './government';
 import { igApproval } from './politics';
+import { ELECTORAL_HISTORY } from '../data/electoralHistory';
 
-export type ElectoralSystem = 'fptp' | 'two_round' | 'sntv' | 'pr' | 'curial' | 'single_party';
-export type UpperKind = 'hereditary' | 'appointed' | 'indirect' | 'elected';
+/** PARL-01c (CG-154): how the lower house is chosen. `curial` survives only in saves from PARL-01b (now a franchise). */
+export type Ballot = 'fptp' | 'two_round' | 'sntv' | 'pr' | 'indirect' | 'mixed' | 'preferential' | 'single_party' | 'curial';
+export type ElectoralSystem = Ballot;
+export type UpperKind = 'hereditary' | 'appointed' | 'indirect' | 'elected' | 'mixed';
+export const BALLOTS: readonly Ballot[] = ['fptp', 'two_round', 'sntv', 'pr', 'indirect', 'mixed', 'preferential', 'single_party', 'curial'];
+export const UPPER_KINDS: readonly UpperKind[] = ['hereditary', 'appointed', 'indirect', 'elected', 'mixed'];
 export interface Chamber { total: number; seats: Partial<Record<IG, number>> }
 export interface Parliament extends Chamber {
   party: Partial<Record<IG, string>>; electedAt: number;
-  /** PARL-01b: the electoral system the lower house was elected by (absent in saves before it: proportional). */
-  system?: ElectoralSystem;
+  /** PARL-01b: the ballot the lower house was elected by (absent in saves before it: proportional). */
+  system?: Ballot;
+  /** PARL-01c: a class or curia franchise weighed the propertied groups' votes. */
+  franchise?: 'curial';
   /** PARL-01b: the upper house, when the country has one. */
   upper?: Chamber & { kind: UpperKind };
 }
@@ -50,84 +60,35 @@ export const PARLIAMENT = {
   minSeats: 50, maxSeats: 700, upperShare: 0.5, upperMin: 30, recommit: 0.5, maxVotes: 5, deadlineMonths: 120, angryRebel: -5,
   lowerUpset: 0.03, upperYield: 0.12, maxChance: 0.6, legitPerShare: 20, legitMin: -10, legitMax: 5, reshuffleMonths: 6,
 } as const;
-/** Exponent of votes → seats per system (plurality magnifies the largest party; 1 = proportional). */
-export const SEAT_EXPONENT: Record<ElectoralSystem, number> = { fptp: 2, two_round: 1.5, sntv: 1.2, pr: 1, curial: 1, single_party: 1 };
+/**
+ * PARL-01c: exponent of votes → seats per ballot, fitted to CG-154's real results
+ * (docs/research/parliament/CG154_ELECTION_BENCHMARKS_2026-11-30.csv; tests/parliament.test.ts checks the fit):
+ * UK plurality 1835/1841 best n ≈ 1.15–1.2 (multi-member seats and uncontested seats damp the plurality bonus);
+ * German runoffs 1871 + 1912 jointly best at n = 1.2 with socialists × 0.7 (parties grouped by family);
+ * Belgian district PR 1900 n ≈ 1.4 and French list majority 1849 n ≈ 1.55.
+ * Indirect, preferential and mixed have no benchmark yet (design values between those).
+ */
+export const SEAT_EXPONENT: Record<Ballot, number> = { fptp: 1.2, two_round: 1.2, sntv: 1.1, pr: 1.1, indirect: 1.5, mixed: 1.2, preferential: 1.3, curial: 1.0, single_party: 1 };
+/** Under runoffs the other parties combine against the socialists in the second round (Reichstag 1871: SPD 3.2 % of
+ * votes, 0.5 % of seats; 1912: 34.8 % and 27.7 %); their votes count × this in the seat formula. */
+export const RUNOFF_LEFT = 0.7;
+const LEFT = new Set(['social_democrat', 'communist']);
 /** Weight of each group's votes under a class or curia franchise. */
 const CURIA: Record<IG, number> = { landowners: 2.5, industrialists: 2.5, clergy: 1.5, intelligentsia: 1.2, petty_bourgeoisie: 1, armed_forces: 1, rural_folk: 0.4, trade_unions: 0.4 };
 const PEERS: Record<IG, number> = { landowners: 4, clergy: 2, armed_forces: 1.5, industrialists: 1, intelligentsia: 0.2, petty_bourgeoisie: 0.1, rural_folk: 0.05, trade_unions: 0.02 };
 const RURAL: Record<IG, number> = { landowners: 1.5, industrialists: 1, clergy: 1, intelligentsia: 1, petty_bourgeoisie: 1, armed_forces: 1, rural_folk: 1.5, trade_unions: 0.8 };
 
-/**
- * PARL-01b: electoral systems and upper houses by country and period, [from, to). From general reference works
- * (Nohlen & Stöver, Elections in Europe: A Data Handbook, 2010; Colomer ed., Handbook of Electoral System Choice,
- * 2004; Nohlen ed., Elections in the Americas, 2005; Elections in Asia and the Pacific, 2001), written from Claude's
- * knowledge of them and not yet checked line by line against the books (ChatGPT task CG-154, AI_MESSAGE_BOARD MSG-155).
- * Simplifications: multi-member plurality and list-majority systems count as `fptp` / `two_round`; indirect
- * elections without class weighting as `two_round`.
- */
-export const ELECTORAL_HISTORY: { country: string; from: number; to: number; lower: ElectoralSystem; upper: UpperKind | null; note: string }[] = [
-  { country: 'GBR', from: 1800, to: 2100, lower: 'fptp', upper: 'hereditary', note: 'Commons by plurality; House of Lords' },
-  { country: 'USA', from: 1789, to: 1913, lower: 'fptp', upper: 'indirect', note: 'House by plurality; Senate chosen by state legislatures' },
-  { country: 'USA', from: 1913, to: 2100, lower: 'fptp', upper: 'elected', note: '17th Amendment: Senate elected, two per state' },
-  { country: 'FRA', from: 1830, to: 1848, lower: 'two_round', upper: 'appointed', note: 'July Monarchy census suffrage; life peers from 1831' },
-  { country: 'FRA', from: 1848, to: 1852, lower: 'two_round', upper: null, note: 'Second Republic: list majority by département, one chamber' },
-  { country: 'FRA', from: 1852, to: 1871, lower: 'two_round', upper: 'appointed', note: 'Second Empire: single-member runoffs; appointed Senate' },
-  { country: 'FRA', from: 1871, to: 1919, lower: 'two_round', upper: 'indirect', note: 'Third Republic; Senate indirectly elected from 1875' },
-  { country: 'FRA', from: 1919, to: 1928, lower: 'pr', upper: 'indirect', note: 'mixed list system of 1919' },
-  { country: 'FRA', from: 1928, to: 1945, lower: 'two_round', upper: 'indirect', note: 'return to single-member runoffs' },
-  { country: 'FRA', from: 1945, to: 1958, lower: 'pr', upper: 'indirect', note: 'Fourth Republic lists' },
-  { country: 'FRA', from: 1958, to: 2100, lower: 'two_round', upper: 'indirect', note: 'Fifth Republic' },
-  { country: 'BEL', from: 1831, to: 1899, lower: 'two_round', upper: 'elected', note: 'majority in multi-member districts' },
-  { country: 'BEL', from: 1899, to: 2100, lower: 'pr', upper: 'elected', note: 'first national list PR (D\'Hondt)' },
-  { country: 'NED', from: 1848, to: 1918, lower: 'two_round', upper: 'indirect', note: 'district runoffs; First Chamber chosen by the provinces' },
-  { country: 'NED', from: 1918, to: 2100, lower: 'pr', upper: 'indirect', note: 'national list PR' },
-  { country: 'PRU', from: 1849, to: 1919, lower: 'curial', upper: 'hereditary', note: 'three-class franchise; Herrenhaus' },
-  { country: 'GER', from: 1871, to: 1919, lower: 'two_round', upper: 'appointed', note: 'Reichstag runoffs; Bundesrat of state delegates' },
-  { country: 'GER', from: 1919, to: 2100, lower: 'pr', upper: 'appointed', note: 'Weimar lists; Reichsrat / Bundesrat of the states' },
-  { country: 'SWE', from: 1800, to: 1866, lower: 'curial', upper: null, note: 'Riksdag of the four Estates' },
-  { country: 'SWE', from: 1866, to: 1909, lower: 'fptp', upper: 'indirect', note: 'bicameral Riksdag; First Chamber chosen by county councils' },
-  { country: 'SWE', from: 1909, to: 2100, lower: 'pr', upper: 'indirect', note: 'PR from the 1909 reform' },
-  { country: 'NOR', from: 1814, to: 1921, lower: 'two_round', upper: null, note: 'indirect, then single-member runoffs from 1906' },
-  { country: 'NOR', from: 1921, to: 2100, lower: 'pr', upper: null, note: 'list PR' },
-  { country: 'DEN', from: 1849, to: 1918, lower: 'fptp', upper: 'indirect', note: 'Folketing by plurality; Landsting' },
-  { country: 'DEN', from: 1918, to: 1953, lower: 'pr', upper: 'indirect', note: 'PR' },
-  { country: 'DEN', from: 1953, to: 2100, lower: 'pr', upper: null, note: 'unicameral' },
-  { country: 'SWI', from: 1848, to: 1919, lower: 'two_round', upper: 'indirect', note: 'majority in multi-member districts; Council of States' },
-  { country: 'SWI', from: 1919, to: 2100, lower: 'pr', upper: 'elected', note: 'list PR' },
-  { country: 'SAR', from: 1848, to: 1862, lower: 'two_round', upper: 'appointed', note: 'Statuto Albertino; appointed Senate' },
-  { country: 'ITA', from: 1861, to: 1919, lower: 'two_round', upper: 'appointed', note: 'single-member runoffs; appointed Senate' },
-  { country: 'ITA', from: 1919, to: 1924, lower: 'pr', upper: 'appointed', note: 'list PR' },
-  { country: 'ITA', from: 1946, to: 2100, lower: 'pr', upper: 'elected', note: 'Republic' },
-  { country: 'SPA', from: 1834, to: 1923, lower: 'fptp', upper: 'appointed', note: 'plurality; Senate partly appointed' },
-  { country: 'SPA', from: 1931, to: 1937, lower: 'fptp', upper: null, note: 'Second Republic: majority-bonus lists, one chamber' },
-  { country: 'SPA', from: 1977, to: 2100, lower: 'pr', upper: 'elected', note: 'list PR' },
-  { country: 'POR', from: 1834, to: 1911, lower: 'fptp', upper: 'hereditary', note: 'Chamber of Peers' },
-  { country: 'POR', from: 1911, to: 1926, lower: 'fptp', upper: 'indirect', note: 'First Republic' },
-  { country: 'AUS', from: 1861, to: 1907, lower: 'curial', upper: 'hereditary', note: 'Reichsrat curiae; Herrenhaus' },
-  { country: 'AUS', from: 1907, to: 1919, lower: 'two_round', upper: 'hereditary', note: 'universal male suffrage, runoffs' },
-  { country: 'JAP', from: 1890, to: 1900, lower: 'fptp', upper: 'hereditary', note: 'Imperial Diet; House of Peers' },
-  { country: 'JAP', from: 1900, to: 1947, lower: 'sntv', upper: 'hereditary', note: 'single non-transferable vote' },
-  { country: 'JAP', from: 1947, to: 2100, lower: 'sntv', upper: 'elected', note: 'post-war Diet' },
-  { country: 'BRA', from: 1824, to: 1889, lower: 'two_round', upper: 'appointed', note: 'indirect elections; life senators' },
-  { country: 'BRA', from: 1889, to: 1930, lower: 'fptp', upper: 'elected', note: 'First Republic' },
-  { country: 'GRE', from: 1844, to: 1926, lower: 'fptp', upper: null, note: 'plurality; Senate only 1844–64' },
-  { country: 'RUS', from: 1906, to: 1918, lower: 'curial', upper: 'appointed', note: 'State Duma curiae; State Council half appointed' },
-  { country: 'TUR', from: 1876, to: 1923, lower: 'two_round', upper: 'appointed', note: 'indirect elections; appointed Senate' },
-  { country: 'CAN', from: 1867, to: 2100, lower: 'fptp', upper: 'appointed', note: 'Commons by plurality; appointed Senate' },
-  { country: 'MEX', from: 1824, to: 2100, lower: 'fptp', upper: 'indirect', note: 'plurality; Senate of the states' },
-  { country: 'ARG', from: 1853, to: 2100, lower: 'fptp', upper: 'indirect', note: 'plurality / incomplete list; Senate of the provinces' },
-  { country: 'CHL', from: 1833, to: 1925, lower: 'fptp', upper: 'elected', note: 'plurality, cumulative vote from 1874' },
-  { country: 'CHL', from: 1925, to: 2100, lower: 'pr', upper: 'elected', note: 'D\'Hondt lists' },
-];
+export { ELECTORAL_HISTORY } from '../data/electoralHistory';
 
-/** The lower-house system and upper house of a country now (table first, else from its laws). */
-export function electoralSystemOf(st: GameState, c: Country): { lower: ElectoralSystem; upper: UpperKind | null; note?: string } {
+/** The lower-house ballot, franchise and upper house of a country now (table first, else from its laws). */
+export function electoralSystemOf(st: GameState, c: Country): { lower: Ballot; franchise?: 'curial'; upper: UpperKind | null; note?: string; verified?: boolean } {
   if (c.laws.power === 'one_party_state') return { lower: 'single_party', upper: null };
   const y = st.date.y;
-  const h = ELECTORAL_HISTORY.find((e) => e.country === c.id && e.from <= y && y < e.to);
-  if (h) return { lower: h.lower, upper: h.upper, note: h.note };
+  // a single-list period in the table applies only when the country's own laws are those of a one-party state
+  const h = ELECTORAL_HISTORY.find((e) => e.country === c.id && e.from <= y && y < e.to && e.lower !== 'single_party');
+  if (h) return { lower: h.lower, ...(h.franchise ? { franchise: h.franchise } : {}), upper: h.upper, note: h.note, verified: h.verified };
   const universal = c.laws.power === 'universal_suffrage' || c.laws.power === 'universal_male_suffrage';
-  const lower: ElectoralSystem = y >= 1919 && universal ? 'pr' : 'two_round';
+  const lower: Ballot = y >= 1919 && universal ? 'pr' : 'two_round';
   const upper: UpperKind | null = c.laws.governance === 'monarchy' ? (c.laws.power === 'census_suffrage' || c.laws.power === 'oligarchy' ? 'hereditary' : 'appointed') : c.laws.governance === 'theocracy' ? 'appointed' : 'indirect';
   return { lower, upper };
 }
@@ -149,18 +110,23 @@ function apportionKeys<K extends string>(order: readonly K[], w: Partial<Record<
 /** Seats by largest remainder from vote shares (ties broken by the interest-group order). */
 export const apportion = (shares: Partial<Record<IG, number>>, total: number) => apportionKeys(IGS, shares, total);
 
-/** Lower-house seats per group under an electoral system: parties get seats ∝ votes^k, then share them by votes. */
-export function lowerSeats(sys: ElectoralSystem, shares: Partial<Record<IG, number>>, partyOf: Partial<Record<IG, string>>, govIGs: readonly IG[], clout: (ig: IG) => number, total: number): Partial<Record<IG, number>> {
+/** Seats per party from party votes under a ballot: ∝ votes^n, socialists discounted under runoffs. */
+export function seatsFromVotes(sys: Ballot, votes: Record<string, number>, total: number): Record<string, number> {
+  const parties = Object.keys(votes).sort(); const k = SEAT_EXPONENT[sys] ?? 1; const tw: Record<string, number> = {};
+  for (const p of parties) tw[p] = Math.pow(Math.max(0, votes[p]) * (sys === 'two_round' && LEFT.has(p) ? RUNOFF_LEFT : 1), k);
+  return apportionKeys(parties, tw, total) as Record<string, number>;
+}
+
+/** Lower-house seats per group: parties get seats from their votes under the ballot, then share them by votes. */
+export function lowerSeats(sys: Ballot, shares: Partial<Record<IG, number>>, partyOf: Partial<Record<IG, string>>, govIGs: readonly IG[], clout: (ig: IG) => number, total: number, franchise?: 'curial'): Partial<Record<IG, number>> {
+  const curial = franchise === 'curial' || sys === 'curial';
   const w: Partial<Record<IG, number>> = {};
-  for (const ig of IGS) w[ig] = sys === 'single_party' ? (govIGs.includes(ig) ? clout(ig) : 0) : Math.max(0, shares[ig] ?? 0) * (sys === 'curial' ? CURIA[ig] : 1);
-  const parties = [...new Set(IGS.map((ig) => partyOf[ig] ?? 'none'))].sort();
+  for (const ig of IGS) w[ig] = sys === 'single_party' ? (govIGs.includes(ig) ? clout(ig) : 0) : Math.max(0, shares[ig] ?? 0) * (curial ? CURIA[ig] : 1);
   const votes: Record<string, number> = {};
   for (const ig of IGS) { const p = partyOf[ig] ?? 'none'; votes[p] = (votes[p] ?? 0) + (w[ig] ?? 0); }
-  const k = SEAT_EXPONENT[sys]; const tw: Record<string, number> = {};
-  for (const p of parties) tw[p] = Math.pow(votes[p], k);
-  const ps = apportionKeys(parties, tw, total);
+  const ps = seatsFromVotes(sys, votes, total);
   const seats: Partial<Record<IG, number>> = {};
-  for (const p of parties) {
+  for (const p of Object.keys(votes).sort()) {
     const members = IGS.filter((ig) => (partyOf[ig] ?? 'none') === p);
     const s = apportionKeys(members, w, ps[p] ?? 0);
     for (const ig of members) if (s[ig]) seats[ig] = s[ig];
@@ -171,7 +137,12 @@ export function lowerSeats(sys: ElectoralSystem, shares: Partial<Record<IG, numb
 /** Upper-house seats per group for its kind. */
 export function upperSeats(kind: UpperKind, shares: Partial<Record<IG, number>>, govIGs: readonly IG[], clout: (ig: IG) => number, total: number): Partial<Record<IG, number>> {
   const w: Partial<Record<IG, number>> = {};
-  for (const ig of IGS) w[ig] = kind === 'hereditary' ? clout(ig) * PEERS[ig] : kind === 'appointed' ? clout(ig) * (govIGs.includes(ig) ? 3 : 1) : Math.max(0, shares[ig] ?? 0) * RURAL[ig];
+  const peers = (ig: IG) => clout(ig) * PEERS[ig], rural = (ig: IG) => Math.max(0, shares[ig] ?? 0) * RURAL[ig];
+  const sum = (f: (ig: IG) => number) => IGS.reduce((a, ig) => a + f(ig), 0) || 1;
+  const sp = sum(peers), sr = sum(rural);
+  // mixed (CG-154: Lords with bishops and life peers, Herrenhaus, House of Peers, State Council): half peers and
+  // appointees, half chosen by elected bodies
+  for (const ig of IGS) w[ig] = kind === 'hereditary' ? peers(ig) : kind === 'appointed' ? clout(ig) * (govIGs.includes(ig) ? 3 : 1) : kind === 'mixed' ? 0.5 * peers(ig) / sp + 0.5 * rural(ig) / sr : rural(ig);
   return apportion(w, total);
 }
 
@@ -181,7 +152,8 @@ export function electParliament(st: GameState, c: Country, shares: Partial<Recor
   const party: Partial<Record<IG, string>> = {};
   for (const ig of IGS) party[ig] = partyOfIG(c, ig);
   const sys = electoralSystemOf(st, c); const clout = (ig: IG) => c.igs[ig].clout;
-  const p: Parliament = { total, seats: lowerSeats(sys.lower, shares, party, govIGs, clout, total), party, electedAt: st.tick, system: sys.lower };
+  const p: Parliament = { total, seats: lowerSeats(sys.lower, shares, party, govIGs, clout, total, sys.franchise), party, electedAt: st.tick, system: sys.lower };
+  if (sys.franchise) p.franchise = sys.franchise;
   if (sys.upper) { const ut = Math.max(PARLIAMENT.upperMin, Math.round(total * PARLIAMENT.upperShare)); p.upper = { kind: sys.upper, total: ut, seats: upperSeats(sys.upper, shares, govIGs, clout, ut) }; }
   return p;
 }

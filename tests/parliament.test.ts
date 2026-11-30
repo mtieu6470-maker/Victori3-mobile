@@ -10,7 +10,7 @@ import { formGovernment, governmentMonth } from '../src/engine/systems/governmen
 import { igLeadersMonth } from '../src/engine/systems/igLeaders';
 import { IG_PREFS, igApproval, politicsMonth } from '../src/engine/systems/politics';
 import { reformAI } from '../src/engine/ai/ai';
-import { PARLIAMENT, apportion, electoralSystemOf, finalReading, governmentSeatShare, lowerSeats, parliamentBites, parliamentLegitimacy, parliamentSize, parliamentVote, partySeats, passChance, readingRoll } from '../src/engine/systems/parliament';
+import { BALLOTS, ELECTORAL_HISTORY, PARLIAMENT, UPPER_KINDS, apportion, electoralSystemOf, seatsFromVotes, upperSeats, type Ballot, finalReading, governmentSeatShare, lowerSeats, parliamentBites, parliamentLegitimacy, parliamentSize, parliamentVote, partySeats, passChance, readingRoll } from '../src/engine/systems/parliament';
 import { IG_IDEOLOGIES, stanceLevel, stanceTable } from '../src/engine/systems/igIdeologies';
 import { IGS, type GameState, type IG, type Reform } from '../src/engine/types';
 
@@ -113,15 +113,57 @@ describe('PARL-01 parliament', () => {
     // plurality magnifies the largest party, proportional representation does not, curiae favour property
     const party = { landowners: 'conservative', industrialists: 'liberal' } as const; const none: IG[] = []; const cl = () => 1;
     const sh = { landowners: 0.4, industrialists: 0.6 };
-    expect(lowerSeats('fptp', sh, party, none, cl, 100).industrialists!).toBeGreaterThan(lowerSeats('two_round', sh, party, none, cl, 100).industrialists!);
-    expect(lowerSeats('two_round', sh, party, none, cl, 100).industrialists!).toBeGreaterThan(lowerSeats('pr', sh, party, none, cl, 100).industrialists!);
-    expect(lowerSeats('pr', sh, party, none, cl, 100).industrialists).toBe(60);
-    expect(lowerSeats('curial', { landowners: 0.4, rural_folk: 0.6 }, { landowners: 'conservative', rural_folk: 'agrarian' }, none, cl, 100).landowners!).toBeGreaterThan(60);
+    expect(lowerSeats('indirect', sh, party, none, cl, 100).industrialists!).toBeGreaterThan(lowerSeats('fptp', sh, party, none, cl, 100).industrialists!);
+    expect(lowerSeats('fptp', sh, party, none, cl, 100).industrialists!).toBeGreaterThan(lowerSeats('pr', sh, party, none, cl, 100).industrialists!);
+    expect(lowerSeats('pr', sh, party, none, cl, 100).industrialists!).toBeGreaterThanOrEqual(60);
+    // a class franchise (PARL-01c: a franchise, not a ballot) weighs property up
+    expect(lowerSeats('indirect', { landowners: 0.4, rural_folk: 0.6 }, { landowners: 'conservative', rural_folk: 'agrarian' }, none, cl, 100, 'curial').landowners!).toBeGreaterThan(60);
+    // runoffs discount the socialists (Reichstag)
+    expect(seatsFromVotes('two_round', { social_democrat: 0.35, conservative: 0.65 }, 100).social_democrat).toBeLessThan(35);
+    expect(seatsFromVotes('pr', { social_democrat: 0.35, conservative: 0.65 }, 100).social_democrat).toBeGreaterThan(30);
     // a one-party state: a congress of the ruling groups only, no votes
     const rus = st.countries.RUS; rus.laws.power = 'one_party_state'; const g = formGovernment(st, rus);
     expect(g.parliament?.system).toBe('single_party');
     expect(Object.keys(g.parliament!.seats).every((ig) => g.igs.includes(ig as IG))).toBe(true);
     rus.government = g; expect(parliamentBites(st, rus)).toBe(false);
+  });
+
+  it('PARL-01c: the table holds CG-154 sourced rows, ballot and franchise apart; seat exponents fit real results better than PARL-01b', () => {
+    // generated table: no overlapping periods per country, known values, sourced rows carry a source
+    for (const r of ELECTORAL_HISTORY) {
+      expect(r.from).toBeLessThan(r.to); expect(BALLOTS).toContain(r.lower); expect(r.lower).not.toBe('curial');
+      if (r.upper) expect(UPPER_KINDS).toContain(r.upper);
+      if (r.verified) expect(r.source).toMatch(/^https?:\/\//);
+      for (const o of ELECTORAL_HISTORY) if (o !== r && o.country === r.country) expect(o.from >= r.to || r.from >= o.to).toBe(true);
+    }
+    expect(ELECTORAL_HISTORY.filter((r) => r.verified).length).toBeGreaterThan(50);
+    expect(ELECTORAL_HISTORY.find((r) => r.country === 'SAR')!.to).toBe(1861);
+    const prussia = ELECTORAL_HISTORY.find((r) => r.country === 'PRU')!; expect(prussia.franchise).toBe('curial'); expect(prussia.lower).toBe('indirect'); expect(prussia.upper).toBe('mixed');
+    const st = game('sandbox', null); st.date.y = 1850;
+    expect(electoralSystemOf(st, st.countries.NOR).lower).toBe('indirect');
+    // a single-list period applies only when the laws are those of a one-party state
+    st.date.y = 1934; const ger = { ...st.countries.PRU, id: 'GER', laws: { ...st.countries.PRU.laws, power: 'universal_suffrage' } }; // Germany is formed later
+    expect(electoralSystemOf(st, ger).lower).not.toBe('single_party');
+    // mixed upper houses: peers and elected members
+    const up = upperSeats('mixed', { rural_folk: 0.6, landowners: 0.2, industrialists: 0.2 }, [], (ig) => (ig === 'landowners' ? 0.3 : 0.1), 100);
+    expect(up.landowners!).toBeGreaterThan(0); expect(up.rural_folk!).toBeGreaterThan(0);
+    // fit against CG-154 benchmarks (vote and seat shares, %)
+    const bench: [Ballot, Record<string, [number, number]>][] = [
+      ['fptp', { conservative: [43.0, 41.64], liberal: [40.7, 44.98], radical: [12.0, 8.05], repeal: [4.3, 5.17] }], // UK 1835
+      ['fptp', { conservative: [51.7, 55.78], liberal: [36.3, 33.43], radical: [9.6, 7.45], repeal: [2.3, 3.19] }], // UK 1841
+      ['two_round', { conservative: [23.0, 24.6], liberal: [46.6, 52.9], centre: [18.6, 16.5], social_democrat: [3.2, 0.5], other: [8.6, 5.6] }], // Reichstag 1871 (grouped by family)
+      ['two_round', { conservative: [12.2, 14.3], liberal: [25.9, 21.9], centre: [16.4, 22.8], social_democrat: [34.8, 27.7], other: [10.7, 13.3] }], // Reichstag 1912 (grouped)
+    ];
+    const rmse = (sys: Ballot, b: Record<string, [number, number]>, n?: number) => {
+      const votes = Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v[0]]));
+      const seats = n === undefined ? seatsFromVotes(sys, votes, 1000) : Object.fromEntries(Object.entries(votes).map(([k, v]) => [k, v ** n]));
+      const tot = Object.values(seats).reduce((a, x) => a + x, 0), st2 = Object.values(b).reduce((a, x) => a + x[1], 0);
+      return Math.sqrt(Object.keys(b).reduce((a, k) => a + ((100 * seats[k]) / tot - (100 * b[k][1]) / st2) ** 2, 0) / Object.keys(b).length);
+    };
+    for (const [sys, b] of bench) expect(rmse(sys, b)).toBeLessThan(5);
+    // better than the PARL-01b exponents (plurality 2, runoff 1.5) summed over the benchmarks
+    const now = bench.reduce((a, [sys, b]) => a + rmse(sys, b), 0), old = bench.reduce((a, [sys, b]) => a + rmse(sys, b, sys === 'fptp' ? 2 : 1.5), 0);
+    expect(now).toBeLessThan(old * 0.75);
   });
 
   it('V3-style ideologies: each group has ideologies whose stances add up to its law preferences; five stance levels', () => {

@@ -80,9 +80,10 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
       numRecord(p.seats, `${path}.government.parliament.seats`, count); numRecord(p.party, `${path}.government.parliament.party`, str);
       const sum = Object.values(p.seats as Obj).reduce((a: number, b) => a + (b as number), 0);
       if (sum !== p.total) fail(`${path}.government.parliament.seats`, 'must add up to the total');
-      if (p.system !== undefined) oneOf(p.system, ['fptp', 'two_round', 'sntv', 'pr', 'curial', 'single_party'], `${path}.government.parliament.system`); // PARL-01b
+      if (p.system !== undefined) oneOf(p.system, ['fptp', 'two_round', 'sntv', 'pr', 'indirect', 'mixed', 'preferential', 'single_party', 'curial'], `${path}.government.parliament.system`); // PARL-01b/01c
+      if (p.franchise !== undefined) oneOf(p.franchise, ['curial'], `${path}.government.parliament.franchise`);
       if (p.upper !== undefined) {
-        const u = obj(p.upper, `${path}.government.parliament.upper`); oneOf(u.kind, ['hereditary', 'appointed', 'indirect', 'elected'], `${path}.government.parliament.upper.kind`);
+        const u = obj(p.upper, `${path}.government.parliament.upper`); oneOf(u.kind, ['hereditary', 'appointed', 'indirect', 'elected', 'mixed'], `${path}.government.parliament.upper.kind`);
         count(u.total, `${path}.government.parliament.upper.total`); numRecord(u.seats, `${path}.government.parliament.upper.seats`, count);
         if (Object.values(u.seats as Obj).reduce((a: number, b) => a + (b as number), 0) !== u.total) fail(`${path}.government.parliament.upper.seats`, 'must add up to the total');
       }

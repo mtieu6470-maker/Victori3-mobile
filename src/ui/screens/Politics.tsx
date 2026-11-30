@@ -324,9 +324,9 @@ function Hemicycle({ parts, total }: { parts: { color: string; seats: number; la
   );
 }
 
-const SYSTEM_VI: Record<ElectoralSystem, string> = { fptp: 'Đa số một vòng (khu vực một ghế)', two_round: 'Đa số hai vòng', sntv: 'Phiếu đơn không chuyển nhượng', pr: 'Đại diện tỷ lệ (theo danh sách)', curial: 'Đầu phiếu theo đẳng cấp / tài sản', single_party: 'Đại hội một đảng' };
-const SYSTEM_NOTE: Record<ElectoralSystem, string> = { fptp: 'đảng lớn nhất được thưởng ghế (ghế ∝ phiếu²)', two_round: 'đảng lớn được thưởng ít hơn (ghế ∝ phiếu^1,5)', sntv: 'gần tỷ lệ (ghế ∝ phiếu^1,2)', pr: 'ghế tỷ lệ với phiếu', curial: 'phiếu của địa chủ, nhà công nghiệp, giáo sĩ nặng hơn', single_party: 'mọi ghế thuộc các nhóm cầm quyền; không biểu quyết' };
-const UPPER_VI: Record<UpperKind, string> = { hereditary: 'Thượng viện quý tộc cha truyền con nối', appointed: 'Thượng viện do chính phủ bổ nhiệm', indirect: 'Thượng viện do các hội đồng địa phương bầu', elected: 'Thượng viện dân cử (ưu tiên nông thôn)' };
+const SYSTEM_VI: Record<ElectoralSystem, string> = { fptp: 'Đa số tương đối (khu vực một hay nhiều ghế)', two_round: 'Đa số hai vòng', sntv: 'Phiếu đơn không chuyển nhượng', pr: 'Đại diện tỷ lệ (theo danh sách)', indirect: 'Gián tiếp qua cử tri đoàn', mixed: 'Hỗn hợp đa số và tỷ lệ', preferential: 'Phiếu ưu tiên (xếp hạng)', curial: 'Theo đẳng cấp / tài sản', single_party: 'Đại hội một đảng' };
+const SYSTEM_NOTE: Record<ElectoralSystem, string> = { fptp: 'đảng lớn được thưởng ít ghế (ghế ∝ phiếu^1,2, hiệu chỉnh theo Anh 1835/1841)', two_round: 'ghế ∝ phiếu^1,2; đảng Xã hội bị các đảng khác liên kết chống ở vòng hai (phiếu ×0,7; hiệu chỉnh theo Đức 1871/1912)', sntv: 'gần tỷ lệ (ghế ∝ phiếu^1,1)', pr: 'gần tỷ lệ (khu vực nhỏ: ghế ∝ phiếu^1,1)', indirect: 'cử tri đoàn khuếch đại phe đa số (ghế ∝ phiếu^1,5)', mixed: 'ghế ∝ phiếu^1,2', preferential: 'ghế ∝ phiếu^1,3', curial: 'phiếu của địa chủ, nhà công nghiệp, giáo sĩ nặng hơn', single_party: 'mọi ghế thuộc các nhóm cầm quyền; không biểu quyết' };
+const UPPER_VI: Record<UpperKind, string> = { hereditary: 'Thượng viện quý tộc cha truyền con nối', appointed: 'Thượng viện do chính phủ bổ nhiệm', indirect: 'Thượng viện do các hội đồng địa phương bầu', elected: 'Thượng viện dân cử (ưu tiên nông thôn)', mixed: 'Thượng viện hỗn hợp (quý tộc, bổ nhiệm và bầu)' };
 
 /** PARL-01: the parliament elected at the last election, the government's seats and (player) the reshuffle. */
 function ParliamentBlock({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
@@ -334,13 +334,14 @@ function ParliamentBlock({ st, c }: { st: GameState; c: GameState['countries'][s
   const seats = partySeats(st, c).sort((a, b) => partyRank(a.party) - partyRank(b.party));
   const share = governmentSeatShare(c); const bites = parliamentBites(st, c); const leg = parliamentLegitimacy(st, c);
   const wait = g.reshuffledAt !== undefined ? PARLIAMENT.reshuffleMonths - (st.tick - g.reshuffledAt) : 0;
-  const sys = p.system ?? 'pr'; const hist = !!electoralSystemOf(st, c).note;
+  const sys = p.system ?? 'pr'; const es = electoralSystemOf(st, c);
   const sw = (col: string) => <i class="sw" style={`display:inline-block;vertical-align:middle;margin-right:4px;background:${col}`} />;
   return (
     <div style="margin:8px 0">
       <div class="sub">{sys === 'single_party' ? 'Quốc hội' : 'Hạ viện'} · bầu năm {Math.floor(p.electedAt / 12) + 1836} · {p.total} ghế</div>
       <div class="kv"><span class="k">Cách bầu</span><span class="v">{SYSTEM_VI[sys]}</span></div>
-      <div class="s">{SYSTEM_NOTE[sys]}{hist ? ' · theo bảng lịch sử' : ' · suy từ luật và chính thể'}</div>
+      {p.franchise === 'curial' && <div class="kv"><span class="k">Quyền bầu cử</span><span class="v">theo đẳng cấp / tài sản (phiếu địa chủ, nhà công nghiệp nặng hơn)</span></div>}
+      <div class="s">{SYSTEM_NOTE[sys]}{es.note ? (es.verified ? ' · theo bảng lịch sử, có nguồn (CG-154)' : ' · theo bảng lịch sử, chưa kiểm nguồn') : ' · suy từ luật và chính thể'}</div>
       <Hemicycle total={p.total} parts={seats.map((x) => ({ color: PARTY_COL[x.party] ?? '#888', seats: x.seats, label: x.name }))} />
       {seats.map((x) => <div class="kv" key={x.party}><span class="k">{sw(PARTY_COL[x.party] ?? '#888')}{x.name}{x.inGov ? ' · trong chính phủ' : ''}</span><span class="v num">{x.seats} ghế</span></div>)}
       <div class="kv"><span class="k">Ghế của chính phủ</span><span class={`v num ${share > 0.5 ? 'pos' : 'neg'}`}>{Math.round(share * p.total)}/{p.total} · {share > 0.5 ? 'đa số' : 'thiểu số'}{bites ? ` · chính danh ${leg >= 0 ? '+' : '−'}${fmt(Math.abs(leg), 1)}` : ''}</span></div>
