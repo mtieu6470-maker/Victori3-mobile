@@ -43,6 +43,7 @@ export function validateRegionRecord(v: unknown, path: string): void {
   numRecord(r.buildings, `${path}.buildings`, nonNeg);
   strings(r.res, `${path}.res`);
   bool(r.coastal, `${path}.coastal`);
+  if (r.agriK !== undefined && (!fin(r.agriK) || r.agriK <= 0)) fail(`${path}.agriK`, 'must be a finite positive number'); // AGRI-01
   if (r.blight !== null) { const b = obj(r.blight, `${path}.blight`); num(b.until, `${path}.blight.until`); unit(b.severity, `${path}.blight.severity`); }
   if (r.epidemic !== null) { const e = obj(r.epidemic, `${path}.epidemic`); num(e.until, `${path}.epidemic.until`); nonNeg(e.rate, `${path}.epidemic.rate`); }
   for (const k of ['employment', 'wages'] as const) {

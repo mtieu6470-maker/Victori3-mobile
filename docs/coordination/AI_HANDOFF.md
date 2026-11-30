@@ -1,5 +1,50 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — AGRI-01 food balance 1836, POP-INEQ-01 regional income, FAMINE-01 entitlement famine (Irish famine)
+
+Base `f62ea85` (ChatGPT CG-156 and CG-155 corrections on top of `21d7d10`). Data: ChatGPT CG-155 / CG-156 in `docs/research/`.
+- **AGRI-01 (`data/agriCalibration1836.ts`, `init.ts calibrateStartWorld`, `Region.agriK`):**
+  - Each region's food output is scaled once at the start so local food output ÷ food need meets a target:
+    - default 1.0;
+    - USA, Russia and Prussia 1.08; Egypt 1.05;
+    - Ireland 1.25 (Clark: about 3,870 kcal produced per head a day, 72 % potatoes; grain exported);
+    - Great Britain proper 0.9 (fed partly from Ireland).
+  - Run after one calibrated pass, so food need follows real incomes.
+  - Later technology, population and harvests move output freely.
+  - **Before:** world 1.34, GBR 0.52, USA 0.83, Ireland 0.54, QNG 1.54. **Now:** world 1.03 in 1836.
+  - A land-per-worker model was tried first and rejected: region areas include uncultivated land, which gave Brazil 4.2, Argentina 8.8 and Japan 0.5.
+- **POP-INEQ-01:** regional income at the start (`REGION_INCOME_1836`):
+  - Ireland: Mokyr's provinces × ½ of Britain (Clark), relative to Britain; Britain and its colonies stay 1;
+  - USA: Easterlin 1840;
+  - Prussia: Ziblatt 1849;
+  - Sardinia, the Two Sicilies and the Papal States: Federico et al. 1850, normalised among the listed regions.
+
+  The national GDP calibration follows. An earlier version normalised over all of GBR, which lifted Ceylon above Britain; `decolonisation.test` caught it and the rule was changed.
+- **FAMINE-01 (`economy.ts`):** famine adds lost own harvest × access × (1 − affordability).
+  - "Lost own harvest" counts only what a blight destroyed, so a normally importing region such as Britain is not starving.
+  - Affordability comes from how many times a poor wage (peasant, else labourer) buys the food need at the local grain price. It is 0 at 1.5 and 1 at 6. Measured in 1837: London 4.4, Dublin 2.8, Posen 2.0, Qing 1.2. The model's wages run high, hence the scale.
+- **`population.ts`:** famine emigration 0.1 per unit of famine per year (was 0.012). Ireland 1846–50 lost about 1 M of 8 M to emigration in four years (CG-155).
+- **Result (historical seed 1, potato blight from the existing `exo_potato_blight`):**
+
+  | 1845 → 1850 | Famine in 1847–48 | Population change | History, 1841–51 |
+  |---|---|---|---|
+  | Connacht | 0.19 | −15 % | −29 % |
+  | Munster | 0.12 | −7 % | −22 % |
+  | Leinster, Ulster | 0 | grow | −15 %, −16 % |
+  | London | 0 | — | — |
+
+  The direction is right and the size too small. Reasons: the data blight severities for Leinster and Ulster are 0.35, while CG-155 shows national potato output fell about 80 %; and the model's wages are high.
+- **Unchanged problems:**
+  - The world grain price still sits on its 0.50 floor and supply drifts above demand (1.19 by 1856). Needs a look at farm technology growth against population, and at the world price curve.
+  - The GBR standard of living still reaches about 0.92 by 1856.
+- **Tests:** new `tests/agri-famine.test.ts` (3):
+  - 1836 balance: world 0.95–1.1, Ireland > 1.15, USA > 1.03, Britain < 0.95;
+  - regional income;
+  - 1845–50: Connacht famine > 0.1 and population −8 % or more, London < 0.03, Qing famines no worse than the old rule (which already gave the Tarim basin 0.23 in 1837 without a blight).
+- **Full suite:** first run 658 of 659 passed; the one failure was the Ceylon normalisation above, now fixed. Final run: 113 files, 662 tests passed.
+
+---
+
 ## 2026-12-01 (Opus session) — CG-154b imported; CG-155 read; AGRI-01 plan (Irish famine needs a farm-model rework)
 
 Base `67a2fea` (ChatGPT CG-154b / CG-155 commits on top of `11087b1`).

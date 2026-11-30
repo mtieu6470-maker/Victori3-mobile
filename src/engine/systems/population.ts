@@ -9,6 +9,8 @@ import { techEffect, LEVEL_WORKERS, marketOf } from './economy';
 import { regionsOf } from '../cache';
 import { eraWave, overseasColonial } from './independence';
 /** DECOL-03: nationalism added in overseas colonies at the anti-colonial wave's peak (see systems/independence). */
+/** FAMINE-01: yearly emigration share per unit of famine (was 0.012). */
+export const FAMINE_EMIGRATION = 0.1;
 export const WAVE_NATIONALISM = 0.6;
 
 /** DEMO-01 design parameters (calibrated on world population benchmarks; not historical data). */
@@ -38,7 +40,9 @@ export function populationMonth(st: GameState) {
     r.pop = Math.max(100, r.pop * (1 + (birth - death) / 12));
     // emigration from distress (coastal regions can reach overseas destinations)
     if ((r.sol < 0.42 || famine > 0.1) && r.coastal && c.laws.labor !== 'serfdom' && c.laws.trade !== 'isolationism') {
-      const n = r.pop * ((Math.max(0, 0.42 - r.sol) * 0.004 + famine * 0.012) / 12);
+      // FAMINE-01: famine drives emigration much harder than poverty (Ireland 1846–50: about 1 M of 8 M left in four
+      // years, ~3 %/year at a famine level near 0.3; ChatGPT CG-155, World Bank Econ. Rev. 32(2))
+      const n = r.pop * ((Math.max(0, 0.42 - r.sol) * 0.004 + famine * FAMINE_EMIGRATION) / 12);
       if (n > 50) { r.pop -= n; emig.push({ from: r, n }); }
     }
     // literacy

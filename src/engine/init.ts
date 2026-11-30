@@ -7,6 +7,7 @@ import { GOODS, IGS, STRATA, S, type Country, type GameMode, type GameState, typ
 import { seedRng, relKey, clamp, dateToTick, CAMPAIGN_START_YEAR } from './core';
 import { computeEconomy } from './systems/economy';
 import { updatePolitics } from './systems/politics';
+import { FOOD_TARGET, INCOME_RELATIVE_TO_UNLISTED, REGION_INCOME_1836 } from './data/agriCalibration1836';
 import { sampleYear } from './metrics';
 import { createPopulationState } from './systems/populationCohorts';
 import { EXT_LAW_GROUPS, defaultExtLaws } from './lawsExtended';
@@ -184,6 +185,7 @@ export function createGame(opts: NewGameOptions): GameState {
     for (const a of att) for (const dd of def) st.relations[relKey(a, dd)] = -80;
   }
 
+  calibrateStartWorld(st); // AGRI-01 / POP-INEQ-01
   computeEconomy(st, true);
   calibrateDemography(st);
   for (const id of Object.keys(st.countries)) updatePolitics(st, st.countries[id], true);
@@ -268,5 +270,31 @@ function calibrateDemography(st: GameState) {
       model += (b - dd) * x.pop; pop += x.pop;
     }
     (c as any).fertilityAdj = clamp(r - model / Math.max(1, pop), -0.012, 0.012);
+  }
+}
+
+/**
+ * AGRI-01 / POP-INEQ-01: regional income at the start (population-normalised within each country, so the national
+ * GDP calibration that follows is unchanged in total), then one probing economy pass to scale each region's food
+ * output to its 1836 target (data/agriCalibration1836.ts).
+ */
+function calibrateStartWorld(st: GameState) {
+  const byOwner = new Map<string, Region[]>();
+  for (const r of st.regions) { const a = byOwner.get(r.owner); if (a) a.push(r); else byOwner.set(r.owner, [r]); }
+  for (const regs of byOwner.values()) {
+    const listed = regs.filter((r) => REGION_INCOME_1836[r.id] !== undefined); if (!listed.length) continue;
+    const pop = listed.reduce((s, r) => s + r.pop, 0); if (pop <= 0) continue;
+    const mean = INCOME_RELATIVE_TO_UNLISTED.has(regs[0].owner) ? 1 : listed.reduce((s, r) => s + r.pop * REGION_INCOME_1836[r.id], 0) / pop;
+    for (const r of listed) r.prodRel = REGION_INCOME_1836[r.id] / mean;
+  }
+  // a first calibrated pass sets regional output (food need follows income), then the probing pass measures food
+  computeEconomy(st, true);
+  const food = new Map<string, [number, number]>();
+  computeEconomy(st, true, 0, (r, local, need) => food.set(r.id, [local, need]));
+  const T = FOOD_TARGET;
+  for (const r of st.regions) {
+    const f = food.get(r.id); if (!f || f[0] <= 0 || f[1] <= 0) continue;
+    const target = T.region[r.id] ?? (r.owner === 'GBR' && T.britainCultures.includes(r.culture) ? T.britain : T.country[r.owner] ?? T.default);
+    r.agriK = clamp(target / (f[0] / f[1]), T.min, T.max);
   }
 }

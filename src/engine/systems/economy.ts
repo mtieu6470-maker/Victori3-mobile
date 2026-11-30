@@ -287,6 +287,10 @@ export function freightRate(good: Good, year: number): number {
   return f * k;
 }
 export const landedPrice = (local: number, world: number, freight: number) => (local >= world ? Math.min(local, world * (1 + freight)) : Math.max(local, world / (1 + freight)));
+/** FAMINE-01: a poor wage that buys `none` times the food need cannot replace a lost crop at all; `full` replaces it
+ * (design values; measured in 1837: London 4.4, Dublin 2.8, Posen 2.0, Qing 1.2 — the model's wages run high, so the
+ * scale is set above 1: Irish cottiers could barely buy food at all). */
+export const FAMINE_ENTITLEMENT = { none: 1.5, full: 6 };
 export const PRICE_CURVE = { local: 0.6, localMin: 0.25, localMax: 3, world: 0.3, worldMin: 0.5, worldMax: 2.5 };
 export const localPriceIndex = (demand: number, available: number) => clamp(Math.pow((demand + 1) / (available + 1), PRICE_CURVE.local), PRICE_CURVE.localMin, PRICE_CURVE.localMax);
 export const worldPriceIndex = (deficit: number, surplus: number) => clamp(Math.pow((deficit + 1) / (surplus + 1), PRICE_CURVE.world), PRICE_CURVE.worldMin, PRICE_CURVE.worldMax);
@@ -385,7 +389,7 @@ function clearMarkets(markets: Record<string, MarketAggregate>, marketIds: strin
   return { world, short, imports, exports };
 }
 
-export function computeEconomy(st: GameState, calibrate = false, iter = 0): void {
+export function computeEconomy(st: GameState, calibrate = false, iter = 0, foodProbe?: (r: Region, local: number, need: number) => void): void {
   const d = data();
   const regionsBy: Record<string, Region[]> = {};
   for (const r of st.regions) (regionsBy[r.owner] ??= []).push(r);
@@ -428,7 +432,8 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     employment[S.peasants] = LF * sh[S.peasants];
     employment[S.laborers] = LF * sh[S.laborers] * 0.3;
     employment[S.slaves] = LF * sh[S.slaves];
-    const grain = agriWorkers * 650 * terr * (1 + (r.res.includes('grain') ? 0.15 : 0) + (r.res.includes('live') ? 0.05 : 0)) * (1 + techEffect(c, 'farm_efficiency', r)) * infra * A * dev * blight * occupied * (1 + decreeFactor(st, r, 'farm'));
+    const agriK = r.agriK ?? 1; // AGRI-01
+    const grain = agriK * agriWorkers * 650 * terr * (1 + (r.res.includes('grain') ? 0.15 : 0) + (r.res.includes('live') ? 0.05 : 0)) * (1 + techEffect(c, 'farm_efficiency', r)) * infra * A * dev * blight * occupied * (1 + decreeFactor(st, r, 'farm'));
     supply.grain += grain;
     // plantations
     const sites: SiteCalc[] = [];
@@ -445,7 +450,8 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       sites.push({ b: 'plantation', outputs, inputs: {}, workers: plantWorkers, stratum: plantSlaveWorkers >= plantLaborerWorkers ? S.slaves : S.laborers });
     }
     // slaves outside plantations work the fields
-    supply.grain += Math.max(0, LF * sh[S.slaves] - plantWorkers) * 500 * terr * A * dev;
+    const slaveGrain = agriK * Math.max(0, LF * sh[S.slaves] - plantWorkers) * 500 * terr * A * dev;
+    supply.grain += slaveGrain;
     // mines and logging
     const laborAvailable = Math.max(0, LF * sh[S.laborers] - employment[S.laborers]);
     const mineWorkers = Math.min(r.buildings.mine * LEVEL_WORKERS * siteUtil(st, r.id, 'mine'), laborAvailable * 0.6);
@@ -553,7 +559,8 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     demand.engines += (LF * sh[S.workers] * 1.5 + r.buildings.railway * 300) * eraRamp(yr, 1860);
     demand.electricity += r.pop * (upper + sh[S.workers]) * 2 * wealth * eraRamp(yr, 1882);
     const marketId = marketOf(st, c);
-    calc[i] = { supply, demand, services: svc, inputsNeed, factoryOut, factoryInputs, factoryWorkersByGood, marketId, employment, grainLocal: grain, grainNeed, sites };
+    calc[i] = { supply, demand, services: svc, inputsNeed, factoryOut, factoryInputs, factoryWorkersByGood, marketId, employment, grainLocal: grain + slaveGrain, grainNeed, sites };
+    foodProbe?.(r, grain + slaveGrain, grainNeed);
     const mk = marketId;
     const m = (markets[mk] ??= { s: zero(), dm: zero(), open: zero(), members: [] });
     for (const g of GOODS) { m.s[g] += supply[g]; m.dm[g] += demand[g]; }
@@ -727,7 +734,17 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     // food security: market shortage plus local deficit where transport access is poor
     const access = clamp(0.25 + 0.12 * railCoverage(r) + (r.coastal ? 0.35 : 0) + 0.3 * openness(c, r.coastal), 0, 1);
     const localDef = Math.max(0, 1 - k.grainLocal / Math.max(1, k.grainNeed));
-    const famine = clamp(short.grain + localDef * (1 - access) * 0.9 - (c.budget.health * 0.5), 0, 1);
+    // FAMINE-01 (entitlement): the poor cannot buy what a failed own harvest no longer gives them, whatever the market
+    // holds (Sen; Ireland 1845–49 exported grain while it starved). Transport access only saves those who can pay.
+    // exchange entitlement of the poor: how many times a peasant's (else a labourer's) yearly wage per head buys the
+    // food need at this market's grain price; 1 = only just, nothing left to replace a lost crop
+    const wPoor = (r.wages?.[S.peasants] ?? 0) > 0 ? r.wages![S.peasants] : (r.wages?.[S.laborers] ?? 0);
+    const buys = wPoor > 0 ? (0.45 * 12 * wPoor) / (200 * Math.max(0.05, p.grain)) : FAMINE_ENTITLEMENT.full;
+    const afford = clamp((buys - FAMINE_ENTITLEMENT.none) / (FAMINE_ENTITLEMENT.full - FAMINE_ENTITLEMENT.none), 0, 1);
+    // only the harvest a blight destroyed counts here: a region that normally imports food (Britain) is not starving
+    const bf = r.blight && r.blight.until > st.tick ? 1 - r.blight.severity : 1;
+    const lost = bf < 1 && bf > 0 ? Math.min(localDef, (k.grainLocal * (1 / bf - 1)) / Math.max(1, k.grainNeed)) : 0;
+    const famine = clamp(short.grain + (localDef * (1 - access) + lost * access * (1 - afford)) * 0.9 - (c.budget.health * 0.5), 0, 1);
     const gdpPc = (value / Math.max(1, r.pop));
     // NEEDS-01: cost of the needs basket (food, clothing, heating fuel, colonial goods); 212 at base prices as before
     const basket = basketCost(p, k.demand);

@@ -255,6 +255,8 @@ export interface Region {
   employment?: number[];
   wages?: number[];
   hiddenGold?: boolean;
+  /** AGRI-01: food output factor set at the start so the 1836 food balance meets its target (absent = 1). */
+  agriK?: number;
 }
 
 /**
