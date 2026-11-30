@@ -1,0 +1,53 @@
+section,geography,year,indicator,value,unit,comparator,relative_index,source,page,status,caveat
+income,USA-New England,1840,personal income per capita index,132,index,US national mean=100,132,Easterlin Interregional Differences Appendix Table D-2,p.137,verified,1840 extrapolated from total income per source note
+income,USA-Middle Atlantic,1840,personal income per capita index,136,index,US national mean=100,136,Easterlin Interregional Differences Appendix Table D-2,p.137,verified,1840 extrapolated from total income per source note
+income,USA-East North Central,1840,personal income per capita index,67,index,US national mean=100,67,Easterlin Interregional Differences Appendix Table D-2,p.137,verified,1840 extrapolated from total income per source note
+income,USA-West North Central,1840,personal income per capita index,75,index,US national mean=100,75,Easterlin Interregional Differences Appendix Table D-2,p.137,verified,1840 extrapolated from total income per source note
+income,USA-South Atlantic,1840,personal income per capita index,70,index,US national mean=100,70,Easterlin Interregional Differences Appendix Table D-2,p.137,verified,1840 extrapolated from total income per source note
+income,USA-East South Central,1840,personal income per capita index,73,index,US national mean=100,73,Easterlin Interregional Differences Appendix Table D-2,p.137,verified,1840 extrapolated from total income per source note
+income,USA-West South Central,1840,personal income per capita index,144,index,US national mean=100,144,Easterlin Interregional Differences Appendix Table D-2,p.137,verified,Unusually high source estimate; preserve original
+income,Ireland-Ulster,c.1836,personal income of the poor per person,4.19,GBP per person,Ireland poor-income mean=4.19,100.0,Mokyr Table 2.1 reproduced in Microfinance Institutions in Nineteenth-Century Ireland,p.76; Mokyr p.10,verified,Not GDP per capita
+income,Ireland-Leinster,c.1836,personal income of the poor per person,4.51,GBP per person,Ireland poor-income mean=4.19,107.6,Mokyr Table 2.1 reproduced in Microfinance Institutions in Nineteenth-Century Ireland,p.76; Mokyr p.10,verified,Not GDP per capita
+income,Ireland-Munster,c.1836,personal income of the poor per person,4.20,GBP per person,Ireland poor-income mean=4.19,100.2,Mokyr Table 2.1 reproduced in Microfinance Institutions in Nineteenth-Century Ireland,p.76; Mokyr p.10,verified,Not GDP per capita
+income,Ireland-Connaught,c.1836,personal income of the poor per person,3.69,GBP per person,Ireland poor-income mean=4.19,88.1,Mokyr Table 2.1 reproduced in Microfinance Institutions in Nineteenth-Century Ireland,p.76; Mokyr p.10,verified,Not GDP per capita
+income,Ireland-vs-Britain,1846,relative wage level,0.5,ratio,Britain=1,50,Clark Political Economy of Poor Law Reform,p.26,verified,Wage proxy only; not GDP per capita
+income,Italy-Piemonte,1850,GDP per capita,1460,1990 GK dollars,Italy=1134,128.7,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,Italy-Liguria,1850,GDP per capita,1979,1990 GK dollars,Italy=1134,174.5,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,Italy-Lombardia,1850,GDP per capita,1588,1990 GK dollars,Italy=1134,140.0,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,Italy-Veneto,1850,GDP per capita,1337,1990 GK dollars,Italy=1134,117.9,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,Italy-Emilia,1850,GDP per capita,1071,1990 GK dollars,Italy=1134,94.4,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,Italy-Toscana,1850,GDP per capita,1347,1990 GK dollars,Italy=1134,118.8,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,Italy-Lazio,1850,GDP per capita,1191,1990 GK dollars,Italy=1134,105.0,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,Italy-Campania,1850,GDP per capita,818,1990 GK dollars,Italy=1134,72.1,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,Italy-Puglia,1850,GDP per capita,593,1990 GK dollars,Italy=1134,52.3,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,Italy-Sicilia,1850,GDP per capita,819,1990 GK dollars,Italy=1134,72.2,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,Italy-Sardegna,1850,GDP per capita,665,1990 GK dollars,Italy=1134,58.6,Federico et al Italy Long-Term Economic Performance Table 2,p.14,verified,Index derived as region/national estimate
+income,France-Ile-de-France,1852,agricultural male day wage,1.99,franc/day,Bretagne=0.84,237.0,Chanut et al Les disparites de salaires en France,p.385,verified,Outside core range by two years; wage proxy not GDP
+income,France-Bretagne,1852,agricultural male day wage,0.84,franc/day,Ile-de-France=1.99,42.2,Chanut et al Les disparites de salaires en France,p.385,verified,Outside core range by two years; wage proxy not GDP
+income,Prussia-Posen,1849,GDP per capita,384.3,RM/person,Rhineland=620.8,61.9,Ziblatt Structuring the State Table 3.1,p.36,verified,Regional ratio to Rhineland not national mean
+income,Prussia-Pommern,1849,GDP per capita,457.7,RM/person,Rhineland=620.8,73.7,Ziblatt Structuring the State Table 3.1,p.36,verified,Regional ratio to Rhineland not national mean
+income,Prussia-Silesia,1849,GDP per capita,497.6,RM/person,Rhineland=620.8,80.2,Ziblatt Structuring the State Table 3.1,p.36,verified,Regional ratio to Rhineland not national mean
+income,Prussia-Brandenburg-Berlin,1849,GDP per capita,679.8,RM/person,Rhineland=620.8,109.5,Ziblatt Structuring the State Table 3.1,p.36,verified,Regional ratio to Rhineland not national mean
+income,Prussia-Westphalia,1849,GDP per capita,517.2,RM/person,Rhineland=620.8,83.3,Ziblatt Structuring the State Table 3.1,p.36,verified,Regional ratio to Rhineland not national mean
+income,Prussia-Rhineland,1849,GDP per capita,620.8,RM/person,Rhineland=620.8,100.0,Ziblatt Structuring the State Table 3.1,p.36,verified,Regional ratio to Rhineland not national mean
+income,Prussia-East Prussia,1849,GDP per capita,chưa xác minh,RM/person,Prussia national mean,chưa xác minh,,,"chưa xác minh","East Prussia not separately identified in consulted table"
+income,Spain-regions,1840s,GDP or income per capita,chưa xác minh,unknown,Spain national mean,chưa xác minh,,,"chưa xác minh","Madoz taxable wealth is not accepted as GDP/income"
+income,France-regions-1840,GDP per capita,chưa xác minh,unknown,France national mean,chưa xác minh,,,"chưa xác minh","Only 1852 wage proxy located"
+agri_productivity,USA,1840,corn output per agricultural worker,101.5,bushels/worker,one crop only,,US Census Bureau 1840 employment count and Census 1850 Abstract Maize section,p.62; Census Bureau webpage no page,proxy,"377531875 bushels / 3719951 agricultural workers; gross output, not net food supply"
+agri_productivity,Great Britain,1840,rural land per rural resident,8,acres/person,,,"Clark Political Economy of Poor Law Reform,p.27,proxy,"Not per agricultural worker"
+agri_productivity,Ireland,1840,rural land per rural resident,3,acres/person,,,"Clark Political Economy of Poor Law Reform,p.27,proxy,"Not per agricultural worker"
+agri_productivity,China,1840,cultivated area,1150000000,shih mou,,,"Ma et al Agricultural Output and Economic Development in China,p.10,proxy,"No agricultural-worker denominator; estimate based on Shi 1989 and Zhang 1991"
+agri_productivity,France,1840,arable land or food output per agricultural worker,chưa xác minh,unknown,,,"chưa xác minh",,"chưa xác minh","No matched labour denominator"
+agri_productivity,Prussia,1840,arable land or food output per agricultural worker,chưa xác minh,unknown,,,"chưa xác minh",,"chưa xác minh","No matched labour denominator"
+agri_productivity,Russia,1840,arable land or food output per agricultural worker,chưa xác minh,unknown,,,"chưa xác minh",,"chưa xác minh","Land-area series alone has no matching labour denominator"
+agri_productivity,India,1840,arable land or food output per agricultural worker,chưa xác minh,unknown,,,"chưa xác minh",,"chưa xác minh","No matched labour denominator"
+agri_productivity,England,1840,arable land or food output per agricultural worker,chưa xác minh,unknown,,,"chưa xác minh",,"chưa xác minh","Rural acres per resident is not worker productivity"
+agri_productivity,Ireland,1840,arable land or food output per agricultural worker,chưa xác minh,unknown,,,"chưa xác minh",,"chưa xác minh","Rural acres per resident is not worker productivity"
+diet,Ireland,1840-45,potato share of domestic food calories,71.6,percent,domestic food production calories,,Clark Political Economy of Poor Law Reform Table 3,p.28,verified,"2770/3870 kcal per person per day; not measured individual intake"
+diet,Ireland,1840-45,maize calorie share,chưa xác minh,percent,,,"chưa xác minh",,"chưa xác minh","No robust maize-specific calorie denominator"
+diet,USA,1839,corn share of net food calorie supply,35.2,percent,all listed net food calories,,Gallman and Wallis Table 2 Panel B,p.8,verified,"894/2539 kcal/person/day; net of seed/feed/export/milling waste"
+diet,USA,1839,potato share of net food calorie supply,6.3,percent,all listed net food calories,,Gallman and Wallis Table 2 Panel B,p.8,verified,"161/2539 kcal/person/day; net of seed/feed/export/milling waste"
+diet,Mexico,1800,maize production per capita,133,kg/person/year,,,"Coatsworth Cuadro V.6,p.122,proxy,"Production estimate, not consumption and not calorie share"
+diet,Mexico,1834-38,Mexico City maize consumption per capita,83.8,kg/person/year,,,"Coatsworth Cuadro V.6,p.122,proxy,"Urban consumption only; no total-calorie denominator"
+diet,Mexico,1830s,maize calorie share,chưa xác minh,percent,,,"chưa xác minh",,"chưa xác minh","No national calorie denominator"
+diet,Northern Italy,1830-50,maize/polenta calorie share,chưa xác minh,percent,,,"chưa xác minh",,"chưa xác minh","No observed diet survey with total-calorie denominator in target window"
