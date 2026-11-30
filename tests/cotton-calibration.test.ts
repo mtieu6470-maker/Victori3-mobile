@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
 import { stepMonth } from '../src/engine/simulation';
-import { orderBookOf, marketOf } from '../src/engine/systems/economy';
+import { orderBookOf, marketOf, subjectMarketAccess, SUBJECT_ACCESS } from '../src/engine/systems/economy';
 
 loadNodeData();
 const st = createGame({ mode: 'historical', seed: 1, player: null }); for (let i = 0; i < 3; i++) stepMonth(st);
@@ -28,4 +28,15 @@ describe('CAL-COTTON-01 cotton 1836', () => {
     expect(ex[0][0]).toBe('USA'); expect(ex[0][1] / tot).toBeGreaterThan(0.55);
     expect(st.worldPrices.cotton).toBeGreaterThan(0.8); expect(st.worldPrices.cotton).toBeLessThan(1.3);
   });
+
+  it('CAL-COTTON-02: market access keeps Indian cotton from swamping Lancashire before the railways (10 years)', () => {
+    const s2 = createGame({ mode: 'historical', seed: 1, player: null }); stepMonth(s2);
+    const india0 = orderBookOf(s2, 'GBR', 'cotton')!.sell.plantation!;
+    const ben = s2.regions.find((r) => r.id === 'EIC_BEN')!; expect(subjectMarketAccess(s2, s2.countries.EIC, ben)).toBeCloseTo(SUBJECT_ACCESS.base, 6);
+    expect(subjectMarketAccess(s2, s2.countries.GBR, ben)).toBe(1); // not a subject
+    for (let i = 0; i < 120; i++) stepMonth(s2);
+    const ob = orderBookOf(s2, 'GBR', 'cotton')!; const mills = ob.buy.textile_mill!;
+    expect(ob.sell.plantation! / india0).toBeLessThan(1.3); // before: about x2 by 1846
+    expect(s2.marketStats.GBR.cotton.imports / mills).toBeGreaterThan(0.5); // before: about 0.15
+  }, 600_000);
 });

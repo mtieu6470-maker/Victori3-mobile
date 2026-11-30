@@ -1,5 +1,23 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — CAL-COTTON-02 V3 market access for subjects' plantations (drift fixed)
+
+Base `a6876ab`.
+- **Cause found:** the 1836–1846 drift was new state-built plantations in small cotton-only regions of the Company and the princely states (Deccan, Nagpur, Hyderabad, Berar, Gwalior: about 10 levels each). Utilisation was already 1 and productivity flat. Bengal splits its plantations across cotton, opium and cash crops, so the new pure-cotton regions doubled the cotton.
+- **Engine (`economy.ts`):** `subjectMarketAccess(st, c, r)` = `SUBJECT_ACCESS.base` 0.05 + 0.5 × the region's rail coverage, for a subject trading in its overlord's market. `buildingReturn` scales plantation returns by it, so before railways a subject's investors see little of the overlord market's price. Historically the Berar and Deccan cotton boom came with the railways of the 1850s–60s. Mills and other buildings are not affected.
+- **Results, historical seed 1:**
+
+  | Year | Indian supply | British imports | Note |
+  |---|---|---|---|
+  | 1836 | 193 M | 205 M | |
+  | 1841 | 200 M | 233 M | |
+  | 1846 | 212 M | 220 M | before this fix: 379 M and 58 M |
+
+  With a steamship bonus as well, the drift came back from about 1841, so it is not used.
+- **Tests:** `tests/cotton-calibration.test.ts` +1 (10 years: Indian cotton < ×1.3, British imports > 50 % of mill use; access equals the base for a Company region and 1 for a non-subject). Full suite: 102 files, 621 tests passed before this test was added; tsc clean.
+
+---
+
 ## 2026-11-30 (Opus session) — CAL-COTTON-01 1836 cotton with India inside the British market
 
 Base `9162ca8`. Owner: "hiệu chỉnh cho sát lịch sử".

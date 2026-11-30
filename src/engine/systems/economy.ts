@@ -134,6 +134,9 @@ export function marketOwner(st: GameState, marketId: string): string | null {
  * SUBJECT_TYPES.
  */
 export const MARKET_SUBJECTS: ReadonlySet<string> = new Set(['puppet', 'vassal', 'colony', 'princely_state', 'chartered_company', 'dominion', 'autonomous_vassal']);
+/** CAL-COTTON-02: market access of subjects' plantations: base + per unit of the region's rail coverage. The Berar and
+ * Deccan cotton boom historically came with the railways of the 1850s-60s, not before. Design values. */
+export const SUBJECT_ACCESS = { base: 0.05, rail: 0.5 };
 export const joinsOverlordMarket = (c: Country) => !!c.overlord && MARKET_SUBJECTS.has(c.subjectType ?? '');
 /**
  * The market a country trades in. Its own customs union first; otherwise up the chain of market subjects (a princely
@@ -1227,7 +1230,15 @@ export function buildingReturn(st: GameState, c: Country, r: Region, b: Building
       0,
     ) - LEVEL_WORKERS * staffing * 650 * primaryProductivity * p.grain * 0.6;
   }
+  // CAL-COTTON-02 (V3 market access): a subject's primary producers sell into the overlord's market over long and
+  // costly routes (bullock tracks, sailing ships), so they get only part of its price; railways raise it.
+  if (b === 'plantation' && value > 0 && joinsOverlordMarket(c)) value *= subjectMarketAccess(st, c, r);
   return (value * moneyScale) / buildCost(c, b, st);
+}
+/** Share of the overlord market's price a market subject's region receives (design values; see SUBJECT_ACCESS). */
+export function subjectMarketAccess(st: GameState, c: Country, r: Region): number {
+  if (!joinsOverlordMarket(c)) return 1;
+  return clamp(SUBJECT_ACCESS.base + SUBJECT_ACCESS.rail * railCoverage(r), 0, 1);
 }
 
 /** CO-3b: building types covered by a monopoly charter in a country (computed here to avoid an import cycle). */
