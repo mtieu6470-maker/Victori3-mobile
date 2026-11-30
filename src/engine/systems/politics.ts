@@ -13,7 +13,7 @@ import { lawUnlocked } from '../laws';
 import { EXT_IG_PREFS, EXT_LAW_GROUPS, lawModsOf } from '../lawsExtended';
 import { ideologyStance } from './igLeaders';
 import { governmentBonus, governmentPush } from './government';
-import { finalReading, parliamentBites, parliamentLegitimacy } from './parliament';
+import { finalReading, parliamentBites, parliamentLegitimacy, reformDeadline } from './parliament';
 import { eraWave, overseasColonial } from './independence';
 /** DECOL-03: radicalism added in nationalist overseas colonies by the anti-colonial wave. */
 const colonialRadical = (y: number) => 0.25 * eraWave(y);
@@ -214,7 +214,7 @@ export function politicsMonth(st: GameState) {
       // PARL-01: under an electoral law the bill goes to a final vote in parliament (Sandbox / player only)
       const reading = c.reform.progress >= 1 ? (parliamentBites(st, c) ? finalReading(st, c) : 'passed') : null;
       if (reading === 'passed') { setLaw(st, c, c.reform.group, c.reform.value, 'reform'); c.reform = null; c.legitimacy = clamp(c.legitimacy + 2, 0, 100); }
-      else if (reading === 'failed' || c.reform.progress < -0.3 || st.tick - c.reform.startedTick > 48) failReform(st, c);
+      else if (reading === 'failed' || c.reform.progress < -0.3 || st.tick - c.reform.startedTick > reformDeadline(st, c)) failReform(st, c); // PARL-01b: longer under a parliament
     }
     revolutionCheck(st, c);
   }

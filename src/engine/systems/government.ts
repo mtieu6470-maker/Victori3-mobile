@@ -64,13 +64,16 @@ export function formGovernment(st: GameState, c: Country): Government {
     const parties = Object.entries(votes).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     const chosen: string[] = []; let share = 0;
     for (const [p, s] of parties) { if (share >= GOV.majority) break; chosen.push(p); share += s; }
-    const igs = IGS.filter((ig) => chosen.includes(partyOfIG(c, ig)) && c.igs[ig].clout > 0.02);
-    return { igs: igs.length ? igs : [IGS.reduce((a, b) => (c.igs[a].clout >= c.igs[b].clout ? a : b))], since: st.tick, elections, nextElection: next, votes, party: parties[0]?.[0], parliament: electParliament(st, c, igVoteShares(c)) };
+    const igs0 = IGS.filter((ig) => chosen.includes(partyOfIG(c, ig)) && c.igs[ig].clout > 0.02);
+    const igs = igs0.length ? igs0 : [IGS.reduce((a, b) => (c.igs[a].clout >= c.igs[b].clout ? a : b))];
+    return { igs, since: st.tick, elections, nextElection: next, votes, party: parties[0]?.[0], parliament: electParliament(st, c, igVoteShares(c), igs) };
   }
   const order = [...IGS].sort((a, b) => c.igs[b].clout - c.igs[a].clout || a.localeCompare(b));
   const igs: IG[] = []; let clout = 0;
   for (const ig of order) { if (clout >= GOV.majority || igs.length >= 3) break; if (c.igs[ig].approval < -2 && igs.length) continue; igs.push(ig); clout += c.igs[ig].clout; }
-  return { igs, since: st.tick, elections, nextElection: st.tick + 12 };
+  const g: Government = { igs, since: st.tick, elections, nextElection: st.tick + 12 };
+  if (c.laws.power === 'one_party_state') g.parliament = electParliament(st, c, igVoteShares(c), igs); // PARL-01b: the party congress
+  return g;
 }
 
 /** Approval effect of being in or out of government. */
@@ -105,7 +108,7 @@ export function governmentMonth(st: GameState): void {
       if (elections) c.government.nextElection = st.tick + 1 + (hash(c.id) % GOV.termMonths);
       continue;
     }
-    if (elections && !c.government.parliament) c.government.parliament = electParliament(st, c, igVoteShares(c)); // PARL-01: older saves
+    if (elections && !c.government.parliament) c.government.parliament = electParliament(st, c, igVoteShares(c), c.government.igs); // PARL-01: older saves
     if (st.tick >= c.government.nextElection) {
       const before = c.government.party;
       c.government = formGovernment(st, c);

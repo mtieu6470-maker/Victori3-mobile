@@ -1,5 +1,38 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — PARL-01b electoral systems per country, upper houses, chance for opposed bills, V3 ideologies
+
+Base `a80200c`. Owner feedback on PARL-01 (screenshot of a V3 ideology tooltip): (1) an opposed bill must keep a very small chance, or pass only after a long time; (2) ideologies as in V3; (3) seats elected differently in each country, by regime.
+- **Readings (`parliament.ts`):** a house without a majority still passes the bill with chance 3 % × (ayes ÷ decided votes ÷ ½) × (1 + earlier defeats), at most 60 %. An upper house yields more readily (12 % base), as the Lords did in 1832 and 1911. A defeat sends the bill back to 50 %. Five defeats fail it, and under a parliament a reform may run 120 months instead of 48 (`reformDeadline`). Rolls use `readingRoll` (hash of seed, month, country and reading), not the game's random stream. Example: GBR 1836 universal male suffrage has a chance below 0.1 % at the first reading.
+- **Electoral systems:**
+  - `ELECTORAL_HISTORY` has 52 rows for 25 countries with period, lower-house system and upper house. Otherwise the system comes from the laws: a republic or monarchy before 1919 uses two rounds, PR from 1919 under universal suffrage; a one-party state has a party congress.
+  - Votes become seats per party ∝ votes^n: plurality n = 2 (Taagepera's seat-product form of the cube law for 19th-century electorates), two-round 1.5, SNTV 1.2, PR 1. A curial (class) franchise weighs the propertied groups' votes (×2.5 landowners and industrialists, ×0.4 rural folk and unions). Within a party, seats go to its groups by votes.
+  - **Upper houses:**
+    - hereditary: peers by clout × (landowners 4, clergy 2, officers 1.5, industrialists 1);
+    - appointed: government groups ×3;
+    - indirect / elected: vote shares with rural weight ×1.5.
+    - Size is half the lower house, at least 30. A bill needs both houses.
+  - New optional fields `Parliament.system`, `Parliament.upper`, `ReformVote.upper`, all validated by `stateContract` (upper seats add up to the total). The Sandbox AI proposes only bills with a majority in both houses.
+- **Ideologies (new `systems/igIdeologies.ts`):** each interest group's `IG_PREFS` are split by theme into three ideologies (state, economy, society) with original names. Their stances add up exactly to the existing preferences, so approvals, votes and the Historical calibration are unchanged; a test checks the sum. There are five stance levels as in V3, and the leader's ideology (POL-02) is shown the same way.
+- **UI:**
+  - Hạ viện: system name and how it turns votes into seats.
+  - Upper house: hemicycle coloured by group, with its member list.
+  - Vote forecast per law: both houses, and the chance at this reading when opposed. The reform in progress shows the last reading in both houses and the defeats so far.
+  - Nhóm lợi ích › "Hệ tư tưởng": tap an ideology for a window listing, for each law group, the laws it strongly endorses, endorses, is neutral to, opposes and strongly opposes.
+- **Tests:** `tests/parliament.test.ts` now has 9 tests:
+  - the readings test was rewritten for five readings;
+  - new: an opposed bill's chance is small and grows, and 600 rolled readings pass at about the expected rate;
+  - new: a system per country (GBR plurality with a hereditary house, FRA two rounds with an appointed house, USA indirect senate, NOR one chamber, VEN from its laws), the votes-to-seats exponents, curiae, the one-party congress;
+  - new: ideology stances add up to the preferences, and the five levels.
+- **Full suite:** 109 files, 648 tests passed. tsc clean.
+- **Screenshots (Playwright 412×915, kept outside the repo):** GBR 1836 Commons (plurality) and House of Lords hemicycles; law window with the both-house forecast and chance; the "Gia trưởng" ideology window.
+- **Known limits:**
+  - The `ELECTORAL_HISTORY` table is written from general knowledge of the reference books and not yet checked row by row. ChatGPT CG-154 (MSG-155) is asked to check it and to supply real party votes and seats for calibration.
+  - GBR 1836 gives the Liberals about 289/310 seats. The cause is the POL-03 interest-group vote shares (about 78 % liberal), not the seat formula.
+  - Estates or oligarchic councils (Sweden's Riksdag of the Estates before 1866) have no chamber yet: a parliament exists only under an electoral law or in a one-party state.
+
+---
+
 ## 2026-12-01 (Opus session) — PARL-01 parliament seats and final-reading votes on laws (plan item 3.1)
 
 Base `5ade607`. Owner: parties and parliament as in V3, laws voted by parties / interest groups.

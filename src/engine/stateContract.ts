@@ -65,7 +65,10 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
     const r = obj(c.reform, `${path}.reform`);
     str(r.group, `${path}.reform.group`); str(r.value, `${path}.reform.value`); num(r.progress, `${path}.reform.progress`); tick(r.startedTick, `${path}.reform.startedTick`);
     if (r.votes !== undefined) count(r.votes, `${path}.reform.votes`); // PARL-01
-    if (r.lastVote !== undefined) { const v = obj(r.lastVote, `${path}.reform.lastVote`); tick(v.tick, `${path}.reform.lastVote.tick`); for (const k of ['yes', 'no', 'abstain'] as const) count(v[k], `${path}.reform.lastVote.${k}`); bool(v.passed, `${path}.reform.lastVote.passed`); }
+    if (r.lastVote !== undefined) {
+      const v = obj(r.lastVote, `${path}.reform.lastVote`); tick(v.tick, `${path}.reform.lastVote.tick`); for (const k of ['yes', 'no', 'abstain'] as const) count(v[k], `${path}.reform.lastVote.${k}`); bool(v.passed, `${path}.reform.lastVote.passed`);
+      if (v.upper !== undefined) { const u = obj(v.upper, `${path}.reform.lastVote.upper`); for (const k of ['yes', 'no', 'abstain'] as const) count(u[k], `${path}.reform.lastVote.upper.${k}`); bool(u.passed, `${path}.reform.lastVote.upper.passed`); } // PARL-01b
+    }
   }
   if (c.government !== undefined) { // POL-03 / PARL-01
     const g = obj(c.government, `${path}.government`);
@@ -77,6 +80,12 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
       numRecord(p.seats, `${path}.government.parliament.seats`, count); numRecord(p.party, `${path}.government.parliament.party`, str);
       const sum = Object.values(p.seats as Obj).reduce((a: number, b) => a + (b as number), 0);
       if (sum !== p.total) fail(`${path}.government.parliament.seats`, 'must add up to the total');
+      if (p.system !== undefined) oneOf(p.system, ['fptp', 'two_round', 'sntv', 'pr', 'curial', 'single_party'], `${path}.government.parliament.system`); // PARL-01b
+      if (p.upper !== undefined) {
+        const u = obj(p.upper, `${path}.government.parliament.upper`); oneOf(u.kind, ['hereditary', 'appointed', 'indirect', 'elected'], `${path}.government.parliament.upper.kind`);
+        count(u.total, `${path}.government.parliament.upper.total`); numRecord(u.seats, `${path}.government.parliament.upper.seats`, count);
+        if (Object.values(u.seats as Obj).reduce((a: number, b) => a + (b as number), 0) !== u.total) fail(`${path}.government.parliament.upper.seats`, 'must add up to the total');
+      }
     }
   }
   if (c.regimeChangedAt !== null) num(c.regimeChangedAt, `${path}.regimeChangedAt`);

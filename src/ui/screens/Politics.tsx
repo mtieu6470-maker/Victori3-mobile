@@ -26,7 +26,8 @@ import { politicalOverview } from '../../engine/systems/politicalOverview';
 import { REVOLUTION, revolutionRate } from '../../engine/systems/revolution';
 import { CAUSE_VI, REVOLT, concessionCost, revoltChance, revoltsOf } from '../../engine/systems/revolts';
 import { regionName } from './common';
-import { PARLIAMENT, governmentSeatShare, parliamentBites, parliamentLegitimacy, parliamentVote, partySeats } from '../../engine/systems/parliament';
+import { PARLIAMENT, electoralSystemOf, governmentSeatShare, parliamentBites, parliamentLegitimacy, parliamentVote, partySeats, passChance, type ElectoralSystem, type UpperKind } from '../../engine/systems/parliament';
+import { IG_IDEOLOGIES, STANCE_VI, leaderIdeology, stanceTable, type StanceLevel } from '../../engine/systems/igIdeologies';
 import { AssetImg } from '../components/identity';
 import { useContent, characterByName } from '../game/content';
 import { Monogram } from './Country';
@@ -224,6 +225,7 @@ function IGTab({ st }: { st: GameState }) {
           </tr>); })}</tbody>
       </table>
       <div class="note">Ảnh hưởng phụ thuộc cơ cấu dân cư và luật quyền lực; thái độ (−10…+10) tính theo luật hiện hành và mức sống. Ủng hộ/phản đối là sở thích luật của nhóm trong mô phỏng.</div>
+      <IdeologiesSec c={c} igs={igs} />
       <Sec title="Đặc điểm và chính sách với các nhóm" x={`${Object.keys(c.igStance ?? {}).length}/${IG_STANCE.max} nhóm được tác động`} icon="people">
         {igs.map((g) => { const a = c.igs[g].approval; const on = new Set(activeTraits(g, a).map((t) => t.id)); const s = c.igStance?.[g]; return (
           <div class="option" key={g}>
@@ -322,30 +324,50 @@ function Hemicycle({ parts, total }: { parts: { color: string; seats: number; la
   );
 }
 
+const SYSTEM_VI: Record<ElectoralSystem, string> = { fptp: 'Đa số một vòng (khu vực một ghế)', two_round: 'Đa số hai vòng', sntv: 'Phiếu đơn không chuyển nhượng', pr: 'Đại diện tỷ lệ (theo danh sách)', curial: 'Đầu phiếu theo đẳng cấp / tài sản', single_party: 'Đại hội một đảng' };
+const SYSTEM_NOTE: Record<ElectoralSystem, string> = { fptp: 'đảng lớn nhất được thưởng ghế (ghế ∝ phiếu²)', two_round: 'đảng lớn được thưởng ít hơn (ghế ∝ phiếu^1,5)', sntv: 'gần tỷ lệ (ghế ∝ phiếu^1,2)', pr: 'ghế tỷ lệ với phiếu', curial: 'phiếu của địa chủ, nhà công nghiệp, giáo sĩ nặng hơn', single_party: 'mọi ghế thuộc các nhóm cầm quyền; không biểu quyết' };
+const UPPER_VI: Record<UpperKind, string> = { hereditary: 'Thượng viện quý tộc cha truyền con nối', appointed: 'Thượng viện do chính phủ bổ nhiệm', indirect: 'Thượng viện do các hội đồng địa phương bầu', elected: 'Thượng viện dân cử (ưu tiên nông thôn)' };
+
 /** PARL-01: the parliament elected at the last election, the government's seats and (player) the reshuffle. */
 function ParliamentBlock({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
   const g = c.government!; const p = g.parliament!; const mine = canCommand(st, c.id);
   const seats = partySeats(st, c).sort((a, b) => partyRank(a.party) - partyRank(b.party));
   const share = governmentSeatShare(c); const bites = parliamentBites(st, c); const leg = parliamentLegitimacy(st, c);
   const wait = g.reshuffledAt !== undefined ? PARLIAMENT.reshuffleMonths - (st.tick - g.reshuffledAt) : 0;
+  const sys = p.system ?? 'pr'; const hist = !!electoralSystemOf(st, c).note;
+  const sw = (col: string) => <i class="sw" style={`display:inline-block;vertical-align:middle;margin-right:4px;background:${col}`} />;
   return (
     <div style="margin:8px 0">
-      <div class="sub">Nghị viện · bầu năm {Math.floor(p.electedAt / 12) + 1836} · {p.total} ghế</div>
+      <div class="sub">{sys === 'single_party' ? 'Quốc hội' : 'Hạ viện'} · bầu năm {Math.floor(p.electedAt / 12) + 1836} · {p.total} ghế</div>
+      <div class="kv"><span class="k">Cách bầu</span><span class="v">{SYSTEM_VI[sys]}</span></div>
+      <div class="s">{SYSTEM_NOTE[sys]}{hist ? ' · theo bảng lịch sử' : ' · suy từ luật và chính thể'}</div>
       <Hemicycle total={p.total} parts={seats.map((x) => ({ color: PARTY_COL[x.party] ?? '#888', seats: x.seats, label: x.name }))} />
-      {seats.map((x) => <div class="kv" key={x.party}><span class="k"><i class="sw" style={`display:inline-block;vertical-align:middle;margin-right:4px;background:${PARTY_COL[x.party] ?? '#888'}`} /> {x.name}{x.inGov ? ' · trong chính phủ' : ''}</span><span class="v num">{x.seats} ghế</span></div>)}
+      {seats.map((x) => <div class="kv" key={x.party}><span class="k">{sw(PARTY_COL[x.party] ?? '#888')}{x.name}{x.inGov ? ' · trong chính phủ' : ''}</span><span class="v num">{x.seats} ghế</span></div>)}
       <div class="kv"><span class="k">Ghế của chính phủ</span><span class={`v num ${share > 0.5 ? 'pos' : 'neg'}`}>{Math.round(share * p.total)}/{p.total} · {share > 0.5 ? 'đa số' : 'thiểu số'}{bites ? ` · chính danh ${leg >= 0 ? '+' : '−'}${fmt(Math.abs(leg), 1)}` : ''}</span></div>
+      {p.upper && <div style="margin-top:8px">
+        <div class="sub">{UPPER_VI[p.upper.kind]} · {p.upper.total} ghế</div>
+        <Hemicycle total={p.upper.total} parts={IGS.filter((ig) => (p.upper!.seats[ig] ?? 0) > 0).map((ig) => ({ color: IG_COL[ig], seats: p.upper!.seats[ig]!, label: IG_VI[ig] }))} />
+        <div class="movers">{IGS.filter((ig) => (p.upper!.seats[ig] ?? 0) > 0).map((ig) => <span key={ig} style="margin-right:12px;white-space:nowrap">{sw(IG_COL[ig])}{IG_VI[ig]} {p.upper!.seats[ig]}</span>)}</div>
+      </div>}
       {mine && <div style="margin-top:6px"><div class="sub">Thành phần nội các{wait > 0 ? ` · đổi lại sau ${wait} tháng` : ''}</div>
         <div class="movers">{IGS.filter((ig) => c.igs[ig].clout > 0.02 || g.igs.includes(ig)).map((ig) => { const inG = g.igs.includes(ig); return (
           <button key={ig} class={`btn sm${inG ? ' on' : ''}`} disabled={wait > 0 || (inG && g.igs.length <= 1)} title={`${IG_VI[ig]}: ${p.seats[ig] ?? 0} ghế`} onClick={() => send({ type: 'government_ig', ig, add: !inG }, `${inG ? 'Loại khỏi' : 'Mời vào'} chính phủ: ${IG_VI[ig]}`)}>{inG ? '✓ ' : '+ '}{IG_VI[ig]} <span class="dim">{p.seats[ig] ?? 0}</span></button>); })}</div></div>}
-      <div class="note">{bites ? `Khi cải cách đạt 100 %, dự luật được nghị viện biểu quyết: nhóm được lợi bỏ phiếu thuận, nhóm bị thiệt chống; nhóm không bị ảnh hưởng theo chính phủ nếu ở trong nội các, nếu không thì bỏ phiếu trắng. Bị bác lần đầu thì quay lại tranh luận (60 %), lần hai thì cải cách thất bại.` : 'Nước AI ở chế độ Lịch sử theo mốc luật đã hiệu chỉnh; nghị viện chỉ hiển thị, không biểu quyết.'} Số ghế theo luật căn bậc ba của dân số (Taagepera 1972), chia theo phần dư lớn nhất từ phiếu của từng nhóm.</div>
+      <div class="note">{bites ? `Khi cải cách đạt 100 %, dự luật được đọc ở nghị viện: nhóm được lợi bỏ phiếu thuận, nhóm bị thiệt chống; nhóm không bị ảnh hưởng theo chính phủ nếu ở trong nội các, nếu không thì bỏ phiếu trắng. Cần đa số ở hạ viện${p.upper ? ' và thượng viện' : ''}. Bị chống vẫn có cơ hội nhỏ (hạ viện ${pct(PARLIAMENT.lowerUpset)}${p.upper ? `, thượng viện nhượng bộ ${pct(PARLIAMENT.upperYield)}` : ''} × tỷ lệ phiếu thuận ÷ ½ × số lần đọc); bị bác thì quay lại tranh luận (${pct(PARLIAMENT.recommit)}), bị bác ${PARLIAMENT.maxVotes} lần thì thất bại; cải cách được kéo dài tối đa ${PARLIAMENT.deadlineMonths / 12} năm.` : sys === 'single_party' ? 'Quốc hội một đảng không biểu quyết thật: luật do đảng cầm quyền quyết.' : 'Nước AI ở chế độ Lịch sử theo mốc luật đã hiệu chỉnh; nghị viện chỉ hiển thị, không biểu quyết.'} Số ghế hạ viện theo luật căn bậc ba của dân số (Taagepera 1972).</div>
     </div>
   );
 }
 
-/** PARL-01: today's forecast of the final vote on a law. */
-function VoteForecast({ c, g, v }: { c: GameState['countries'][string]; g: LawGroup; v: string }) {
+/** PARL-01: today's forecast of the vote on a law (both houses) and the chance it passes at the next reading. */
+function VoteForecast({ c, g, v, readings = 0 }: { c: GameState['countries'][string]; g: LawGroup; v: string; readings?: number }) {
   const t = parliamentVote(c, g, v); if (!t) return null;
-  return <div class="s">Nghị viện dự kiến: <span class="pos">{t.yes} thuận</span> · <span class="neg">{t.no} chống</span> · {t.abstain} trắng → <b class={t.passes ? 'pos' : 'neg'}>{t.passes ? 'thông qua' : 'bị bác'}</b></div>;
+  const ch = passChance(t, readings);
+  return (
+    <div class="s">
+      Hạ viện: <span class="pos">{t.yes} thuận</span> · <span class="neg">{t.no} chống</span> · {t.abstain} trắng
+      {t.upper && <> · Thượng viện: <span class="pos">{t.upper.yes}</span>/<span class="neg">{t.upper.no}</span>/{t.upper.abstain}</>}
+      {' → '}<b class={t.passes ? 'pos' : 'neg'}>{t.passes ? 'thông qua' : `bị chống, cơ hội lần đọc này ${ch < 0.001 ? '< 0,1' : fmt(ch * 100, 1)} %`}</b>
+    </div>
+  );
 }
 
 /** PARL-01: the reform in progress — forecast of its final vote and the last vote held. */
@@ -354,8 +376,42 @@ function ReformVoteLine({ st, c }: { st: GameState; c: GameState['countries'][st
   const lv = r.lastVote;
   return (
     <div>
-      <VoteForecast c={c} g={r.group} v={r.value} />
-      {lv && <div class="s">Lần biểu quyết trước ({Math.floor(lv.tick / 12) + 1836}): {lv.yes} thuận · {lv.no} chống · {lv.abstain} trắng → {lv.passed ? 'thông qua' : `bị bác (${r.votes ?? 0}/${PARLIAMENT.maxVotes})`}</div>}
+      <VoteForecast c={c} g={r.group} v={r.value} readings={r.votes ?? 0} />
+      {lv && <div class="s">Lần đọc trước ({Math.floor(lv.tick / 12) + 1836}): hạ viện {lv.yes}/{lv.no}/{lv.abstain} {lv.passed ? 'thông qua' : 'bác'}{lv.upper ? `; thượng viện ${lv.upper.yes}/${lv.upper.no}/${lv.upper.abstain} ${lv.upper.passed ? 'thông qua' : 'bác'}` : ''} · đã bị bác {r.votes ?? 0}/{PARLIAMENT.maxVotes} lần</div>}
+    </div>
+  );
+}
+
+/** PARL-01b: interest-group ideologies (V3 layout): three per group plus the leader's; tap one for its stances. */
+function IdeologiesSec({ c, igs }: { c: GameState['countries'][string]; igs: IG[] }) {
+  const open = (key: string, title: string, ctx: string, stance: Record<string, number>) => details.toggle({ key, title, ctx, body: () => <StanceWindow stance={stance} /> });
+  return (
+    <Sec title="Hệ tư tưởng" x="chạm một tư tưởng để xem thái độ với từng luật" icon="people">
+      {igs.map((g) => { const L = leaderIdeology(c, g); return (
+        <div class="kv" key={g} style="align-items:flex-start">
+          <span class="k"><span class="sw" style={`display:inline-block;vertical-align:middle;margin-right:6px;background:${IG_COL[g]}`} />{IG_VI[g]}</span>
+          <span class="v"><span class="movers" style="justify-content:flex-end">
+            {IG_IDEOLOGIES[g].map((d) => <button key={d.id} class="btn sm" onClick={() => open(`ideo:${d.id}`, d.vi, `tư tưởng của ${IG_VI[g].toLowerCase()}`, d.stance)}>{d.vi}</button>)}
+            {L && <button class="btn sm on" onClick={() => open(`ideo:${g}:${L.id}`, L.vi, `tư tưởng của lãnh đạo ${c.igLeaders?.[g]?.name ?? ''}`, L.stance)}>★ {L.vi}</button>}
+          </span></span>
+        </div>); })}
+      <div class="note">Như Victoria 3: mỗi tư tưởng có thái độ với từng luật (rất ủng hộ, ủng hộ, trung lập, phản đối, rất phản đối). Thái độ của nhóm với một luật là tổng các tư tưởng của nhóm cộng tư tưởng của lãnh đạo (★); đó cũng là cách nhóm bỏ phiếu ở nghị viện.</div>
+    </Sec>
+  );
+}
+const STANCE_CLS: Record<StanceLevel, string> = { strongly_endorse: 'pos', endorse: 'pos', neutral: 'muted', oppose: 'neg', strongly_oppose: 'neg' };
+function StanceWindow({ stance }: { stance: Record<string, number> }) {
+  const rows = stanceTable(stance);
+  return (
+    <div>
+      {rows.map((r) => (
+        <div key={r.group} style="margin-bottom:8px">
+          <div class="sub">Thái độ với {GROUP_VI[r.group].toLowerCase()}</div>
+          {(['strongly_endorse', 'endorse', 'neutral', 'oppose', 'strongly_oppose'] as StanceLevel[]).filter((l) => r.levels[l]?.length).map((l) => (
+            <div class="s" key={l}><b class={STANCE_CLS[l]}>{STANCE_VI[l]}</b> {r.levels[l]!.map((x) => lawVi(x)).join(', ')}</div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

@@ -331,7 +331,7 @@ export function reformAI(st: GameState, c: Country) {
       if (g === 'labor' && v === 'serfdom' && c.laws.labor !== 'serfdom') continue;
       const u = reformUtility(st, c, g, v) - (isExtGroup(g) ? 0.1 : 0);
       if (best && u <= best.u) continue;
-      if (parliamentBites(st, c) && !parliamentVote(c, g, v)?.passes) continue; // PARL-01: no bill parliament would reject
+      if (parliamentBites(st, c) && !parliamentVote(c, g, v)?.passes) continue; // PARL-01: no bill without a majority in both houses
       best = { g, v, u };
     }
   }

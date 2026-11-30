@@ -1,4 +1,4 @@
-// PARL-01: parliament seats from elections and the final vote on laws.
+// PARL-01 / PARL-01b: parliament seats from elections, electoral systems, upper houses, readings and ideologies.
 import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
@@ -6,12 +6,13 @@ import { execute } from '../src/engine/commands';
 import { serialize, deserialize } from '../src/engine/save';
 import { validateNestedState } from '../src/engine/stateContract';
 import { refreshPopulationState } from '../src/engine/systems/populationCohorts';
-import { governmentMonth } from '../src/engine/systems/government';
+import { formGovernment, governmentMonth } from '../src/engine/systems/government';
 import { igLeadersMonth } from '../src/engine/systems/igLeaders';
-import { igApproval, politicsMonth } from '../src/engine/systems/politics';
+import { IG_PREFS, igApproval, politicsMonth } from '../src/engine/systems/politics';
 import { reformAI } from '../src/engine/ai/ai';
-import { PARLIAMENT, apportion, governmentSeatShare, parliamentBites, parliamentLegitimacy, parliamentSize, parliamentVote, partySeats } from '../src/engine/systems/parliament';
-import { IGS, type GameState, type Reform } from '../src/engine/types';
+import { PARLIAMENT, apportion, electoralSystemOf, finalReading, governmentSeatShare, lowerSeats, parliamentBites, parliamentLegitimacy, parliamentSize, parliamentVote, partySeats, passChance, readingRoll } from '../src/engine/systems/parliament';
+import { IG_IDEOLOGIES, stanceLevel, stanceTable } from '../src/engine/systems/igIdeologies';
+import { IGS, type GameState, type IG, type Reform } from '../src/engine/types';
 
 loadNodeData();
 
@@ -62,14 +63,14 @@ describe('PARL-01 parliament', () => {
     expect(Object.values(t.byParty).reduce((a, b) => a + b.yes, 0)).toBe(t.yes);
   });
 
-  it('a reform at 100 % goes to a vote: a rejected bill is sent back, a second defeat kills it; a passing bill is enacted', () => {
+  it('a reform at 100 % goes to readings: a defeated bill goes back to debate until the fifth defeat; a passing bill is enacted', () => {
     const st = game('sandbox', null); const c = st.countries.GBR;
     c.reform = { group: 'power', value: 'universal_male_suffrage', progress: 1.2, startedTick: st.tick };
     politicsMonth(st);
     expect(c.laws.power).toBe('census_suffrage');
     expect(c.reform?.votes).toBe(1); expect(c.reform?.progress).toBeLessThan(1); expect(c.reform?.lastVote?.passed).toBe(false);
     expect(() => validateNestedState(st)).not.toThrow();
-    c.reform!.progress = 1.2; politicsMonth(st);
+    for (let i = 2; i <= PARLIAMENT.maxVotes; i++) { st.tick++; c.reform!.progress = 1.2; politicsMonth(st); if (i < PARLIAMENT.maxVotes) expect(c.reform?.votes).toBe(i); }
     expect(c.reform).toBeNull(); expect(c.laws.power).toBe('census_suffrage');
     expect(c.ai.cooldowns['reform:power']).toBeGreaterThan(st.tick);
     const ok = ([['trade', 'free_trade'], ['economy', 'interventionism'], ['education', 'public_schools'], ['church', 'freedom_of_conscience'], ['army', 'mass_conscription'], ['press', 'free_press'], ['economy', 'mercantilism']] as const).find(([g, v]) => c.laws[g] !== v && parliamentVote(c, g, v)?.passes)!;
@@ -77,6 +78,63 @@ describe('PARL-01 parliament', () => {
     c.reform = { group: ok[0], value: ok[1], progress: 1.2, startedTick: st.tick };
     politicsMonth(st);
     expect(c.laws[ok[0]]).toBe(ok[1]); expect(c.reform).toBeNull();
+  });
+
+  it('an opposed bill keeps a small chance that grows with each reading; upper houses yield more readily', () => {
+    const st = game('sandbox', null); const c = st.countries.FRA;
+    const t = parliamentVote(c, 'power', 'universal_male_suffrage')!;
+    expect(t.passes).toBe(false);
+    const p0 = passChance(t, 0), p4 = passChance(t, 4);
+    expect(p0).toBeGreaterThan(0); expect(p0).toBeLessThan(0.02); expect(p4).toBeGreaterThan(p0); expect(p4).toBeLessThanOrEqual(PARLIAMENT.maxChance);
+    // the rolls follow the chance: over many months at the last reading some bills pass, most do not
+    let passed = 0; const N = 600;
+    for (let k = 0; k < N; k++) {
+      st.tick = 100 + k; c.laws.power = 'census_suffrage';
+      c.reform = { group: 'power', value: 'universal_male_suffrage', progress: 1, startedTick: st.tick, votes: 4 };
+      if (finalReading(st, c) === 'passed') passed++;
+    }
+    expect(passed).toBeGreaterThan(0); expect(passed / N).toBeLessThan(p4 * 3 + 0.02);
+    expect(readingRoll(1, 5, 'FRA', 0)).toBe(readingRoll(1, 5, 'FRA', 0));
+  });
+
+  it('each country has its own electoral system and upper house, by the historical table or its form of state', () => {
+    const st = game('sandbox', null);
+    const sys = (id: string) => st.countries[id].government?.parliament;
+    expect(sys('GBR')?.system).toBe('fptp'); expect(sys('GBR')?.upper?.kind).toBe('hereditary');
+    expect(sys('FRA')?.system).toBe('two_round'); expect(sys('FRA')?.upper?.kind).toBe('appointed');
+    expect(sys('USA')?.upper?.kind).toBe('indirect');
+    expect(sys('NOR')?.upper).toBeUndefined();
+    for (const c of Object.values(st.countries)) { const p = c.government?.parliament; if (p?.upper) expect(Object.values(p.upper.seats).reduce((a, b) => a + (b ?? 0), 0)).toBe(p.upper.total); }
+    // peers are mostly landowners, clergy and officers
+    const lords = sys('GBR')!.upper!.seats;
+    expect((lords.landowners ?? 0) + (lords.clergy ?? 0) + (lords.armed_forces ?? 0)).toBeGreaterThan((lords.trade_unions ?? 0) + (lords.rural_folk ?? 0) + (lords.intelligentsia ?? 0));
+    // not in the table: from the laws (a republic before 1919 → two rounds and an indirect senate)
+    const ven = st.countries.VEN; expect(electoralSystemOf(st, ven)).toEqual({ lower: 'two_round', upper: 'indirect' });
+    // plurality magnifies the largest party, proportional representation does not, curiae favour property
+    const party = { landowners: 'conservative', industrialists: 'liberal' } as const; const none: IG[] = []; const cl = () => 1;
+    const sh = { landowners: 0.4, industrialists: 0.6 };
+    expect(lowerSeats('fptp', sh, party, none, cl, 100).industrialists!).toBeGreaterThan(lowerSeats('two_round', sh, party, none, cl, 100).industrialists!);
+    expect(lowerSeats('two_round', sh, party, none, cl, 100).industrialists!).toBeGreaterThan(lowerSeats('pr', sh, party, none, cl, 100).industrialists!);
+    expect(lowerSeats('pr', sh, party, none, cl, 100).industrialists).toBe(60);
+    expect(lowerSeats('curial', { landowners: 0.4, rural_folk: 0.6 }, { landowners: 'conservative', rural_folk: 'agrarian' }, none, cl, 100).landowners!).toBeGreaterThan(60);
+    // a one-party state: a congress of the ruling groups only, no votes
+    const rus = st.countries.RUS; rus.laws.power = 'one_party_state'; const g = formGovernment(st, rus);
+    expect(g.parliament?.system).toBe('single_party');
+    expect(Object.keys(g.parliament!.seats).every((ig) => g.igs.includes(ig as IG))).toBe(true);
+    rus.government = g; expect(parliamentBites(st, rus)).toBe(false);
+  });
+
+  it('V3-style ideologies: each group has ideologies whose stances add up to its law preferences; five stance levels', () => {
+    for (const ig of IGS) {
+      const sum: Record<string, number> = {};
+      for (const d of IG_IDEOLOGIES[ig]) for (const [l, v] of Object.entries(d.stance)) sum[l] = (sum[l] ?? 0) + v;
+      const prefs = Object.fromEntries(Object.entries(IG_PREFS[ig]).filter(([, v]) => v));
+      expect(sum).toEqual(prefs);
+      expect(new Set(IG_IDEOLOGIES[ig].map((d) => d.theme)).size).toBe(IG_IDEOLOGIES[ig].length);
+    }
+    expect([2, 1, 0, -1, -3].map(stanceLevel)).toEqual(['strongly_endorse', 'endorse', 'neutral', 'oppose', 'strongly_oppose']);
+    const t = stanceTable(IG_IDEOLOGIES.landowners[0].stance).find((r) => r.group === 'power')!;
+    expect(t.levels.strongly_endorse).toContain('oligarchy'); expect(t.levels.strongly_oppose).toContain('universal_suffrage'); expect(t.levels.neutral).toContain('census_suffrage');
   });
 
   it('Historical Mode AI keeps its calibrated timeline: no vote, no seat legitimacy', () => {
