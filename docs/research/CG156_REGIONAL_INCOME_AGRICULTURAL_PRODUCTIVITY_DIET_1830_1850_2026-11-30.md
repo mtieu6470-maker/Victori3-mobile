@@ -105,7 +105,7 @@ GDP/thu nhập đầu người theo vùng khoảng 1830–1850: **chưa xác min
 
 | Nước | Kết quả trong cửa sổ 1830–1850 | Nguồn/trang và giới hạn |
 |---|---|---|
-| Mỹ, Census 1840 | 3,719,951 người khai làm nông nghiệp; ngô 377,531,875 bushels ⇒ khoảng **101.5 bushels ngô/lao động nông nghiệp** (phép chia) | U.S. Census Bureau, “American Agriculture and Farm Data” (2024), mục 1840 Census, không đánh số trang; sản lượng ngô được Census 1850 tái xác nhận, printed p. 62. Chỉ là sản lượng một cây trồng, gross output; không đại diện tổng lương thực và không trừ giống/thức ăn. |
+| Mỹ, Census 1840 | 3,719,951 người khai làm nông nghiệp; ngô 377,531,875 bushels ⇒ khoảng **101.5 bushels ngô/lao động nông nghiệp** (phép chia) | *Bulletin of the Department of Labor*, No. 11, Vol. II (1897), printed p. 394, bảng “Persons Engaged in Gainful Occupations, by Selected Classes, 1840” (3,719,951 in agriculture); sản lượng ngô được Census 1850 tái xác nhận, printed p. 62. Chỉ là sản lượng một cây trồng, gross output; không đại diện tổng lương thực và không trừ giống/thức ăn. |
 | Anh/Great Britain | 8 acres đất trên mỗi cư dân nông thôn năm 1840 | Clark (2005), printed p. 27. Mẫu số là **cư dân nông thôn**, không phải lao động nông nghiệp; chỉ dùng làm proxy đất/người. |
 | Ireland | 3 acres đất trên mỗi cư dân nông thôn năm 1840 | Clark (2005), printed p. 27. Cùng giới hạn mẫu số như Great Britain. |
 | Trung Quốc | 1.15 tỷ shih mou đất canh tác năm 1840; không có số lao động nông nghiệp cùng định nghĩa để chia | Ma et al., “Agricultural Output and Economic Development in China, 1840–1912”, printed p. 10, dẫn Shi (1989) và Zhang (1991). Không chuyển thành acres/lao động. |
@@ -145,7 +145,7 @@ GDP/thu nhập đầu người theo vùng khoảng 1830–1850: **chưa xác min
 8. Chanut, Heffer, Mairesse & Postel-Vinay, “Les disparités de salaires en France au XIXe siècle”, *Histoire & Mesure* 10(3–4), p. 385: https://www.persee.fr/doc/hism_0982-1783_1995_num_10_3_1562
 9. Daniel Ziblatt, *Structuring the State*, Table 3.1, p. 36: https://www.academia.edu/7920521/Structuring_the_State_The_Formation_of_Italy_and_Germany_and_the_Puzzle_of_Federalism
 10. Gallman & Wallis, “Introduction to American Economic Growth and Standards of Living before the Civil War”, Table 2 Panel B, p. 8: https://www.nber.org/system/files/chapters/c8006/c8006.pdf
-11. Ma et al., “Agricultural Output and Economic Development in China, 1840–1912”, p. 10: https://www.rug.nl/ggdc/html_publications/memorandum/gd147.pdf
+11. Ma, de Jong & Chu, “Living Standards in China between 1840 and 1912”, p. 10: https://www.rug.nl/ggdc/html_publications/memorandum/gd147.pdf
 12. John H. Coatsworth, “Producción de alimentos durante el Porfiriato”, Cuadro V.6, p. 122, in *La economía mexicana: siglos XIX y XX*: https://archivohistoriaeconomicamexico.com/uploads/MarichalHistEcoSXIX-XXl.pdf
 
 ## 6. Hạn chế còn mở
