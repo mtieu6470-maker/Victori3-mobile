@@ -271,6 +271,20 @@ const zero = () => Object.fromEntries(GOODS.map((g) => [g, 0])) as Record<Good, 
  * PRICE-01: supply and demand set prices. Local price index = (demand / available)^local, clamped; world price =
  * (world deficit / world surplus)^world, clamped. A glut makes a good cheap, a shortage dear.
  */
+/**
+ * ECON-FREIGHT-01: freight and handling between markets as a share of the world price, by bulk (design values), for
+ * 1836–1850, then falling with steamships and railways to 30 % of it by 1913 and 15 % by 1960 (O'Rourke & Williamson,
+ * Globalization and History, 1999, ch. 3: the Liverpool–Chicago wheat price gap was 58 % in 1870 and 16 % in 1913).
+ * An importing market pays the world price × (1 + freight), an exporting one receives it ÷ (1 + freight), and the
+ * price never moves past the local one (no trade pays across a smaller gap).
+ */
+export const FREIGHT: Partial<Record<Good, number>> = { grain: 0.45, coal: 0.6, timber: 0.6, iron: 0.3, steel: 0.25, cotton: 0.15, cash_crops: 0.15, chemicals: 0.15, paper: 0.15, furniture: 0.2, engines: 0.1, tools: 0.08, arms: 0.08, textiles: 0.06, clothes: 0.05, luxury: 0.03, opium: 0.02, electricity: 0 };
+export function freightRate(good: Good, year: number): number {
+  const f = FREIGHT[good] ?? 0.1;
+  const k = year <= 1850 ? 1 : year <= 1913 ? 1 - 0.7 * (year - 1850) / 63 : year <= 1960 ? 0.3 - 0.15 * (year - 1913) / 47 : 0.15;
+  return f * k;
+}
+export const landedPrice = (local: number, world: number, freight: number) => (local >= world ? Math.min(local, world * (1 + freight)) : Math.max(local, world / (1 + freight)));
 export const PRICE_CURVE = { local: 0.6, localMin: 0.25, localMax: 3, world: 0.3, worldMin: 0.5, worldMax: 2.5 };
 export const localPriceIndex = (demand: number, available: number) => clamp(Math.pow((demand + 1) / (available + 1), PRICE_CURVE.local), PRICE_CURVE.localMin, PRICE_CURVE.localMax);
 export const worldPriceIndex = (deficit: number, surplus: number) => clamp(Math.pow((deficit + 1) / (surplus + 1), PRICE_CURVE.world), PRICE_CURVE.worldMin, PRICE_CURVE.worldMax);
@@ -670,7 +684,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       if (leaderT?.[good]) goodTariffValue += imports * st.worldPrices[good] * leaderT[good]!; // TARIFF-02
       const available = m.s[good] + imports;
       const local = localPriceIndex(m.dm[good], available);
-      const target = (1 - m.open[good]) * local + m.open[good] * st.worldPrices[good];
+      const target = (1 - m.open[good]) * local + m.open[good] * landedPrice(local, st.worldPrices[good], freightRate(good, st.date.y)); // ECON-FREIGHT-01
       prices[good] = calibrate ? target : prices[good] * 0.7 + target * 0.3;
       const exports = finalClearing.exports[id][good];
       const used = Math.min(m.dm[good], available);

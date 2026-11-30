@@ -1,5 +1,23 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — ECON-FREIGHT-01 freight between markets; DIV-01 rounding fix
+
+Base `44d1d1a`.
+- **ECON-FREIGHT-01 (`economy.ts`):** the world-price side of each market price is now a landed price. An importing market pays world × (1 + freight); an exporting market receives world ÷ (1 + freight). The price never moves past the local one: no trade pays across a smaller gap.
+  - Freight by bulk (`FREIGHT`, design values): grain 0.45, coal and timber 0.6, iron 0.3, cotton 0.15, textiles 0.06, luxury 0.03, …
+  - Freight falls after 1850 to 30 % of that by 1913 and 15 % by 1960 (`freightRate`). Source: O'Rourke & Williamson 1999 ch. 3, the Liverpool–Chicago wheat gap of 58 % in 1870 and 16 % in 1913.
+  - **Result GBR 1846:** grain 0.73 instead of 0.52 after the 1845 free-trade switch; standard of living 0.867 (it was 0.966 before SOL-CAL-01 and this change).
+  - 10-year check of five countries: GDP 1846 GBR 72.9 bn, FRA 49.6, USA 27.0, QNG 243, RUS 61.0. The GDP calibration tests pass.
+- **Starting standards of living are lower than before SOL-CAL-01** where food was cheap: FRA 0.676 → 0.640, USA 0.652 → 0.614, QNG 0.491 → 0.444, RUS 0.569 → 0.523. The cause is consumer prices; the ordering of countries is unchanged.
+- **DIV-01 fix (`world.ts`, `rebaseProductivity`):** P × (weighted mean of relative levels) instead of Σ(pop × P × rel) / Σ pop. The old form could put a new state one rounding unit above its metropole; `tests/decolonisation.test.ts` (Sri Lanka ≤ Britain) failed by 1e-15 after the price change. Fixed in the engine; the test is unchanged.
+- **Tests:**
+  - new `tests/freight.test.ts` (2);
+  - `tests/needs.test.ts`: GBR 1846 standard of living < 0.92.
+- **Full suite** (before the two test additions, which were then run alone 5/5): 110 files, 653 tests passed. tsc clean.
+- **Not done:** the world grain glut (world price on its 0.50 floor by the 1840s), which needs a look at global grain supply.
+
+---
+
 ## 2026-12-01 (Opus session) — SOL-CAL-01 British standard of living in the 1840s: consumer prices, not wholesale
 
 Base `b445c98`. Owner: continue.

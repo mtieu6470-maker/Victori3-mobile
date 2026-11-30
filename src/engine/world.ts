@@ -38,7 +38,9 @@ export function rebaseProductivity(st: GameState, c: Country): void {
   const regs = st.regions.filter((r) => r.owner === c.id);
   const pop = regs.reduce((s, r) => s + r.pop, 0);
   if (!regs.length || pop <= 0 || !(c.productivity > 0)) return;
-  const eff = regs.reduce((s, r) => s + r.pop * c.productivity * (r.prodRel ?? 1), 0) / pop;
+  // P × (weighted mean of the relative levels): exact when all levels are equal (a sum of P × pop / pop could exceed P by
+  // one rounding unit, so a new state could start above the metropole it inherited P from)
+  const eff = c.productivity * (regs.reduce((s, r) => s + r.pop * (r.prodRel ?? 1), 0) / pop);
   if (!(eff > 0)) return;
   for (const r of regs) r.prodRel = Math.min(20, Math.max(0.02, (c.productivity * (r.prodRel ?? 1)) / eff));
   c.productivity = eff;

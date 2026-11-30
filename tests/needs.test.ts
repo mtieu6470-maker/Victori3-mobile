@@ -35,7 +35,8 @@ describe('NEEDS-01 population needs', () => {
     const st = createGame({ mode: 'historical', seed: 1, player: null });
     const sol0 = st.countries.GBR.stats.sol;
     for (let i = 0; i < 120; i++) stepMonth(st);
-    // GBR reaches ~0.97 by 1846 with or without NEEDS-01 (checked against the code before it): a known calibration item
+    // SOL-CAL-01 / ECON-FREIGHT-01: Britain no longer jumps to ~0.97 after the 1845 free-trade switch (Hungry Forties)
+    expect(st.countries.GBR.stats.sol).toBeLessThan(0.92);
     for (const id of ['GBR', 'FRA', 'USA', 'QNG', 'RUS']) { const s = st.countries[id].stats.sol; expect(s).toBeGreaterThan(0.1); expect(s).toBeLessThanOrEqual(1); }
     expect(Math.abs(st.countries.GBR.stats.sol - sol0)).toBeLessThan(0.3);
     const r = st.regions.find((x) => x.owner === 'GBR' && (x.wages?.some((w) => w > 0) ?? false))!;
