@@ -1,5 +1,21 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — SOL-CAL-01 British standard of living in the 1840s: consumer prices, not wholesale
+
+Base `b445c98`. Owner: continue.
+- **Problem:** the GBR standard of living rose from 0.82 to 0.97 in 1836–1846, against the stagnant real wages of the "Hungry Forties".
+- **Causes found** (scripts in the scratchpad, historical seed 1):
+  1. **Free trade.** In January 1845 the GBR trade law moves to free trade; Corn Law repeal was in 1846. The British market's grain openness jumps from 0.04 (1836 tariff evidence) to 0.92, so the British grain price falls to the world price: 0.81 → 0.53.
+  2. **The world price is on its floor (0.50).** The world has a grain glut.
+  3. **Wholesale prices in the basket.** The standard of living priced the basket at wholesale, so grain at half price made bread half price, and food is 200/212 of the basket.
+- **Fix (`needs.ts`):** the consumer price of each need is (1 − k) + k × wholesale, with k = raw-good share: food 0.5 (grain is about half the price of a loaf), clothing 0.6, fuel 0.5, colonial 0.6. Design values from that rule of thumb, not a fitted series. It changes only the standard-of-living basket; markets and GDP are untouched.
+- **Result GBR:** 0.785 (1836) → 0.880 (1846). Before: 0.818 → 0.966. The start moves a little because the 1836 British prices are not exactly 1 (grain 0.82).
+- **Not fixed (next, ECON-FREIGHT-01):** freight on imports (O'Rourke & Williamson: large Liverpool–exporter wheat price gaps until the 1870s) and the world grain glut. Both change markets and need the economic calibration tests and a long run.
+- **Tests:** `tests/needs.test.ts` basket expectations updated (coal ×2 → 213.25; grain at half price → 162, bread at ¾).
+- **Full suite:** 110 files, 652 passed, 1 failed. The failure was my own hand-computed expectation in `needs.test.ts` (213.75 instead of 213.25). After correcting it the file passes 3/3. The other 652 tests passed unchanged, including GDP, cotton, law and politics calibration. tsc clean.
+
+---
+
 ## 2026-12-01 (Opus session) — NEEDS-01 population needs (plan item 3.2, first slice); PARL-02 adjustable electorate weights
 
 Base `a46b5ce`. Owner: do the more useful item first; votes need not be detailed, only adjustable and not against history; AI countries should follow history, and adapt when the player makes them diverge.

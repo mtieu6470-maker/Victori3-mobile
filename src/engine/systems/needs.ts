@@ -48,10 +48,19 @@ export function needPrice(need: NeedDef, shares: Partial<Record<Good, number>>, 
   return Math.pow(goods.reduce((s, g) => s + (Math.max(0, shares[g] ?? 0) / tot) * Math.pow(Math.max(0.05, prices[g] ?? 1), e), 0), 1 / e);
 }
 
+/**
+ * SOL-CAL-01: share of the raw good in what households pay. Bread, cloth, coal and tea reach households through
+ * millers, bakers, carriers and shops, whose costs do not follow the wholesale price; grain was roughly half the price
+ * of a loaf in 19th-century Britain. Consumer price = (1 − share) + share × wholesale price (1 at base prices; markets
+ * whose 1836 prices differ from 1 start slightly different, e.g. GBR 0.818 → 0.785). Design values from that rule of
+ * thumb, not a fitted series.
+ */
+export const RAW_SHARE: Record<string, number> = { food: 0.5, clothing: 0.6, heating: 0.5, colonial: 0.6 };
+export const consumerPrice = (needId: string, wholesale: number) => { const k = RAW_SHARE[needId] ?? 1; return 1 - k + k * wholesale; };
 /** Yearly cost per person of the standard-of-living basket (212 at base prices). `shares` = household units per good. */
 export function basketCost(prices: Partial<Record<Good, number>>, shares: Partial<Record<Good, number>>): number {
   let s = 0;
-  for (const n of NEEDS) if (n.basket > 0) s += n.basket * needPrice(n, shares, prices);
+  for (const n of NEEDS) if (n.basket > 0) s += n.basket * consumerPrice(n.id, needPrice(n, shares, prices));
   return s;
 }
 

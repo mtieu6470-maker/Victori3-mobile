@@ -22,7 +22,8 @@ describe('NEEDS-01 population needs', () => {
   it('the needs basket costs 212 at base prices (the old grain + textiles basket) and follows each need price', () => {
     const shares = { grain: 200, textiles: 12, clothes: 1, coal: 1, cash_crops: 2, opium: 0.1 };
     expect(basketCost(ones(), shares)).toBeCloseTo(212);
-    expect(basketCost({ ...ones(), coal: 2 }, shares)).toBeCloseTo(214.5);
+    expect(basketCost({ ...ones(), coal: 2 }, shares)).toBeCloseTo(213.25); // coal ×2 → consumer fuel ×1.5: 200 + 8 + 2.5 × 1.5 + 1.5 (SOL-CAL-01)
+    expect(basketCost({ ...ones(), grain: 0.5 }, shares)).toBeCloseTo(162); // grain at half price: bread at 3/4
     const clothing = NEEDS.find((n) => n.id === 'clothing')!;
     // a substitute caps the cost: textiles twice as dear raise the clothing index by less than ×2
     const pc = needPrice(clothing, { textiles: 1, clothes: 1 }, { ...ones(), textiles: 2 });
