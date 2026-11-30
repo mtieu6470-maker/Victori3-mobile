@@ -1,5 +1,20 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Sonnet session) — TREATY-02 treaties are bilateral (AI decides to leave)
+
+Base `498638f`. Owner instruction: a treaty needs both sides; one side can still be unwilling and the treaty can end, so the AI must work this out itself.
+- **Engine (`systems/pacts.ts`):**
+  - `pactStanding(st, pact, who)`: how much `who` still wants the treaty now: relations, rivalry, alliance and the value of each article to that side (same terms as `acceptance`, no term penalty).
+  - `PACT_LEAVE_AT` = −(break relation cost / 20 + infamy cost × 0.2) = −3: an AI side leaves when staying is worse than the cost of leaving. `pactLeaver` picks the AI side that wants it least below that line (ties: side `a`). The player is never forced out.
+  - `pactsMonth`, every month, before the 6-month AI proposals: sides at war with each other void the treaty at once with no cost; otherwise the leaver calls `breakPact` (relations −40 and infamy +5 on the leaver, as for the player). No RNG.
+- **Consequence to know:** this applies to every country in every mode, not only to the player's treaties, because AI-to-AI treaties exist already. The full suite passed with it (97 files, 598 tests).
+- **Test change (not a weakening):** the existing "articles take effect" test now sets relations FRA–BEL to 80 first. Its FRA pays BEL 5 % of income, which an AI would now leave at neutral relations (standing about −5.5). Payment is still checked in that test.
+- **UI:** each treaty in the list shows the other side's standing: "còn muốn giữ", "bất mãn" or "sẵn sàng rút lui" with the score. Checked in the browser (UK–France MFN: "còn muốn giữ (+2,8)").
+- **Tests:** `tests/pacts.test.ts` +2: an AI side that wants out leaves while the other is content, and the leaver pays infamy; the player is never the leaver, and war between the sides voids the treaty without cost.
+- **Not done:** the leaver's counterpart gets no special reaction beyond the −40 relations; the player has no notification apart from the diplomacy log entry; the diplomatic play (Ván ngoại giao) UI is still open.
+
+---
+
 ## 2026-11-30 (Sonnet session) — POL-OVERVIEW-01 and TREATY-UI-01 (plan item 2.4)
 
 Base `0766eeb` (HEAD matched origin before starting; the local checkout was on `...xygrz8`, switched to `...9pzx7p` as the owner asked).

@@ -124,6 +124,12 @@ export function pactsMonth(st: GameState): void {
     if (st.tick >= p.until) { end(st, p); if (p.a === st.player || p.b === st.player) log(st, { type: 'diplomacy', text: `The treaty between ${st.countries[p.a].name} and ${st.countries[p.b].name} expires.`, textVi: `Hiệp ước giữa ${st.countries[p.a].nameVi} và ${st.countries[p.b].nameVi} hết hạn.`, actors: [p.a, p.b] }); continue; }
     for (const ar of p.articles) if (ar.type === 'money_transfer') { const payer = st.countries[ar.from], payee = st.countries[ar.to]; const pay = Math.min(payer.treasury, ar.amount ?? 0); payer.treasury -= pay; payee.treasury += pay; }
   }
+  // TREATY-02: a treaty is bilateral. Warring sides void it at once (no penalty); otherwise an AI side that no longer
+  // wants it (relations fell, a rivalry, a bad article) denounces it and pays the usual cost, even if the other still does.
+  for (const p of [...(st.pacts ?? [])]) {
+    if (warring(st, p.a, p.b)) { end(st, p); log(st, { type: 'diplomacy', text: `War voids the treaty between ${st.countries[p.a].name} and ${st.countries[p.b].name}.`, textVi: `Chiến tranh làm vô hiệu hiệp ước giữa ${st.countries[p.a].nameVi} và ${st.countries[p.b].nameVi}.`, actors: [p.a, p.b] }); continue; }
+    const leaver = pactLeaver(st, p); if (leaver) breakPact(st, p.id, leaver);
+  }
   if (st.tick % 6 !== 0) return;
   // AI: friendly neighbours and partners conclude simple treaties (deterministic choice; no RNG)
   for (const c of Object.values(st.countries)) {
@@ -139,4 +145,25 @@ export function pactsMonth(st: GameState): void {
     if (best) signPact(st, c.id, best.o.id, best.arts, 10, 'ai');
   }
 }
+/**
+ * TREATY-02: a treaty binds two sides who each have to want it. This is how much `who` still wants it now: the same
+ * terms as `acceptance` (relations, rivalry, alliance, each article's value to that side) without the term penalty.
+ * Staying is worth it down to the cost of leaving, so the threshold is that cost expressed in the same units.
+ */
+export function pactStanding(st: GameState, p: Pact, who: string): number {
+  const other = p.a === who ? p.b : p.a;
+  let s = getRel(st, who, other) / 20 - 1.5 + (rivals(st, who, other) ? -6 : 0) + (allied(st, who, other) ? 1 : 0);
+  for (const ar of p.articles) s += articleValue(st, ar, who);
+  return s;
+}
+/** Leaving costs relations and infamy (see breakPact); an AI side leaves when staying is worse than that. */
+export const PACT_LEAVE_AT = -(PACT.breakRelation / 20 + PACT.breakInfamy * 0.2);
+const warring = (st: GameState, a: string, b: string) => st.wars.some((w) => (w.attackers.members.includes(a) && w.defenders.members.includes(b)) || (w.attackers.members.includes(b) && w.defenders.members.includes(a)));
+/** The AI side (never the player) that would leave this treaty now: the one that wants it least, below the threshold. */
+export function pactLeaver(st: GameState, p: Pact): string | null {
+  let who: string | null = null, low = PACT_LEAVE_AT;
+  for (const c of [p.a, p.b]) { if (c === st.player || !st.countries[c]?.alive) continue; const v = pactStanding(st, p, c); if (v < low) { low = v; who = c; } }
+  return who;
+}
+
 export const clampYears = (y: number) => clamp(Math.round(y), PACT.minYears, PACT.maxYears);

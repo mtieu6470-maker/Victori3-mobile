@@ -7,7 +7,7 @@ import { stepMonth } from '../src/engine/simulation';
 import { mod } from '../src/engine/mods';
 import { declareWar } from '../src/engine/systems/diplomacy';
 import { startPlay } from '../src/engine/systems/diplomaticPlays';
-import { acceptance, pactsMonth, signPact } from '../src/engine/systems/pacts';
+import { acceptance, pactsMonth, signPact, pactStanding, pactLeaver, PACT_LEAVE_AT } from '../src/engine/systems/pacts';
 import { setRel } from '../src/engine/core';
 import { validateNestedState } from '../src/engine/stateContract';
 
@@ -16,7 +16,7 @@ loadNodeData();
 describe('TREATY-01 treaties with articles', () => {
   it('articles take effect: trade, research, payments; the state stays valid', () => {
     const st = createGame({ mode: 'sandbox', seed: 1, player: null });
-    st.countries.FRA.income = 1e6; st.countries.FRA.treasury = 1e7;
+    st.countries.FRA.income = 1e6; st.countries.FRA.treasury = 1e7; setRel(st, 'FRA', 'BEL', 80); // good relations: FRA is willing to pay
     const trade = mod(st.countries.BEL, 'trade'), research = mod(st.countries.BEL, 'research'), t0 = st.countries.BEL.treasury;
     signPact(st, 'FRA', 'BEL', [{ type: 'trade_privilege', from: 'FRA', to: 'BEL' }, { type: 'technology_sharing', from: 'FRA', to: 'BEL' }, { type: 'money_transfer', from: 'FRA', to: 'BEL', amount: 5e4 }], 10);
     expect(mod(st.countries.BEL, 'trade')).toBeCloseTo(trade + 0.05);
@@ -52,4 +52,32 @@ describe('TREATY-01 treaties with articles', () => {
     const a = run(), b = run();
     expect(JSON.stringify(a.pacts ?? [])).toBe(JSON.stringify(b.pacts ?? []));
   }, 600_000);
+
+  it('TREATY-02: a treaty is bilateral; an AI side that stops wanting it leaves, even if the other still does', () => {
+    const st = createGame({ mode: 'sandbox', seed: 1, player: 'FRA' });
+    setRel(st, 'PRU', 'AUS', 70);
+    signPact(st, 'PRU', 'AUS', [{ type: 'most_favoured_nation', from: 'PRU', to: 'AUS' }], 10, 'ai');
+    const p = st.pacts![0];
+    expect(pactStanding(st, p, 'PRU')).toBeGreaterThan(0); expect(pactLeaver(st, p)).toBeNull();
+    st.tick++; pactsMonth(st); expect(st.pacts).toHaveLength(1); // content on both sides: nothing happens
+    // relations collapse for AUS only in effect: make PRU the one that wants out (rivalry)
+    st.rivalries.push(['AUS', 'PRU'].sort().join('|')); setRel(st, 'PRU', 'AUS', 10);
+    const inf = st.countries.PRU.infamy, rel = pactStanding(st, p, 'PRU');
+    expect(rel).toBeLessThan(PACT_LEAVE_AT);
+    st.tick++; pactsMonth(st);
+    expect(st.pacts).toHaveLength(0);
+    expect(st.countries.PRU.infamy + st.countries.AUS.infamy).toBeGreaterThan(inf); // the leaver paid the cost
+  });
+
+  it('TREATY-02: the player is never forced out by the check; a war between the sides voids the treaty without a cost', () => {
+    const st = createGame({ mode: 'sandbox', seed: 1, player: 'PRU' });
+    setRel(st, 'PRU', 'AUS', 70);
+    signPact(st, 'PRU', 'AUS', [{ type: 'most_favoured_nation', from: 'PRU', to: 'AUS' }], 10);
+    st.rivalries.push(['AUS', 'PRU'].sort().join('|')); setRel(st, 'PRU', 'AUS', 10);
+    const p = st.pacts![0]; expect(pactLeaver(st, p)).toBe('AUS'); // only the AI side can leave
+    st.rivalries.pop();
+    st.wars.push({ id: 'w_test', kind: 'conquest', attackers: { members: ['AUS'], leader: 'AUS' }, defenders: { members: ['PRU'], leader: 'PRU' } } as any);
+    const inf = st.countries.AUS.infamy; st.tick++; pactsMonth(st);
+    expect(st.pacts).toHaveLength(0); expect(st.countries.AUS.infamy).toBe(inf);
+  });
 });
