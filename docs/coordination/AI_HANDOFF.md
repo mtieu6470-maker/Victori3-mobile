@@ -1,5 +1,17 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — TREATY-TRADE-01 surplus sold to treaty partners
+
+Base `cb00c27`. Owner: a surplus can be exported abroad through treaties.
+- **Engine (`economy.ts`):** `treatyLinks(st)` builds a link between the two markets of every pact in force with a trade article (trade privilege 0.5, MFN 0.3; strongest article; none inside one market).
+  - `clearMarkets` gets a step after the pooled world trade: for each link and good, in both directions, `share × min(exporter's unsold surplus, importer's remaining deficit)` moves across, recorded as exports and imports. The importer's shortage is recomputed. The ledger stays closed (equal exports and imports).
+  - Used in every stage clearing and the final clearing. It applies to every pact, including AI-to-AI ones (they sign MFN pacts already).
+- **Example (Sandbox seed 1):** a US–Qing trade-privilege pact raises Qing cash-crop imports from 14 M to 132 M; its steel shortage falls from 94 % to 47 %; US unsold cash crops fall from 295 M to 179 M.
+- **UI:** the pact list shows "Thông thương theo hiệp ước: N % hàng dư còn ế bán sang nước kia".
+- **Tests:** new `tests/treaty-trade.test.ts` (2): links (strongest article, none inside the Zollverein or without trade articles); a flow where the partner imports more and we export more of the same good, the partner no shorter, ledger audit clean. Full suite: 106 files, 633 tests passed. tsc clean.
+
+---
+
 ## 2026-11-30 (Opus session) — REVOLUTION-01 V3-style revolutions from movements, ending in civil war
 
 Base `e05e8eb`. Owner: revolts as in Victoria 3.

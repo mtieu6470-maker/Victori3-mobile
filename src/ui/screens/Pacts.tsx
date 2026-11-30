@@ -8,6 +8,7 @@ import { compact, fmt } from '../i18n/vi';
 import { shortName } from '../game/names';
 import { CountryLink, Flag, canCommand, send, viewedId, leaderName } from './common';
 import { AssetImg } from '../components/identity';
+import { TREATY_TRADE } from '../../engine/systems/economy';
 import { useContent, characterByName } from '../game/content';
 import { Monogram } from './Country';
 import { titleVi } from '../i18n/vi';
@@ -22,6 +23,7 @@ export function PactList({ st }: { st: GameState }) {
         <div key={p.id} style="margin-bottom:8px">
           <div class="kv"><span class="k"><CountryLink st={st} id={other} /></span><span class="v num">còn {Math.floor(left / 12)} năm {left % 12} tháng</span></div>
           <div class="s">{p.articles.map((ar, i) => <span key={i} class="tag flat" style="margin-right:6px">{ARTICLES[ar.type].vi}{ARTICLES[ar.type].mutual ? '' : ` → ${shortName(st, ar.to)}`}{ar.amount ? ` (¤${compact(ar.amount)}/tháng)` : ''}</span>)}</div>
+          {(() => { const sh = Math.max(0, ...p.articles.map((ar) => TREATY_TRADE[ar.type as keyof typeof TREATY_TRADE] ?? 0)); return sh > 0 ? <div class="kv"><span class="k">Thông thương theo hiệp ước</span><span class="v">{Math.round(sh * 100)}% hàng dư còn ế bán sang nước kia</span></div> : null; })()}
           {(() => { const v = pactStanding(st, p, other); const k = v < PACT_LEAVE_AT ? ['sẵn sàng rút lui', 'neg'] : v < 0 ? ['bất mãn', 'warn'] : ['còn muốn giữ', 'pos']; const hp = homePressure(st, other); const why = [hp.fiscal > 0.5 && 'ngân sách thâm hụt', hp.unrest > 1 && 'bất ổn trong nước', hp.war > 0 && 'đang có chiến tranh'].filter(Boolean).join(', '); return <><div class="kv"><span class="k">{shortName(st, other)} đối với hiệp ước</span><span class={`v ${k[1]}`}>{k[0]} <span class="dim num">({v >= 0 ? '+' : '−'}{fmt(Math.abs(v), 1)})</span></span></div>{why && <div class="s dim">Áp lực trong nước: {why}</div>}</>; })()}
           {mine && <button class="btn sm danger" style="margin-top:4px" onClick={() => send({ type: 'break_pact', pact: p.id }, 'Đã phá vỡ hiệp ước')}>Phá vỡ (quan hệ −{PACT.breakRelation}, tiếng xấu +{PACT.breakInfamy})</button>}
         </div>); })}

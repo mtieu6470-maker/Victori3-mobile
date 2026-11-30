@@ -283,7 +283,28 @@ const FACTORY_PRODUCTION_STAGES: Good[][] = [
   ['arms', 'clothes', 'furniture', 'engines'],
 ];
 
-function clearMarkets(markets: Record<string, MarketAggregate>, marketIds: string[]): MarketClearing {
+/** TREATY-TRADE-01: a trade link between two markets from a treaty; `share` of what is left unsold on one side and
+ * still missing on the other moves across after the pooled world trade. */
+export interface TreatyLink { a: string; b: string; share: number }
+/** Design values: share moved by a treaty with a trade-privilege article, and by a most-favoured-nation clause. */
+export const TREATY_TRADE = { trade_privilege: 0.5, most_favoured_nation: 0.3 } as const;
+
+/** Treaty trade links between distinct markets, in a stable order (pacts with trade articles, in force). */
+export function treatyLinks(st: GameState): TreatyLink[] {
+  const out = new Map<string, TreatyLink>();
+  for (const p of st.pacts ?? []) {
+    if (p.until <= st.tick) continue;
+    const share = Math.max(0, ...p.articles.map((ar) => (ar.type === 'trade_privilege' ? TREATY_TRADE.trade_privilege : ar.type === 'most_favoured_nation' ? TREATY_TRADE.most_favoured_nation : 0)));
+    if (share <= 0) continue;
+    const A = st.countries[p.a], B = st.countries[p.b]; if (!A?.alive || !B?.alive) continue;
+    const a = marketOf(st, A), b = marketOf(st, B); if (a === b) continue;
+    const k = a < b ? `${a}|${b}` : `${b}|${a}`; const cur = out.get(k);
+    if (!cur || share > cur.share) out.set(k, { a: a < b ? a : b, b: a < b ? b : a, share });
+  }
+  return [...out.entries()].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([, v]) => v);
+}
+
+function clearMarkets(markets: Record<string, MarketAggregate>, marketIds: string[], links: TreatyLink[] = []): MarketClearing {
   const world = Object.fromEntries(GOODS.map((g) => [g, { surplus: 0, deficit: 0 }])) as MarketClearing['world'];
   for (const id of marketIds) {
     const market = markets[id];
@@ -325,6 +346,20 @@ function clearMarkets(markets: Record<string, MarketAggregate>, marketIds: strin
       const market = markets[id];
       const offer = Math.max(0, market.s[good] - market.dm[good]) * tradeShare(market.open[good]);
       if (offer > 0) exports[id][good] = totalImports * (offer / offered);
+    }
+  }
+  // TREATY-TRADE-01: after the pooled trade, treaty partners sell each other part of what is still unsold / missing.
+  for (const L of links) {
+    const A = markets[L.a], B = markets[L.b]; if (!A || !B) continue;
+    for (const good of GOODS) {
+      for (const [x, y, X, Y] of [[L.a, L.b, A, B], [L.b, L.a, B, A]] as const) {
+        const unsold = Math.max(0, X.s[good] - X.dm[good]) - exports[x][good];
+        const missing = Math.max(0, Y.dm[good] - Y.s[good]) - imports[y][good];
+        if (unsold <= 0 || missing <= 0) continue;
+        const q = L.share * Math.min(unsold, missing);
+        exports[x][good] += q; imports[y][good] += q;
+        short[y][good] = Y.dm[good] > 0 ? clamp(1 - (Y.s[good] + imports[y][good]) / Y.dm[good], 0, 1) : 0;
+      }
     }
   }
   return { world, short, imports, exports };
@@ -493,6 +528,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   }
   // ---- 2. markets: local clearing blended with a world market
   const mIds = Object.keys(markets);
+  const links = treatyLinks(st); // TREATY-TRADE-01
   const routeBonus = routeOpenBonus(st, (c) => marketOf(st, c)); // TRADE-01 (empty unless the player opened routes)
   for (const id of mIds) {
     const m = markets[id];
@@ -536,7 +572,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
         for (const [input, amount] of Object.entries(recipeInputs)) market.dm[input as Good] += amount ?? 0;
       }
     }
-    const stageClearing = clearMarkets(markets, mIds);
+    const stageClearing = clearMarkets(markets, mIds, links);
     for (const outputGood of stage) {
       for (const k of calc) {
         if (!k) continue;
@@ -584,7 +620,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   }
   // Final prices, shortages and market statistics use realized factory output and full requested
   // intermediate demand, keeping unfilled demand visible without starving upstream stages early.
-  const finalClearing = clearMarkets(markets, mIds);
+  const finalClearing = clearMarkets(markets, mIds, links);
   for (const g of GOODS) {
     const balance = finalClearing.world[g];
     const target = worldPriceIndex(balance.deficit, balance.surplus);
