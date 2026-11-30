@@ -1,3 +1,22 @@
+## 2026-11-30 (Opus session) — MIL-05b stored battalions and the V3-style formation card
+
+Base `1e6b782`.
+- **Engine (`formations.ts`):**
+  - `Formation.battalions?` holds target battalions per arm. `fshare(f)` is the formation weight: battalions when set, else share.
+  - `formationMix(f)` is the arm mix: from battalions, else doctrine, else null (the country's mix). It feeds `formationEffect` / `formationFactor(…, side)`.
+  - Command `formation_battalions {id, arm, delta}` (|delta| ≤ 100, 0..999 per arm). The first use initialises every formation from its current soldiers, so all formations count the same way.
+  - The player's `army.target` follows the total battalions x 1 000; soldiers arrive over months through the existing growth rule (V3 training time).
+  - Deleting a formation re-syncs the target; a new formation in battalion mode starts with `{}`.
+  - Player only; AI formations and battles are unchanged.
+- **UI (`Military.tsx` FormationCard):**
+  - Stats line "battalions now→target / command limit", morale, supply, monthly cost; commanders, each with its own limit, plus an add selector.
+  - Tabs: Information (per arm: fielded unit type, count→target, −5 −1 +1 +5; HQ, front, doctrine when not in battalion mode, disband), Mobilisation (option grid by group: supply, ammunition, transport, medical; mobilise button), Modifiers (command, arm-mix offence/defence, quality, morale and supply, amphibious factor, march).
+- **Checked in a browser:** Playwright 915x412, Russia: create, +5, all three tabs.
+- **Tests:** new `tests/mil05b-battalions.test.ts` (3). Full suite: 94 files, 589 tests passed. tsc clean.
+- **Not done:** regional HQs as on the V3 map (formations still use a region HQ with the FORM-03 badge); per-formation default unit types (country-wide today); barracks or conscription limits.
+
+---
+
 ## 2026-11-29 (Opus session) — UI-STATEACT-01 state-action (decree) bar
 
 Base `41aac91`.

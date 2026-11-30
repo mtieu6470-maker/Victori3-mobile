@@ -738,3 +738,22 @@ button.cocard:hover { border-color: var(--line-3); }
 .sa-n { position: absolute; left: 4px; top: 2px; font-size: 12px; color: var(--pos); font-weight: 700; }
 .sa-c { position: absolute; right: 4px; top: 2px; font-size: 11px; color: var(--gold-2); }
 .sa-t { font-size: 10.5px; line-height: 1.15; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 86px; }
+
+/* MIL-05b: V3-style formation card */
+.fcard .fstats { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+.fcard .fstats span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+.fcard .fstats svg { width: 15px; height: 15px; color: var(--gold-1); }
+.ftabs { display: flex; gap: 4px; margin: 6px 0; }
+.ftab { flex: 1 1 0; height: 28px; border: 1px solid var(--line-2); border-radius: 3px; font: 600 12.5px var(--serif); color: var(--text-2); background: rgba(255, 255, 255, 0.02); }
+.ftab.on { color: var(--gold-3, var(--gold-2)); border-color: var(--gold-1); background: linear-gradient(180deg, rgba(110, 30, 40, 0.5), rgba(70, 18, 26, 0.4)); }
+.farm { display: grid; grid-template-columns: 74px 1fr auto auto; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.farm-n { font: 600 13px var(--serif); }
+.farm-u { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.farm-b { display: inline-flex; gap: 3px; }
+.farm-b .btn { min-width: 32px; padding: 0 4px; }
+.mobgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 6px 0; }
+.mobg { border: 1px solid var(--line-2); border-radius: 3px; padding: 4px; }
+.mobg-t { font: 600 12px var(--serif); color: var(--gold-2); margin-bottom: 3px; }
+.mobo { width: 100%; min-height: 30px; text-align: left; padding: 2px 6px; font-size: 12px; border: 1px solid var(--line-2); border-radius: 3px; background: rgba(255, 255, 255, 0.03); color: var(--text); }
+.mobo.on { border-color: var(--pos); background: rgba(80, 140, 80, 0.18); }
+.mobo.locked { opacity: 0.5; }

@@ -6,9 +6,9 @@ import type { GameState, War } from '../../engine/types';
 import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
 import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { ADM_RANK_VI, ADMIRALS, RANK_VI, TRAITS } from '../../engine/systems/commanders';
-import { FORMATION, marchMonths, formationEffect, formationFactor, formationGenerals, formationLimit, formationManpower, formationBattalions } from '../../engine/systems/formations';
+import { FORMATION, marchMonths, formationEffect, formationFactor, formationGenerals, formationLimit, formationManpower, formationBattalions, formationMix } from '../../engine/systems/formations';
 import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
-import { DOCTRINES, MOBILIZE, UNIT_TYPES, armyFactors, fieldedUnit, shipClasses, unitType } from '../../engine/systems/armyComposition';
+import { BATTALION, DOCTRINES, MOBILIZE, UNIT_TYPES, armyFactors, fieldedUnit, mixFactors, shipClasses, unitType } from '../../engine/systems/armyComposition';
 import { ROLE_VI, fleetComposition } from '../../engine/systems/fleet';
 import { navalNeed } from '../../engine/systems/navalNeed';
 import { MOB_OPTIONS } from '../../engine/systems/mobilization';
@@ -114,24 +114,7 @@ function Forces({ st }: { st: GameState }) {
         <div class="note">Mỗi hạm đội giữ một phần hải quân theo tỉ trọng; số tàu theo vai trò lấy từ thành phần hạm đội. Phong tỏa (chỉ với nước đang chiến tranh) giảm độ mở thị trường của đối phương, tối đa {pct(BLOCKADE.max)}, khi sức mạnh phong tỏa (tàu chủ lực, tuần dương, tàu sân bay) vượt toàn bộ hải quân của họ. Cướp tuyến (tàu ngầm, tuần dương) cắt đoàn hộ tống của đối phương, tối đa {pct(BLOCKADE.raidMax)}, trừ khi hạm đội hộ tống của họ đủ mạnh. AI chưa lập hạm đội.</div>
       </Sec>
       <Sec title="Quân đoàn" x={`${c.formations?.length ?? 0}/${FORMATION.max}`} icon="army">
-        {(c.formations ?? []).map((f) => { const enemies = [...new Set(st.wars.flatMap((w) => w.attackers.members.includes(c.id) ? w.defenders.members : w.defenders.members.includes(c.id) ? w.attackers.members : []))].filter((e) => st.countries[e]?.alive); const gs = formationGenerals(c, f); const n = formationManpower(c, f); const lim = formationLimit(c, f); const free = (c.generals ?? []).filter((x) => !(c.formations ?? []).some((o) => o.generals?.includes(x.id))); const eff = formationEffect(c, f); return (
-          <div class="option" key={f.id}>
-            <div class="oh"><span class="ot">{f.name} <span class="dim">· tổng hành dinh {regionName(f.hq)}</span></span><span class={`tag ${eff >= 1 ? 'up' : 'down'}`}>×{fmt(eff, 2)}</span></div>
-            <div class="kv"><span class="k">Quân số</span><span class={`v num ${gs.length && n > lim ? 'neg' : ''}`}>{compact(n)}{gs.length ? ` / giới hạn ${compact(lim)}` : ' (không có chỉ huy)'}</span></div>
-            <div class="kv"><span class="k">Chỉ huy</span><span class="v" style="white-space:normal">{gs.length ? gs.map((x) => <span key={x.id} style="margin-right:8px">{x.name} <span class="dim">({RANK_VI[x.rank]})</span>{mine && <a class="lnk" onClick={() => send({ type: 'formation_update', id: f.id, removeGeneral: x.id }, 'Đã gỡ chỉ huy')}> ✕</a>}</span>) : '—'}</span></div>
-            <div class="kv"><span class="k">Tổng hành dinh</span><span class="v">{mine ? <select value={f.hq} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_move', id: f.id, hq: v }, `Hành quân tới ${regionName(v)} (${marchMonths(f.hq, v)} tháng)`); }}>
-              {st.regions.filter((r) => r.owner === c.id).sort((a, b) => regionName(a.id).localeCompare(regionName(b.id))).map((r) => <option key={r.id} value={r.id}>{regionName(r.id)}</option>)}</select> : regionName(f.hq)}{f.transitUntil !== undefined && <span class="warn"> · đang hành quân, còn {Math.max(0, f.transitUntil - st.tick)} tháng</span>}</span></div>
-            <div class="kv"><span class="k">Tiểu đoàn</span><span class="v" style="white-space:normal">{formationBattalions(c, f).map((b) => `${b.count} ${b.unit.toLowerCase()}`).join(' · ') || '—'}</span></div>
-            <div class="kv"><span class="k">Học thuyết riêng</span><span class="v">{mine ? <select value={f.doctrine ?? ''} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_update', id: f.id, doctrine: v || null }, v ? `Học thuyết quân đoàn: ${DOCTRINES[v].vi}` : 'Theo học thuyết quốc gia'); }}><option value="">— theo quốc gia —</option>{Object.entries(DOCTRINES).map(([k, d]) => <option key={k} value={k}>{d.vi}</option>)}</select> : (f.doctrine ? DOCTRINES[f.doctrine]?.vi : 'theo quốc gia')}</span></div>
-            <div class="kv"><span class="k">Mặt trận</span><span class="v">{mine ? <select value={f.front ?? ''} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_update', id: f.id, front: v || null }, v ? `Giao mặt trận: ${shortName(st, v)}` : 'Chuyển về dự bị'); }}>
-              <option value="">Dự bị (mọi mặt trận)</option>{enemies.map((e) => <option key={e} value={e}>Đối đầu {shortName(st, e)}</option>)}</select> : (f.front ? `Đối đầu ${shortName(st, f.front)}` : 'Dự bị')}</span></div>
-            {mine && free.length > 0 && <div class="kv"><span class="k">Thêm chỉ huy</span><span class="v"><select value="" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) void send({ type: 'formation_update', id: f.id, addGeneral: v }, 'Đã bổ nhiệm chỉ huy'); }}><option value="">— chọn tướng —</option>{free.map((x) => <option key={x.id} value={x.id}>{x.name} · {RANK_VI[x.rank]} (+{compact(FORMATION.commandLimit[x.rank])})</option>)}</select></span></div>}
-            {mine && <div class="btns" style="margin-top:4px">
-              <button class="btn sm" onClick={() => send({ type: 'formation_update', id: f.id, share: Math.max(0, f.share - 0.5) }, 'Giảm quân')}>− quân</button>
-              <button class="btn sm" onClick={() => send({ type: 'formation_update', id: f.id, share: Math.min(10, f.share + 0.5) }, 'Tăng quân')}>+ quân</button>
-              <button class="btn sm danger" onClick={() => send({ type: 'formation_delete', id: f.id }, 'Đã giải thể quân đoàn')}>Giải thể</button>
-            </div>}
-          </div>); })}
+        {(c.formations ?? []).map((f) => <FormationCard key={f.id} st={st} c={c} f={f} mine={mine} />)}
         {mine && (c.formations?.length ?? 0) < FORMATION.max && <div class="btns"><button class="btn sm" onClick={() => send({ type: 'formation_create', name: `Quân đoàn ${(c.formationSeq ?? 0) + 1}`, hq: c.capital }, 'Đã lập quân đoàn')}>+ Lập quân đoàn</button></div>}
         {(c.formations?.length ?? 0) > 0 && <div class="kv"><span class="k">Hiệu quả tổ chức (so với một tướng giỏi nhất)</span><span class={`v num ${formationFactor(c) >= 1 ? 'pos' : 'neg'}`}>×{fmt(formationFactor(c), 2)}</span></div>}
         <div class="note">Chia lục quân thành tối đa {FORMATION.max} quân đoàn; quân số chia theo tỉ phần. Một quân đoàn có thể có nhiều chỉ huy: tướng giỏi nhất cầm quân, mỗi tướng cộng thêm giới hạn {compact(FORMATION.commandLimit[1])} / {compact(FORMATION.commandLimit[2])} / {compact(FORMATION.commandLimit[3])} quân theo cấp. Mỗi chỉ huy phụ cộng +2% (tối đa +10%). Quân đoàn vượt giới hạn hoặc không có chỉ huy đánh kém hơn. Giao quân đoàn cho mặt trận đối đầu từng nước địch; quân đoàn dự bị chi viện mọi mặt trận. Trận trên một mặt trận chỉ dùng quân đoàn giữ mặt trận đó cùng quân dự bị (ít quân thì yếu hơn); mặt trận không có quân đoàn nào đánh ×0,5. Không lập quân đoàn thì cả lục quân do tướng giỏi nhất chỉ huy.</div>
@@ -248,3 +231,66 @@ function PeaceDialog({ st, w }: { st: GameState; w: War }) {
   );
 }
 export const MILITARY_TABS: [string, string][] = [['forces', 'Lực lượng'], ['wars', 'Chiến tranh']];
+
+// ---------------------------------------------------------------- MIL-05b: V3-style formation card
+const ARM_VI: Record<'infantry' | 'artillery' | 'cavalry', string> = { infantry: 'Bộ binh', artillery: 'Pháo binh', cavalry: 'Kỵ binh' };
+/** Mobilisation option groups as in the V3 mobilisation tab (supply, ammunition, transport, medical). */
+const MOB_GROUPS: [string, string[]][] = [['Tiếp tế', ['supply_trains']], ['Bổ sung', ['extra_ammunition']], ['Vận tải', ['motorized_transport']], ['Hỗ trợ y tế', ['field_hospitals']]];
+
+function FormationCard({ st, c, f, mine }: { st: GameState; c: GameState['countries'][string]; f: NonNullable<GameState['countries'][string]['formations']>[number]; mine: boolean }) {
+  const [tab, setTab] = useState<'info' | 'mob' | 'mods'>('info');
+  const enemies = [...new Set(st.wars.flatMap((w) => w.attackers.members.includes(c.id) ? w.defenders.members : w.defenders.members.includes(c.id) ? w.attackers.members : []))].filter((e) => st.countries[e]?.alive);
+  const gs = formationGenerals(c, f); const n = formationManpower(c, f); const lim = formationLimit(c, f);
+  const free = (c.generals ?? []).filter((x) => !(c.formations ?? []).some((o) => o.generals?.includes(x.id)));
+  const eff = formationEffect(c, f); const bats = formationBattalions(c, f);
+  const cur = Math.round(n / BATTALION); const tgt = f.battalions ? bats.reduce((s, b) => s + (b.target ?? 0), 0) : null; const limB = Math.round(lim / BATTALION);
+  const share = (c.formations ?? []).length ? n / Math.max(1, c.army.manpower) : 0;
+  const f2 = c.finance; const cost = f2 ? f2.army * share : 0;
+  const mix = formationMix(f); const mf = mix ? mixFactors(c, mix) : { off: 1, def: 1 };
+  const step = (arm: string, d: number) => send({ type: 'formation_battalions', id: f.id, arm, delta: d }, `${d > 0 ? 'Tuyển' : 'Giải ngũ'} ${Math.abs(d)} tiểu đoàn`);
+  return (
+    <div class="option fcard">
+      <div class="oh"><span class="ot">{f.name} <span class="dim">· {regionName(f.hq)}</span></span><span class={`tag ${eff >= 1 ? 'up' : 'down'}`}>×{fmt(eff, 2)}</span></div>
+      <div class="fstats">
+        <span title="Tiểu đoàn hiện có / mục tiêu / giới hạn chỉ huy"><Icon name="army" /><b class={`num ${limB && (tgt ?? cur) > limB ? 'neg' : ''}`}>{cur}{tgt !== null ? `→${tgt}` : ''}/{limB || '—'}</b></span>
+        <span title="Tinh thần"><Icon name="legitimacy" /><b class="num">{pct(c.army.morale)}</b></span>
+        <span title="Tiếp tế"><Icon name="coins" /><b class="num">{pct(c.army.supply)}</b></span>
+        <span title="Chi phí / tháng"><Icon name="treasury" /><b class="num">¤{compact(cost)}</b></span>
+        {f.transitUntil !== undefined && <span class="warn">hành quân, còn {Math.max(0, f.transitUntil - st.tick)} tháng</span>}
+      </div>
+      <div class="kv"><span class="k">Chỉ huy</span><span class="v" style="white-space:normal">{gs.length ? gs.map((x) => <span key={x.id} style="margin-right:8px">{x.name} <span class="dim">({RANK_VI[x.rank]}, {compact(formationLimit(c, { ...f, generals: [x.id] }))})</span>{mine && <a class="lnk" onClick={() => send({ type: 'formation_update', id: f.id, removeGeneral: x.id }, 'Đã gỡ chỉ huy')}> ✕</a>}</span>) : <span class="neg">không có chỉ huy</span>}
+        {mine && free.length > 0 && <select style="margin-left:6px" value="" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) void send({ type: 'formation_update', id: f.id, addGeneral: v }, 'Đã bổ nhiệm chỉ huy'); }}><option value="">+ chỉ huy</option>{free.map((x) => <option key={x.id} value={x.id}>{x.name} ({RANK_VI[x.rank]})</option>)}</select>}</span></div>
+      <div class="ftabs">{([['info', 'Thông tin'], ['mob', 'Động viên'], ['mods', 'Sửa đổi']] as const).map(([k, l]) => <button key={k} class={`ftab${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>{l}</button>)}</div>
+      {tab === 'info' && <div>
+        {(['infantry', 'artillery', 'cavalry'] as const).map((arm) => { const b = bats.find((x) => x.arm === arm); return (
+          <div class="farm" key={arm}>
+            <span class="farm-n">{ARM_VI[arm]}</span>
+            <span class="farm-u dim">{fieldedUnit(c, arm).vi}</span>
+            <b class="num">{b?.count ?? 0}{b?.target !== undefined && b.target !== b.count ? <span class="dim">→{b.target}</span> : null}</b>
+            {mine && <span class="farm-b">{[-5, -1, 1, 5].map((d) => <button key={d} class="btn sm" onClick={() => step(arm, d)}>{d > 0 ? `+${d}` : d}</button>)}</span>}
+          </div>); })}
+        <div class="kv"><span class="k">Tổng hành dinh</span><span class="v">{mine ? <select value={f.hq} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_move', id: f.id, hq: v }, `Hành quân tới ${regionName(v)} (${marchMonths(f.hq, v)} tháng)`); }}>
+          {st.regions.filter((r) => r.owner === c.id).sort((a, b) => regionName(a.id).localeCompare(regionName(b.id))).map((r) => <option key={r.id} value={r.id}>{regionName(r.id)}</option>)}</select> : regionName(f.hq)}</span></div>
+        <div class="kv"><span class="k">Mặt trận</span><span class="v">{mine ? <select value={f.front ?? ''} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_update', id: f.id, front: v || null }, v ? `Giao mặt trận: ${shortName(st, v)}` : 'Chuyển về dự bị'); }}>
+          <option value="">Dự bị (mọi mặt trận)</option>{enemies.map((e) => <option key={e} value={e}>Đối đầu {shortName(st, e)}</option>)}</select> : (f.front ? `Đối đầu ${shortName(st, f.front)}` : 'Dự bị')}</span></div>
+        {!f.battalions && <div class="kv"><span class="k">Học thuyết riêng</span><span class="v">{mine ? <select value={f.doctrine ?? ''} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_update', id: f.id, doctrine: v || null }, v ? `Học thuyết quân đoàn: ${DOCTRINES[v].vi}` : 'Theo học thuyết quốc gia'); }}><option value="">— theo quốc gia —</option>{Object.entries(DOCTRINES).map(([k, d]) => <option key={k} value={k}>{d.vi}</option>)}</select> : (f.doctrine ? DOCTRINES[f.doctrine]?.vi : 'theo quốc gia')}</span></div>}
+        {mine && <div class="btns" style="margin-top:4px"><button class="btn sm danger" onClick={() => send({ type: 'formation_delete', id: f.id }, 'Đã giải thể quân đoàn')}>Giải thể</button></div>}
+      </div>}
+      {tab === 'mob' && <div>
+        <div class="kv"><span class="k">Trạng thái</span><span class={`v ${c.army.mobilized ? 'warn' : ''}`}>{c.army.mobilized ? 'Đang tổng động viên' : 'Thời bình'}</span></div>
+        <div class="mobgrid">{MOB_GROUPS.map(([g, ids]) => <div class="mobg" key={g}><div class="mobg-t">{g}</div><div class="mobg-r">{ids.map((id) => { const o = MOB_OPTIONS[id]; const on = (c.mobOptions ?? []).includes(id); const locked = !!o.tech && !c.techs.includes(o.tech); return (
+          <button key={id} class={`mobo${on ? ' on' : ''}${locked ? ' locked' : ''}`} disabled={!mine || (!on && locked)} title={`${o.vi}: ${o.desc}${locked ? ` — cần công nghệ ${techName(o.tech!)}` : ''}`} onClick={() => send({ type: 'set_mob_option', id, on: !on }, `${on ? 'Bỏ' : 'Bật'}: ${o.vi}`)}>{o.vi}<span class="dim"> +{fmt(o.cost * 100)}%</span></button>); })}</div></div>)}</div>
+        {mine && <div class="btns"><button class={`btn sm${c.army.mobilized ? ' danger' : ''}`} onClick={() => send({ type: 'mobilize', on: !c.army.mobilized }, c.army.mobilized ? 'Đã giải ngũ' : 'Đã tổng động viên')}>{c.army.mobilized ? 'Giải ngũ' : 'Tổng động viên'}</button></div>}
+        <div class="note">Lựa chọn động viên áp dụng cho toàn quân khi tổng động viên; mỗi lựa chọn tốn thêm chi quân sự và hàng hóa.</div>
+      </div>}
+      {tab === 'mods' && <div>
+        <div class="kv"><span class="k">Chỉ huy (kỹ năng, tham mưu, quá tải)</span><span class="v num">×{fmt(eff, 2)}</span></div>
+        <div class="kv"><span class="k">Cơ cấu binh chủng: tấn công · phòng thủ</span><span class="v num">×{fmt(mf.off, 2)} · ×{fmt(mf.def, 2)}</span></div>
+        <div class="kv"><span class="k">Chất lượng quân</span><span class="v num">×{fmt(c.army.quality, 2)}</span></div>
+        <div class="kv"><span class="k">Tinh thần · tiếp tế</span><span class="v num">{pct(c.army.morale)} · {pct(c.army.supply)}</span></div>
+        <div class="kv"><span class="k">Đổ bộ đường biển</span><span class="v num">×{fmt(amphibiousFactor(st, c), 2)}</span></div>
+        {f.transitUntil !== undefined && <div class="kv"><span class="k">Đang hành quân</span><span class="v neg">không chiến đấu</span></div>}
+      </div>}
+    </div>
+  );
+}

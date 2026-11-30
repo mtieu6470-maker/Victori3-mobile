@@ -8,7 +8,7 @@ import { closeRoute, openRoute, setRouteLevel } from './systems/tradeRoutes';
 import { endPrerogative, invokePrerogative } from './systems/royal';
 import { setMobOption } from './systems/mobilization';
 import { createFleet, deleteFleet, updateFleet } from './systems/fleets';
-import { createFormation, deleteFormation, moveFormation, updateFormation } from './systems/formations';
+import { createFormation, deleteFormation, moveFormation, setFormationBattalions, updateFormation } from './systems/formations';
 import { IGS, type IG } from './types';
 import { setIGStance } from './systems/igTraits';
 import { MOVEMENTS, inviteAgitator, suppressMovement } from './systems/politicalMovements';
@@ -70,6 +70,7 @@ export type Command =
   | { type: 'formation_create'; name: string; hq: string }
   | { type: 'formation_update'; id: string; share?: number; addGeneral?: string; removeGeneral?: string; name?: string; front?: string | null; doctrine?: string | null }
   | { type: 'set_mob_option'; id: string; on: boolean }
+  | { type: 'formation_battalions'; id: string; arm: string; delta: number }
   | { type: 'fleet_create'; name: string }
   | { type: 'fleet_update'; id: string; share?: number; mission?: string; target?: string | null; name?: string }
   | { type: 'fleet_delete'; id: string }
@@ -138,6 +139,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'suppress_movement': return typeof cmd.id === 'string' && cmd.id in MOVEMENTS ? null : 'Unknown political movement';
     case 'formation_create': return typeof cmd.name === 'string' && typeof cmd.hq === 'string' ? null : 'Invalid formation';
+    case 'formation_battalions': return typeof cmd.id === 'string' && typeof cmd.arm === 'string' && Number.isInteger(cmd.delta) ? null : 'Invalid battalions';
     case 'fleet_create': return typeof cmd.name === 'string' ? null : 'Invalid fleet';
     case 'fleet_delete': return typeof cmd.id === 'string' ? null : 'Invalid fleet';
     case 'fleet_update': return typeof cmd.id === 'string' && (cmd.share === undefined || typeof cmd.share === 'number') && (cmd.mission === undefined || typeof cmd.mission === 'string') && (cmd.target === undefined || cmd.target === null || typeof cmd.target === 'string') && (cmd.name === undefined || typeof cmd.name === 'string') ? null : 'Invalid fleet';
@@ -238,6 +240,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_create': { const why = createFormation(st, me, cmd.name, cmd.hq); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_update': { const why = updateFormation(me, cmd.id, { share: cmd.share, addGeneral: cmd.addGeneral, removeGeneral: cmd.removeGeneral, name: cmd.name, front: cmd.front, doctrine: cmd.doctrine }); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'formation_battalions': { const why = setFormationBattalions(me, cmd.id, cmd.arm, cmd.delta); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'fleet_create': { const why = createFleet(me, cmd.name); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'fleet_update': { const why = updateFleet(st, me, cmd.id, { share: cmd.share, mission: cmd.mission, target: cmd.target, name: cmd.name }); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'fleet_delete': return deleteFleet(me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such fleet' };
