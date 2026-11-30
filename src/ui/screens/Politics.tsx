@@ -104,7 +104,7 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
 /** POL-03: the interest groups in government, parties and elections, and the risks to the regime. */
 function GovernmentSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
   const g = c.government; if (!g) return null;
-  const votes = g.votes ? Object.entries(g.votes).sort((a, b) => b[1] - a[1]) : [];
+  const votes = Object.entries(g.parliament?.votes ?? g.votes ?? {}).filter(([, v]) => v > 0.0005).sort((a, b) => b[1] - a[1]); // PARL-02: the vote that elected the chamber
   const rev = revolutionRisk(c), coupP = coupRisk(st, c);
   const yrs = (t: number) => `${Math.floor(t / 12) + 1836}`;
   return (

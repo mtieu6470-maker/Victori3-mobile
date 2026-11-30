@@ -82,6 +82,7 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
       if (sum !== p.total) fail(`${path}.government.parliament.seats`, 'must add up to the total');
       if (p.system !== undefined) oneOf(p.system, ['fptp', 'two_round', 'sntv', 'pr', 'indirect', 'mixed', 'preferential', 'single_party', 'curial'], `${path}.government.parliament.system`); // PARL-01b/01c
       if (p.franchise !== undefined) oneOf(p.franchise, ['curial'], `${path}.government.parliament.franchise`);
+      if (p.votes !== undefined) numRecord(p.votes, `${path}.government.parliament.votes`, unit); // PARL-02
       if (p.upper !== undefined) {
         const u = obj(p.upper, `${path}.government.parliament.upper`); oneOf(u.kind, ['hereditary', 'appointed', 'indirect', 'elected', 'mixed'], `${path}.government.parliament.upper.kind`);
         count(u.total, `${path}.government.parliament.upper.total`); numRecord(u.seats, `${path}.government.parliament.upper.seats`, count);

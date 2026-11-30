@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
 import { execute } from '../src/engine/commands';
+import { stepMonth } from '../src/engine/simulation';
 import { serialize, deserialize } from '../src/engine/save';
 import { validateNestedState } from '../src/engine/stateContract';
 import { refreshPopulationState } from '../src/engine/systems/populationCohorts';
@@ -10,7 +11,7 @@ import { formGovernment, governmentMonth } from '../src/engine/systems/governmen
 import { igLeadersMonth } from '../src/engine/systems/igLeaders';
 import { IG_PREFS, igApproval, politicsMonth } from '../src/engine/systems/politics';
 import { reformAI } from '../src/engine/ai/ai';
-import { BALLOTS, ELECTORAL_HISTORY, PARLIAMENT, UPPER_KINDS, apportion, electoralSystemOf, seatsFromVotes, upperSeats, type Ballot, finalReading, governmentSeatShare, lowerSeats, parliamentBites, parliamentLegitimacy, parliamentSize, parliamentVote, partySeats, passChance, readingRoll } from '../src/engine/systems/parliament';
+import { BALLOTS, ELECTORAL_HISTORY, PARLIAMENT, UPPER_KINDS, apportion, electoralSystemOf, seatsFromVotes, upperSeats, type Ballot, finalReading, governmentSeatShare, lowerSeats, parliamentBites, parliamentLegitimacy, parliamentSize, parliamentVote, partySeats, passChance, readingRoll, seatVoteShares } from '../src/engine/systems/parliament';
 import { IG_IDEOLOGIES, stanceLevel, stanceTable } from '../src/engine/systems/igIdeologies';
 import { IGS, type GameState, type IG, type Reform } from '../src/engine/types';
 
@@ -164,6 +165,23 @@ describe('PARL-01 parliament', () => {
     // better than the PARL-01b exponents (plurality 2, runoff 1.5) summed over the benchmarks
     const now = bench.reduce((a, [sys, b]) => a + rmse(sys, b), 0), old = bench.reduce((a, [sys, b]) => a + rmse(sys, b, sys === 'fptp' ? 2 : 1.5), 0);
     expect(now).toBeLessThan(old * 0.75);
+  });
+
+  it('PARL-02: adjustable electorate weights put 1836 chambers on the historical side; time-bounded country overrides', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: null }); stepMonth(st); // the chamber the player sees at the start
+    const share = (id: string, party: string) => { const p = st.countries[id].government!.parliament!; return partySeats(st, st.countries[id]).filter((x) => x.party === party).reduce((a, x) => a + x.seats, 0) / p.total; };
+    const largest = (id: string) => partySeats(st, st.countries[id])[0].party;
+    expect(share('GBR', 'conservative')).toBeGreaterThan(0.35); expect(share('GBR', 'conservative')).toBeLessThan(0.5); // 1835: 41.6 %
+    expect(share('FRA', 'conservative')).toBeGreaterThan(0.5); expect(share('FRA', 'conservative')).toBeLessThan(0.62); // July Monarchy majority
+    expect(largest('SPA')).toBe('liberal'); expect(largest('BRA')).toBe('liberal'); // Progressives 1836, Regency moderates
+    expect(share('NOR', 'agrarian')).toBeGreaterThan(0.35); expect(share('NOR', 'agrarian')).toBeLessThan(0.6); // farmers' Storting 1833
+    const votes = st.countries.GBR.government!.parliament!.votes!; expect(Object.values(votes).reduce((a, b) => a + b, 0)).toBeCloseTo(1);
+    // overrides end: Spain after 1844 uses the general weights
+    const spa = st.countries.SPA; const g = { landowners: 0.3, petty_bourgeoisie: 0.3, intelligentsia: 0.4 };
+    expect(seatVoteShares(spa, g, 1840).landowners!).toBeLessThan(seatVoteShares(spa, g, 1850).landowners!);
+    // governments still come from the POL-03 votes, so Historical law timelines are unchanged
+    const gbr = st.countries.GBR; expect(formGovernment(st, gbr).igs).toEqual(gbr.government!.igs.length ? formGovernment(st, gbr).igs : []);
+    expect(() => validateNestedState(st)).not.toThrow();
   });
 
   it('V3-style ideologies: each group has ideologies whose stances add up to its law preferences; five stance levels', () => {

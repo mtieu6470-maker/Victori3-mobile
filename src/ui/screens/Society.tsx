@@ -7,6 +7,9 @@ import { Sec, Metric, LineChart, QualityMark, HBars, Donut, useWidth, useSort } 
 import { STRATA_VI, fmt, pct, compact, money } from '../i18n/vi';
 import { viewedId, monthYear, focusRegion, regionName, STRATA_COL, YoY } from './common';
 import { ui } from '../game/ui';
+import { NEEDS, needMet, strataSol } from '../../engine/systems/needs';
+import { marketOf, marketOwner } from '../../engine/systems/economy';
+import { GOOD_VI } from '../i18n/vi';
 
 const pretty = (id: string) => id.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const PALETTE = ['#c9a45e', '#6c9dd0', '#c0606c', '#8cc46b', '#b48edb', '#5fb3ae', '#e0b07a', '#9aa7b0', '#d98a5f', '#7f9a56', '#c7ad6a', '#a77e9c', '#6f8fa8', '#b0b07a'];
@@ -21,6 +24,7 @@ function bins(regs: { pop: number; v: number }[], edges: number[]): number[] {
 export function SocietyScreen({ st, tab }: { st: GameState; tab: string }) {
   if (tab === 'regions') return <Regions st={st} />;
   if (tab === 'culture') return <Culture st={st} />;
+  if (tab === 'needs') return <Needs st={st} />;
   const id = viewedId(st); const c = st.countries[id]; const regs = st.regions.filter((r) => r.owner === id); const pop = regs.reduce((s, r) => s + r.pop, 0) || 1;
   const strata = STRATA.map((_, i) => regs.reduce((s, r) => s + r.strata[i] * r.pop, 0) / pop);
   const h = st.history[id] ?? []; const e = data().entity.get(id);
@@ -123,4 +127,37 @@ function Culture({ st }: { st: GameState }) {
     </div>
   );
 }
-export const SOCIETY_TABS: [string, string][] = [['pop', 'Tổng quan'], ['regions', 'Vùng'], ['culture', 'Văn hóa & tôn giáo']];
+export const SOCIETY_TABS: [string, string][] = [['pop', 'Tổng quan'], ['needs', 'Nhu cầu'], ['regions', 'Vùng'], ['culture', 'Văn hóa & tôn giáo']];
+
+/** NEEDS-01: needs of the population — goods that meet each need, prices, how much demand was met, and the
+ * standard of living by stratum (estimate). Reads engine state only. */
+function Needs({ st }: { st: GameState }) {
+  const id = viewedId(st); const c = st.countries[id]; const regs = st.regions.filter((r) => r.owner === id); const pop = regs.reduce((s, r) => s + r.pop, 0) || 1;
+  const mk = marketOf(st, c); const prices = st.marketPrices[mk] ?? st.worldPrices; const stats = st.marketStats?.[mk];
+  const sols = STRATA.map((_, i) => { let w = 0, v = 0; for (const r of regs) { const s = strataSol(r)[i]; const n = r.pop * r.strata[i]; if (s !== null && n > 0) { w += n; v += s * n; } } return w > 0 ? v / w : null; });
+  return (
+    <div class="pad">
+      <Sec title="Nhu cầu dân cư" icon="society" x={`thị trường ${st.countries[marketOwner(st, mk) ?? id]?.nameVi ?? mk}`}>
+        <table class="dt">
+          <thead><tr><th>Nhu cầu</th><th>Hàng đáp ứng (giá)</th><th class="r">Đáp ứng</th></tr></thead>
+          <tbody>{NEEDS.map((n) => { const met = needMet(n, stats); return (
+            <tr key={n.id} style="cursor:default">
+              <td><div class="nm">{n.vi}</div>{n.basket > 0 && <div class="sub">trong giỏ mức sống: {fmt(n.basket, n.basket % 1 ? 1 : 0)}/người/năm</div>}{n.strata && <div class="sub">{n.strata}</div>}</td>
+              <td style="white-space:normal">{n.goods.map((g) => <span key={g} style="margin-right:10px;white-space:nowrap">{GOOD_VI[g] ?? g} <span class={`num ${(prices[g] ?? 1) > 1.15 ? 'neg' : (prices[g] ?? 1) < 0.85 ? 'pos' : 'dim'}`}>×{fmt(prices[g] ?? 1, 2)}</span></span>)}{n.sigma > 0 && <div class="sub">thay thế nhau theo giá (σ = {fmt(n.sigma, 1)})</div>}</td>
+              <td class="r num">{met === null ? '—' : <span class={met < 0.9 ? 'neg' : ''}>{pct(met)}</span>}</td>
+            </tr>); })}</tbody>
+        </table>
+        <div class="note">Như Victoria 3: mỗi nhu cầu được đáp ứng bởi một hoặc nhiều loại hàng; hàng nào đắt lên thì dân chuyển sang hàng thay thế (tổng lượng giữ nguyên). Mức sống tính theo thu nhập so với chi phí giỏ nhu cầu (lương thực, quần áo, chất đốt, hàng thuộc địa) ở giá thị trường. "Đáp ứng" là phần cầu của cả thị trường được mua được trong tháng.</div>
+      </Sec>
+      <Sec title="Mức sống theo tầng lớp" icon="people" x="ước tính">
+        <table class="dt">
+          <thead><tr><th>Tầng lớp</th><th class="r">Mức sống</th><th style="width:40%" /></tr></thead>
+          <tbody>{STRATA.map((s, i) => sols[i] !== null && (
+            <tr key={s} style="cursor:default"><td><span class="cell-ic"><span class="sw" style={`background:${STRATA_COL[i]}`} />{STRATA_VI[s]}</span></td><td class="r num">{fmt(sols[i]!, 2)}</td><td><span class="bar"><i style={`width:${sols[i]! * 100}%;background:${STRATA_COL[i]}`} /></span></td></tr>
+          ))}</tbody>
+        </table>
+        <div class="note">Mức sống của vùng dịch theo thu nhập của từng tầng lớp so với lương trung bình (thang log như quy tắc của vùng). Địa chủ, nhà tư bản, giáo sĩ không có lương ghi nhận nên dùng hệ số thu nhập thiết kế. Mô phỏng chính trị vẫn dùng mức sống của vùng; bảng này để xem, dân số {compact(pop)}.</div>
+      </Sec>
+    </div>
+  );
+}

@@ -1,5 +1,47 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — NEEDS-01 population needs (plan item 3.2, first slice); PARL-02 adjustable electorate weights
+
+Base `a46b5ce`. Owner: do the more useful item first; votes need not be detailed, only adjustable and not against history; AI countries should follow history, and adapt when the player makes them diverge.
+- **NEEDS-01 (new `systems/needs.ts`, used by `economy.ts`):**
+  - **Needs:** basic food (grain), clothing (textiles, clothes, σ 1.5), heating fuel (coal), stimulants (cash crops, opium, σ 0.5), furnishings and luxuries (furniture, luxury, σ 0.8), reading (paper), electricity.
+  - **Substitution:** household demand for a need is re-split by last month's local prices: share ∝ base quantity × price^(−σ), with the need's units kept. At base prices the result is identical.
+  - **Standard-of-living basket:** food 200, clothing 8, fuel 2.5, stimulants 1.5 per person-year, each priced by its CES index. It is 212 at base prices, the same as the old 200 grain + 12 textiles, so starting standards of living are unchanged.
+  - **By stratum:** `strataSol` gives each stratum's standard of living as the region level moved by its wage relative to the average. Owners and clergy use design income multiples. Display only; politics still uses the regional level.
+  - No state added to saves.
+  - **Effect:** 10-year check on historical seed 1, run sequentially before and after.
+    - Standards of living change by ≤ 0.006.
+    - Qing GDP in 1846 is 247 bn instead of 227 bn: cheap opium moves demand from cash crops to opium.
+    - GBR reaching 0.97 by 1846 happened before this change too: a separate calibration item.
+- **PARL-02 (`parliament.ts`):**
+  - `ELECTORATE` weights each group's vote by distribution-of-power law, for seat elections only (who could vote, and patronage). Under census suffrage: landowners 2.2, industrialists 0.6, and so on.
+  - Governments are still formed from POL-03 `electionVotes`, so Historical law timelines are unchanged.
+  - `ELECTORATE_COUNTRY` holds time-bounded overrides where the general weights contradict the record:
+    - FRA 1830–48 (government majority about 53 %);
+    - SPA 1836–44 (Progressives);
+    - BRA 1831–37 (moderate liberals);
+    - NOR 1833–84 (farmers' Storting).
+  - `Parliament.votes` stores the vote that elected the chamber; the government section shows it.
+  - **Result, 1836:**
+    - GBR: Liberal 183, Conservative 126, Agrarian 1 (Conservatives 41 % of seats; 1835: 41.6 %);
+    - FRA: conservative 53 %;
+    - SPA and BRA: liberals largest;
+    - NOR: farmers 49 %.
+- **UI:**
+  - Population › new tab "Nhu cầu": needs with their goods, price indices and share met, and standard of living by stratum (estimate).
+  - Election results show the seat-election vote.
+- **Tests:**
+  - new `tests/needs.test.ts` (3): substitution keeps units and is neutral at base prices; basket 212 and need prices; 10-year run with owners above labourers;
+  - `tests/parliament.test.ts` +1 (PARL-02: the 1836 chambers, overrides expire, contract).
+- **Full suite:** 110 files, 653 tests passed. tsc clean. After the suite only a UI number format changed ("2,5"); tsc and `ui`/`needs` tests were re-run.
+- **Screenshots (landscape 915×412; owner noted earlier ones were portrait — from now on landscape only):** GBR 1836 parliament with the hereditary upper house; Population › Nhu cầu.
+- **Next:**
+  - NEEDS-02: wider goods (food variety, fuel wood, services), and the stratum standard of living feeding radicalism (needs the law-calibration tests).
+  - ChatGPT CG-154b data for remaining electoral rows.
+  - The GBR standard of living rising to 0.97 by 1846.
+
+---
+
 ## 2026-12-01 (Opus session) — PARL-01c ChatGPT CG-154 audit ingested: sourced electoral table, franchise apart from ballot, fitted seat formula
 
 Base `c9c515d` (ChatGPT CG-154 research commits on top of `99f59f5`). Review and decisions: AI_MESSAGE_BOARD MSG-156.

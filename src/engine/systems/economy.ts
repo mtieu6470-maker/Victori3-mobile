@@ -8,6 +8,7 @@ import { revoltFactor } from './revolts';
 import { mobCost, mobGoods } from './mobilization';
 import { decreeFactor } from './decrees';
 import { consumptionSolCost, consumptionTaxIncome } from './consumptionTax';
+import { NEEDS, basketCost, substitute } from './needs';
 import { mod } from '../mods';
 import { data } from '../data/db';
 import { GOODS, STRATA, S, type Country, type GameState, type Good, type Region, type Building, type MarketGoodStats, type ConstructionFunding, type ConstructionProject } from '../types';
@@ -507,20 +508,30 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const wealth = clamp(outputWealth * (0.85 + wagePower * 0.15), 0.3, WEALTH_CAP);
     const grainNeed = r.pop * 200 * (1 + 0.25 * Math.log(wealth));
     demand.grain += grainNeed;
-    demand.textiles += r.pop * 12 * Math.pow(wealth, 0.8);
+    // NEEDS-01: household textiles go through the clothing need below
     // ECON-CAL-04 (Engel): colonial goods (tea, coffee, sugar, tobacco) are income-inelastic; linear
     // demand made rich markets absorb ever more and drove a worldwide plantation boom.
     // Base-year calibration: 2.4 per person (was 6) so the 1836 market roughly clears at base prices,
     // as every base price index = 1 assumes; at 6 it opened 62% short and drove a plantation boom.
-    demand.cash_crops += r.pop * 2.4 * Math.pow(wealth, CASH_CROP_INCOME_ELASTICITY);
-    demand.luxury += r.pop * (sh[S.aristocrats] + sh[S.capitalists] + sh[S.middle] * 0.4) * 160 * wealth;
+    const hh: Partial<Record<Good, number>> = {}; // NEEDS-01: household units of substitutable needs, re-split by price below
+    hh.cash_crops = r.pop * 2.4 * Math.pow(wealth, CASH_CROP_INCOME_ELASTICITY);
+    hh.luxury = r.pop * (sh[S.aristocrats] + sh[S.capitalists] + sh[S.middle] * 0.4) * 160 * wealth;
     demand.tools += agriWorkers * 2 + (LF * sh[S.workers]) * 8 + mineWorkers * 6;
     demand.coal += r.pop * 1.5 * wealth * householdCoalAccess(r, coalProducers.has(r.owner));
-    demand.opium += r.pop * (c.id === 'QNG' ? 0.6 : 0.03);
+    hh.opium = r.pop * (c.id === 'QNG' ? 0.6 : 0.03);
     // CG72-S1: the new industries' goods (gradual uptake after each invention; see eraRamp)
     const yr = st.date.y; const upper = sh[S.aristocrats] + sh[S.capitalists] + sh[S.middle];
-    demand.clothes += r.pop * 1.5 * Math.pow(wealth, 0.9) * eraRamp(yr, 1850);
-    demand.furniture += r.pop * (1 + 6 * upper) * Math.pow(wealth, 1) * eraRamp(yr, 1853);
+    hh.clothes = r.pop * 1.5 * Math.pow(wealth, 0.9) * eraRamp(yr, 1850);
+    hh.furniture = r.pop * (1 + 6 * upper) * Math.pow(wealth, 1) * eraRamp(yr, 1853);
+    // NEEDS-01: within each need, goods substitute by last month's local prices (units kept; base prices → unchanged)
+    hh.textiles = r.pop * 12 * Math.pow(wealth, 0.8);
+    const lastPrices = st.marketPrices[marketOf(st, c)];
+    for (const n of NEEDS) {
+      if (n.goods.length < 2) continue;
+      const base: Partial<Record<Good, number>> = {}; for (const g of n.goods) base[g] = hh[g] ?? 0;
+      const sub = substitute(base, lastPrices, n.sigma);
+      for (const g of n.goods) demand[g] += sub[g] ?? 0;
+    }
     demand.paper += r.pop * (0.1 + 0.6 * r.literacy) * Math.pow(wealth, 0.8) * eraRamp(yr, 1836);
     demand.chemicals += (agriWorkers * 0.4 + LF * sh[S.workers] * 1.2) * eraRamp(yr, 1850);
     demand.engines += (LF * sh[S.workers] * 1.5 + r.buildings.railway * 300) * eraRamp(yr, 1860);
@@ -702,7 +713,8 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const localDef = Math.max(0, 1 - k.grainLocal / Math.max(1, k.grainNeed));
     const famine = clamp(short.grain + localDef * (1 - access) * 0.9 - (c.budget.health * 0.5), 0, 1);
     const gdpPc = (value / Math.max(1, r.pop));
-    const basket = 200 * p.grain + 12 * p.textiles;
+    // NEEDS-01: cost of the needs basket (food, clothing, heating fuel, colonial goods); 212 at base prices as before
+    const basket = basketCost(p, k.demand);
     const laborShare = r.strata[S.slaves] > 0.3 ? 0.45 : 0.72;
     const wageIncomePerCapita = (r.wages ?? []).reduce((sum, wage, si) => sum + wage * (r.employment?.[si] ?? 0), 0) * 12 / Math.max(1, r.pop);
     const disposableIncome = gdpPc * 0.7 + wageIncomePerCapita * 0.3;

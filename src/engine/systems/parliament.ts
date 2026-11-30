@@ -46,6 +46,8 @@ export interface Parliament extends Chamber {
   party: Partial<Record<IG, string>>; electedAt: number;
   /** PARL-01b: the ballot the lower house was elected by (absent in saves before it: proportional). */
   system?: Ballot;
+  /** PARL-02: party vote shares at the election that chose this chamber. */
+  votes?: Record<string, number>;
   /** PARL-01c: a class or curia franchise weighed the propertied groups' votes. */
   franchise?: 'curial';
   /** PARL-01b: the upper house, when the country has one. */
@@ -91,6 +93,37 @@ export function electoralSystemOf(st: GameState, c: Country): { lower: Ballot; f
   const lower: Ballot = y >= 1919 && universal ? 'pr' : 'two_round';
   const upper: UpperKind | null = c.laws.governance === 'monarchy' ? (c.laws.power === 'census_suffrage' || c.laws.power === 'oligarchy' ? 'hereditary' : 'appointed') : c.laws.governance === 'theocracy' ? 'appointed' : 'indirect';
   return { lower, upper };
+}
+
+/**
+ * PARL-02 (owner: votes need not be detailed, only adjustable and not against history): weight of each group's vote
+ * in seat elections under each distribution-of-power law — who could vote and whose patronage carried seats (after
+ * 1832 the British county and small-borough seats still followed the landed interest). Governments are still formed
+ * from `electionVotes` (POL-03), so Historical Mode law timelines are unchanged. Design values, tuned so that Britain
+ * 1836 opens near its 1835 result (Conservatives ~42 % of seats); edit here, or per country in ELECTORATE_COUNTRY.
+ */
+export const ELECTORATE: Record<string, Partial<Record<IG, number>>> = {
+  census_suffrage: { landowners: 2.2, clergy: 1.2, industrialists: 0.6, intelligentsia: 0.8, petty_bourgeoisie: 1, armed_forces: 0.5, rural_folk: 1, trade_unions: 0.2 },
+  universal_male_suffrage: { landowners: 1.3, clergy: 1.1, armed_forces: 0.5 },
+  universal_suffrage: { armed_forces: 0.5 },
+};
+/**
+ * Per-country multipliers for a period [from, to) on top of ELECTORATE, where the general weights would give a chamber
+ * against the historical record (owner: AI countries follow history; adjust freely otherwise). Design values.
+ */
+export const ELECTORATE_COUNTRY: { country: string; from: number; to: number; w: Partial<Record<IG, number>>; why: string }[] = [
+  { country: 'FRA', from: 1830, to: 1848, w: { landowners: 0.6 }, why: 'July Monarchy: an Orleanist government majority of about 53 % (1837), not a landed landslide' },
+  { country: 'SPA', from: 1836, to: 1844, w: { landowners: 0.3, clergy: 0.4, petty_bourgeoisie: 1.8, intelligentsia: 1.8 }, why: 'Progressives win after the La Granja mutiny (1836); Espartero era' },
+  { country: 'BRA', from: 1831, to: 1837, w: { landowners: 0.2, clergy: 0.3 }, why: 'Regency: moderate liberals hold the Chamber until the Regresso (1837)' },
+  { country: 'NOR', from: 1833, to: 1884, w: { rural_folk: 18 }, why: 'farmers\' Storting from 1833 (bondestortinget)' },
+];
+/** Vote shares that elect the chamber: the groups' vote shares × the electorate weights, normalised. */
+export function seatVoteShares(c: Country, shares: Partial<Record<IG, number>>, year = 0): Partial<Record<IG, number>> {
+  const w = ELECTORATE[c.laws.power] ?? {}; const o = ELECTORATE_COUNTRY.find((e) => e.country === c.id && e.from <= year && year < e.to)?.w ?? {};
+  const v: Partial<Record<IG, number>> = {}; let t = 0;
+  for (const ig of IGS) { v[ig] = Math.max(0, shares[ig] ?? 0) * (w[ig] ?? 1) * (o[ig] ?? 1); t += v[ig]!; }
+  if (t > 0) for (const ig of IGS) v[ig] = v[ig]! / t;
+  return v;
 }
 
 /** Cube-root law: seats ≈ population^(1/3) (UK 1836, about 25 M people → about 290 seats). */
@@ -147,13 +180,15 @@ export function upperSeats(kind: UpperKind, shares: Partial<Record<IG, number>>,
 }
 
 /** A parliament elected from these vote shares under the country's system. */
-export function electParliament(st: GameState, c: Country, shares: Partial<Record<IG, number>>, govIGs: readonly IG[] = []): Parliament {
+export function electParliament(st: GameState, c: Country, groupShares: Partial<Record<IG, number>>, govIGs: readonly IG[] = []): Parliament {
   const total = parliamentSize(c.stats.pop);
+  const shares = seatVoteShares(c, groupShares, st.date.y); // PARL-02
   const party: Partial<Record<IG, string>> = {};
   for (const ig of IGS) party[ig] = partyOfIG(c, ig);
   const sys = electoralSystemOf(st, c); const clout = (ig: IG) => c.igs[ig].clout;
   const p: Parliament = { total, seats: lowerSeats(sys.lower, shares, party, govIGs, clout, total, sys.franchise), party, electedAt: st.tick, system: sys.lower };
   if (sys.franchise) p.franchise = sys.franchise;
+  if (sys.lower !== 'single_party') { const v: Record<string, number> = {}; for (const ig of IGS) { const pt = party[ig]!; v[pt] = (v[pt] ?? 0) + (shares[ig] ?? 0); } p.votes = v; } // PARL-02: the vote that elected it
   if (sys.upper) { const ut = Math.max(PARLIAMENT.upperMin, Math.round(total * PARLIAMENT.upperShare)); p.upper = { kind: sys.upper, total: ut, seats: upperSeats(sys.upper, shares, govIGs, clout, ut) }; }
   return p;
 }
