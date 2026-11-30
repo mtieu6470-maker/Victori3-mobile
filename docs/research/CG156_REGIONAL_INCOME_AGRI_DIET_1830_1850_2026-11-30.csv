@@ -30,6 +30,7 @@ income,Prussia-Silesia,1849,GDP per capita,497.6,RM/person,Rhineland=620.8,80.2,
 income,Prussia-Brandenburg-Berlin,1849,GDP per capita,679.8,RM/person,Rhineland=620.8,109.5,Ziblatt Structuring the State Table 3.1,p.36,verified,Regional ratio to Rhineland not national mean
 income,Prussia-Westphalia,1849,GDP per capita,517.2,RM/person,Rhineland=620.8,83.3,Ziblatt Structuring the State Table 3.1,p.36,verified,Regional ratio to Rhineland not national mean
 income,Prussia-Rhineland,1849,GDP per capita,620.8,RM/person,Rhineland=620.8,100.0,Ziblatt Structuring the State Table 3.1,p.36,verified,Regional ratio to Rhineland not national mean
+income,Rhineland/Westphalia selected districts,1849,GDP per capita index,120,index,German national average=100,120,"Ziblatt, Structuring the State, narrative around Table 3.1",p.36,proxy,Selected districts Cologne/Aachen and Arnsberg/Dusseldorf; not whole provinces
 income,Prussia-East Prussia,1849,GDP per capita,chưa xác minh,RM/person,Prussia national mean,chưa xác minh,,,"chưa xác minh","East Prussia not separately identified in consulted table"
 income,Spain-regions,1840s,GDP or income per capita,chưa xác minh,unknown,Spain national mean,chưa xác minh,,,"chưa xác minh","Madoz taxable wealth is not accepted as GDP/income"
 income,France-regions-1840,1840,GDP per capita,chưa xác minh,unknown,France national mean,chưa xác minh,,,chưa xác minh,Only 1852 wage proxy located
