@@ -13,6 +13,7 @@ import { lawUnlocked } from '../laws';
 import { EXT_IG_PREFS, EXT_LAW_GROUPS, lawModsOf } from '../lawsExtended';
 import { ideologyStance } from './igLeaders';
 import { governmentBonus, governmentPush } from './government';
+import { finalReading, parliamentBites, parliamentLegitimacy } from './parliament';
 import { eraWave, overseasColonial } from './independence';
 /** DECOL-03: radicalism added in nationalist overseas colonies by the anti-colonial wave. */
 const colonialRadical = (y: number) => 0.25 * eraWave(y);
@@ -159,7 +160,7 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
   const target = clamp(30 + legitTarget * 2.4 + tradition + clamp(c.prestige, -50, 100) * 0.08 - (c.lastWarLost !== null && st.tick - c.lastWarLost < 60 ? 15 : 0) - c.famine * 30, 5, 100);
   const crisis = c.crisis && st.tick < c.crisis.until ? c.crisis.delta : 0;
   if (c.crisis && st.tick >= c.crisis.until) delete c.crisis;
-  const crisisTarget = clamp(target + crisis + mod(c, 'legitimacy') - stanceCost(c), 0, 100); // PB-02 bloc legitimacy
+  const crisisTarget = clamp(target + crisis + mod(c, 'legitimacy') - stanceCost(c) + parliamentLegitimacy(st, c), 0, 100); // PB-02 bloc legitimacy; PARL-01 seats
   c.legitimacy = init ? crisisTarget : c.legitimacy + (crisisTarget - c.legitimacy) * 0.05;
   // radicalism per region
   let radPop = 0;
@@ -210,14 +211,20 @@ export function politicsMonth(st: GameState) {
     if (c.reform) {
       const sup = reformSupport(c, c.reform.group, c.reform.value);
       c.reform.progress += clamp(0.06 + sup * 0.25 + journalMomentum(st, c, c.reform.group, c.reform.value) + SUFFRAGE_MOVEMENT.progress * suffrageMovement(st, c, c.reform.group, c.reform.value) + mod(c, 'reform') + governmentPush(c, c.reform.group, c.reform.value, (ig, laws) => igApproval(c, ig, laws as Country['laws'])), -0.05, 0.25);
-      if (c.reform.progress >= 1) { setLaw(st, c, c.reform.group, c.reform.value, 'reform'); c.reform = null; c.legitimacy = clamp(c.legitimacy + 2, 0, 100); }
-      else if (c.reform.progress < -0.3 || st.tick - c.reform.startedTick > 48) {
-        log(st, { type: 'politics', text: `${c.name}'s reform of ${c.reform.group} failed.`, textVi: `Cải cách ${c.reform.group} của ${c.nameVi} thất bại.`, actors: [c.id] });
-        c.ai.cooldowns[`reform:${c.reform.group}`] = st.tick + 60; c.reform = null; c.legitimacy = clamp(c.legitimacy - 3, 0, 100);
-      }
+      // PARL-01: under an electoral law the bill goes to a final vote in parliament (Sandbox / player only)
+      const reading = c.reform.progress >= 1 ? (parliamentBites(st, c) ? finalReading(st, c) : 'passed') : null;
+      if (reading === 'passed') { setLaw(st, c, c.reform.group, c.reform.value, 'reform'); c.reform = null; c.legitimacy = clamp(c.legitimacy + 2, 0, 100); }
+      else if (reading === 'failed' || c.reform.progress < -0.3 || st.tick - c.reform.startedTick > 48) failReform(st, c);
     }
     revolutionCheck(st, c);
   }
+}
+
+/** The reform in progress fails: cooldown for the law group and a loss of legitimacy. */
+export function failReform(st: GameState, c: Country) {
+  const r = c.reform!;
+  log(st, { type: 'politics', text: `${c.name}'s reform of ${r.group} failed.`, textVi: `Cải cách ${r.group} của ${c.nameVi} thất bại.`, actors: [c.id] });
+  c.ai.cooldowns[`reform:${r.group}`] = st.tick + 60; c.reform = null; c.legitimacy = clamp(c.legitimacy - 3, 0, 100);
 }
 
 /** Revolutions emerge from radicalism and low legitimacy (same rule in both modes). */

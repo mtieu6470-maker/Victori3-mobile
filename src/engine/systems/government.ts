@@ -11,8 +11,15 @@ import type { LawGroup } from '../data/dbTypes';
 import { IDEOLOGIES } from './igLeaders';
 import { setLaw } from './politics';
 import { data } from '../data/db';
+import { electParliament } from './parliament';
 
-export interface Government { igs: IG[]; since: number; elections: boolean; nextElection: number; votes?: Record<string, number>; party?: string }
+export interface Government {
+  igs: IG[]; since: number; elections: boolean; nextElection: number; votes?: Record<string, number>; party?: string;
+  /** PARL-01: seats from the last election (electoral laws only). */
+  parliament?: import('./parliament').Parliament;
+  /** PARL-01: tick of the player's last change to the government. */
+  reshuffledAt?: number;
+}
 
 export const PARTY_OF: Record<string, string> = {
   royalist: 'conservative', traditionalist: 'conservative', conservative: 'conservative',
@@ -34,12 +41,17 @@ export const GOV = { termMonths: 48, approvalIn: 1.5, approvalOut: -0.5, reformP
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 export const partyOfIG = (c: Country, ig: IG): string => PARTY_OF[c.igLeaders?.[ig]?.ideology ?? ''] ?? (ig === 'trade_unions' ? 'social_democrat' : ig === 'landowners' || ig === 'clergy' ? 'conservative' : ig === 'rural_folk' ? 'agrarian' : 'liberal');
 
-/** Votes per party: each group's clout, raised or lowered by its mood (deterministic). */
+/** PARL-01: vote share of each group: its clout, raised or lowered by its mood (deterministic). */
+export function igVoteShares(c: Country): Record<IG, number> {
+  const w = {} as Record<IG, number>; let tot = 0;
+  for (const ig of IGS) { w[ig] = Math.max(0, c.igs[ig].clout * (1 + clamp(c.igs[ig].approval, -10, 10) / 25)); tot += w[ig]; }
+  for (const ig of IGS) w[ig] = tot > 0 ? w[ig] / tot : 0;
+  return w;
+}
+/** Votes per party: the sum of its groups' vote shares. */
 export function electionVotes(c: Country): Record<string, number> {
-  const v: Record<string, number> = {};
-  let tot = 0;
-  for (const ig of IGS) { const w = Math.max(0, c.igs[ig].clout * (1 + clamp(c.igs[ig].approval, -10, 10) / 25)); const p = partyOfIG(c, ig); v[p] = (v[p] ?? 0) + w; tot += w; }
-  for (const k of Object.keys(v)) v[k] = tot > 0 ? v[k] / tot : 0;
+  const v: Record<string, number> = {}; const w = igVoteShares(c);
+  for (const ig of IGS) { const p = partyOfIG(c, ig); v[p] = (v[p] ?? 0) + w[ig]; }
   return v;
 }
 
@@ -53,7 +65,7 @@ export function formGovernment(st: GameState, c: Country): Government {
     const chosen: string[] = []; let share = 0;
     for (const [p, s] of parties) { if (share >= GOV.majority) break; chosen.push(p); share += s; }
     const igs = IGS.filter((ig) => chosen.includes(partyOfIG(c, ig)) && c.igs[ig].clout > 0.02);
-    return { igs: igs.length ? igs : [IGS.reduce((a, b) => (c.igs[a].clout >= c.igs[b].clout ? a : b))], since: st.tick, elections, nextElection: next, votes, party: parties[0]?.[0] };
+    return { igs: igs.length ? igs : [IGS.reduce((a, b) => (c.igs[a].clout >= c.igs[b].clout ? a : b))], since: st.tick, elections, nextElection: next, votes, party: parties[0]?.[0], parliament: electParliament(st, c, igVoteShares(c)) };
   }
   const order = [...IGS].sort((a, b) => c.igs[b].clout - c.igs[a].clout || a.localeCompare(b));
   const igs: IG[] = []; let clout = 0;
@@ -93,6 +105,7 @@ export function governmentMonth(st: GameState): void {
       if (elections) c.government.nextElection = st.tick + 1 + (hash(c.id) % GOV.termMonths);
       continue;
     }
+    if (elections && !c.government.parliament) c.government.parliament = electParliament(st, c, igVoteShares(c)); // PARL-01: older saves
     if (st.tick >= c.government.nextElection) {
       const before = c.government.party;
       c.government = formGovernment(st, c);

@@ -18,6 +18,7 @@ import { historicalBias } from '../historical';
 import { CATCHUP_FLAGS } from '../systems/technology';
 import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment } from '../systems/economy';
 import { reformSupport, startReform, sharesBorder, suffrageMovement, SUFFRAGE_MOVEMENT } from '../systems/politics';
+import { parliamentBites, parliamentVote } from '../systems/parliament';
 import { techCost } from '../systems/technology';
 import { joinProbability } from '../systems/diplomacy';
 import { allied, allianceAcceptance, declareRivalry, declareWar, formAlliance, greatPowers, guarantee, improveRelations, joinCustomsUnion, powerScore, rivals } from '../systems/diplomacy';
@@ -329,7 +330,9 @@ export function reformAI(st: GameState, c: Country) {
       if (g === 'labor' && v === 'slavery') continue;
       if (g === 'labor' && v === 'serfdom' && c.laws.labor !== 'serfdom') continue;
       const u = reformUtility(st, c, g, v) - (isExtGroup(g) ? 0.1 : 0);
-      if (!best || u > best.u) best = { g, v, u };
+      if (best && u <= best.u) continue;
+      if (parliamentBites(st, c) && !parliamentVote(c, g, v)?.passes) continue; // PARL-01: no bill parliament would reject
+      best = { g, v, u };
     }
   }
   if (best && best.u > 0.15 && chance(st, 0.5) && startReform(st, c, best.g, best.v)) count(st, 'reform', c.id);

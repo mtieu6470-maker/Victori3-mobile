@@ -64,6 +64,20 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
   if (c.reform !== null) {
     const r = obj(c.reform, `${path}.reform`);
     str(r.group, `${path}.reform.group`); str(r.value, `${path}.reform.value`); num(r.progress, `${path}.reform.progress`); tick(r.startedTick, `${path}.reform.startedTick`);
+    if (r.votes !== undefined) count(r.votes, `${path}.reform.votes`); // PARL-01
+    if (r.lastVote !== undefined) { const v = obj(r.lastVote, `${path}.reform.lastVote`); tick(v.tick, `${path}.reform.lastVote.tick`); for (const k of ['yes', 'no', 'abstain'] as const) count(v[k], `${path}.reform.lastVote.${k}`); bool(v.passed, `${path}.reform.lastVote.passed`); }
+  }
+  if (c.government !== undefined) { // POL-03 / PARL-01
+    const g = obj(c.government, `${path}.government`);
+    strings(g.igs, `${path}.government.igs`); tick(g.since, `${path}.government.since`); bool(g.elections, `${path}.government.elections`); num(g.nextElection, `${path}.government.nextElection`);
+    if (g.reshuffledAt !== undefined) tick(g.reshuffledAt, `${path}.government.reshuffledAt`);
+    if (g.parliament !== undefined) {
+      const p = obj(g.parliament, `${path}.government.parliament`);
+      count(p.total, `${path}.government.parliament.total`); tick(p.electedAt, `${path}.government.parliament.electedAt`);
+      numRecord(p.seats, `${path}.government.parliament.seats`, count); numRecord(p.party, `${path}.government.parliament.party`, str);
+      const sum = Object.values(p.seats as Obj).reduce((a: number, b) => a + (b as number), 0);
+      if (sum !== p.total) fail(`${path}.government.parliament.seats`, 'must add up to the total');
+    }
   }
   if (c.regimeChangedAt !== null) num(c.regimeChangedAt, `${path}.regimeChangedAt`);
   if (c.regimeLaws !== undefined) numRecord(c.regimeLaws, `${path}.regimeLaws`);

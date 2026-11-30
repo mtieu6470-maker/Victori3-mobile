@@ -111,7 +111,11 @@ export interface AIMemory {
   planTarget?: string | null;
 }
 
-export interface Reform { group: LawGroup; value: string; progress: number; startedTick: number }
+export interface Reform {
+  group: LawGroup; value: string; progress: number; startedTick: number;
+  /** PARL-01: failed parliamentary votes so far, and the latest vote. */
+  votes?: number; lastVote?: import('./systems/parliament').ReformVote;
+}
 
 export interface Country {
   id: string; name: string; nameVi: string; color: string; kind: string; tier: string;

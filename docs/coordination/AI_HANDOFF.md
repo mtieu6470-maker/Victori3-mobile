@@ -1,5 +1,26 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — PARL-01 parliament seats and final-reading votes on laws (plan item 3.1)
+
+Base `5ade607`. Owner: parties and parliament as in V3, laws voted by parties / interest groups.
+- **New `systems/parliament.ts`:**
+  - Size by the cube-root law (Taagepera 1972): seats ≈ population^(1/3), within [50, 700]. UK 1836 → 310, USA → 249 (the real House had 242).
+  - At each election (POL-03) every interest group's vote share (`igVoteShares`, the same weights as `electionVotes`) becomes seats by largest remainder. Seats and the party of each group stay fixed until the next election. Stored as `Government.parliament`.
+  - Final reading: when a reform reaches 100 % under an electoral law, the bill is voted. A group votes for if the law raises its approval, against if it lowers it; an unaffected group follows the government whip if in government (unless furious, approval ≤ −5), else abstains. More ayes than noes passes. A first defeat sends the bill back to 60 %; a second defeat fails the reform (`failReform`, cooldown and −3 legitimacy as before).
+  - Government seat share feeds legitimacy: (share − 0.5) × 20, in [−10, +5].
+  - Player command `government_ig` (add or drop a group from the cabinet; at least one stays; one change every 6 months).
+  - Sandbox AI does not start a bill parliament would reject.
+  - Applies where movements bite (Sandbox and the player's country). Historical Mode AI keeps its calibrated law timeline: its parliament exists for display only.
+  - Optional fields `Government.parliament`, `Government.reshuffledAt`, `Reform.votes`, `Reform.lastVote`; `stateContract` now validates `government` (seats must add up to the total) and the new reform fields.
+- **Example (Sandbox, GBR 1836):** Liberal 242, Conservative 65, Agrarian 3. Universal male suffrage: 52 for, 240 against, rejected (the Chartist petitions were rejected in 1839/1842/1848).
+- **UI (Politics):** hemicycle of the chamber with party colours and seat list, government seats (majority/minority, legitimacy effect), cabinet buttons; vote forecast on every law option and on the reform in progress; last vote held.
+- **Tests:** new `tests/parliament.test.ts` (6): size and apportionment; parliaments in Britain/USA, none in Russia, contract and save round trip; voting rule per group; defeat → sent back → second defeat kills, passing bill enacted; Historical AI unaffected; reshuffle, legitimacy, Sandbox AI proposes only passing bills.
+- **Full suite:** 109 files, 645 tests passed. tsc clean.
+- **Screenshots (Playwright 412×915, kept outside the repo):** parliament hemicycle (GBR 1836) and the law window with the vote forecast.
+- **Not done here (owner feedback after this commit, next as PARL-01b):** a small chance for an opposed bill and slow passage instead of a hard block; V3-style ideologies with five-level stances per law; different electoral systems per country and regime; upper houses.
+
+---
+
 ## 2026-11-30 (Opus session) — FOREIGN-INV-01 foreign investment under investment rights (V3)
 
 Base `2612d8b`.

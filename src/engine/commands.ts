@@ -39,12 +39,14 @@ import { setInstitution } from './systems/institutions';
 import { clamp, log } from './core';
 import { data } from './data/db';
 import { isReformableLaw } from './laws';
+import { reshuffleGovernment } from './systems/parliament';
 
 export type Command =
   | { type: 'set_tax'; rate: number }
   | { type: 'set_good_tariff'; good: Good; rate: number }
   | { type: 'answer_revolt'; revolt: string; how: 'concede' | 'repress' }
   | { type: 'concede_revolution' }
+  | { type: 'government_ig'; ig: IG; add: boolean }
   | { type: 'set_budget'; key: 'military' | 'navy' | 'admin' | 'education' | 'health' | 'construction'; value: number }
   | { type: 'set_army_target'; manpower: number }
   | { type: 'set_navy_target'; ships: number }
@@ -128,6 +130,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
   switch (cmd.type) {
     case 'set_tax': return fin(cmd.rate) ? null : 'Invalid tax rate';
     case 'concede_revolution': return null;
+    case 'government_ig': return (IGS as readonly string[]).includes(cmd.ig) && typeof cmd.add === 'boolean' ? null : 'Unknown interest group';
     case 'answer_revolt': return typeof cmd.revolt === 'string' && (cmd.how === 'concede' || cmd.how === 'repress') ? null : 'Invalid answer';
     case 'set_good_tariff': return (GOODS as readonly string[]).includes(cmd.good) && fin(cmd.rate) ? null : 'Invalid tariff';
     case 'set_budget': return (BUDGET_KEYS as readonly string[]).includes(cmd.key) && fin(cmd.value) ? null : 'Invalid budget item';
@@ -196,6 +199,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
   switch (cmd.type) {
     case 'set_tax': me.taxRate = clamp(cmd.rate, 0.01, 0.3); return { ok: true };
     case 'concede_revolution': { const why = concedeRevolution(st, me); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'government_ig': { const why = reshuffleGovernment(st, me, cmd.ig, cmd.add); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'answer_revolt': { const why = answerRevolt(st, me, cmd.revolt, cmd.how); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'set_good_tariff': if (marketOwner(st, marketOf(st, me)) !== me.id) return { ok: false, reason: 'Only the owner of a market sets its tariffs' }; setGoodTariff(me, cmd.good, cmd.rate); return { ok: true };
     case 'set_budget': me.budget[cmd.key] = clamp(cmd.value, 0, 0.8); return { ok: true };
