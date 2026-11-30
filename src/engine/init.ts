@@ -296,5 +296,6 @@ function calibrateStartWorld(st: GameState) {
     const f = food.get(r.id); if (!f || f[0] <= 0 || f[1] <= 0) continue;
     const target = T.region[r.id] ?? (r.owner === 'GBR' && T.britainCultures.includes(r.culture) ? T.britain : T.country[r.owner] ?? T.default);
     r.agriK = clamp(target / (f[0] / f[1]), T.min, T.max);
+    r.agriW0 = r.pop * 0.45 * (r.strata[S.peasants] + 0.3 * r.strata[S.laborers]); // AGRI-02 (same as economy.ts agriWorkers)
   }
 }

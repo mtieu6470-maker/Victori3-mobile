@@ -1,5 +1,32 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — Irish blight severities from CG-155; AGRI-02 diminishing returns; ECON-DEPTH-01 world market depth
+
+Base `432ca74`. Owner: continue.
+- **APK:** CI run 46412969105 for `432ca74` succeeded. Artifact `dong-chay-lich-su-debug-apk`, 54 MB; link given to the owner.
+- **Irish blight (data, `historical_data/events/historical_events.json` `exo_potato_blight`):** severity Connacht 0.65, Munster 0.6, Leinster 0.5, Ulster 0.5 (was 0.6, 0.55, 0.35, 0.35).
+  - Basis, CG-155: potato output fell 73–86 % in 1846–49 (CSO App. 6 Table 5) and potatoes were about 72 % of calories (Clark 2005), so the staple loss was about 0.57 island-wide.
+  - Recorded in the event note.
+
+  | 1845 → 1850 | Model | History, 1841–51 |
+  |---|---|---|
+  | Connacht | −20 % | −29 % |
+  | Munster | −12 % | −22 % |
+  | Leinster | +2 % | −15 % |
+  | Ulster | 0 | −16 % |
+- **AGRI-02 (`economy.ts landLimit`, `Region.agriW0`):** food output grows with farm workers^0.6 relative to the start: diminishing returns on fixed land. Before this, output rose one-for-one with population.
+- **ECON-DEPTH-01 (`worldPriceIndex(..., depth)`, `WORLD_DEPTH` = 0.05 × world demand of the good):**
+  - With almost no deficit markets, any surplus put a good on its 0.50 price floor. Grain sat there from 1841 with a world surplus of about 3 %.
+  - Now the world grain price is 0.93 (1836), 0.92 (1846) and 0.72 (1856, surplus 1.14).
+  - This applies to every good. All calibration tests pass: GDP, cotton, trade, prices.
+- **Not fixed:** the British standard of living still reaches 0.92 by 1856.
+- **Tests:** `tests/agri-famine.test.ts`:
+  - new unit test for `landLimit` and depth;
+  - the 1845–50 run also checks the world grain price stays above 0.7.
+- **Full suite:** 113 files, 662 tests passed before the test additions; the extended file then passed 6/6 alone. tsc clean.
+
+---
+
 ## 2026-12-01 (Opus session) — AGRI-01 food balance 1836, POP-INEQ-01 regional income, FAMINE-01 entitlement famine (Irish famine)
 
 Base `f62ea85` (ChatGPT CG-156 and CG-155 corrections on top of `21d7d10`). Data: ChatGPT CG-155 / CG-156 in `docs/research/`.

@@ -291,9 +291,23 @@ export const landedPrice = (local: number, world: number, freight: number) => (l
  * (design values; measured in 1837: London 4.4, Dublin 2.8, Posen 2.0, Qing 1.2 — the model's wages run high, so the
  * scale is set above 1: Irish cottiers could barely buy food at all). */
 export const FAMINE_ENTITLEMENT = { none: 1.5, full: 6 };
+/**
+ * AGRI-02: diminishing returns to farm labour on fixed land (Ricardo / Malthus). Output per region grows with farm
+ * workers to the power LAND_ELASTICITY relative to the start; land-share elasticity ~0.4 is the usual order for
+ * pre-industrial agriculture (design value). Before this, food output rose one-for-one with population and the
+ * world surplus doubled in ten years.
+ */
+export const LAND_ELASTICITY = 0.6;
+export const landLimit = (workers: number, w0: number | undefined) => (w0 && w0 > 0 && workers > 0 ? Math.pow(workers / w0, LAND_ELASTICITY - 1) : 1);
 export const PRICE_CURVE = { local: 0.6, localMin: 0.25, localMax: 3, world: 0.3, worldMin: 0.5, worldMax: 2.5 };
 export const localPriceIndex = (demand: number, available: number) => clamp(Math.pow((demand + 1) / (available + 1), PRICE_CURVE.local), PRICE_CURVE.localMin, PRICE_CURVE.localMax);
-export const worldPriceIndex = (deficit: number, surplus: number) => clamp(Math.pow((deficit + 1) / (surplus + 1), PRICE_CURVE.world), PRICE_CURVE.worldMin, PRICE_CURVE.worldMax);
+/**
+ * ECON-DEPTH-01: `depth` (a share of world demand) is added to both sides, so an imbalance that is small next to the
+ * whole world's consumption moves the world price little. Without it, a world with almost no deficit markets put a
+ * good on its price floor whatever the size of the surplus (grain sat at 0.50 from 1841 with a 3 % world surplus).
+ */
+export const WORLD_DEPTH = 0.05;
+export const worldPriceIndex = (deficit: number, surplus: number, depth = 0) => clamp(Math.pow((deficit + 1 + depth) / (surplus + 1 + depth), PRICE_CURVE.world), PRICE_CURVE.worldMin, PRICE_CURVE.worldMax);
 /** CO-4: company throughput bonus on owned sites = base + prosperity × max(0, company prosperity) (design values, V3 reference). */
 export const COMPANY_THROUGHPUT = { base: 0.05, prosperity: 0.1 } as const;
 export const TRADE_FULL_ACCESS = 0.5;
@@ -432,7 +446,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0, foodP
     employment[S.peasants] = LF * sh[S.peasants];
     employment[S.laborers] = LF * sh[S.laborers] * 0.3;
     employment[S.slaves] = LF * sh[S.slaves];
-    const agriK = r.agriK ?? 1; // AGRI-01
+    const agriK = (r.agriK ?? 1) * landLimit(agriWorkers, r.agriW0); // AGRI-01, AGRI-02
     const grain = agriK * agriWorkers * 650 * terr * (1 + (r.res.includes('grain') ? 0.15 : 0) + (r.res.includes('live') ? 0.05 : 0)) * (1 + techEffect(c, 'farm_efficiency', r)) * infra * A * dev * blight * occupied * (1 + decreeFactor(st, r, 'farm'));
     supply.grain += grain;
     // plantations
@@ -672,7 +686,8 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0, foodP
   const finalClearing = clearMarkets(markets, mIds, links);
   for (const g of GOODS) {
     const balance = finalClearing.world[g];
-    const target = worldPriceIndex(balance.deficit, balance.surplus);
+    let worldDemand = 0; for (const id of mIds) worldDemand += markets[id].dm[g];
+    const target = worldPriceIndex(balance.deficit, balance.surplus, WORLD_DEPTH * worldDemand); // ECON-DEPTH-01
     st.worldPrices[g] = st.worldPrices[g] * 0.8 + target * 0.2;
   }
   const marketShort = finalClearing.short;

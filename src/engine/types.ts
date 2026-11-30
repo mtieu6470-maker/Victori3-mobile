@@ -257,6 +257,8 @@ export interface Region {
   hiddenGold?: boolean;
   /** AGRI-01: food output factor set at the start so the 1836 food balance meets its target (absent = 1). */
   agriK?: number;
+  /** AGRI-02: farm workers at the start; output grows with fewer than proportional returns to more workers on the same land. */
+  agriW0?: number;
 }
 
 /**
