@@ -1,5 +1,32 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — CG-154b imported; CG-155 read; AGRI-01 plan (Irish famine needs a farm-model rework)
+
+Base `67a2fea` (ChatGPT CG-154b / CG-155 commits on top of `11087b1`).
+- **CG-154b:** `tools/import-cg154-electoral.py` re-run. 82 sourced rows, 1 PARL-01b row kept, 83 in total. Parliament tests 11/11.
+- **CG-155 read.**
+  - Usable: France 1836 wheat and rye; USA 1840 census; England 1836 wheat (graph reading) and gross imports; Irish potato output 1844–49; Bourke's potato use shares.
+  - **Data error found:** the USA 1840 row has "Indian corn 108,298,060". The census gives about 377.5 M bushels of corn; 108.3 M is potatoes and buckwheat is about 7.3 M. Sent back in MSG-158.
+- **Measured (historical seed 1, debug hook removed afterwards):** 1836 local grain output ÷ food need.
+  - Ireland 0.54 (Connacht, Munster, Ulster) and 0.65 (Leinster).
+  - GBR 0.52, USA 0.83, BRA 0.70, FRA 1.07, QNG 1.54, RUS 1.31; world 1.34.
+  - Irish standard of living before the famine was 0.80–0.87, near Britain's. The 1845 potato blight (`exo_potato_blight`, severity up to 0.6) gives famine 0 and the Irish population keeps growing to 1852.
+- **Tried and reverted:**
+  1. Irish regional productivity (rel 0.4–0.6, after Ó Gráda's "about half of Britain"). It made Ireland poorer (standard of living 0.50–0.67) but also cut its farm output, because output × productivity.
+  2. Entitlement famine: local deficit × (1 − access × affordability), with affordability from the standard of living.
+
+  Neither produced the famine on its own, so both were reverted.
+- **AGRI-01 plan (next, data from CG-156):**
+  - Subsistence food output should follow land per farm worker and crop (potato or maize calories), not value productivity.
+  - Separate potato and maize from grain for blight.
+  - Regional income table at the start (POP-INEQ-01).
+  - The entitlement famine rule.
+  - Calibrate world food balance to about 1.0–1.05 in 1836, USA a net exporter, Ireland a grain exporter with a potato-fed poor.
+  - Check: the Irish population falls about 20 % in 1841–51, with Connacht hardest hit.
+  - Every step needs the GDP, cotton and population calibration tests and a 20-year run.
+
+---
+
 ## 2026-12-01 (Opus session) — WAVE-01 The Great Wave: flagships, gunboat diplomacy, selling warships (plan item 3.3)
 
 Base `0a1fb8d`. Owner: do the next item while ChatGPT gathers CG-155 data.
