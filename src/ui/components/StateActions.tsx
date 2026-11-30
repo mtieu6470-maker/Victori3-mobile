@@ -57,8 +57,8 @@ export function DecreePickBanner({ st }: { st: GameState }) {
   return (
     <div class="pickbar hud-fade" role="status" data-testid="pickbar">
       <Mdl icon={DECREE_ICON[id] ?? 'scroll'} size="sm" />
-      <span class="pt"><b>{def.vi}</b> · chạm một bang có viền xanh để ban · {n} bang · thẩm quyền {free}/{def.cost}</span>
-      <button class="btn sm" onClick={() => openDecree(st, id)}>Danh sách</button>
+      <span class="pt"><b>{def.vi}</b> · chạm bang viền xanh · {n} bang · thẩm quyền {free}/{def.cost}</span>
+      <button class="btn sm lst" onClick={() => openDecree(st, id)}>Danh sách</button>
       <button class="btn sm" onClick={() => ui.set({ decreePick: null })}>Xong</button>
     </div>
   );

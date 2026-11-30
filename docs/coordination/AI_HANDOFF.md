@@ -1,5 +1,16 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Sonnet session) — UI-STATEACT-02 portrait state-action bar, one-line banners (plan item 1)
+
+Base `618a8f6`. UI only.
+- **Portrait:** the crown button joined the map dock (it was landscape only). The state-action bar and pick mode now show in portrait over the bare map (no window or state open), full width above the dock; decrees are issued by tapping the green-outlined states, as in landscape.
+- **Layout, at the owner's request (long single lines):** the pick banner, notices and toasts are each one horizontal line cut with an ellipsis, never wrapped. Portrait: notices, toast, banner, bar stack above the dock without overlap; the banner drops the "Danh sách" button there. Landscape: banner top, left of the outliner; notices bottom, left of the outliner; toast at the top.
+- **Checked in a browser** (412×915 and 915×412): the bar, pick mode and a tap on the largest British state added `road_maintenance` for GBR_LON in portrait; notices, toast and banner together without overlap in both orientations.
+- **Tests:** tsc clean; `ui`, `notices`, `decrees` pass (no logic change). Full suite not run (CSS and layout only).
+- **Seen, not fixed:** the log text of an issued decree names the state by its id ("GBR_LON") and the toast uses the English state name; the Vietnamese state names are not applied there. The banner text is cut at about 40 characters on narrow widths.
+
+---
+
 ## 2026-11-30 (Sonnet session) — UI-STATEPICK-01 pick states on the map to issue decrees (plan item 1)
 
 Base `cd76ba1`.
