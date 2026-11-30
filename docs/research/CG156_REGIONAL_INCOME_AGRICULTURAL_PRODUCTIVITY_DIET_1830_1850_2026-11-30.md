@@ -15,7 +15,7 @@
 | Potatoes (all sorts) | 108,298,060 bushels | *Abstract of the Seventh Census* (1850), mục “Sweet Potato” (đoạn nói rõ potatoes of all sorts), printed p. 74 |
 | Buckwheat | 7,291,743 bushels | *Agriculture of the United States in 1860*, Introduction, “Buckwheat”, printed p. lxii; đoạn này nêu rõ tổng sản lượng năm 1840 |
 
-**Sai lệch NASS:** USDA/NASS, *The Story of U.S. Agricultural Estimates*, Table 2, cột “Census 1840” (printed p. 11) lại ghi buckwheat 377,743; Indian corn 108,298,060; potatoes 10,248,521. Các giá trị đó mâu thuẫn với những bản Census liên bang xuất bản sau này, vốn dẫn lại cụ thể sản lượng Census 1840 cho ngô và khoai tây, và với Census 1860 đối với kiều mạch. Vì vậy CSV dùng số từ các bản Census xác nhận, đồng thời ghi rõ Table 2 NASS không khớp; không âm thầm xem NASS là nguồn chuẩn cho ba ô này.
+**Sai lệch NASS:** USDA/NASS, *The Story of U.S. Agricultural Estimates*, Table 2, cột “Census 1840” (printed p. 11) ghi buckwheat 377,743; Indian corn 108,298,060; potatoes 10,248,521. Số 108,298,060 chính là số khoai tây được *Abstract of the Seventh Census* nêu ở p. 74, nhưng trong NASS Table 2 lại nằm ở hàng Indian corn; 10,248,521 ở hàng potatoes cũng không khớp bản Census. Buckwheat 377,743 cũng không khớp Census 1860 p. lxii, vốn tái dẫn 7,291,743 cho năm 1840. Đây là dấu hiệu lỗi bố trí/chép bảng trong Table 2, nhưng không khẳng định chính xác cơ chế lỗi. **Không nhầm với Table 1 NASS, printed p. 8:** bảng đó được đề rõ là “Agricultural statistics, as estimated for 1841”; tổng potatoes 113,183,619 ở đó là ước tính Patent Office cho 1841, không phải số Census 1840. Vì vậy CSV dùng các số Census 1840 có nguồn xác nhận và ghi rõ Table 2 NASS không khớp.
 
 ## 1. Thu nhập/GDP đầu người theo vùng so với bình quân quốc gia
 
