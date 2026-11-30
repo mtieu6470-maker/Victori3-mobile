@@ -16,6 +16,7 @@ await page.waitForTimeout(1500);
 // Optional: CLICK='text1|text2' taps elements by visible text in order (e.g. open a detail window).
 // Entries starting with '@' are aria-labels (e.g. '@Mở rộng' maximises the window).
 for (const t of (process.env.CLICK ?? '').split('|').filter(Boolean)) { await (t.startsWith('@') ? page.getByLabel(t.slice(1)) : page.getByText(t)).first().click(); await page.waitForTimeout(1500); }
+if (process.env.SCROLL) await page.evaluate((y: number) => { for (const el of Array.from(document.querySelectorAll('*'))) if (el.scrollHeight > el.clientHeight + 40 && getComputedStyle(el).overflowY !== 'visible' && el.clientHeight > 150) { (el as HTMLElement).scrollTop = y; } }, Number(process.env.SCROLL)); await page.waitForTimeout(300);
 await page.screenshot({ path: out });
 console.log('shot in', Date.now() - t0, 'ms');
 await browser.close(); server.httpServer.close();

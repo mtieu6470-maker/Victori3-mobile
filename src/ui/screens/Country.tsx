@@ -176,7 +176,7 @@ const yr = (s: string | null | undefined) => (s ? s.slice(0, 4) : '?');
 const life = (c: ContentCharacter) => `${yr(c.born ?? c.wd_born)}–${c.died || c.wd_died ? yr(c.died ?? c.wd_died) : ''}`;
 const display = (c: ContentCharacter) => c.label_vi && c.label_vi !== c.name ? c.label_vi : c.name;
 
-function Monogram({ name, lg }: { name: string; lg?: boolean }) {
+export function Monogram({ name, lg }: { name: string; lg?: boolean }) {
   const init = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter((w) => /^[A-ZÀ-Ỹ]/.test(w)).slice(0, 2).map((w) => w[0]).join('') || name[0];
   return <span class={`monogram${lg ? ' lg' : ''}`} aria-hidden="true">{init}</span>;
 }

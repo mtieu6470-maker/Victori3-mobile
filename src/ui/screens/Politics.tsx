@@ -22,6 +22,10 @@ import { IG_STANCE, IG_TRAITS, IG_TRAIT_AT, activeTraits } from '../../engine/sy
 import { AGITATOR_INVITE, MOVEMENTS, exiledAgitators, movementDemand, movementIdeologyVi, movementSupport } from '../../engine/systems/politicalMovements';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
+import { politicalOverview } from '../../engine/systems/politicalOverview';
+import { AssetImg } from '../components/identity';
+import { useContent, characterByName } from '../game/content';
+import { Monogram } from './Country';
 import { ui } from '../game/ui';
 
 const mood = (a: number): [string, string] => (a >= 5 ? ['Hài lòng', 'up'] : a <= -5 ? ['Phẫn nộ', 'down'] : a < -1 ? ['Bất mãn', 'warn'] : ['Trung lập', 'flat']);
@@ -51,6 +55,7 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
         <Mdl icon="crown" size="lg" color="#ecd39a" />
         <div style="min-width:0"><h3>{govVi(c.govLabel)}</h3><div class="meta">{lawVi(c.laws.governance)} · {lawVi(c.laws.power)} · {lawVi(c.laws.army)}</div>{c.regimeChangedAt !== null && <div class="meta dim">Thay đổi chế độ gần nhất: {year(c.regimeChangedAt)}</div>}</div>
       </div>
+      <OverviewSec st={st} c={c} />
       <div class="metrics">
         <Metric label="Chính danh" icon="legitimacy" value={fmt(c.legitimacy)} spark={h.map((x) => x.legitimacy)} tip={{ title: 'Chính danh', note: 'Thang 0–100. Giảm khi nhóm có ảnh hưởng bất mãn, khi thua trận hoặc vỡ nợ; thấp kéo dài làm tăng nguy cơ cách mạng.' }} />
         <Metric label="Dân cực đoan" icon="radical" value={pct(c.radicalism)} d={<span class="dim">tỷ lệ dân số</span>} />
@@ -282,3 +287,38 @@ function LawDetail({ st, id, g }: { st: GameState; id: string; g: LawGroup }) {
   );
 }
 export const POLITICS_TABS: [string, string][] = [['gov', 'Chính phủ'], ['igs', 'Nhóm lợi ích'], ['laws', 'Luật pháp'], ['institutions', 'Thể chế']];
+
+/** POL-OVERVIEW-01: one-page overview — head of state, loyalists and radicals, groups, movements, lobbies, election. */
+function OverviewSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  useContent();
+  const o = politicalOverview(st, c); const ruler = characterByName(c.id, c.leader.name);
+  const gov = c.government; const top = o.movements.slice(0, 3);
+  return (
+    <Sec title="Tổng quan chính trị" icon="politics">
+      <div class="pol-ov" data-testid="pol-overview">
+        <button class="ruler" disabled={!ruler} aria-label={`Nguyên thủ: ${leaderName(c.leader.name)}`}>
+          <AssetImg id={ruler?.portrait} cls="portrait" fallback={<Monogram name={c.leader.name} />} />
+          <span class="rt"><span class="lbl">{c.leader.titleVi ?? titleVi(leaderTitle(c))}</span><b>{leaderName(c.leader.name)}</b><span class="s">từ {c.leader.since}{c.leader.historical ? '' : ' · nhân vật mô phỏng'}</span></span>
+        </button>
+        <div class="pol-split">
+          <div class="sub">Trung thành · trung lập · cực đoan <span class="dim">(ước tính theo thái độ các nhóm)</span></div>
+          <div class="stack" role="img" aria-label={`Trung thành ${pct(o.loyalists)}, cực đoan ${pct(o.radicals)}`}>
+            <i style={`width:${o.loyalists * 100}%;background:#6fae6a`} /><i style={`width:${o.neutral * 100}%;background:#6c6a63`} /><i style={`width:${o.radicals * 100}%;background:#b5443e`} />
+          </div>
+          <div class="s"><span class="pos">Trung thành {pct(o.loyalists)}</span> · Trung lập {pct(o.neutral)} · <span class="neg">Cực đoan {pct(o.radicals)}</span></div>
+        </div>
+        <div class="pol-igs">
+          {o.groups.map((g) => { const [m, k] = mood(g.approval); return (
+            <button key={g.ig} class="pol-ig" onClick={() => ui.tab('politics', 'igs')} title={`${IG_VI[g.ig]}: ảnh hưởng ${pct(g.clout)}, ${m.toLowerCase()}`}>
+              <span class="n">{IG_VI[g.ig]}{g.inGovernment ? ' ★' : ''}</span>
+              <span class="bar"><i style={`width:${Math.min(100, g.clout * 250)}%;background:${IG_COL[g.ig]}`} /></span>
+              <span class={`tag ${k}`}>{m}</span>
+            </button>); })}
+        </div>
+        <div class="kv"><span class="k">Phong trào mạnh nhất</span><span class="v">{top.length ? top.map((m) => `${MOVEMENTS[m.id].vi} ${pct(m.support)}${m.suppressed ? ' (bị đàn áp)' : ''}`).join(' · ') : 'không có'}</span></div>
+        <div class="kv"><span class="k">Hành lang bất mãn</span><span class={`v num ${o.angryLobbies ? 'neg' : ''}`}>{o.angryLobbies} / {(c.lobbies ?? []).length}</span></div>
+        <div class="kv"><span class="k">Bầu cử kế tiếp</span><span class="v num">{o.electionIn === null ? 'không có bầu cử' : `${Math.floor(o.electionIn / 12)} năm ${o.electionIn % 12} tháng${gov?.party ? ` · đảng cầm quyền ${partyName(st, c, gov.party)}` : ''}`}</span></div>
+      </div>
+    </Sec>
+  );
+}

@@ -1,5 +1,21 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Sonnet session) — POL-OVERVIEW-01 and TREATY-UI-01 (plan item 2.4)
+
+Base `0766eeb` (HEAD matched origin before starting; the local checkout was on `...xygrz8`, switched to `...9pzx7p` as the owner asked).
+- **Engine (read-only, no simulation change):** new `systems/politicalOverview.ts`. `politicalOverview(st, c)` returns radicals (simulated `radicalism`), loyalists, neutral, groups by clout with approval and "in government", movements by support, angry lobbies, months to the next election.
+  - **Loyalists are an estimate, not simulated data:** clout-weighted approval (approval above 0 counts, full at +10), capped by 1 − radicals. The panel says so ("ước tính theo thái độ các nhóm"). The engine has no per-person loyalty.
+- **UI, Politics › Government:** new "Tổng quan chính trị" section above the metrics: head-of-state card with portrait (monogram when none), loyal/neutral/radical bar, interest-group strip (★ = in government, tap opens the groups tab), strongest movements, angry lobbies, next election and ruling party. The old sections stay below it.
+- **UI, treaty window (`Pacts.tsx`):** two columns. Both leaders' flag, portrait and title on top; "<us> cấp" left, "<them> cấp" right, mutual articles in a common row. Same `acceptance()` rule and same `propose_pact` command, so the contract is unchanged.
+  - Checked in the browser: giving tech from their side scores +3.3, giving MFN from ours +2.8, ticking a mutual article −1.8, empty shows "—". Scores differ by direction, so the columns map correctly.
+- `Monogram` in `Country.tsx` is now exported (reused). `tools/ui-one.ts` got `SCROLL=<px>` to screenshot lower parts of a window.
+- **Tests:** new `tests/pol-overview.test.ts` (2): shares valid and sum to 1 for 80 countries at 1836 and after 24 months, groups sorted, function does not mutate, loyalists follow approval. Also ran `ui`, `pacts`: 16 passed. tsc clean.
+- **Not run:** the full suite. No simulation code changed (a new read-only file plus UI). The pact dialog logic has no automated UI test (the repo has no DOM test runner); it was checked in Playwright only.
+- **Screenshots (915×412, kept outside the repo):** politics overview and treaty window, from `tools/ui-one.ts`.
+- **Not done:** the diplomatic play (Ván ngoại giao) UI, the next item in plan 2.4; a loyalty value in the simulation if the owner wants one.
+
+---
+
 ## 2026-11-30 (Opus session) — ECON-ORDERS-01 sell and buy orders (V3 goods window)
 
 Base `f3b3ca5`.
