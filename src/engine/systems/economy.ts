@@ -126,7 +126,31 @@ export function marketOwner(st: GameState, marketId: string): string | null {
   if (u.leader && u.members.includes(u.leader) && st.countries[u.leader]?.alive) return u.leader;
   return u.members.find((m) => st.countries[m]?.alive) ?? null;
 }
-export function marketOf(st: GameState, c: Country): string { return c.customsUnion ?? (c.overlord && st.countries[c.overlord]?.subjectType !== 'personal_union' && c.subjectType === 'chartered_company' ? c.overlord : c.id); }
+/**
+ * MARKET-02: subject types that trade inside their overlord's market (V3 reference: puppets, dominions, protectorates,
+ * colonies and the like are in the overlord's market; tributaries and personal unions keep their own). Autonomous
+ * vassals keep theirs too (e.g. Egypt under the Ottomans).
+ */
+// Princely states trade in the British market through the Company (owner decision 2026-11-30); they leave it when
+// they stop being subjects (independence, partition), since the market follows the overlord chain.
+export const MARKET_SUBJECTS: ReadonlySet<string> = new Set(['puppet', 'vassal', 'colony', 'princely_state', 'chartered_company', 'dominion', 'protectorate']);
+export const joinsOverlordMarket = (c: Country) => !!c.overlord && MARKET_SUBJECTS.has(c.subjectType ?? '');
+/**
+ * The market a country trades in. Its own customs union first; otherwise up the chain of market subjects (a princely
+ * state of the East India Company trades in the British market) to the top, whose customs union or own market it is.
+ */
+export function marketOf(st: GameState, c: Country): string {
+  if (c.customsUnion) return c.customsUnion;
+  let x = c;
+  for (let i = 0; i < 8 && joinsOverlordMarket(x); i++) { const o = st.countries[x.overlord!]; if (!o?.alive) break; x = o; if (x.customsUnion) return x.customsUnion; }
+  return x.id;
+}
+/** The chain from a country up to its market's top country (itself first), for the UI's market tiers. */
+export function marketChain(st: GameState, c: Country): string[] {
+  const out = [c.id]; let x = c;
+  for (let i = 0; i < 8 && !x.customsUnion && joinsOverlordMarket(x); i++) { const o = st.countries[x.overlord!]; if (!o?.alive) break; x = o; out.push(x.id); }
+  return out;
+}
 
 export function openness(c: Country, coastal: boolean): number {
   let o = OPENNESS[c.laws.trade] ?? 0.3;
@@ -637,7 +661,10 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const pop = (regionsBy[c.id] ?? []).reduce((s, r) => s + r.pop, 0);
     const famine = (regionsBy[c.id] ?? []).reduce((s, r) => s + ((r as any).famine ?? 0) * r.pop, 0) / Math.max(1, pop);
     c.famine = famine;
-    financeMonth(st, c, g, pop, (marketImports[marketOf(st, c)] ?? 0) * (marketOf(st, c) === c.id ? 1 : 0.2), (marketTariffExtra[marketOf(st, c)] ?? 0) * (marketOwner(st, marketOf(st, c)) === c.id ? 1 : 0));
+    // MARKET-02 (V3): customs are collected by the market owner for the whole market; members of a common market and
+    // subjects trading in their overlord's market collect none (before, every union member took 20 % of the union's imports).
+    { const mk = marketOf(st, c); const own = marketOwner(st, mk) === c.id ? 1 : 0;
+      financeMonth(st, c, g, pop, (marketImports[mk] ?? 0) * own, (marketTariffExtra[mk] ?? 0) * own); }
   }
   constructionMonth(st);
 }

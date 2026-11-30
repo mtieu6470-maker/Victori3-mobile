@@ -1,5 +1,31 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — MARKET-02 V3-style markets in tiers for every country
+
+Base `d986998`. Owner: the British market should hold Britain and its colonies in tiers (protectorates, colonies, annexed states); the same for every country, done the V3 way.
+- **Source note:** the V3 wiki refused automated reads (bot challenge), so the rules follow the V3 mechanics as I know them, plus the additions stated here.
+- **Engine (`economy.ts`):**
+  - `MARKET_SUBJECTS` lists the subject types that trade in the overlord's market: puppet, vassal, colony, princely state, chartered company, dominion, protectorate. Tributaries, personal unions and autonomous vassals keep their own markets.
+  - `marketOf` follows the chain to the top: a princely state → the Company → Britain. `marketChain` is used by the UI. A subject leaves the market by itself when it stops being a subject (independence, partition, release), because the market follows the overlord link. I did not check every 1947 Indian case.
+  - **Princely states (owner decision):** in the British market now, leaving at the handover.
+- **Customs to the market owner only (V3):** members of a common market and market subjects collect no customs.
+  - **Bug fixed:** before, every customs-union member took 20 % of the whole union's imports as its own tariff base (the Zollverein's 24 members counted the same imports many times over). Without this fix, the princely states would each have taken 20 % of Britain's imports.
+- **Price lookups fixed:** `military.ts` and `population.ts` read `marketPrices[customsUnion ?? id]`, so a subject in another's market (already the Company before this change) fell back to world prices. They now use `marketOf`. Also `consumptionTax`, `navalNeed` and `powerBlocs` market checks.
+- **New read-only `systems/marketTiers.ts`:**
+  - `incorporation`: a derived V3 incorporated/unincorporated split. A state is incorporated when it is land-joined to the capital through the country's own states, or in the capital's strategic region, or of the capital's culture, then grown by land or by sea links up to 250 km (Holstein, Cyprus).
+  - Examples: Malta, Jamaica, Cuba, Java and Algeria are unincorporated; Ireland is incorporated; Qing, Mexico, Prussia and Switzerland are whole.
+  - Not V3-exact: Corsica (no French sea link within 250 km in the map data) and Ottoman Bosnia (cut off by Serbia) show as unincorporated.
+  - No game effect yet (V3's unincorporated penalties are not modelled).
+  - `marketTiers(st, market)`: owner and its incorporated/unincorporated states, customs-union members, subjects in the market by type (with the subject they come through), subjects of members outside the market.
+- **UI (Market tab):** a tier panel for every country, one line per tier with GDP share. The header reads "Thị trường <X> và lãnh thổ phụ thuộc" when it has subjects, and the trade law is labelled "Luật thương mại: …" so "Bảo hộ" (protectionism) is not read as protectorate.
+- **Calibration test changed, with reason (owner decision):** `trade-calibration` CG-22 "most British cotton is imported" (imports > 50 % of supply) failed after the princely states joined: Indian cotton became internal supply (imports 126 M of 160 M before; 92 M of 193 M after).
+  - The assertion is now imports ≥ 30 % of British-market demand (actual 32 %); the USA-is-a-top-exporter part is unchanged. The comment in the test records this.
+  - The owner may want the historical cotton split recalibrated (1836: US about 80 % of British raw cotton).
+- **Tests:** new `tests/market-tiers.test.ts` (4): subject types and chains, the release case, British/Ottoman/Zollverein tiers, incorporation examples, customs only to owners. Full suite: 101 files, 618 tests passed. tsc clean.
+- **Checked in a browser:** British market (Ionian protectorate, Company, 8 princely states via the Company, Hanover outside), Ottoman market (Egypt, Serbia… outside as autonomous vassals).
+
+---
+
 ## 2026-11-30 (Opus session) — MARKET-01 common market owner, TARIFF-03 AI per-good tariffs
 
 Base `9701a6a`. Owner: "nhớ có kiểu thị trường chung như Victoria 3".

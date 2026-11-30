@@ -4,7 +4,7 @@ import { postwarNorm, POST_1945_NORM } from './diplomacy';
 import { data } from '../data/db';
 import type { Country, GameState, War, WarGoal } from '../types';
 import { clamp, log, rand, addRel, setRel, dateStr } from '../core';
-import { shipyardEffect, techEffect } from './economy';
+import { shipyardEffect, techEffect, marketOf } from './economy';
 import { navyCapital } from './fleet';
 import { mobCasualties, mobOffence, mobStrength } from './mobilization';
 import { amphibiousFactor } from './amphibious';
@@ -46,7 +46,7 @@ export function militaryMonth(st: GameState) {
     if (c.id !== st.player) c.army.mobilized = war || (st.plays ?? []).some((p) => p.attackers.includes(c.id) || p.defenders.includes(c.id)) || undefined;
     if (!c.army.mobilized) delete c.army.mobilized;
     c.army.quality = (ARMY_LAW[c.laws.army] ?? 1) * (1 + techEffect(c, 'army_quality') + mod(c, 'army')) * (c.decentralized ? 0.55 : 1);
-    const p = st.marketPrices[c.customsUnion ?? c.id] ?? st.worldPrices;
+    const p = st.marketPrices[marketOf(st, c)] ?? st.worldPrices;
     c.army.supply = clamp(1.4 - p.arms * 0.35, 0.35, 1);
     c.army.morale = clamp(0.45 + c.legitimacy / 200 - c.warExhaustion / 250, 0.2, 1);
     const cap = manpowerCap(c, war);

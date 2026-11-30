@@ -12,6 +12,7 @@ import { data } from '../data/db';
 import { declareWar, infamyTier, powerScore } from './diplomacy';
 import { annexCountry } from '../world';
 import { eraWave } from './independence';
+import { marketOf } from './economy';
 import type { Country, GameState, JournalEntry } from '../types';
 
 export interface SubjectTypeDef {
@@ -83,7 +84,7 @@ export function libertyParts(st: GameState, c: Country): LibertyParts | null {
   const cap = (x: Country) => st.regions[data().regionIndex.get(x.capital) ?? -1];
   const sc = cap(c), oc = cap(o);
   const tier = infamyTier(o);
-  const sharedMarket = (c.customsUnion && c.customsUnion === o.customsUnion) || c.subjectType === 'chartered_company';
+  const sharedMarket = marketOf(st, c) === marketOf(st, o); // MARKET-02: same market (customs union, or a market subject)
   return {
     base: SUBJECT.base,
     relations: clamp(-getRel(st, c.id, o.id) / SUBJECT.relationScale, -0.5, 0.5),

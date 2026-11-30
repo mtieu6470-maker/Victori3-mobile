@@ -6,6 +6,7 @@
 // them beats every other leader's; cohesion (0–100) rises with the members' attitude and the identity's own
 // condition and falls with size; it decides how many principles work and at which level. Principle effects
 // reach the economy, research, politics and the military through `Country.blocMods`, recomputed monthly.
+import { marketOf } from './economy';
 import { clamp, getRel, log, rand } from '../core';
 import { data } from '../data/db';
 import { allied, greatPowers, powerScore, rivals } from './diplomacy';
@@ -210,7 +211,7 @@ export function leverageParts(st: GameState, leaderId: string, targetId: string)
   return {
     power: clamp(Math.log2(Math.max(0.01, powerScore(st, L) / Math.max(1, powerScore(st, T)))) * 10, -20, 30),
     relations: clamp(getRel(st, leaderId, targetId) / 5, -20, 20),
-    market: (L.customsUnion ?? L.id) === (T.customsUnion ?? T.id) ? 15 : 0,
+    market: marketOf(st, L) === marketOf(st, T) ? 15 : 0,
     subject: T.overlord === leaderId ? 30 : 0,
     alliance: allied(st, leaderId, targetId) ? 10 : 0,
     border: sharesBorder(st, leaderId, targetId) ? 5 : 0,
@@ -230,7 +231,7 @@ export function leverage(st: GameState, leaderId: string, targetId: string): num
 function identityFit(st: GameState, b: PowerBloc, id: string): number {
   const L = st.countries[b.leader], c = st.countries[id];
   switch (b.identity) {
-    case 'trade_league': return (L.customsUnion ?? L.id) === (c.customsUnion ?? c.id) ? 1 : 0;
+    case 'trade_league': return marketOf(st, L) === marketOf(st, c) ? 1 : 0;
     case 'sovereign_empire': return c.overlord === b.leader ? 1 : 0;
     case 'ideological_union': return ((c.laws.power === L.laws.power ? 1 : 0) + (c.laws.economy === L.laws.economy ? 1 : 0)) / 2;
     case 'religious_convocation': return capitalRegion(st, c)?.religion === capitalRegion(st, L)?.religion ? 1 : 0;

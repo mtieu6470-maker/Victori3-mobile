@@ -7,6 +7,7 @@
 //   landlocked or decentralized countries: 0.
 // Deterministic, no RNG. Parts are cached per tick only (a per-year cache made a game loaded mid-year diverge from an
 // uninterrupted one: territory changes during the year were seen by one and not the other).
+import { marketOf } from './economy';
 import type { Country, GameState } from '../types';
 import { data } from '../data/db';
 import { clamp } from '../core';
@@ -47,7 +48,7 @@ export function isCoastal(st: GameState, c: Country): boolean {
 export function seaTradeDependence(st: GameState, c: Country, market: string): number {
   const s = st.marketStats?.[market]; if (!s) return 0;
   let v = 0; for (const [g, x] of Object.entries(s)) v += ((x.imports ?? 0) + (x.exports ?? 0)) * ((st.worldPrices as Record<string, number>)[g] ?? 1);
-  let gdp = 0; for (const m of Object.values(st.countries)) if (m.alive && (m.customsUnion ?? m.id) === market) gdp += m.gdp;
+  let gdp = 0; for (const m of Object.values(st.countries)) if (m.alive && marketOf(st, m) === market) gdp += m.gdp;
   if (gdp <= 0) gdp = c.gdp;
   return gdp > 0 && Number.isFinite(v) ? clamp(v / (gdp / 12), 0, 1) : 0;
 }

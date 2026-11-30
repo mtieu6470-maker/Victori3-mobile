@@ -51,7 +51,7 @@ import { CompaniesTab } from './Companies';
 import { methodsFor, activeMethod, methodUnitCost } from '../../engine/systems/productionMethods';
 import { techName } from '../i18n/vi';
 import { Sec, Metric, Delta, DBar, Bar, HBars, LineChart, Donut, Seg, modals, details, useWidth, useSort } from '../components/ui';
-import { GOOD_VI, GOOD_GROUP, BUILD_VI, lawVi, fmt, pct, money, compact } from '../i18n/vi';
+import { GOOD_VI, GOOD_GROUP, BUILD_VI, SUBJECT_VI, lawVi, fmt, pct, money, compact } from '../i18n/vi';
 import { shortName } from '../game/names';
 import { viewedId, canCommand, send, CountryLink, monthYear, focusRegion, regionName, Flag } from './common';
 import { tradePartners, worldMarketGoods, worldMarketParticipants } from '../../engine/systems/worldMarket';
@@ -61,6 +61,7 @@ import { setGoodLens } from '../map/lenses';
 import { TRADE_ROUTE, convoyCapacity, convoyEfficiency, convoysNeeded, routeBlock, tradeRoutes } from '../../engine/systems/tradeRoutes';
 import { authorityFree } from '../../engine/systems/decrees';
 import { ui, useGame } from '../game/ui';
+import { marketTiers } from '../../engine/systems/marketTiers';
 import { TARIFF_RANGE, TARIFF_STEP, goodTariff } from '../../engine/systems/tariffs';
 import { priceHistory, monthLabel } from '../game/priceHistory';
 
@@ -142,10 +143,10 @@ export function MarketTab({ st }: { st: GameState }) {
   return (
     <div class="pad" ref={ref}>
       <div class="toolrow">
-        <div class="grow"><div class="t-s">{mk === id ? `Thị trường quốc gia ${shortName(st, id)}` : `Thị trường chung — ${owner ? shortName(st, owner) : '?'} làm chủ`}</div><div class="s">{lawVi(st.countries[owner ?? id]?.laws.trade ?? c.laws.trade)}{owner && owner !== id ? ` (luật của ${shortName(st, owner)})` : ''} · {members.length} thành viên · {monthYear(st)}</div></div>
+        <div class="grow"><div class="t-s">{mk === id && members.length <= 1 ? `Thị trường quốc gia ${shortName(st, id)}` : (st.countries[mk] ? `Thị trường ${shortName(st, mk)} và lãnh thổ phụ thuộc` : `Thị trường chung — ${owner ? shortName(st, owner) : '?'} làm chủ`)}</div><div class="s">Luật thương mại: {lawVi(st.countries[owner ?? id]?.laws.trade ?? c.laws.trade)}{owner && owner !== id ? ` (luật của ${shortName(st, owner)})` : ''} · {members.length} thành viên · {monthYear(st)}</div></div>
         <Seg value={filter} onChange={setFilter} options={[['all', 'Tất cả'], ['short', 'Thiếu hụt'], ['surplus', 'Dư thừa']] as const} />
       </div>
-      {members.length > 1 && <CommonMarketStrip st={st} owner={owner} members={members} />}
+      <MarketTiers st={st} mk={mk} members={members} />
       <table class="dt">
         <thead><tr>{th('g', 'Hàng hóa')}{th('price', 'Giá', 'r')}{hasStats && th('ratio', 'Cung / cầu')}{hasStats && mid && th('supply', 'Cung', 'r')}{hasStats && mid && th('demand', 'Cầu', 'r')}{hasStats && wide && th('imports', 'Nhập', 'r')}{wide && th('world', 'Giá TG', 'r')}</tr></thead>
         <tbody>
@@ -549,14 +550,22 @@ function PriceSec({ mk, g }: { mk: string; g: Good }) {
   );
 }
 
-/** MARKET-01: the common market at a glance (V3 market panel): owner, members with their share of the market's GDP. */
-function CommonMarketStrip({ st, owner, members }: { st: GameState; owner: string | null; members: string[] }) {
-  const gdp = members.reduce((t, m) => t + Math.max(0, st.countries[m].gdp), 0) || 1;
-  const list = [...members].sort((a, b) => (a === owner ? -1 : b === owner ? 1 : st.countries[b].gdp - st.countries[a].gdp));
+/** MARKET-01/02: the market in tiers (V3 market panel), one line per tier, from engine `marketTiers`: the owner with its
+ * incorporated and unincorporated (colonial) states, customs-union members, subjects in the market by type (and the
+ * subject they come through), and subjects of members that keep their own market. */
+function MarketTiers({ st, mk, members }: { st: GameState; mk: string; members: string[] }) {
+  const t = marketTiers(st, mk); if (!t) return null;
+  const gdp = members.reduce((s2, m) => s2 + Math.max(0, st.countries[m].gdp), 0) || 1;
+  const share = (ids: string[]) => pct(ids.reduce((s2, m) => s2 + Math.max(0, st.countries[m].gdp), 0) / gdp);
+  const Line = ({ label, ids, via }: { label: string; ids: string[]; via?: Record<string, string | null> }) => (
+    <div class="mt-row"><span class="lbl">{label}</span><span class="dim num">{ids.length} · {share(ids)}</span>
+      <span class="flags">{ids.slice(0, 12).map((m) => <span key={m} class="cm"><CountryLink st={st} id={m} />{via?.[m] && <span class="dim"> (qua {shortName(st, via[m]!)})</span>}</span>)}{ids.length > 12 && <span class="dim">+{ids.length - 12}</span>}</span></div>);
   return (
-    <div class="cmkt" data-testid="common-market">
-      <span class="lbl">Thị trường chung · {members.length} nước</span>
-      <span class="flags">{list.slice(0, 14).map((m) => <span key={m} class={`cm${m === owner ? ' own' : ''}`} title={`${shortName(st, m)}${m === owner ? ' (làm chủ)' : ''} · ${pct(Math.max(0, st.countries[m].gdp) / gdp)} GDP`}><CountryLink st={st} id={m} /></span>)}{list.length > 14 && <span class="dim">+{list.length - 14}</span>}</span>
+    <div class="mtiers" data-testid="market-tiers">
+      <div class="mt-row own"><span class="lbl">Chủ thị trường</span><span class="dim num">{share([t.owner])}</span><span class="flags"><span class="cm"><CountryLink st={st} id={t.owner} /></span><span class="dim">{t.incorporated} bang đã sáp nhập · {t.unincorporated} bang thuộc địa chưa sáp nhập · thu toàn bộ thuế quan</span></span></div>
+      {t.union.length > 0 && <Line label="Liên minh thuế quan" ids={t.union} />}
+      {t.subjects.map((g) => <Line key={g.type} label={SUBJECT_VI[g.type] ?? g.type} ids={g.members.map((m) => m.id)} via={Object.fromEntries(g.members.map((m) => [m.id, m.via]))} />)}
+      {t.outside.length > 0 && <div class="mt-row out"><span class="lbl">Ngoài thị trường</span><span class="flags">{t.outside.map((m) => <span key={m.id} class="cm"><CountryLink st={st} id={m.id} /><span class="dim"> ({SUBJECT_VI[m.type] ?? 'chư hầu'})</span></span>)}</span></div>}
     </div>
   );
 }

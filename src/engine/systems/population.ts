@@ -5,7 +5,7 @@ import { mod } from '../mods';
 import { data } from '../data/db';
 import { S, type Country, type GameState, type Region } from '../types';
 import { clamp } from '../core';
-import { techEffect, LEVEL_WORKERS } from './economy';
+import { techEffect, LEVEL_WORKERS, marketOf } from './economy';
 import { regionsOf } from '../cache';
 import { eraWave, overseasColonial } from './independence';
 /** DECOL-03: nationalism added in overseas colonies at the anti-colonial wave's peak (see systems/independence). */
@@ -111,7 +111,7 @@ function shiftStrata(st: GameState, c: Country, r: Region) {
   if (s[S.laborers] < lTarget) move(S.peasants, S.laborers, (lTarget - s[S.laborers]) * rate * laborerPremium * (c.laws.labor === 'serfdom' ? 0.4 : 1));
   if (s[S.middle] < mTarget) move(S.peasants, S.middle, (mTarget - s[S.middle]) * rate * 0.5);
   // artisans lose ground where factories make cheap textiles
-  const p = st.marketPrices[c.customsUnion ?? c.id] ?? st.worldPrices;
+  const p = st.marketPrices[marketOf(st, c)] ?? st.worldPrices;
   if (p.textiles < 0.85) move(S.artisans, S.laborers, s[S.artisans] * (0.85 - p.textiles) * rate);
   const capTarget = clamp(0.004 + factoryCap / Math.max(1, LF) * 0.04, 0.003, 0.04);
   if (s[S.capitalists] < capTarget) move(S.peasants, S.capitalists, (capTarget - s[S.capitalists]) * rate);

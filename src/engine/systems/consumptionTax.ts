@@ -1,6 +1,7 @@
 // TAX-01: consumption taxes by good (V3 reference: a government adds consumption taxes on chosen goods; each one
 // raises revenue, makes the good dearer for households and takes authority; original rates and numbers).
 // Player only (the AI never sets them), so Historical Mode is unchanged. Deterministic, no RNG.
+import { marketOf } from './economy';
 import { TOOL_REQ } from '../unlocks';
 import type { Country, GameState, Good } from '../types';
 import { GOODS } from '../types';
@@ -17,7 +18,7 @@ export const consumptionSolCost = (c: Country) => taxedGoods(c).reduce((s, g) =>
 export function consumptionTaxIncome(st: GameState, c: Country, market: string): number {
   const goods = taxedGoods(c); if (!goods.length) return 0;
   const stats = st.marketStats?.[market]; if (!stats) return 0;
-  const members = Object.values(st.countries).filter((x) => x.alive && (x.customsUnion ?? x.id) === (c.customsUnion ?? c.id));
+  const members = Object.values(st.countries).filter((x) => x.alive && marketOf(st, x) === marketOf(st, c));
   const mPop = members.reduce((s, x) => s + (x.stats.pop || 0), 0) || c.stats.pop || 1;
   const share = Math.min(1, (c.stats.pop || 0) / mPop);
   const prices = st.marketPrices?.[market] ?? st.worldPrices;

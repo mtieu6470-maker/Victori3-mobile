@@ -35,7 +35,7 @@ export const GOV_VI: Record<string, string> = {
   socialist_republic: 'Cộng hòa xã hội chủ nghĩa', single_party_state: 'Nhà nước độc đảng',
 };
 export const TECH_TREE_VI: Record<string, string> = { production: 'Sản xuất', society: 'Xã hội', military: 'Quân sự' };
-export const SUBJECT_VI: Record<string, string> = { protectorate: 'Xứ bảo hộ', puppet: 'Bù nhìn', personal_union: 'Liên minh cá nhân', tributary: 'Triều cống', chartered_company: 'Công ty đặc quyền', dominion: 'Lãnh thổ tự trị', colony: 'Thuộc địa', vassal: 'Chư hầu' };
+export const SUBJECT_VI: Record<string, string> = { protectorate: 'Xứ bảo hộ', puppet: 'Bù nhìn', personal_union: 'Liên minh cá nhân', tributary: 'Triều cống', chartered_company: 'Công ty đặc quyền', dominion: 'Lãnh thổ tự trị', colony: 'Thuộc địa', vassal: 'Chư hầu', princely_state: 'Phiên vương', autonomous_vassal: 'Chư hầu tự trị' };
 export const QUALITY_VI: Record<string, { sym: string; label: string; cls: string }> = {
   verified: { sym: '●', label: 'Đã kiểm chứng', cls: 'q-verified' },
   supported: { sym: '◆', label: 'Có nguồn hỗ trợ', cls: 'q-supported' },
