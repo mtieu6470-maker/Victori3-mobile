@@ -7,7 +7,7 @@ import { stepMonth } from '../src/engine/simulation';
 import { mod } from '../src/engine/mods';
 import { declareWar } from '../src/engine/systems/diplomacy';
 import { startPlay } from '../src/engine/systems/diplomaticPlays';
-import { acceptance, pactsMonth, signPact, pactStanding, pactLeaver, PACT_LEAVE_AT } from '../src/engine/systems/pacts';
+import { acceptance, pactsMonth, signPact, pactStanding, pactLeaver, PACT_LEAVE_AT, homePressure, articleValue } from '../src/engine/systems/pacts';
 import { setRel } from '../src/engine/core';
 import { validateNestedState } from '../src/engine/stateContract';
 
@@ -79,5 +79,24 @@ describe('TREATY-01 treaties with articles', () => {
     st.wars.push({ id: 'w_test', kind: 'conquest', attackers: { members: ['AUS'], leader: 'AUS' }, defenders: { members: ['PRU'], leader: 'PRU' } } as any);
     const inf = st.countries.AUS.infamy; st.tick++; pactsMonth(st);
     expect(st.pacts).toHaveLength(0); expect(st.countries.AUS.infamy).toBe(inf);
+  });
+
+  it('TREATY-02b: the economy and trouble at home change what a country wants from a treaty', () => {
+    const st = createGame({ mode: 'sandbox', seed: 1, player: 'FRA' });
+    setRel(st, 'PRU', 'AUS', 60);
+    const fr = st.countries.PRU; fr.income = 1e6; fr.expense = 1e6; fr.treasury = 1e7; fr.legitimacy = 70; fr.radicalism = 0;
+    signPact(st, 'PRU', 'AUS', [{ type: 'money_transfer', from: 'PRU', to: 'AUS', amount: 3e4 }, { type: 'guarantee_independence', from: 'PRU', to: 'AUS' }], 10, 'ai');
+    const p = st.pacts![0];
+    expect(homePressure(st, 'PRU')).toEqual({ fiscal: 0, unrest: 0, war: 0 });
+    const calm = pactStanding(st, p, 'PRU'); expect(pactLeaver(st, p)).toBeNull();
+    fr.expense = 1.5e6; // a deficit of half the income
+    const broke = pactStanding(st, p, 'PRU'); expect(broke).toBeLessThan(calm);
+    expect(pactStanding(st, p, 'AUS')).toBeGreaterThan(0); // the payee still wants it
+    expect(pactLeaver(st, p)).toBe('PRU');
+    fr.expense = 1e6; fr.legitimacy = 20; fr.radicalism = 0.4; // unrest only
+    expect(homePressure(st, 'PRU').unrest).toBeGreaterThan(2); expect(pactStanding(st, p, 'PRU')).toBeLessThan(calm);
+    // the receiving side of a transfer values it more in a deficit
+    const ar = p.articles[0]; const au = st.countries.AUS; au.income = 1e6; au.expense = 1e6; const base = articleValue(st, ar, 'AUS'); au.expense = 2e6;
+    expect(articleValue(st, ar, 'AUS')).toBeGreaterThan(base);
   });
 });

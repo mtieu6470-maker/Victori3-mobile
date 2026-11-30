@@ -28,8 +28,33 @@ export const pactsOf = (st: GameState, c: string) => (st.pacts ?? []).filter((p)
 /** True if a non-aggression article binds the two countries now. */
 export const nonAggression = (st: GameState, x: string, y: string) => (st.pacts ?? []).some((p) => ((p.a === x && p.b === y) || (p.a === y && p.b === x)) && p.until > st.tick && p.articles.some((ar) => ar.type === 'non_aggression'));
 
-/** Value of an article to `who` (positive: wants it). Transparent, deterministic. */
+/**
+ * TREATY-02b: what is pressing on a country at home. fiscal 0..2 (deficit against income, empty treasury), unrest 0..3
+ * (low legitimacy, radicals), war 0/1 (any war now). They tilt how much a country values each article (see articleValue).
+ */
+export function homePressure(st: GameState, who: string): { fiscal: number; unrest: number; war: number } {
+  const c = st.countries[who]; if (!c) return { fiscal: 0, unrest: 0, war: 0 };
+  const fiscal = clamp(Math.max(0, c.expense - c.income) / Math.max(1, Math.abs(c.income)) * 5 + (c.treasury < 0 ? 1 : 0), 0, 2);
+  const unrest = clamp(Math.max(0, 50 - c.legitimacy) / 25 + c.radicalism * 4, 0, 3);
+  return { fiscal, unrest, war: st.wars.some((w) => w.attackers.members.includes(who) || w.defenders.members.includes(who)) ? 1 : 0 };
+}
+
+/** Value of an article to `who` (positive: wants it): its terms plus what is pressing on `who` at home. Deterministic. */
 export function articleValue(st: GameState, ar: Article, who: string): number {
+  const v = articleBase(st, ar, who); if (v <= -99) return v;
+  const { fiscal: f, unrest: u, war: w } = homePressure(st, who); const gets = ar.to === who;
+  switch (ar.type) {
+    case 'money_transfer': return v + (gets ? f * 2 : -(f * 2 + u * 0.5));            // a country in deficit cannot pay and welcomes money
+    case 'trade_privilege': return v + (gets ? f * 0.5 : 0);                           // trade revenue helps a strained budget
+    case 'most_favoured_nation': return v + f * 0.5;
+    case 'investment_rights': return v + (gets ? f * 0.5 : -f * 0.5);                  // the host wants capital, the investor keeps it at home
+    case 'technology_sharing': return v - (gets ? 0 : u * 0.3);                        // unrest: no appetite to give away advantages
+    case 'guarantee_independence': return v - (gets ? 0 : u * 0.6 + f * 0.4 + w * 1.5); // commitments are unaffordable in crisis or war
+    case 'defensive_pact': return v - (u * 0.6 + f * 0.4);
+    case 'non_aggression': return v + w * 0.5;                                         // at war: wants quiet elsewhere
+  }
+}
+function articleBase(st: GameState, ar: Article, who: string): number {
   const me = st.countries[who]; const other = st.countries[ar.from === who ? ar.to : ar.from];
   if (!me || !other) return -99;
   const gets = ar.to === who; const mutual = ARTICLES[ar.type].mutual;

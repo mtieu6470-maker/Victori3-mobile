@@ -2,7 +2,7 @@
 // which previews the other side's acceptance with the engine's own acceptance() rule.
 import { useState } from 'preact/hooks';
 import type { GameState } from '../../engine/types';
-import { ARTICLES, PACT, PACT_LEAVE_AT, acceptance, pactStanding, pactsOf, type Article, type ArticleType } from '../../engine/systems/pacts';
+import { ARTICLES, PACT, PACT_LEAVE_AT, acceptance, homePressure, pactStanding, pactsOf, type Article, type ArticleType } from '../../engine/systems/pacts';
 import { Sec, modals } from '../components/ui';
 import { compact, fmt } from '../i18n/vi';
 import { shortName } from '../game/names';
@@ -22,7 +22,7 @@ export function PactList({ st }: { st: GameState }) {
         <div key={p.id} style="margin-bottom:8px">
           <div class="kv"><span class="k"><CountryLink st={st} id={other} /></span><span class="v num">còn {Math.floor(left / 12)} năm {left % 12} tháng</span></div>
           <div class="s">{p.articles.map((ar, i) => <span key={i} class="tag flat" style="margin-right:6px">{ARTICLES[ar.type].vi}{ARTICLES[ar.type].mutual ? '' : ` → ${shortName(st, ar.to)}`}{ar.amount ? ` (¤${compact(ar.amount)}/tháng)` : ''}</span>)}</div>
-          {(() => { const v = pactStanding(st, p, other); const k = v < PACT_LEAVE_AT ? ['sẵn sàng rút lui', 'neg'] : v < 0 ? ['bất mãn', 'warn'] : ['còn muốn giữ', 'pos']; return <div class="kv"><span class="k">{shortName(st, other)} đối với hiệp ước</span><span class={`v ${k[1]}`}>{k[0]} <span class="dim num">({v >= 0 ? '+' : '−'}{fmt(Math.abs(v), 1)})</span></span></div>; })()}
+          {(() => { const v = pactStanding(st, p, other); const k = v < PACT_LEAVE_AT ? ['sẵn sàng rút lui', 'neg'] : v < 0 ? ['bất mãn', 'warn'] : ['còn muốn giữ', 'pos']; const hp = homePressure(st, other); const why = [hp.fiscal > 0.5 && 'ngân sách thâm hụt', hp.unrest > 1 && 'bất ổn trong nước', hp.war > 0 && 'đang có chiến tranh'].filter(Boolean).join(', '); return <><div class="kv"><span class="k">{shortName(st, other)} đối với hiệp ước</span><span class={`v ${k[1]}`}>{k[0]} <span class="dim num">({v >= 0 ? '+' : '−'}{fmt(Math.abs(v), 1)})</span></span></div>{why && <div class="s dim">Áp lực trong nước: {why}</div>}</>; })()}
           {mine && <button class="btn sm danger" style="margin-top:4px" onClick={() => send({ type: 'break_pact', pact: p.id }, 'Đã phá vỡ hiệp ước')}>Phá vỡ (quan hệ −{PACT.breakRelation}, tiếng xấu +{PACT.breakInfamy})</button>}
         </div>); })}
     </Sec>

@@ -1,5 +1,21 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Sonnet session) — TREATY-02b economy and home pressure in treaty value
+
+Base `96acf35`. Owner: a treaty also depends on the economy and on trouble at home.
+- `pacts.ts` `homePressure(st, who)`: fiscal 0..2 (deficit against income, empty treasury), unrest 0..3 (legitimacy below 50, radicals), war 0/1.
+- `articleValue` now adds that pressure on top of the base terms (`articleBase`), so both `acceptance` (new proposals) and `pactStanding` (staying) use it:
+  - money transfer: payer −(2·fiscal + 0.5·unrest), payee +2·fiscal;
+  - guarantee given: −(0.6·unrest + 0.4·fiscal + 1.5·war); defensive pact: −(0.6·unrest + 0.4·fiscal);
+  - trade privilege (receiver) and MFN: +0.5·fiscal; investment rights: host +0.5·fiscal, investor −0.5·fiscal;
+  - technology given: −0.3·unrest; non-aggression: +0.5·war.
+- The weights are my own design choices, not calibrated against data; they are in one function if the owner wants them tuned.
+- **UI:** the treaty list shows "Áp lực trong nước: ngân sách thâm hụt, bất ổn trong nước, đang có chiến tranh" for the other side when it applies.
+- **Tests:** `tests/pacts.test.ts` +1 (a deficit makes the payer the leaver while the payee stays; unrest lowers standing; a deficit raises the payee's value). Full suite: 97 files, 599 tests passed. tsc clean.
+- **Not done:** no screenshot of the new hint line (only the earlier list screenshot); other conditions such as a trade slump or a strong rival nearby are not in `homePressure` yet.
+
+---
+
 ## 2026-11-30 (Sonnet session) — TREATY-02 treaties are bilateral (AI decides to leave)
 
 Base `498638f`. Owner instruction: a treaty needs both sides; one side can still be unwilling and the treaty can end, so the AI must work this out itself.
