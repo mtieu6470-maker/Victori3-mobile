@@ -216,6 +216,16 @@ export function householdCoalAccess(r: Pick<Region, 'res' | 'buildings' | 'coast
   return 0.03;
 }
 
+/**
+ * CAL-COTTON-01: raw cotton used per unit of cottage (hand-loom) textiles. Before this, only mills consumed cotton,
+ * so India's crop (the Company and princely states, inside the British market since MARKET-02) all went to British
+ * mills, while historically most of it fed India's own hand-loom weavers and Britain bought ~4/5 of its raw cotton
+ * from the United States. Design value, fitted to the CG-22/23 targets (see tests/cotton-calibration.test.ts).
+ */
+// Cotton-growing regions ('cott' resource: India, China, Egypt, Brazil...) spin and weave mostly their own cotton;
+// elsewhere homespun is mostly wool and linen. Fit (historical 1836, month 3): world cotton use ≈ world crop
+// (890 vs 886 M lb), British mills take ~77 % of their cotton from imports (USA first), India ~23 %.
+export const HANDLOOM = { cotton: 0.004, cottonBelt: 0.07 };
 export const COTTAGE_BASE_MIX = { textiles: 0.7, tools: 0.1, luxury: 0.2 } as const;
 export function cottageOutput(prices: Record<Good, number> | undefined): { textiles: number; tools: number; luxury: number } {
   const p = (g: 'textiles' | 'tools' | 'luxury') => { const v = prices?.[g]; return Number.isFinite(v) && (v as number) > 0 ? (v as number) : 1; };
@@ -415,6 +425,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     // ECON-CAL-01b: cottage industry responds to last month's local prices instead of a fixed mix.
     const cottage = cottageOutput(st.marketPrices[marketOf(st, c)]);
     supply.textiles += art * cottage.textiles; supply.tools += art * cottage.tools; supply.luxury += art * cottage.luxury;
+    demand.cotton += art * cottage.textiles * (r.res.includes('cott') ? HANDLOOM.cottonBelt : HANDLOOM.cotton); // CAL-COTTON-01: hand spinning and weaving use raw cotton too
     // services
     const svc = LF * (sh[S.middle] + sh[S.capitalists] + sh[S.aristocrats] + sh[S.clergy]) * 1600 * infra * occupied;
     // demand

@@ -9,7 +9,7 @@ import { loadNodeData } from '../src/engine/node';
 import { createGame, FACTORY_SHARE_OF_WORKERS_1836, plantationLabourShare1836 } from '../src/engine/init';
 import { stepMonth } from '../src/engine/simulation';
 import { data } from '../src/engine/data/db';
-import { LEVEL_WORKERS, PRODUCTIVITY_ELASTICITY, RECIPES } from '../src/engine/systems/economy';
+import { LEVEL_WORKERS, PRODUCTIVITY_ELASTICITY, RECIPES, orderBookOf } from '../src/engine/systems/economy';
 import { ECONOMY_FLAGS } from '../src/engine/systems/industry';
 import { S } from '../src/engine/types';
 
@@ -49,7 +49,8 @@ describe('ECON-CAL-02 historical scale (CG-23 / CG-24)', () => {
   });
 
   it('CG-23: British mills use roughly a third of the world crop', () => {
-    const share = month1.marketStats.GBR.cotton.demand / worldCotton(month1);
+    // the mills' own purchases: since CAL-COTTON-01 the British market's demand also holds Indian hand-loom spinning
+    const share = (orderBookOf(month1, 'GBR', 'cotton')?.buy.textile_mill ?? 0) / worldCotton(month1);
     expect(share).toBeGreaterThan(0.28);
     expect(share).toBeLessThan(0.45);
   });

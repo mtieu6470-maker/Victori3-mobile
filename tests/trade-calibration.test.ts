@@ -75,10 +75,7 @@ describe('ECON-03a saturating trade share', () => {
     stepMonth(st); stepMonth(st);
     const cotton = Object.entries(st.marketStats).map(([id, m]) => ({ id, ...m.cotton }));
     const gbr = cotton.find((r) => r.id === 'GBR')!;
-    // MARKET-02 (owner decision 2026-11-30): the Company's princely states now trade inside the British market, so
-    // Indian cotton counts as supply, not imports (before: imports 126 M of 160 M supply; now 92 M of 193 M).
-    // The constraint is kept as "Britain still buys a large share of its cotton from abroad": imports >= 30 % of demand.
-    expect(gbr.imports).toBeGreaterThan(gbr.demand * 0.3);
+    expect(gbr.imports).toBeGreaterThan(gbr.supply * 0.5); // most British cotton is imported (restored by CAL-COTTON-01)
     const exporters = [...cotton].sort((a, b) => (b.exports ?? 0) - (a.exports ?? 0)).slice(0, 3).map((r) => r.id);
     expect(exporters).toContain('USA');
   });

@@ -1,5 +1,25 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — CAL-COTTON-01 1836 cotton with India inside the British market
+
+Base `9162ca8`. Owner: "hiệu chỉnh cho sát lịch sử".
+- **Cause found:** only factory mills consumed raw cotton. With the Company and the princely states in the British market, India's whole crop (193 M lb) went to Lancashire, so Britain imported only about 35 % of its mill cotton. Historically most Indian cotton fed India's own hand-looms, and Britain bought about 4/5 of its raw cotton abroad (USA first; CG-22 says ≈61 % USA).
+- **Engine (`economy.ts`):** cottage (hand-loom) textiles now use raw cotton: `HANDLOOM` = 0.07 per unit in cotton-growing regions ('cott' resource: India, China, Egypt, Brazil…), 0.004 elsewhere (homespun mostly wool and linen). Design values fitted at historical month 3.
+- **Results, historical 1836, month 3:**
+  - world cotton use 890 M lb against a crop of 886 M (before: 540 M used, so 40 % of the crop had no buyer);
+  - British mills 266 M, of which 77 % imported (before: 35 %);
+  - USA the largest exporter (277 M, then Brazil 94 M); world cotton price 1.01; Qing cotton short 11 %.
+- **Tests:**
+  - New `tests/cotton-calibration.test.ts` (2): India in the British market but 65–90 % of mill cotton imported; world use within ±15 % of the crop; USA first with more than 55 % of exports; price 0.8–1.3.
+  - `trade-calibration` CG-22 is **restored** to its original assertion (imports > 50 % of supply), which I had relaxed in MARKET-02.
+  - `econ-calibration-cg23-cg24` "British mills use a third of the world crop" now measures the mills' own purchases (order book). The British market's total demand now includes Indian hand-loom spinning; the bounds are unchanged.
+  - Full suite: 102 files, 621 tests passed. tsc clean.
+- **Not fixed: a drift that was there before this change.** Over the first decade the Company and the princely states build plantations (state and private investment, +43 % levels by 1846) and output per level rises, so Indian supply doubles and British cotton imports fall to near zero by 1846–1851. The same drift happened before MARKET-02, because the Company was already in the British market.
+  - I tried cutting subject investors' returns by half (a V3-style market-access factor). It changed nothing, because plantations stay the best option either way, so I took it out.
+  - The right fix is V3 market access for overseas subject states (only part of their output reaching the overlord's market, rising with railways and steamships), or transport costs on intra-market trade. That is a larger change, proposed as the next calibration task.
+
+---
+
 ## 2026-11-30 (Opus session) — MARKET-02b the market follows the subject's level of autonomy
 
 Base `6da9e9c`. Owner rule: protectorates keep their own market; colonies and dominions join the common market; a protectorate yields less money than a dominion or a colony.
