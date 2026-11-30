@@ -833,7 +833,7 @@ button.cocard:hover { border-color: var(--line-3); }
 .mtiers { margin: 2px 0 8px; border: 1px solid var(--gold-0); background: rgba(6, 10, 12, 0.45); font-size: 12.5px; }
 .mt-row { display: flex; align-items: center; gap: 10px; padding: 4px 8px; white-space: nowrap; overflow-x: auto; border-top: 1px solid rgba(201, 164, 94, 0.1); }
 .mt-row:first-child { border-top: 0; }
-.mt-row .lbl { color: var(--gold-2); min-width: 118px; }
+.mt-row .lbl { color: var(--gold-2); min-width: 150px; }
 .mt-row .flags { display: flex; gap: 10px; align-items: center; }
 .mt-row.own .cm { font-weight: 700; }
 .mt-row.out .lbl { color: var(--text-2); }

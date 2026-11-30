@@ -62,6 +62,7 @@ import { TRADE_ROUTE, convoyCapacity, convoyEfficiency, convoysNeeded, routeBloc
 import { authorityFree } from '../../engine/systems/decrees';
 import { ui, useGame } from '../game/ui';
 import { marketTiers } from '../../engine/systems/marketTiers';
+import { SUBJECT_TYPES } from '../../engine/systems/subjects';
 import { TARIFF_RANGE, TARIFF_STEP, goodTariff } from '../../engine/systems/tariffs';
 import { priceHistory, monthLabel } from '../game/priceHistory';
 
@@ -564,8 +565,8 @@ function MarketTiers({ st, mk, members }: { st: GameState; mk: string; members: 
     <div class="mtiers" data-testid="market-tiers">
       <div class="mt-row own"><span class="lbl">Chủ thị trường</span><span class="dim num">{share([t.owner])}</span><span class="flags"><span class="cm"><CountryLink st={st} id={t.owner} /></span><span class="dim">{t.incorporated} bang đã sáp nhập · {t.unincorporated} bang thuộc địa chưa sáp nhập · thu toàn bộ thuế quan</span></span></div>
       {t.union.length > 0 && <Line label="Liên minh thuế quan" ids={t.union} />}
-      {t.subjects.map((g) => <Line key={g.type} label={SUBJECT_VI[g.type] ?? g.type} ids={g.members.map((m) => m.id)} via={Object.fromEntries(g.members.map((m) => [m.id, m.via]))} />)}
-      {t.outside.length > 0 && <div class="mt-row out"><span class="lbl">Ngoài thị trường</span><span class="flags">{t.outside.map((m) => <span key={m.id} class="cm"><CountryLink st={st} id={m.id} /><span class="dim"> ({SUBJECT_VI[m.type] ?? 'chư hầu'})</span></span>)}</span></div>}
+      {t.subjects.map((g) => <Line key={g.type} label={`${SUBJECT_VI[g.type] ?? g.type} · nộp ${Math.round((SUBJECT_TYPES[g.type]?.pay ?? 0) * 100)}%`} ids={g.members.map((m) => m.id)} via={Object.fromEntries(g.members.map((m) => [m.id, m.via]))} />)}
+      {t.outside.length > 0 && <div class="mt-row out"><span class="lbl">Ngoài thị trường</span><span class="flags">{t.outside.map((m) => <span key={m.id} class="cm"><CountryLink st={st} id={m.id} /><span class="dim"> ({SUBJECT_VI[m.type] ?? 'chư hầu'}{SUBJECT_TYPES[m.type]?.pay ? `, nộp ${Math.round(SUBJECT_TYPES[m.type].pay * 100)}%` : ''})</span></span>)}</span></div>}
     </div>
   );
 }

@@ -127,13 +127,13 @@ export function marketOwner(st: GameState, marketId: string): string | null {
   return u.members.find((m) => st.countries[m]?.alive) ?? null;
 }
 /**
- * MARKET-02: subject types that trade inside their overlord's market (V3 reference: puppets, dominions, protectorates,
- * colonies and the like are in the overlord's market; tributaries and personal unions keep their own). Autonomous
- * vassals keep theirs too (e.g. Egypt under the Ottomans).
+ * MARKET-02b (owner rule 2026-11-30): the market follows the subject's level of autonomy (SUBJECT_TYPES.autonomy).
+ * Level 0 (puppet, vassal, colony, princely state) and level 1 (chartered company, dominion, autonomous vassal) trade
+ * inside the overlord's market; level 2 (protectorate, tributary) keeps its own. A personal union is a separate crown
+ * and keeps its own market. Kept as a list here (economy.ts must not import subjects.ts); a test checks it against
+ * SUBJECT_TYPES.
  */
-// Princely states trade in the British market through the Company (owner decision 2026-11-30); they leave it when
-// they stop being subjects (independence, partition), since the market follows the overlord chain.
-export const MARKET_SUBJECTS: ReadonlySet<string> = new Set(['puppet', 'vassal', 'colony', 'princely_state', 'chartered_company', 'dominion', 'protectorate']);
+export const MARKET_SUBJECTS: ReadonlySet<string> = new Set(['puppet', 'vassal', 'colony', 'princely_state', 'chartered_company', 'dominion', 'autonomous_vassal']);
 export const joinsOverlordMarket = (c: Country) => !!c.overlord && MARKET_SUBJECTS.has(c.subjectType ?? '');
 /**
  * The market a country trades in. Its own customs union first; otherwise up the chain of market subjects (a princely

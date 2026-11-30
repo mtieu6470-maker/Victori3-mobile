@@ -1,5 +1,16 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — MARKET-02b the market follows the subject's level of autonomy
+
+Base `6da9e9c`. Owner rule: protectorates keep their own market; colonies and dominions join the common market; a protectorate yields less money than a dominion or a colony.
+- `MARKET_SUBJECTS` now follows `SUBJECT_TYPES.autonomy`. Levels 0 and 1 trade in the overlord's market: puppet, vassal, colony, princely state, chartered company, dominion, autonomous vassal. Level 2 (protectorate, tributary) and personal unions keep their own markets.
+- Change from MARKET-02: protectorates (Ionian Islands, Krakow, Monaco, Tibet) leave their overlords' markets; the Ottoman autonomous vassals (Egypt, Serbia, Wallachia, Moldavia, Tunis) join the Ottoman market.
+- Payments were already in that order (`SUBJECT_TYPES.pay`): protectorate 5 %, dominion 20 %, colony 25 % of government income. The tier panel now shows each tier's payment ("Thuộc địa · nộp 25 %").
+- **Tests:** `tests/market-tiers.test.ts` +1. It checks `MARKET_SUBJECTS` against `SUBJECT_TYPES` (autonomy < 2, except personal unions) and protectorate pay < dominion and colony pay. The other tier tests were updated for Ionia outside and Egypt/Serbia inside. Full suite: 101 files, 619 tests passed. tsc clean.
+- **Checked in a browser:** British market tiers (Company 15 %, princely states 15 % via the Company; Hanover and the Ionian Islands outside).
+
+---
+
 ## 2026-11-30 (Opus session) — MARKET-02 V3-style markets in tiers for every country
 
 Base `d986998`. Owner: the British market should hold Britain and its colonies in tiers (protectorates, colonies, annexed states); the same for every country, done the V3 way.
