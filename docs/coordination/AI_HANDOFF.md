@@ -1,5 +1,20 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Sonnet session) — TARIFF-02 per-good tariffs (plan item 3)
+
+Base `ab2e106`.
+- **Data (additive):** `Country.goodTariffs?: Partial<Record<Good, number>>`, a rate added to the trade-law rate (−10 % to +40 %, 5 % steps; negative = subsidised imports). Absent for AI countries and for saves that never set one, so their behaviour is unchanged. `stateContract` validates the range; saves load as before.
+- **Engine:** new `systems/tariffs.ts` (`setGoodTariff`, `goodTariff`, range, slope). Command `set_good_tariff {good, rate}`: refused for a bad good or NaN, and for a player who is not the leader of their market (customs union member or subject).
+  - `goodOpenness`: the leader's base openness moves by −2.2 × rate (the same slope as `opennessFromTariff`), clamped 0.03–0.9.
+  - `economy.ts`: per-good extra customs value = Σ imports × world price × rate for the market leader, added to the existing law-rate revenue; total never below 0.
+- **UI:** goods detail window › "Thuế quan theo hàng" (− 5 %, + 5 %, "Theo luật") for the player who leads a market.
+  - **Bug found and fixed on the way:** detail windows kept the state of the render that opened them, so a button press did not show. `LiveGoodDetail` reads the live state (`useGame`).
+- **Checked in the browser:** British textiles, two taps on "+ 5 %" show "+10 %" and the state holds `textiles: 0.1`.
+- **Tests:** new `tests/tariffs.test.ts` (4): command sets, rounds, clamps and clears; bad input refused; openness falls with a tariff, rises with a subsidy, other goods unaffected; customs revenue equals law rate on all imports plus the per-good rate on that good, exact against that month's import stats (+20 % and −10 %); determinism, save/load, contract refuses an out-of-range rate. Full suite: 99 files, 608 tests passed. tsc clean.
+- **Not done:** the price chart (price history is still not stored outside the state); AI countries do not set per-good tariffs; tariffs are not part of treaties (MFN does not cancel them); no per-good tariff on exports.
+
+---
+
 ## 2026-11-30 (Sonnet session) — UI-NOTICE-01 notification list (plan item 1)
 
 Base `e8312c1`. UI only, no engine change.

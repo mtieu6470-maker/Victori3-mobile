@@ -1,6 +1,7 @@
 // Economy Engine (shared by both modes): production by sector, national/customs-union markets blended with a
 // world market, prices, food security, standard of living, state finance and private investment.
 import { navyCapital, shipCostAt } from './fleet';
+import { OPENNESS_PER_TARIFF } from './tariffs';
 import { routeOpenBonus } from './tradeRoutes';
 import { mobCost, mobGoods } from './mobilization';
 import { decreeFactor } from './decrees';
@@ -136,6 +137,7 @@ export function goodOpenness(_st: GameState, marketId: string, leader: Country, 
   const startLaw = data().entity.get(leader.id)?.laws?.value.trade;
   const ev = startLaw !== undefined && leader.laws.trade === startLaw ? TARIFF_EVIDENCE_1836[marketId]?.[good] : undefined;
   if (ev) base = opennessFromTariff(ev.tariff);
+  const gt = leader.goodTariffs?.[good]; if (gt) base = clamp(base - OPENNESS_PER_TARIFF * gt, 0.03, 0.9); // TARIFF-02 (player's tariff on this good)
   let o = base * (1 + 0.3 * techEffect(leader, 'trade_capacity') + 0.2 * (hasTech(leader, 'railways') ? 1 : 0) + mod(leader, 'trade')) * (1 - (leader.embargoed ?? 0)) * (1 - (leader.blockaded ?? 0));
   if (!coastal) o *= 0.6;
   return clamp(o, 0.01, 0.92);
@@ -533,17 +535,20 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   }
   const marketShort = finalClearing.short;
   const marketImports: Record<string, number> = {};
+  const marketTariffExtra: Record<string, number> = {};
   // Rebuilt every month from the markets that exist now: a dissolved market (annexation, customs
   // union) must not keep last month's figures (ECON-01a found such stale entries breaking the ledger).
   const freshStats: GameState['marketStats'] = {};
   st.marketStats = freshStats;
   for (const id of mIds) {
     const m = markets[id]; const prices = (st.marketPrices[id] ??= { ...st.worldPrices });
-    let importsValue = 0;
+    let importsValue = 0; let goodTariffValue = 0;
+    const leaderT = st.countries[id]?.goodTariffs;
     const stats = (freshStats[id] = {} as Record<Good, MarketGoodStats>);
     for (const good of GOODS) {
       const imports = finalClearing.imports[id][good];
       importsValue += imports * st.worldPrices[good];
+      if (leaderT?.[good]) goodTariffValue += imports * st.worldPrices[good] * leaderT[good]!; // TARIFF-02
       const available = m.s[good] + imports;
       const local = clamp(Math.pow((m.dm[good] + 1) / (available + 1), 0.5), 0.45, 3);
       const target = (1 - m.open[good]) * local + m.open[good] * st.worldPrices[good];
@@ -553,7 +558,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       const unsold = Math.max(0, available - used - exports);
       stats[good] = { supply: m.s[good], demand: m.dm[good], imports, short: marketShort[id][good], exports, used, unsold };
     }
-    marketImports[id] = importsValue;
+    marketImports[id] = importsValue; marketTariffExtra[id] = goodTariffValue;
   }
 
   // ---- 3. value added, food security, SoL per region; country GDP
@@ -621,7 +626,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const pop = (regionsBy[c.id] ?? []).reduce((s, r) => s + r.pop, 0);
     const famine = (regionsBy[c.id] ?? []).reduce((s, r) => s + ((r as any).famine ?? 0) * r.pop, 0) / Math.max(1, pop);
     c.famine = famine;
-    financeMonth(st, c, g, pop, (marketImports[marketOf(st, c)] ?? 0) * (marketOf(st, c) === c.id ? 1 : 0.2));
+    financeMonth(st, c, g, pop, (marketImports[marketOf(st, c)] ?? 0) * (marketOf(st, c) === c.id ? 1 : 0.2), (marketTariffExtra[marketOf(st, c)] ?? 0) * (marketOf(st, c) === c.id ? 1 : 0));
   }
   constructionMonth(st);
 }
@@ -637,11 +642,11 @@ export function shipyardEffect(st: GameState, c: Country): { growth: number; cos
   return { growth: Math.min(PORT.yardGrowthCap, PORT.yardGrowth * n), cost: Math.min(PORT.yardCostCap, PORT.yardCost * n) };
 }
 
-function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, importsValue: number) {
+function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, importsValue: number, goodTariffExtra = 0) {
   const gdpPc = pop > 0 ? gdpYear / pop : 0;
   const taxEff = clamp(0.45 + 1.4 * c.budget.admin + 0.1 * (c.laws.power === 'autocracy' ? 0 : 1) + techEffect(c, 'admin_efficiency') + mod(c, 'tax'), 0.25, 1.05);
   const tax = (c.taxRate * gdpYear * taxEff) / 12;
-  const tariff = (importsValue * (TARIFF[c.laws.trade] ?? 0.2) * (1 + mod(c, 'tariff'))) / 12; // PB-03b bloc external tariff
+  const tariff = Math.max(0, (importsValue * (TARIFF[c.laws.trade] ?? 0.2) * (1 + mod(c, 'tariff')) + goodTariffExtra) / 12); // PB-03b bloc external tariff; TARIFF-02 per-good rates
   c.tariffIncome = tariff;
   const consumption = consumptionTaxIncome(st, c, marketOf(st, c)); // TAX-01 (player only)
   const income = tax + tariff + consumption;

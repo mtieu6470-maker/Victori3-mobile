@@ -132,6 +132,8 @@ export interface Country {
   treasury: number; debt: number; taxRate: number; budget: Budget;
   /** Separate construction investment balances. */
   statePool: number; privatePool: number;
+  /** TARIFF-02: player's tariff per good, as a rate added to the trade-law rate (negative = subsidised imports). Absent = law only. */
+  goodTariffs?: Partial<Record<Good, number>>;
   gdp: number; gdpHistory?: number; income: number; expense: number; tariffIncome: number; productivity: number;
   /** ECON-GROWTH baseline (productivity, knowledge stock Σtfp, literacy) set after the 1836 calibration; absent in older saves. */
   growthBase?: { productivity: number; tfp?: number; literacy: number };

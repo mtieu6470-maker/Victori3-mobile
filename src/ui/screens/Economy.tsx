@@ -60,7 +60,8 @@ import { TOOL_REQ, toolOk } from '../../engine/unlocks';
 import { setGoodLens } from '../map/lenses';
 import { TRADE_ROUTE, convoyCapacity, convoyEfficiency, convoysNeeded, routeBlock, tradeRoutes } from '../../engine/systems/tradeRoutes';
 import { authorityFree } from '../../engine/systems/decrees';
-import { ui } from '../game/ui';
+import { ui, useGame } from '../game/ui';
+import { TARIFF_RANGE, TARIFF_STEP, goodTariff } from '../../engine/systems/tariffs';
 
 const GOOD_BG: Record<string, string> = { grain: '#4d4a2b', cash_crops: '#33502e', cotton: '#4d4c48', timber: '#4f3b25', coal: '#2c2f30', iron: '#3a4148', steel: '#33414d', textiles: '#57323f', tools: '#4a4230', arms: '#552f2a', luxury: '#46335f', opium: '#552c47', clothes: '#5a3a4a', furniture: '#4d3a28', paper: '#4a4a40', chemicals: '#2f4a44', engines: '#3d3f47', electricity: '#4a4520' };
 export function GoodIcon({ g }: { g: string }) { return <span class="gico" style={`background:${GOOD_BG[g]};color:#ecd9a8`}><Icon name={g} /></span>; }
@@ -135,7 +136,7 @@ export function MarketTab({ st }: { st: GameState }) {
   const members = Object.values(st.countries).filter((x) => x.alive && marketOf(st, x) === mk).map((x) => x.id);
   const hasStats = !!st.marketStats?.[mk];
   const mid = w >= 470, wide = w >= 600;
-  const open = (g: Good) => details.toggle({ key: `good:${g}`, title: GOOD_VI[g], ctx: mk === id ? 'thị trường quốc gia' : `thị trường ${shortName(st, mk)}`, body: () => <GoodDetail st={st} mk={mk} g={g} /> });
+  const open = (g: Good) => details.toggle({ key: `good:${g}`, title: GOOD_VI[g], ctx: mk === id ? 'thị trường quốc gia' : `thị trường ${shortName(st, mk)}`, body: () => <LiveGoodDetail mk={mk} g={g} fallback={st} /> });
   return (
     <div class="pad" ref={ref}>
       <div class="toolrow">
@@ -165,6 +166,8 @@ export function MarketTab({ st }: { st: GameState }) {
   );
 }
 
+/** The detail window outlives the render that opened it, so it reads the current state (a tariff change shows at once). */
+function LiveGoodDetail({ mk, g, fallback }: { mk: string; g: Good; fallback: GameState }) { const gm = useGame(); return <GoodDetail st={gm.st ?? fallback} mk={mk} g={g} />; }
 function GoodDetail({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
   const r = marketRows(st, mk).find((x) => x.g === g)!; const s = status(r); const id = viewedId(st);
   const makers = (Object.keys(RECIPES) as Building[]).filter((b) => RECIPES[b]!.out === g);
@@ -195,6 +198,7 @@ function GoodDetail({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
         <div class="kv"><span class="k">Dư không bán được (chưa có kho)</span><span class="v num">{r.unsoldU !== null ? compact(r.unsoldU) : '—'}</span></div>
       </Sec>
       <OrdersSec st={st} mk={mk} g={g} />
+      <TariffSec st={st} mk={mk} g={g} />
       {(makers.length > 0 || users.length > 0) && (
         <Sec title="Chuỗi sản xuất">
           {makers.map((b) => <div class="kv" key={b}><span class="k">Sản xuất bởi</span><span class="v"><a class="lnk" onClick={() => { ui.tab('economy', 'buildings'); openBuilding(st, b, `economy:buildings:${ui.get().country ?? ''}`); }}>{BUILD_VI[b]} ›</a> · {fmt(regs.reduce((t, x) => t + x.buildings[b], 0))} cấp trong nước</span></div>)}
@@ -503,6 +507,24 @@ function OrdersSec({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
   return (
     <Sec title="Đơn bán · Đơn mua" x="tháng trước">
       {ob ? <div class="ordgrid">{col('Bán bởi', ob.sell)}{col('Mua bởi', ob.buy)}</div> : <div class="empty sm">Có số liệu sau tháng mô phỏng tiếp theo.</div>}
+    </Sec>
+  );
+}
+
+/** TARIFF-02: the player's tariff on this good, on top of the trade law (V3 goods window). Only the market leader sets it. */
+function TariffSec({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
+  const me = st.player; if (!me || !canCommand(st, me) || mk !== me) return null;
+  const c = st.countries[me]; const t = goodTariff(c, g);
+  const set = (r: number) => void send({ type: 'set_good_tariff', good: g, rate: r }, r === 0 ? `Bỏ thuế riêng ${GOOD_VI[g]}` : `Thuế ${GOOD_VI[g]}: ${r > 0 ? '+' : '−'}${Math.round(Math.abs(r) * 100)}%`);
+  return (
+    <Sec title="Thuế quan theo hàng" x={`luật thương mại: ${lawVi(c.laws.trade)}`}>
+      <div class="kv"><span class="k">Thuế riêng cho {GOOD_VI[g]}</span><span class={`v num ${t > 0 ? 'neg' : t < 0 ? 'pos' : ''}`}>{t === 0 ? 'theo luật' : `${t > 0 ? '+' : '−'}${Math.round(Math.abs(t) * 100)}%`}</span></div>
+      <div class="btns" style="margin-top:4px">
+        <button class="btn sm" disabled={t <= TARIFF_RANGE.min + 1e-9} onClick={() => set(t - TARIFF_STEP)}>− 5%</button>
+        <button class="btn sm" disabled={t >= TARIFF_RANGE.max - 1e-9} onClick={() => set(t + TARIFF_STEP)}>+ 5%</button>
+        <button class="btn sm" disabled={t === 0} onClick={() => set(0)}>Theo luật</button>
+      </div>
+      <div class="note">Thuế cộng thêm vào mức của luật thương mại: làm thị trường bớt mở với hàng này và tăng thu hải quan trên hàng nhập còn lại. Số âm là trợ giá nhập khẩu (kéo hàng về, tốn tiền). Từ {Math.round(TARIFF_RANGE.min * 100)}% đến +{Math.round(TARIFF_RANGE.max * 100)}%.</div>
     </Sec>
   );
 }
