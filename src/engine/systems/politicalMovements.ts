@@ -15,7 +15,7 @@ import { data } from '../data/db';
 import { lawUnlocked } from '../laws';
 import { IDEOLOGIES } from './igLeaders';
 
-export interface MovementDef { vi: string; en: string; ideology: string; tech?: string; from?: number; demands: [LawGroup, string][]; igs: IG[] }
+export interface MovementDef { vi: string; en: string; ideology: string; tech?: string; from?: number; /** VOTP-01: only in these countries. */ countries?: string[]; demands: [LawGroup, string][]; igs: IG[] }
 export interface MovementState { activism: number; since: number; suppressedUntil?: number; agitator?: string; /** AGIT-01: an exiled agitator invited from abroad (name; birth and death years for retirement). */ invited?: { name: string; from: string; born: number; died: number | null } }
 
 /** Movements: the ideology they follow, the laws they demand (first unmet one is the current demand) and the groups
@@ -29,6 +29,8 @@ export const MOVEMENTS: Record<string, MovementDef> = {
   feminist: { vi: 'Phong trào nữ quyền', en: "Women's movement", ideology: 'feminist', tech: 'feminism', demands: [['women', 'women_own_property'], ['women', 'women_in_workplace'], ['power', 'universal_suffrage']], igs: ['intelligentsia', 'trade_unions', 'petty_bourgeoisie'] },
   nationalist: { vi: 'Phong trào dân tộc chủ nghĩa', en: 'Nationalist movement', ideology: 'nationalist', tech: 'mass_politics', demands: [['army', 'mass_conscription'], ['citizenship', 'national_supremacy']], igs: ['armed_forces', 'petty_bourgeoisie', 'landowners'] },
   religious: { vi: 'Phong trào tôn giáo', en: 'Religious movement', ideology: 'traditionalist', demands: [['church', 'state_religion'], ['education', 'religious_schools']], igs: ['clergy', 'rural_folk', 'landowners'] },
+  // VOTP-01: Louis-Napoléon's attempts at Strasbourg (1836) and Boulogne (1840); a strong executive, then the Empire.
+  bonapartist: { vi: 'Phong trào Bonaparte', en: 'Bonapartist movement', ideology: 'bonapartist', countries: ['FRA'], demands: [['power', 'autocracy'], ['governance', 'monarchy']], igs: ['petty_bourgeoisie', 'armed_forces', 'rural_folk'] },
   communist: { vi: 'Phong trào cộng sản', en: 'Communist movement', ideology: 'communist', tech: 'socialist_thought', from: 1890, demands: [['economy', 'command_economy']], igs: ['trade_unions', 'intelligentsia'] },
 };
 
@@ -49,7 +51,7 @@ export function movementDemand(c: Country, id: string): [LawGroup, string] | nul
 /** Support (0–1): clout of the groups that carry it, more when their leaders hold the ideology, scaled by literacy
  * and by how long the idea has been known. */
 export function movementSupport(st: GameState, c: Country, id: string): number {
-  const m = MOVEMENTS[id]; if (!m || (m.tech && !c.techs.includes(m.tech)) || (m.from && st.date.y < m.from)) return 0;
+  const m = MOVEMENTS[id]; if (!m || (m.tech && !c.techs.includes(m.tech)) || (m.from && st.date.y < m.from) || (m.countries && !m.countries.includes(c.id))) return 0;
   if (!movementDemand(c, id)) return 0;
   if (id === 'abolitionist' && law(c, 'labor') !== 'slavery' && law(c, 'labor') !== 'serfdom') return 0;
   // a religious revival needs a group led by a traditionalist or theocrat

@@ -26,7 +26,7 @@ export const PARTY_OF: Record<string, string> = {
   liberal: 'liberal', market_liberal: 'liberal', protectionist: 'agrarian', agrarian: 'agrarian',
   republican: 'radical', reformer: 'radical', abolitionist: 'radical', feminist: 'radical', pacifist: 'radical',
   socialist: 'social_democrat', anarchist: 'social_democrat', communist: 'communist',
-  nationalist: 'nationalist', jingoist: 'nationalist', fascist: 'fascist', theocrat: 'religious', slaver: 'conservative',
+  nationalist: 'nationalist', jingoist: 'nationalist', bonapartist: 'nationalist', fascist: 'fascist', theocrat: 'religious', slaver: 'conservative',
 };
 export const PARTY_VI: Record<string, string> = {
   conservative: 'Đảng Bảo thủ', liberal: 'Đảng Tự do', agrarian: 'Đảng Nông dân', radical: 'Đảng Cấp tiến', social_democrat: 'Đảng Xã hội',

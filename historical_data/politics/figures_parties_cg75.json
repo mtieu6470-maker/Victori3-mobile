@@ -804,6 +804,56 @@
    "ig": "intelligentsia",
    "role": "nhà giáo dục và tổng thống",
    "source": "https://en.wikipedia.org/wiki/Domingo_Faustino_Sarmiento"
+  },
+  {
+   "country": "FRA",
+   "name": "Louis-Napoléon Bonaparte",
+   "born": 1808,
+   "died": 1873,
+   "ideology": "bonapartist",
+   "ig": "petty_bourgeoisie",
+   "role": "người cổ động Bonaparte, sau là tổng thống (1848) và hoàng đế Napoléon III (1852–1870)",
+   "source": "https://en.wikipedia.org/wiki/Napoleon_III"
+  },
+  {
+   "country": "FRA",
+   "name": "Adolphe Thiers",
+   "born": 1797,
+   "died": 1877,
+   "ideology": "liberal",
+   "ig": "industrialists",
+   "role": "chính khách tự do Orléans, thủ tướng 1836 và 1840, tổng thống 1871–1873",
+   "source": "https://en.wikipedia.org/wiki/Adolphe_Thiers"
+  },
+  {
+   "country": "FRA",
+   "name": "François Guizot",
+   "born": 1787,
+   "died": 1874,
+   "ideology": "conservative",
+   "ig": "industrialists",
+   "role": "lãnh đạo phái Kháng cự, thủ tướng 1847–1848",
+   "source": "https://en.wikipedia.org/wiki/Fran%C3%A7ois_Guizot"
+  },
+  {
+   "country": "FRA",
+   "name": "Alphonse de Lamartine",
+   "born": 1790,
+   "died": 1869,
+   "ideology": "republican",
+   "ig": "intelligentsia",
+   "role": "nhà thơ, lãnh đạo Chính phủ lâm thời 1848",
+   "source": "https://en.wikipedia.org/wiki/Alphonse_de_Lamartine"
+  },
+  {
+   "country": "FRA",
+   "name": "Alexandre Ledru-Rollin",
+   "born": 1807,
+   "died": 1874,
+   "ideology": "reformer",
+   "ig": "petty_bourgeoisie",
+   "role": "lãnh đạo phái cấp tiến, người đưa phổ thông đầu phiếu nam vào năm 1848",
+   "source": "https://en.wikipedia.org/wiki/Alexandre_Ledru-Rollin"
   }
  ],
  "parties": [

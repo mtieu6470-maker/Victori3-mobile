@@ -1,5 +1,26 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — VOTP-01 Voice of the People: Bonapartism and French figures (plan item 3.4)
+
+Base `5641a9c`.
+- **Leaf audit of the pack against the code (parity row PACK_VOTP updated).**
+  - Already present: agitators and exile invitations; movements with demands, activism and revolutions (POL-04, AGIT-01, REVOLUTION-01); France with 59 story events (1848, June Days, the 1851 coup, the Second Empire, …) and 6 journal chains.
+  - Missing until now: the Bonapartist ideology, and the main French politicians.
+- **`igLeaders.ts`:** new ideology `bonapartist`, France only (new optional `countries` filter).
+  - Original stances from the record: autocracy +2, monarchy +1, universal male suffrage +1 (the plebiscites of 1851, 1852 and 1870), census suffrage −1, interventionism +2, professional army +1, censorship +1, free press −1, command economy −2.
+  - Party family nationalist (`government.ts PARTY_OF`).
+- **`politicalMovements.ts`:** new movement `bonapartist`, France only (Strasbourg 1836, Boulogne 1840). Its demands are autocracy, then monarchy (Empire).
+- **Data (`historical_data/politics/figures_parties_cg75.json`):** Louis-Napoléon Bonaparte (1808–73, bonapartist), Adolphe Thiers (1797–1877, liberal), François Guizot (1787–1874, conservative), Alphonse de Lamartine (1790–1869, republican), Alexandre Ledru-Rollin (1807–74, reformer), with source URLs.
+- **Checked (seed 1, 1836–52, both modes):**
+  - Guizot and Thiers lead the industrialists, Lamartine the intelligentsia, Ledru-Rollin the petty bourgeoisie.
+  - Thiers, Lamartine and Tocqueville agitate.
+  - Louis-Napoléon agitates for the Bonapartist movement.
+- **Tests:** new `tests/votp.test.ts` (2): France-only ideology and movement; sourced figures; Louis-Napoléon becomes the Bonapartist agitator before 1853.
+- **Full suite:** 114 files, 665 tests passed. tsc clean.
+- **Not done (VOTP-02):** the 1851 coup and Empire as movement-driven outcomes in Sandbox (in Historical they are story events); agitator traits; Paris Commune as a movement path.
+
+---
+
 ## 2026-12-01 (Opus session) — Irish blight severities from CG-155; AGRI-02 diminishing returns; ECON-DEPTH-01 world market depth
 
 Base `432ca74`. Owner: continue.

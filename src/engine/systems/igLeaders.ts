@@ -10,7 +10,7 @@ export interface IGLeader { name: string; ideology: string; born: number; since:
 
 /** Ideologies: stances on law values (+ endorses, − opposes), the interest groups that can hold them, the idea that
  * must be known first, and Vietnamese / English names. */
-export const IDEOLOGIES: Record<string, { vi: string; en: string; igs: IG[]; tech?: string; stance: Record<string, number> }> = {
+export const IDEOLOGIES: Record<string, { vi: string; en: string; igs: IG[]; tech?: string; countries?: string[]; stance: Record<string, number> }> = {
   royalist: { vi: 'Bảo hoàng', en: 'Royalist', igs: ['landowners', 'clergy', 'armed_forces', 'rural_folk', 'petty_bourgeoisie'], stance: { monarchy: 2, republic: -2, autocracy: 1, universal_suffrage: -1 } },
   traditionalist: { vi: 'Truyền thống', en: 'Traditionalist', igs: ['landowners', 'clergy', 'rural_folk'], stance: { traditionalism: 2, state_religion: 1, hereditary_bureaucrats: 1, laissez_faire: -1, secularism: -2 } },
   conservative: { vi: 'Bảo thủ', en: 'Conservative', igs: ['landowners', 'industrialists', 'petty_bourgeoisie', 'armed_forces', 'clergy'], stance: { oligarchy: 1, census_suffrage: 1, limited_press: 1, universal_suffrage: -1, graduated_tax: -1 } },
@@ -30,6 +30,11 @@ export const IDEOLOGIES: Record<string, { vi: string; en: string; igs: IG[]; tec
   communist: { vi: 'Cộng sản', en: 'Communist', igs: ['trade_unions', 'intelligentsia'], tech: 'socialist_thought', stance: { command_economy: 3, one_party_state: 1, monarchy: -2, laissez_faire: -3, state_religion: -2 } },
   anarchist: { vi: 'Vô chính phủ', en: 'Anarchist', igs: ['trade_unions', 'intelligentsia'], tech: 'socialist_thought', stance: { autocracy: -3, secret_police: -3, no_police: 1, censorship: -2 } },
   feminist: { vi: 'Nữ quyền', en: 'Feminist', igs: ['intelligentsia', 'trade_unions', 'petty_bourgeoisie'], tech: 'feminism', stance: { universal_suffrage: 2, women_in_workplace: 2, women_own_property: 1, legal_guardianship: -2 } },
+  // VOTP-01 (V3 Voice of the People reference; original stances from the historical record): plebiscitary authoritarian
+  // rule — strong executive confirmed by universal male suffrage plebiscites (1851, 1852, 1870) against the census
+  // franchise of the July Monarchy and the 1850 restriction; state-led public works (Haussmann, railways); a
+  // professional army; a controlled press. French only.
+  bonapartist: { vi: 'Bonaparte', en: 'Bonapartist', igs: ['petty_bourgeoisie', 'armed_forces', 'rural_folk', 'industrialists'], countries: ['FRA'], stance: { autocracy: 2, monarchy: 1, universal_male_suffrage: 1, census_suffrage: -1, interventionism: 2, professional_army: 1, censorship: 1, free_press: -1, command_economy: -2 } },
   fascist: { vi: 'Phát xít', en: 'Fascist', igs: ['armed_forces', 'petty_bourgeoisie', 'industrialists'], tech: 'mass_politics', stance: { one_party_state: 2, secret_police: 2, ethnostate: 2, free_press: -2, universal_suffrage: -1 } },
 };
 
@@ -40,7 +45,7 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 const GIVEN = ['A.', 'B.', 'C.', 'D.', 'E.', 'F.', 'G.', 'H.', 'J.', 'K.', 'L.', 'M.', 'N.', 'P.', 'R.', 'S.', 'T.', 'V.'];
 
 function available(st: GameState, c: Country, ig: IG): string[] {
-  return Object.entries(IDEOLOGIES).filter(([k, d]) => d.igs.includes(ig) && (!d.tech || c.techs.includes(d.tech))
+  return Object.entries(IDEOLOGIES).filter(([k, d]) => d.igs.includes(ig) && (!d.tech || c.techs.includes(d.tech)) && (!d.countries || d.countries.includes(c.id))
     && (k !== 'fascist' || st.date.y >= IG_LEADER.fascistFrom) && (k !== 'communist' || st.date.y >= IG_LEADER.communistFrom)
     && (k !== 'slaver' || c.laws.labor === 'slavery') && (k !== 'abolitionist' || c.laws.labor === 'slavery' || c.laws.labor === 'serfdom' || st.date.y < 1870)).map(([k]) => k);
 }
