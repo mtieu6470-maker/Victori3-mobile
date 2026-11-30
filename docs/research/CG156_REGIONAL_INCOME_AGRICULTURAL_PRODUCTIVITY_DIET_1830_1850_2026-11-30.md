@@ -95,11 +95,11 @@ Daniel Ziblatt, *Structuring the State*, Table 3.1 “Per Capita GDP, German Reg
 | Westfalen | 517.2 | 83.3 |
 | Rheinland | 620.8 | 100.0 |
 
-**Ostpreußen/East Prussia riêng biệt:** chưa xác minh trong bảng này; không gán Posen hoặc Pommern thành East Prussia. Cần một chuỗi cấp Regierungsbezirk/Kreis từ iPEHD hoặc thống kê Phổ để hoàn tất.
+Ziblatt cũng ghi ở phần diễn giải rằng các khu vực Cologne/Aachen thuộc Rhineland và Arnsberg/Düsseldorf thuộc Westphalia có thu nhập đầu người xấp xỉ **120% bình quân Đức** năm 1849 (printed p. 36). Đây là các khu vực được chọn, không phải toàn bộ hai tỉnh. **Ostpreußen/East Prussia riêng biệt:** chưa xác minh trong bảng; không gán Posen hoặc Pommern thành East Prussia. Cần chuỗi cấp Regierungsbezirk/Kreis để hoàn tất.
 
 ### 1.6 Tây Ban Nha
 
-GDP/thu nhập đầu người theo vùng khoảng 1830–1850: **chưa xác minh**. Có bảng “taxable wealth per inhabitant” từ thống kê Madoz đầu thập niên 1840 trong nghiên cứu thứ cấp, nhưng đó là cơ sở thuế/tài sản chịu thuế, không đồng nhất với thu nhập hoặc GDP. Không nhập proxy đó vào chỉ số thu nhập vùng.
+GDP/thu nhập đầu người theo vùng khoảng 1830–1850: **chưa xác minh**. Không đưa chỉ số tài sản chịu thuế hoặc cơ sở đánh thuế vào thay thế GDP/thu nhập.
 
 ## 2. Đất canh tác hoặc sản lượng trên mỗi lao động nông nghiệp
 
