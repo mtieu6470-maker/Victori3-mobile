@@ -798,3 +798,8 @@ button.cocard:hover { border-color: var(--line-3); }
 .nclear { pointer-events: auto; align-self: flex-end; font-size: 12px; padding: 4px 8px; background: rgba(6, 10, 12, 0.7); border: 1px solid var(--gold-0); color: var(--text-2); min-height: 30px; }
 @media (orientation: portrait) { .notices { bottom: 150px; width: min(340px, 86vw); } }
 @media (orientation: landscape) { .notices { right: 256px; } } /* left of the outliner column (236px wide) */
+
+/* UI-STATEPICK-01: banner while a decree is issued from the map */
+.pickbar { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); top: 70px; display: flex; align-items: center; gap: 10px; max-width: min(560px, 92vw); padding: 6px 10px; background: linear-gradient(180deg, rgba(28, 39, 45, 0.97), rgba(16, 23, 27, 0.97)); border: 1px solid var(--gold-2); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); font-size: 13px; }
+.pickbar .pt { flex: 1; min-width: 0; }
+.sa-btn.on { border-color: #bfffc8; background: rgba(120, 230, 150, 0.14); }

@@ -16,7 +16,7 @@ import { buildPaths, type VectorData, type VectorPaths } from './vectors';
 import { ui, type LensId } from '../game/ui';
 
 export interface MapAssets { grid: MapGrid; relief: HTMLImageElement | null; coastDist: HTMLImageElement | null; terrain: HTMLImageElement | null; vectors: VectorData | null }
-interface Props { assets: MapAssets; st: GameState; version: number; lens: LensId; focus: string | null; selRegion: string | null; selCountry: string | null; dim?: boolean; onSelect: (regionId: string | null, at?: { x: number; y: number }) => void; onHover?: (regionId: string | null, x: number, y: number) => void; insetLeft?: number; avoid?: (w: number, h: number) => Box[] }
+interface Props { assets: MapAssets; st: GameState; version: number; lens: LensId; focus: string | null; selRegion: string | null; selCountry: string | null; dim?: boolean; pickRegions?: string[] | null; onSelect: (regionId: string | null, at?: { x: number; y: number }) => void; onHover?: (regionId: string | null, x: number, y: number) => void; insetLeft?: number; avoid?: (w: number, h: number) => Box[] }
 
 const MIN_DEG_PER_PX = 0.0045; // closest zoom (~0.5 km per CSS px)
 const SERIF = '"EB Garamond", "Noto Serif", Georgia, serif';
@@ -33,7 +33,7 @@ export function MapView(p: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const glc = useRef<HTMLCanvasElement>(null);
   const ovc = useRef<HTMLCanvasElement>(null);
-  const R = useRef<{ r: MapRenderer | null; cands: LabelCand[]; candKey: string; paths: VectorPaths | null; raf: number; size: { w: number; h: number }; err: string | null; moving: boolean; idle: number; hover: number; sel: { key: string; region: Path2D | null; country: Path2D | null } }>({ r: null, cands: [], candKey: '', paths: null, raf: 0, size: { w: 1, h: 1 }, err: null, moving: false, idle: 0, hover: -1, sel: { key: '', region: null, country: null } });
+  const R = useRef<{ r: MapRenderer | null; cands: LabelCand[]; candKey: string; paths: VectorPaths | null; raf: number; size: { w: number; h: number }; err: string | null; moving: boolean; idle: number; hover: number; sel: { key: string; region: Path2D | null; country: Path2D | null; pick: Path2D | null } }>({ r: null, cands: [], candKey: '', paths: null, raf: 0, size: { w: 1, h: 1 }, err: null, moving: false, idle: 0, hover: -1, sel: { key: '', region: null, country: null, pick: null } });
   const props = useRef(p); props.current = p;
   const grid = p.assets.grid;
 
@@ -67,16 +67,17 @@ export function MapView(p: Props) {
     const v = props.current.assets.vectors;
     if (v) {
       R.current.paths = buildPaths(v, st, R.current.paths); const P = R.current.paths;
-      const sr = props.current.selRegion, sc = props.current.selCountry; const skey = `${sr}|${sc}|${P.key.length}|${st.territoryLog.length}`;
+      const sr = props.current.selRegion, sc = props.current.selCountry; const pr = props.current.pickRegions; const skey = `${sr}|${sc}|${P.key.length}|${st.territoryLog.length}|${pr ? pr.length + ':' + pr.join(',').length : ''}`;
       if (R.current.sel.key !== skey) {
         const d = data(); const ri = sr ? d.regionIndex.get(sr) ?? -9 : -9; const byId = new Map(st.regions.map((x) => [x.id, x.owner])); const own = d.map.regionIds.map((id) => byId.get(id) ?? '');
-        const reg = sr ? new Path2D() : null, cty = sc ? new Path2D() : null;
+        const reg = sr ? new Path2D() : null, cty = sc ? new Path2D() : null, pk = pr?.length ? new Path2D() : null; const pickIdx = new Set((pr ?? []).map((id) => d.regionIndex.get(id) ?? -9));
         for (const line of v.lines) {
           const [a, b] = v.pairs[line[0]];
+          if (pk && (pickIdx.has(a) || pickIdx.has(b))) { pk.moveTo(line[1], line[2]); for (let i = 3; i < line.length; i += 2) pk.lineTo(line[i], line[i + 1]); }
           if (reg && (a === ri || b === ri)) { reg.moveTo(line[1], line[2]); for (let i = 3; i < line.length; i += 2) reg.lineTo(line[i], line[i + 1]); }
           if (cty && ((a >= 0 && own[a] === sc) !== (b >= 0 && own[b] === sc))) { cty.moveTo(line[1], line[2]); for (let i = 3; i < line.length; i += 2) cty.lineTo(line[i], line[i + 1]); }
         }
-        R.current.sel = { key: skey, region: reg, country: cty };
+        R.current.sel = { key: skey, region: reg, country: cty, pick: pk };
       }
       const S = R.current.sel;
       const k = dpr / c.scale; const px = c.scale; // 1 CSS px in grid units
@@ -93,6 +94,7 @@ export function MapView(p: Props) {
         ctx.strokeStyle = 'rgba(10,18,22,0.85)'; ctx.lineWidth = (deg > 0.2 ? 0.8 : 1.1) * px; ctx.stroke(P.coast);
         // selection: the selected country's outline glows gold, the selected state gets a bright double rule
         if (S.country) { ctx.strokeStyle = 'rgba(255,220,150,0.28)'; ctx.lineWidth = 6 * px; ctx.stroke(S.country); ctx.strokeStyle = 'rgba(255,232,180,0.95)'; ctx.lineWidth = 1.8 * px; ctx.stroke(S.country); }
+        if (S.pick) { ctx.strokeStyle = 'rgba(120,230,150,0.3)'; ctx.lineWidth = 5 * px; ctx.stroke(S.pick); ctx.strokeStyle = 'rgba(190,255,200,0.95)'; ctx.lineWidth = 1.6 * px; ctx.stroke(S.pick); } // UI-STATEPICK-01: states that can take the decree
         if (S.region) { ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 4.5 * px; ctx.stroke(S.region); ctx.strokeStyle = '#ffe9b0'; ctx.lineWidth = 1.7 * px; ctx.stroke(S.region); }
       }
     }
@@ -165,7 +167,7 @@ export function MapView(p: Props) {
   useEffect(() => {
     const r = R.current.r; if (!r) return;
     r.setPalette(buildPalette(p.st, lensById(p.lens), p.focus, p.selRegion, p.selCountry)); schedule();
-  }, [p.version, p.lens, p.focus, p.selRegion, p.selCountry, p.st, p.dim, goodLens]); // MAP-GOODS-01: the selected good
+  }, [p.version, p.lens, p.focus, p.selRegion, p.selCountry, p.st, p.dim, p.pickRegions, goodLens]); // MAP-GOODS-01: the selected good
   useEffect(() => ui.subscribe(schedule), []);
   useEffect(() => { kick = schedule; return () => { kick = null; }; }, []);
 

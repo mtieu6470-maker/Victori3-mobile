@@ -74,3 +74,11 @@ export function decreesMonth(st: GameState): void {
   }
 }
 export const clampSol = (x: number) => clamp(x, 0, 1);
+
+
+/** UI-STATEPICK-01: the player's states that can still take decree `id` (not already under it), most populous first. */
+export function eligibleRegions(st: GameState, id: string) {
+  const c = st.countries[st.player ?? ''];
+  if (!c) return [];
+  return st.regions.filter((r) => r.owner === c.id && !(c.decrees ?? []).some((d) => d.id === id && d.region === r.id)).sort((a, b) => b.pop - a.pop || a.id.localeCompare(b.id));
+}

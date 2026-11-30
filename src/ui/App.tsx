@@ -5,7 +5,7 @@
 // take the full height of the screen in landscape and are bottom sheets with three heights in portrait.
 import { StoryEventCard } from './screens/StoryEvents';
 import { journalDef } from '../engine/systems/storyEvents';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { VNode } from 'preact';
 import { game, campaignFinished } from './game/controller';
 import { hourToDateTime } from '../engine/clock/calendar';
@@ -26,7 +26,7 @@ import { data } from '../engine/data/db';
 import { shortName, fullName } from './game/names';
 import { compact, fmt, pct, techName, govVi, lawVi, GOOD_VI, titleVi } from './i18n/vi';
 import { leaderTitle } from '../engine/systems/politics';
-import { viewedId, Flag, regionName, leaderName, openCountry } from './screens/common';
+import { viewedId, Flag, regionName, leaderName, openCountry, send } from './screens/common';
 import { Setup } from './screens/Setup';
 import { CountryScreen, COUNTRY_TABS } from './screens/Country';
 import { useContent, entityContent, bestText } from './game/content';
@@ -40,7 +40,8 @@ import { JournalScreen, JOURNAL_TABS, InboxScreen } from './screens/Journal';
 import { WorldScreen, SystemScreen } from './screens/World';
 import { RegionWindow } from './screens/StateCard';
 import { Outliner } from './components/Outliner';
-import { StateActionBar } from './components/StateActions';
+import { StateActionBar, DecreePickBanner, eligible } from './components/StateActions';
+import { DECREES } from '../engine/systems/decrees';
 import { saveSlot } from './game/storage';
 
 type Meta = { title: string; icon: string; tabs?: [string, string][]; tabIcons?: Record<string, string>; hint: string };
@@ -178,12 +179,19 @@ export function App({ assets }: { assets: MapAssets }) {
     return a;
   };
   mapControls.setInsets({ l: freeL, r: vw - freeR, t: top, b: vh - freeB });
-  const select = (r: string | null, at?: { x: number; y: number }) => { setPick(r && at ? at : null); ui.set({ region: r, regionDetail: false }); };
+  const decree = u.decreePick; const pickRegions = useMemo(() => (decree && st.player ? eligible(st, decree).map((r) => r.id) : null), [decree, st.player, st.tick, (st.countries[st.player ?? '']?.decrees ?? []).length]);
+  const select = (r: string | null, at?: { x: number; y: number }) => {
+    if (decree && r) { // UI-STATEPICK-01: the tap issues the decree in that state (owned, not already under it); the mode stays on
+      if (pickRegions?.includes(r)) void send({ type: 'issue_decree', id: decree, region: r }, `${DECREES[decree].vi}: ${regionName(r)}`); else game.toast('Bang này không nhận được sắc lệnh (không thuộc ta hoặc đã áp dụng).', 'info');
+      return;
+    }
+    setPick(r && at ? at : null); ui.set({ region: r, regionDetail: false });
+  };
 
   return (
     <div class={`app ${portrait ? 'portrait' : 'landscape'}${u.fullMap ? ' fullmap' : ''}`}>
       <main class="stage">
-        <MapView assets={assets} st={st} version={g.version} lens={u.lens} focus={focus} selRegion={u.region} selCountry={selCountry} dim={!!u.region}
+        <MapView assets={assets} st={st} version={g.version} lens={u.lens} focus={focus} selRegion={u.region} selCountry={selCountry} dim={!!u.region} pickRegions={pickRegions}
           onSelect={select} onHover={(id, x, y) => setHover(id ? { id, x, y } : null)} insetLeft={0} avoid={avoid} />
         <div class="mapshade" />
       </main>
@@ -194,6 +202,7 @@ export function App({ assets }: { assets: MapAssets }) {
         </nav>
       )}
       {legendShown && !saShown && <Legend x={rects.legend.x} y={rects.legend.y} />}
+      {saShown && <DecreePickBanner st={st} />}
       {saShown && <StateActionBar st={st} x={saRect.x} y={saRect.y} w={saRect.w} />}
       {zoomShown && <ZoomBar x={rects.zoom.x} y={rects.zoom.y} />}
       {dockShown && <MapDock rect={rects.dock} wide={wideDock} portrait={portrait} />}

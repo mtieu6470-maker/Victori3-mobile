@@ -1,5 +1,17 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Sonnet session) — UI-STATEPICK-01 pick states on the map to issue decrees (plan item 1)
+
+Base `cd76ba1`.
+- **Flow (V3 style):** with the state-action bar open, a decree button switches the map into pick mode (`ui.decreePick`; same button again, or "Xong", leaves it). The player's states that can take it are outlined green on the map; tapping one issues the decree there (same `issue_decree` command, so authority and rules are the engine's). The mode stays on so several states can be chosen in a row. A tap on a state that cannot take it shows a notice instead of selecting it. A banner shows the decree, the number of states and authority, with "Danh sách" (the old list) and "Xong".
+- `systems/decrees.ts` `eligibleRegions(st, id)`: the pure rule behind the bar, the list and the map outline (own states without that decree, most populous first; empty for an observer).
+- `MapView` got an optional `pickRegions` prop; the outline is built once per change and cached with the selection paths.
+- **Checked in a browser (915×412, GBR sandbox):** banner and green outlines over Britain (39 states); a tap on the most populous state added `road_maintenance` for GBR_LON and kept the mode on.
+- **Tests:** `tests/decrees.test.ts` +1 (eligible states: own, sorted, shrinking after an issue, other decrees unaffected, observer empty). decrees + ui: 13 passed. tsc clean. Full suite not run: the only engine change is a new read-only function.
+- **Not done:** the bar and pick mode are landscape only (the portrait state-action bar is still open); no outline for states blocked by authority (the banner shows the shortfall instead).
+
+---
+
 ## 2026-11-30 (Sonnet session) — TARIFF-02 per-good tariffs (plan item 3)
 
 Base `ab2e106`.
