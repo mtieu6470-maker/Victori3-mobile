@@ -13,6 +13,7 @@ import { FIXED_RATES_HPS, nextSpeedSetting, RATE_LABEL, realSecondsPerDay } from
 import { paceStatusLabelVi } from '../engine/clock/governor';
 import { ui, useUI, useGame, useGameClock, type ScreenId, type LensId } from './game/ui';
 import { notices, NOTICE_MAX } from './game/notices';
+import { priceHistory } from './game/priceHistory';
 import type { GameState } from '../engine/types';
 import { MapView, mapControls, type MapAssets } from './map/MapView';
 import { LENSES, lensById } from './map/lenses';
@@ -156,6 +157,10 @@ export function App({ assets }: { assets: MapAssets }) {
   };
   const saShown = hud && u.stateActions && !!st.player && (portrait ? u.screen === 'map' && !u.region : freeW >= 320); // UI-STATEACT-01 (portrait: only over the bare map)
   const saRect = portrait ? { x: 8, y: vh - bottomBar - 8 - 58, w: vw - 16, h: 58 } : { x: freeL + 10, y: vh - 10 - 42 - 8 - 58, w: Math.max(0, freeR - freeL - 20 - (showOutliner && !reg ? 232 + 10 : 0)), h: 58 };
+  // UI-NOTICE-01b: notices sit on free map only (never over a window); portrait: only when no sheet is open
+  const outlW = showOutliner && !reg ? 232 + 10 : 0;
+  const noticeBox = !hud ? null : portrait ? (winOpen || (u.region && u.regionDetail) ? null : { right: 8, width: vw - 16 })
+    : (() => { const w = Math.min(380, freeR - freeL - 20 - outlW); return w >= 240 ? { right: vw - freeR + 10 + outlW, width: w } : null; })();
   const card = !!u.region && !!pick && !u.regionDetail && hud;
   const cardW = portrait ? vw - 16 : 304, cardH = 168;
   rects.legend.y = freeB - (portrait ? 8 : 10) - rects.legend.h - (card && portrait ? cardH + 8 : 0);
@@ -222,7 +227,8 @@ export function App({ assets }: { assets: MapAssets }) {
       {portrait && <nav class="dock hud-fade" aria-label="Điều hướng">{DOCK.map((id) => <DockBtn key={id} id={id} on={u.screen === id || (id === 'more' && MORE.includes(u.screen))} />)}</nav>}
       <ModalHost />
       <TipHost />
-      <Notices st={st} />
+      <Recorders st={st} />
+      <Notices st={st} box={noticeBox} />
       <Toasts />
     </div>
   );
@@ -232,14 +238,17 @@ function Loading() {
   const b = game.busy!;
   return <div class="loading"><div class="box"><h1>Dòng chảy Lịch sử</h1><div class="serif muted" style="margin-bottom:10px">{b.label} — {b.done}/{b.total} tháng</div><div class="bar"><i style={`width:${(b.done / b.total) * 100}%`} /></div></div></div>;
 }
-function Notices({ st }: { st: GameState }) {
+/** ECON-PRICE-01: samples prices once a month for the goods chart, whatever window is open. */
+function Recorders({ st }: { st: GameState }) { useEffect(() => { priceHistory.record(st); }, [st.tick, st]); return null; }
+/** `box`: where the list may go (free map area, left of the outliner); null hides it (a window covers the map). */
+function Notices({ st, box }: { st: GameState; box: { right: number; width: number } | null }) {
   const [, force] = useState(0);
   useEffect(() => notices.subscribe(() => force((x) => x + 1)), []);
   useEffect(() => { notices.scan(st.log, st.player, st.tick); }, [st.tick, st.log.length, st.player]);
   const list = notices.items.slice(-NOTICE_MAX).reverse(); const more = notices.items.length - list.length;
-  if (!list.length) return null;
+  if (!list.length || !box) return null;
   return (
-    <div class="notices" aria-live="polite" data-testid="notices">
+    <div class="notices" aria-live="polite" data-testid="notices" style={`right:${box.right}px;width:${box.width}px`}>
       {list.map((n) => (
         <div class="notice" key={n.id}>
           <button class="nb" onClick={() => { notices.dismiss(n.id); ui.go(n.go[0], n.go[1]); }}><Mdl icon={n.icon} color="#e3a7a0" /><span class="nt">{n.text}</span></button>

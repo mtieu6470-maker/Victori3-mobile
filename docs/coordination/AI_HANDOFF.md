@@ -1,5 +1,18 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — ECON-PRICE-01 price chart per good; notices only on free map (plan item 3)
+
+Base `b35c97d`. UI only; no engine, state or save change.
+- `src/ui/game/priceHistory.ts`: a recorder fed by the snapshots the simulation already sends (`Recorders` in `App.tsx`). One sample per month of every market price and the world price, in `Float32Array` rings of 240 months (about 3.9 MB for 223 markets × 18 goods). A market that disappears leaves a gap; time going backwards, or another game (mode, seed, player), clears it.
+- **Chosen trade-off, stated in the panel:** the history starts with the session or the loaded save, keeps 20 years, and is not saved. Keeping it in the save would change the save contract, which was not asked for.
+- Goods window › "Giá theo tháng": market price and world price lines (`LineChart` now takes text labels and its own empty message). Replaces the note "no price chart".
+- **UI-NOTICE-01b:** notices showed over open windows and covered their content. They now take the free map area only (landscape: between the windows and the outliner, hidden when less than 240 px is free; portrait: hidden while a sheet is open). They stay in the list and come back when the map is free.
+- **Checked in a browser:** 14 months stepped for Britain; textiles chart shows 15 months, market price above world price, both falling; with the windows open no notice covers them, on the bare map one notice shows.
+- **Tests:** new `tests/price-history.test.ts` (3): samples equal the simulated prices month by month, one sample per month, world line; ring keeps the last 240 months in order, gaps for a vanished market, resets on time going back or another game; month labels. `ui`, `notices` pass. tsc clean. Full suite not run (no engine change).
+- **Not done:** AI per-good tariffs; barracks and conscription centres as buildings (needs AI economy calibration first).
+
+---
+
 ## 2026-11-30 (Sonnet session) — UI-STATEACT-02 portrait state-action bar, one-line banners (plan item 1)
 
 Base `618a8f6`. UI only.

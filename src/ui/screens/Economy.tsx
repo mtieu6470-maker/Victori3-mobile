@@ -62,6 +62,7 @@ import { TRADE_ROUTE, convoyCapacity, convoyEfficiency, convoysNeeded, routeBloc
 import { authorityFree } from '../../engine/systems/decrees';
 import { ui, useGame } from '../game/ui';
 import { TARIFF_RANGE, TARIFF_STEP, goodTariff } from '../../engine/systems/tariffs';
+import { priceHistory, monthLabel } from '../game/priceHistory';
 
 const GOOD_BG: Record<string, string> = { grain: '#4d4a2b', cash_crops: '#33502e', cotton: '#4d4c48', timber: '#4f3b25', coal: '#2c2f30', iron: '#3a4148', steel: '#33414d', textiles: '#57323f', tools: '#4a4230', arms: '#552f2a', luxury: '#46335f', opium: '#552c47', clothes: '#5a3a4a', furniture: '#4d3a28', paper: '#4a4a40', chemicals: '#2f4a44', engines: '#3d3f47', electricity: '#4a4520' };
 export function GoodIcon({ g }: { g: string }) { return <span class="gico" style={`background:${GOOD_BG[g]};color:#ecd9a8`}><Icon name={g} /></span>; }
@@ -197,6 +198,7 @@ function GoodDetail({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
         <div class="kv"><span class="k">Đã được sử dụng</span><span class="v num">{r.usedU !== null ? compact(r.usedU) : '—'}</span></div>
         <div class="kv"><span class="k">Dư không bán được (chưa có kho)</span><span class="v num">{r.unsoldU !== null ? compact(r.unsoldU) : '—'}</span></div>
       </Sec>
+      <PriceSec mk={mk} g={g} />
       <OrdersSec st={st} mk={mk} g={g} />
       <TariffSec st={st} mk={mk} g={g} />
       {(makers.length > 0 || users.length > 0) && (
@@ -206,7 +208,6 @@ function GoodDetail({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
           {users.map((b) => <div class="kv" key={b}><span class="k">Nguyên liệu của</span><span class="v"><a class="lnk" onClick={() => { ui.tab('economy', 'buildings'); openBuilding(st, b, `economy:buildings:${ui.get().country ?? ''}`); }}>{BUILD_VI[b]} ›</a> (× {fmt(RECIPES[b]!.inputs[g] as number, 2)})</span></div>)}
         </Sec>
       )}
-      <div class="note">Mô phỏng không lưu lịch sử giá theo tháng, nên không có biểu đồ giá.</div>
     </div>
   );
 }
@@ -525,6 +526,18 @@ function TariffSec({ st, mk, g }: { st: GameState; mk: string; g: Good }) {
         <button class="btn sm" disabled={t === 0} onClick={() => set(0)}>Theo luật</button>
       </div>
       <div class="note">Thuế cộng thêm vào mức của luật thương mại: làm thị trường bớt mở với hàng này và tăng thu hải quan trên hàng nhập còn lại. Số âm là trợ giá nhập khẩu (kéo hàng về, tốn tiền). Từ {Math.round(TARIFF_RANGE.min * 100)}% đến +{Math.round(TARIFF_RANGE.max * 100)}%.</div>
+    </Sec>
+  );
+}
+
+/** ECON-PRICE-01: local and world price by month, from the UI-side recorder (starts with this session or the loaded save). */
+function PriceSec({ mk, g }: { mk: string; g: Good }) {
+  const h = priceHistory.paired(mk, g);
+  return (
+    <Sec title="Giá theo tháng" x={h.ticks.length ? `${h.ticks.length} tháng` : undefined}>
+      <LineChart years={h.ticks.map(monthLabel)} height={130} fmtY={(v) => fmt(v, 2)} empty="Biểu đồ có số liệu từ tháng thứ hai chạy trong phiên này."
+        series={[{ name: 'Giá thị trường', color: '#d9bd7c', values: h.local }, { name: 'Giá thế giới', color: '#7fb0c8', values: h.world }]} />
+      <div class="note">Giá là chỉ số (1,00 = giá gốc). Lịch sử ghi từ khi mở phiên hoặc nạp bản lưu, tối đa 20 năm; không lưu vào bản lưu.</div>
     </Sec>
   );
 }

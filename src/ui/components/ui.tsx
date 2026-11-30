@@ -150,9 +150,9 @@ export function Spark({ values, color = 'var(--accent)' }: { values: number[]; c
 }
 /** Yearly chart (line + gradient area) with axis labels and a legend; only real yearly samples are plotted. */
 let chartSeq = 0;
-export function LineChart({ series, years, fmtY, height = 150 }: { series: { name: string; color: string; values: number[] }[]; years: number[]; fmtY: (v: number) => string; height?: number }) {
+export function LineChart({ series, years, fmtY, height = 150, empty }: { series: { name: string; color: string; values: number[] }[]; years: (number | string)[]; fmtY: (v: number) => string; height?: number; empty?: string }) {
   const gid = useRef(`g${++chartSeq}`).current;
-  if (years.length < 2) return <div class="empty sm">Chưa đủ số liệu theo năm — mô phỏng ghi một mẫu vào ngày 1/1 hằng năm.</div>;
+  if (years.length < 2) return <div class="empty sm">{empty ?? 'Chưa đủ số liệu theo năm — mô phỏng ghi một mẫu vào ngày 1/1 hằng năm.'}</div>;
   const all = series.flatMap((s) => s.values); const lo0 = Math.min(...all), hi0 = Math.max(...all); const pad0 = (hi0 - lo0) * 0.08 || Math.abs(hi0) * 0.05 || 1;
   const lo = lo0 - pad0, hi = hi0 + pad0, sp = hi - lo;
   const W = 360, H = height, L = 50, B = 18, T = 8, Rr = 10;
