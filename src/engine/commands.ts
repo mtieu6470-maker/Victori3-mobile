@@ -8,6 +8,7 @@ import { closeRoute, openRoute, setRouteLevel } from './systems/tradeRoutes';
 import { endPrerogative, invokePrerogative } from './systems/royal';
 import { setMobOption } from './systems/mobilization';
 import { createFleet, deleteFleet, updateFleet } from './systems/fleets';
+import { assignFlagship, orderFlagship, sellShips, showOfForce } from './systems/greatWave';
 import { createFormation, deleteFormation, moveFormation, setFormationBattalions, updateFormation } from './systems/formations';
 import { IGS, GOODS, type IG, type Good } from './types';
 import { setGoodTariff } from './systems/tariffs';
@@ -82,6 +83,10 @@ export type Command =
   | { type: 'fleet_create'; name: string }
   | { type: 'fleet_update'; id: string; share?: number; mission?: string; target?: string | null; name?: string }
   | { type: 'fleet_delete'; id: string }
+  | { type: 'flagship_order'; name: string }
+  | { type: 'flagship_assign'; id: string; fleet: string | null }
+  | { type: 'show_of_force'; fleet: string; target: string }
+  | { type: 'sell_ships'; to: string; n: number }
   | { type: 'formation_delete'; id: string }
   | { type: 'formation_move'; id: string; hq: string }
   | { type: 'trade_route_open'; good: string; partner: string; dir: 'import' | 'export' }
@@ -154,6 +159,10 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'formation_battalions': return typeof cmd.id === 'string' && typeof cmd.arm === 'string' && Number.isInteger(cmd.delta) ? null : 'Invalid battalions';
     case 'fleet_create': return typeof cmd.name === 'string' ? null : 'Invalid fleet';
     case 'fleet_delete': return typeof cmd.id === 'string' ? null : 'Invalid fleet';
+    case 'flagship_order': return typeof cmd.name === 'string' ? null : 'Invalid flagship';
+    case 'flagship_assign': return typeof cmd.id === 'string' && (cmd.fleet === null || typeof cmd.fleet === 'string') ? null : 'Invalid flagship';
+    case 'show_of_force': return typeof cmd.fleet === 'string' && typeof cmd.target === 'string' ? null : 'Invalid show of force';
+    case 'sell_ships': return typeof cmd.to === 'string' && Number.isInteger(cmd.n) ? null : 'Invalid sale';
     case 'fleet_update': return typeof cmd.id === 'string' && (cmd.share === undefined || typeof cmd.share === 'number') && (cmd.mission === undefined || typeof cmd.mission === 'string') && (cmd.target === undefined || cmd.target === null || typeof cmd.target === 'string') && (cmd.name === undefined || typeof cmd.name === 'string') ? null : 'Invalid fleet';
     case 'set_mob_option': return typeof cmd.id === 'string' && typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation option';
     case 'formation_update': return typeof cmd.id === 'string' && (cmd.doctrine === undefined || cmd.doctrine === null || typeof cmd.doctrine === 'string') && (cmd.share === undefined || typeof cmd.share === 'number') && (cmd.addGeneral === undefined || typeof cmd.addGeneral === 'string') && (cmd.removeGeneral === undefined || typeof cmd.removeGeneral === 'string') && (cmd.name === undefined || typeof cmd.name === 'string') && (cmd.front === undefined || cmd.front === null || (typeof cmd.front === 'string' && !!st.countries[cmd.front])) ? null : 'Invalid formation change';
@@ -260,6 +269,10 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'fleet_create': { const why = createFleet(me, cmd.name); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'fleet_update': { const why = updateFleet(st, me, cmd.id, { share: cmd.share, mission: cmd.mission, target: cmd.target, name: cmd.name }); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'fleet_delete': return deleteFleet(me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such fleet' };
+    case 'flagship_order': { const why = orderFlagship(st, me, cmd.name); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'flagship_assign': { const why = assignFlagship(me, cmd.id, cmd.fleet); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'show_of_force': { const t = st.countries[cmd.target]; const why = showOfForce(st, me, cmd.fleet, cmd.target, !!t && marketOwner(st, marketOf(st, t)) === t.id); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'sell_ships': { const why = sellShips(st, me, cmd.to, cmd.n); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'set_mob_option': { const why = setMobOption(me, cmd.id, cmd.on); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'colony_start': { const why = startColony(st, me, cmd.region, authorityFree(me)); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'colony_abandon': return abandonColony(me, cmd.region) ? { ok: true } : { ok: false, reason: 'No such colony project' };

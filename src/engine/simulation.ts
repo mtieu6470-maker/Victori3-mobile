@@ -24,6 +24,7 @@ import { diplomaticPlaysMonth } from './systems/diplomaticPlays';
 import { commandersMonth } from './systems/commanders';
 import { igLeadersMonth } from './systems/igLeaders';
 import { governmentMonth } from './systems/government';
+import { greatWaveMonth } from './systems/greatWave';
 import { movementsMonth } from './systems/politicalMovements';
 import { igTraitsMonth } from './systems/igTraits';
 import { authorityFree, decreesMonth } from './systems/decrees';
@@ -113,6 +114,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'formations', run: formationsMonth },
   { name: 'military', run: militaryMonth },
   { name: 'fleets', run: fleetsMonth },
+  { name: 'great-wave', run: greatWaveMonth }, // WAVE-01
   { name: 'events', run: (st) => eventsMonth(st, (c, id, opts, w) => decideWindow(st, c, id, opts, w)) },
   { name: 'story-events', run: storyEventsMonth },
   { name: 'ai', run: aiMonth },

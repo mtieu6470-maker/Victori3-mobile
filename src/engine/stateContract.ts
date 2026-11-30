@@ -145,6 +145,9 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
   if (c.blockaded !== undefined) num(c.blockaded, `${path}.blockaded`); // FLEET-03
   if (c.raided !== undefined) num(c.raided, `${path}.raided`);
   if (c.fleetSeq !== undefined) num(c.fleetSeq, `${path}.fleetSeq`);
+  if (c.flagships !== undefined) arr(c.flagships, `${path}.flagships`).forEach((f, i) => { const x = obj(f, `${path}.flagships[${i}]`); for (const k of ['id', 'name', 'cls'] as const) str(x[k], `${path}.flagships[${i}].${k}`); tick(x.ordered, `${path}.flagships[${i}].ordered`); tick(x.ready, `${path}.flagships[${i}].ready`); if (x.fleet !== undefined) str(x.fleet, `${path}.flagships[${i}].fleet`); }); // WAVE-01
+  if (c.forcedOpen !== undefined) { const v = obj(c.forcedOpen, `${path}.forcedOpen`); str(v.by, `${path}.forcedOpen.by`); tick(v.since, `${path}.forcedOpen.since`); tick(v.until, `${path}.forcedOpen.until`); }
+  for (const k of ['flagshipSeq', 'gunboatRest'] as const) if (c[k] !== undefined) count(c[k], `${path}.${k}`);
   if (c.fleets !== undefined) arr(c.fleets, `${path}.fleets`).forEach((f, i) => { const x = obj(f, `${path}.fleets[${i}]`); str(x.id, `${path}.fleets[${i}].id`); str(x.name, `${path}.fleets[${i}].name`); num(x.share, `${path}.fleets[${i}].share`); str(x.mission, `${path}.fleets[${i}].mission`); if (x.target !== undefined) str(x.target, `${path}.fleets[${i}].target`); });
   if (c.mobOptions !== undefined) arr(c.mobOptions, `${path}.mobOptions`).forEach((x, i) => str(x, `${path}.mobOptions[${i}]`)); // MIL-05
   if (c.modifiers !== undefined) arr(c.modifiers, `${path}.modifiers`).forEach((m, i) => { const x = obj(m, `${path}.modifiers[${i}]`); str(x.id, `${path}.modifiers[${i}].id`); num(x.start, `${path}.modifiers[${i}].start`); num(x.until, `${path}.modifiers[${i}].until`); numRecord(x.effects, `${path}.modifiers[${i}].effects`); });

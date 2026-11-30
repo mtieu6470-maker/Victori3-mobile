@@ -14,6 +14,7 @@ import type { Country, GameState } from '../types';
 import { clamp } from '../core';
 import { fleetComposition, type FleetRole } from './fleet';
 import { shipClasses } from './armyComposition';
+import { flagshipBonus } from './greatWave';
 
 export type Mission = 'patrol' | 'blockade' | 'raid' | 'escort';
 export interface Fleet { id: string; name: string; share: number; mission: Mission; target?: string }
@@ -42,7 +43,7 @@ export function fleetShips(st: GameState, c: Country, f: Fleet): Partial<Record<
 const power = (ships: Partial<Record<FleetRole, number>>, kind: keyof typeof ROLE_POWER, quality: number) =>
   Object.entries(ships).reduce((s, [r, n]) => s + (n ?? 0) * (ROLE_POWER[kind][r as FleetRole] ?? 0), 0) * quality;
 
-export function fleetPower(st: GameState, c: Country, f: Fleet, kind: keyof typeof ROLE_POWER): number { return power(fleetShips(st, c, f), kind, c.navy.quality); }
+export function fleetPower(st: GameState, c: Country, f: Fleet, kind: keyof typeof ROLE_POWER): number { return power(fleetShips(st, c, f), kind, c.navy.quality) * flagshipBonus(st, c, f.id); } // WAVE-01 flagship
 /** The whole navy's defensive power (every ship, fleets or not). */
 export function navyDefence(st: GameState, c: Country): number {
   const all: Partial<Record<FleetRole, number>> = {};

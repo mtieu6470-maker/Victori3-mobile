@@ -17,7 +17,9 @@ import { amphibiousFactor } from '../../engine/systems/amphibious';
 import { BLOCKADE, FLEETS_MAX, MISSION_VI, fleetPower, fleetShips } from '../../engine/systems/fleets';
 import { historicalBias } from '../../engine/historical';
 import { greatPowers } from '../../engine/systems/diplomacy';
-import { marketOf } from '../../engine/systems/economy';
+import { marketOf, marketOwner } from '../../engine/systems/economy';
+import { WAVE, flagshipClass, flagshipClassVi, flagshipCost, flagshipReady, saleBlock, salePrice, showOfForceBlock } from '../../engine/systems/greatWave';
+import { getRel } from '../../engine/core';
 import { techName } from '../i18n/vi';
 import { Sec, Metric, DBar, Bar, LineChart, useWidth, modals } from '../components/ui';
 import { Icon } from '../components/icons';
@@ -114,6 +116,7 @@ function Forces({ st }: { st: GameState }) {
         {mine && (c.fleets?.length ?? 0) < FLEETS_MAX && <div class="btns"><button class="btn sm" onClick={() => send({ type: 'fleet_create', name: '' }, 'Lập hạm đội')}>Lập hạm đội</button></div>}
         <div class="note">Mỗi hạm đội giữ một phần hải quân theo tỉ trọng; số tàu theo vai trò lấy từ thành phần hạm đội. Phong tỏa (chỉ với nước đang chiến tranh) giảm độ mở thị trường của đối phương, tối đa {pct(BLOCKADE.max)}, khi sức mạnh phong tỏa (tàu chủ lực, tuần dương, tàu sân bay) vượt toàn bộ hải quân của họ. Cướp tuyến (tàu ngầm, tuần dương) cắt đoàn hộ tống của đối phương, tối đa {pct(BLOCKADE.raidMax)}, trừ khi hạm đội hộ tống của họ đủ mạnh. AI chưa lập hạm đội.</div>
       </Sec>
+      <GreatWaveSec st={st} c={c} mine={mine} />
       <Sec title="Quân đoàn" x={`${c.formations?.length ?? 0}/${FORMATION.max}`} icon="army">
         {(c.formations ?? []).map((f) => <FormationCard key={f.id} st={st} c={c} f={f} mine={mine} />)}
         {mine && (c.formations?.length ?? 0) < FORMATION.max && <div class="btns"><button class="btn sm" onClick={() => send({ type: 'formation_create', name: `Quân đoàn ${(c.formationSeq ?? 0) + 1}`, hq: c.capital }, 'Đã lập quân đoàn')}>+ Lập quân đoàn</button></div>}
@@ -295,5 +298,40 @@ function FormationCard({ st, c, f, mine }: { st: GameState; c: GameState['countr
         {f.transitUntil !== undefined && <div class="kv"><span class="k">Đang hành quân</span><span class="v neg">không chiến đấu</span></div>}
       </div>}
     </div>
+  );
+}
+
+/** WAVE-01: flagships, gunboat diplomacy and selling warships (player commands). */
+function GreatWaveSec({ st, c, mine }: { st: GameState; c: GameState['countries'][string]; mine: boolean }) {
+  const [name, setName] = useState(''); const [fleet, setFleet] = useState(''); const [target, setTarget] = useState(''); const [buyer, setBuyer] = useState(''); const [n, setN] = useState(1);
+  const fl = c.fleets ?? []; const fleetId = fl.some((f) => f.id === fleet) ? fleet : fl[0]?.id ?? '';
+  const leads = (id: string) => marketOwner(st, marketOf(st, st.countries[id])) === id;
+  const coastalIds = new Set(st.regions.filter((r) => r.coastal).map((r) => r.owner));
+  const targets = Object.values(st.countries).filter((x) => x.alive && !x.decentralized && x.id !== c.id && coastalIds.has(x.id) && leads(x.id)).sort((a, b) => a.nameVi.localeCompare(b.nameVi));
+  const buyers = Object.values(st.countries).filter((x) => x.alive && x.id !== c.id && getRel(st, c.id, x.id) >= WAVE.minRelations && x.navy.target > x.navy.strength).sort((a, b) => (b.navy.target - b.navy.strength) - (a.navy.target - a.navy.strength)).slice(0, 25);
+  const tgt = targets.some((x) => x.id === target) ? target : targets[0]?.id ?? ''; const buy = buyers.some((x) => x.id === buyer) ? buyer : buyers[0]?.id ?? '';
+  const forceWhy = fleetId && tgt ? showOfForceBlock(st, c, fleetId, tgt, leads(tgt)) : 'Cần một hạm đội';
+  const saleWhy = buy ? saleBlock(st, c, buy, n) : 'Không có nước nào cần mua tàu';
+  const fo = c.forcedOpen;
+  return (
+    <Sec title="Soái hạm và ngoại giao pháo hạm" x={`${c.flagships?.length ?? 0}/${WAVE.maxFlagships} soái hạm`} icon="navy">
+      {fo && st.tick < fo.until && <div class="kv"><span class="k">Thị trường bị ép mở</span><span class="v neg">bởi {shortName(st, fo.by)} đến {Math.floor(fo.until / 12) + 1836}</span></div>}
+      {(c.flagships ?? []).map((f) => { const ready = flagshipReady(st, f); return (
+        <div class="option" key={f.id}>
+          <div class="oh"><span class="ot">{f.name}</span><span class={`tag ${ready ? 'up' : 'flat'}`}>{ready ? 'Trong biên chế' : `Đang đóng, xong ${Math.floor(f.ready / 12) + 1836}`}</span></div>
+          <div class="kv"><span class="k">Lớp tàu</span><span class="v">{flagshipClassVi(f.cls)}</span></div>
+          <div class="kv"><span class="k">Dẫn đầu hạm đội</span><span class="v">{mine ? <select value={f.fleet ?? ''} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'flagship_assign', id: f.id, fleet: v || null }, 'Giao soái hạm'); }}><option value="">— không —</option>{fl.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select> : (fl.find((x) => x.id === f.fleet)?.name ?? '—')}</span></div>
+        </div>); })}
+      {mine && (c.flagships?.length ?? 0) < WAVE.maxFlagships && <div class="kv"><span class="k">Đặt đóng soái hạm ({flagshipClassVi(flagshipClass(c))}) · {compact(flagshipCost(st))}</span><span class="v"><input value={name} placeholder="Tên tàu" maxLength={40} style="width:120px" onInput={(e) => setName((e.target as HTMLInputElement).value)} /> <button class="btn sm" disabled={c.treasury < flagshipCost(st)} onClick={() => { void send({ type: 'flagship_order', name }, 'Đặt đóng soái hạm'); setName(''); }}>Đặt đóng</button></span></div>}
+      {mine && <>
+        <div class="sub" style="margin-top:8px">Ngoại giao pháo hạm</div>
+        <div class="kv"><span class="k">Hạm đội · nước mục tiêu</span><span class="v"><select value={fleetId} onChange={(e) => setFleet((e.target as HTMLSelectElement).value)}>{fl.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select> <select value={tgt} onChange={(e) => setTarget((e.target as HTMLSelectElement).value)}>{targets.map((x) => <option key={x.id} value={x.id}>{x.nameVi}</option>)}</select></span></div>
+        <div class="kv"><span class="k">{forceWhy ? <span class="dim">{forceWhy}</span> : `Ép mở cửa ${WAVE.openYears} năm`}</span><span class="v"><button class="btn sm danger" disabled={!!forceWhy} onClick={() => send({ type: 'show_of_force', fleet: fleetId, target: tgt }, 'Phô trương hạm đội')}>Phô trương lực lượng</button></span></div>
+        <div class="sub" style="margin-top:8px">Bán chiến hạm</div>
+        <div class="kv"><span class="k">Bán cho · số tàu</span><span class="v"><select value={buy} onChange={(e) => setBuyer((e.target as HTMLSelectElement).value)}>{buyers.map((x) => <option key={x.id} value={x.id}>{x.nameVi} (cần {Math.floor(x.navy.target - x.navy.strength)})</option>)}</select> <select value={String(n)} onChange={(e) => setN(Number((e.target as HTMLSelectElement).value))}>{[1, 2, 3, 5, 10].map((v) => <option key={v} value={v}>{v}</option>)}</select></span></div>
+        <div class="kv"><span class="k">{saleWhy ? <span class="dim">{saleWhy}</span> : `Giá ${compact(salePrice(st, n))}`}</span><span class="v"><button class="btn sm" disabled={!!saleWhy} onClick={() => send({ type: 'sell_ships', to: buy, n }, `Bán ${n} chiến hạm`)}>Bán</button></span></div>
+      </>}
+      <div class="note">Soái hạm tốn {WAVE.flagshipShips} lần giá một chiến hạm, đóng trong {WAVE.buildMonths / 12} năm; khi vào biên chế, hạm đội có soái hạm mạnh thêm {pct(WAVE.fleetBonus)} và nước được +{fmt(WAVE.prestige, 2)} uy tín mỗi tháng (tối đa {WAVE.maxFlagships} soái hạm). Phô trương lực lượng: hạm đội phải mạnh ít nhất {fmt(WAVE.forceRatio, 1)} lần toàn bộ hải quân nước mục tiêu (nước có bờ biển, tự quyết thị trường, không đang chiến tranh với ta). Nước đó phải mở thị trường (độ mở tối thiểu {pct(WAVE.openFloor)}) trong {WAVE.openYears} năm, như hạm đội Perry mở cửa Nhật Bản năm 1853–54; họ mất {WAVE.legitimacy} chính danh và quan hệ {WAVE.relations}, ta thêm {WAVE.infamy} tiếng xấu; mỗi {WAVE.restMonths / 12} năm một lần. Bán tàu: {pct(WAVE.salePrice)} giá một chiến hạm mỗi chiếc, cho nước có quan hệ không xấu, đang cần thêm tàu và đủ tiền.</div>
+    </Sec>
   );
 }

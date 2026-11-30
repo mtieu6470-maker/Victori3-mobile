@@ -9,6 +9,7 @@ import { mobCost, mobGoods } from './mobilization';
 import { decreeFactor } from './decrees';
 import { consumptionSolCost, consumptionTaxIncome } from './consumptionTax';
 import { NEEDS, basketCost, substitute } from './needs';
+import { WAVE, forcedOpen } from './greatWave';
 import { mod } from '../mods';
 import { data } from '../data/db';
 import { GOODS, STRATA, S, type Country, type GameState, type Good, type Region, type Building, type MarketGoodStats, type ConstructionFunding, type ConstructionProject } from '../types';
@@ -181,6 +182,7 @@ export function goodOpenness(_st: GameState, marketId: string, leader: Country, 
   const gt = leader.goodTariffs?.[good]; if (gt) base = clamp(base - OPENNESS_PER_TARIFF * gt, 0.03, 0.9); // TARIFF-02 (player's tariff on this good)
   let o = base * (1 + 0.3 * techEffect(leader, 'trade_capacity') + 0.2 * (hasTech(leader, 'railways') ? 1 : 0) + mod(leader, 'trade')) * (1 - (leader.embargoed ?? 0)) * (1 - (leader.blockaded ?? 0));
   if (!coastal) o *= 0.6;
+  if (forcedOpen(_st, leader)) o = Math.max(o, WAVE.openFloor); // WAVE-01: opened by a show of force
   return clamp(o, 0.01, 0.92);
 }
 

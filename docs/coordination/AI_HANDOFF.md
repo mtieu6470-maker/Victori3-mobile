@@ -1,5 +1,32 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — WAVE-01 The Great Wave: flagships, gunboat diplomacy, selling warships (plan item 3.3)
+
+Base `0a1fb8d`. Owner: do the next item while ChatGPT gathers CG-155 data.
+- **New `systems/greatWave.ts`.** Player commands only: the AI does none of this, so Historical Mode AI is unchanged. Deterministic.
+  - **Flagship (`flagship_order`, `flagship_assign`):**
+    - A named capital ship of the best capital class the country's technology allows.
+    - Costs 4 × the year's ship price and is ready after 24 months.
+    - Once ready, the fleet it leads gets +20 % power (`fleetPower` × `flagshipBonus`) and the country +0.15 prestige a month. At most 2 flagships.
+    - A flagship is released if its fleet is dissolved.
+  - **Gunboat diplomacy (`show_of_force`):**
+    - **Conditions:** a fleet with blockade power ≥ 1.5 × the target's whole navy defence. The target is coastal, not decentralized, leads its own market, is not at war with us and is not already forced open. One show of force every 24 months.
+    - **Effect:** the target's market openness is at least 0.5 on every good for 5 years (`Country.forcedOpen`, read in `economy.ts goodOpenness`), as Perry opened Japan in 1853–54.
+    - **Cost:** target legitimacy −6, relations −25, our infamy +3.
+  - **Selling warships (`sell_ships`):** n ships for 70 % of the year's ship price each, to a country at peace with us with relations ≥ 0. An AI buyer accepts only when its naval target exceeds its ships by n and it can pay. Ships and money are conserved; relations +5.
+  - Optional fields `flagships`, `flagshipSeq`, `forcedOpen`, `gunboatRest`, validated by `stateContract`. Monthly system `great-wave` after `fleets`.
+- **UI:** Military › Forces › "Soái hạm và ngoại giao pháo hạm": flagships with class, status and fleet; order with name and cost; show of force with fleet and target, and the live reason when it is not possible; sale with buyer (how many ships it wants), count and price; a line when our own market is forced open.
+- **Tests:** new `tests/great-wave.test.ts` (4):
+  - flagship cost, delay, fleet bonus, prestige, limit, release;
+  - show of force: opening, costs, rest period, expiry, refusals (stronger navy, landlocked, decentralized);
+  - sale conservation and refusals;
+  - contract and save round trip.
+- **Full suite:** 112 files, 659 tests passed before the decentralized-target guard was added (found in the landscape screenshot: the target list began with an Aboriginal Australian group). The guard and its test went in after that run; the suite was then run again: 112 files, 659 tests passed.
+- **Screenshots (landscape 915×412):** Military › Forces with a fleet, and the new section (show of force, sale of warships).
+- **Not done:** AI use of flagships and shows of force (Sandbox); ship designs (V3 Great Wave has customizable ship designs — would need a ship stats model beyond the role mix); losing flagships in battle.
+
+---
+
 ## 2026-12-01 (Opus session) — ECON-GRAIN-01 investigated, not committed (data needed)
 
 Base `7531778`. No engine change in this entry.

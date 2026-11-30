@@ -187,6 +187,12 @@ export interface Country {
   royalMods?: Record<string, number>;
   /** MIL-05: mobilisation options switched on by the player (effective while mobilised). */
   mobOptions?: string[];
+  /** WAVE-01: flagships ordered or in service (player only), their counter, the market opening forced on this country
+   * by a show of force, and when this country may make its next show of force. */
+  flagships?: import('./systems/greatWave').Flagship[];
+  flagshipSeq?: number;
+  forcedOpen?: import('./systems/greatWave').ForcedOpening;
+  gunboatRest?: number;
   /** FLEET-03: fleets (player only), and this month's naval pressure on the country (0..1, recomputed monthly). */
   fleets?: import('./systems/fleets').Fleet[];
   fleetSeq?: number;
