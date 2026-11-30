@@ -17,6 +17,8 @@ import { formationFactor } from './formations';
 
 const ARMY_LAW: Record<string, number> = { feudal_levies: 0.75, professional_army: 1.15, mass_conscription: 1.05 };
 const MOBILIZATION: Record<string, number> = { feudal_levies: 0.02, professional_army: 0.012, mass_conscription: 0.035 };
+/** Most soldiers the country can keep: a share of its population by army law, doubled at war, raised when mobilised (MIL-05b shows it as a battalion limit). */
+export function manpowerCap(c: Country, war: boolean): number { return c.stats.pop * (MOBILIZATION[c.laws.army] ?? 0.015) * (war ? 2 : c.army.mobilized ? MOBILIZE.manpowerCap : 1); }
 
 export const atWar = (st: GameState, id: string) => st.wars.some((w) => w.attackers.members.includes(id) || w.defenders.members.includes(id));
 export function enemiesOf(st: GameState, id: string): string[] {
@@ -47,7 +49,7 @@ export function militaryMonth(st: GameState) {
     const p = st.marketPrices[c.customsUnion ?? c.id] ?? st.worldPrices;
     c.army.supply = clamp(1.4 - p.arms * 0.35, 0.35, 1);
     c.army.morale = clamp(0.45 + c.legitimacy / 200 - c.warExhaustion / 250, 0.2, 1);
-    const cap = c.stats.pop * (MOBILIZATION[c.laws.army] ?? 0.015) * (war ? 2 : c.army.mobilized ? MOBILIZE.manpowerCap : 1);
+    const cap = manpowerCap(c, war);
     const target = Math.min(c.army.target, cap);
     c.army.manpower += clamp(target - c.army.manpower, -c.army.manpower * 0.04, Math.max(500, c.stats.pop * 0.002 * (war ? 2 : 1)));
     c.army.manpower = Math.max(0, c.army.manpower);

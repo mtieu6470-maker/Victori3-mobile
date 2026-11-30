@@ -28,9 +28,9 @@ import { startReform, reformSupport } from './systems/politics';
 import { availableTechs } from './systems/technology';
 import { declareWar, formAlliance, breakAlliance, declareRivalry, guarantee, improveRelations, joinCustomsUnion, allianceAcceptance, boundSubject } from './systems/diplomacy';
 import { resolvePlayerDecision } from './systems/events';
-import { endWar, negotiatePeace } from './systems/military';
+import { atWar, endWar, manpowerCap, negotiatePeace } from './systems/military';
 import { backDown, joinPlay, startPlay, sway } from './systems/diplomaticPlays';
-import { DOCTRINES , unlockedUnits, unitType } from './systems/armyComposition';
+import { BATTALION, DOCTRINES , unlockedUnits, unitType } from './systems/armyComposition';
 import { breakPact, proposePact, type Article } from './systems/pacts';
 import { setInstitution } from './systems/institutions';
 import { clamp, log } from './core';
@@ -240,7 +240,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_create': { const why = createFormation(st, me, cmd.name, cmd.hq); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'formation_update': { const why = updateFormation(me, cmd.id, { share: cmd.share, addGeneral: cmd.addGeneral, removeGeneral: cmd.removeGeneral, name: cmd.name, front: cmd.front, doctrine: cmd.doctrine }); return why ? { ok: false, reason: why } : { ok: true }; }
-    case 'formation_battalions': { const why = setFormationBattalions(me, cmd.id, cmd.arm, cmd.delta); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'formation_battalions': { const why = setFormationBattalions(me, cmd.id, cmd.arm, cmd.delta, manpowerCap(me, atWar(st, me.id)) / BATTALION); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'fleet_create': { const why = createFleet(me, cmd.name); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'fleet_update': { const why = updateFleet(st, me, cmd.id, { share: cmd.share, mission: cmd.mission, target: cmd.target, name: cmd.name }); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'fleet_delete': return deleteFleet(me, cmd.id) ? { ok: true } : { ok: false, reason: 'No such fleet' };

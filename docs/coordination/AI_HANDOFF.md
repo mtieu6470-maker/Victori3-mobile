@@ -1,3 +1,14 @@
+## 2026-11-30 (Opus session) — MIL-05b recruitment limit
+
+Base `e2d9be4`.
+- `military.ts`: `manpowerCap(c, war)` takes out the existing rule (population x army-law share, doubled at war, x1.5 when mobilised). `militaryMonth` calls it, so behaviour is unchanged.
+- `formation_battalions` refuses a raise beyond the cap in battalions ("Vượt giới hạn tuyển quân"). Lowering is always allowed.
+- The formation card's Information tab shows "Tiểu đoàn toàn quốc / giới hạn tuyển quân".
+- V3 barracks and conscription centres as buildings are **not** added: a new building would change every AI economy. The population/law cap plays that role for now.
+- **Tests:** `tests/mil05b-battalions.test.ts` +1. Full suite: 95 files, 592 tests passed. tsc clean.
+
+---
+
 ## 2026-11-30 (Opus session) — MIL-05c strategic regions and HQs
 
 Base `2b101ad`.

@@ -52,3 +52,14 @@ describe('MIL-05b battalions', () => {
     expect(() => validateNestedState(st)).not.toThrow();
   });
 });
+
+describe('MIL-05b recruitment limit', () => {
+  it('battalions cannot be raised beyond the manpower cap (population x army law)', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: 'SAR' }); const c = st.countries.SAR; const hq = st.regions.find((r) => r.owner === 'SAR')!.id;
+    expect(execute(st, { type: 'formation_create', name: 'A', hq }).ok).toBe(true);
+    const id = c.formations![0].id; let refused = false;
+    for (let i = 0; i < 200 && !refused; i++) refused = !execute(st, { type: 'formation_battalions', id, arm: 'infantry', delta: 100 }).ok;
+    expect(refused).toBe(true);
+    expect(execute(st, { type: 'formation_battalions', id, arm: 'infantry', delta: -1 }).ok).toBe(true); // lowering is always allowed
+  });
+});

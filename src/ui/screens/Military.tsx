@@ -3,7 +3,7 @@
 // exhaustion, battles, occupation and the actions the engine allows).
 import { useState } from 'preact/hooks';
 import type { GameState, War } from '../../engine/types';
-import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
+import { armyStrength, atWar, manpowerCap, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
 import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { ADM_RANK_VI, ADMIRALS, RANK_VI, TRAITS } from '../../engine/systems/commanders';
 import { FORMATION, marchMonths, formationEffect, formationFactor, formationGenerals, formationLimit, formationManpower, formationBattalions, formationMix } from '../../engine/systems/formations';
@@ -264,6 +264,7 @@ function FormationCard({ st, c, f, mine }: { st: GameState; c: GameState['countr
         {mine && free.length > 0 && <select style="margin-left:6px" value="" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) void send({ type: 'formation_update', id: f.id, addGeneral: v }, 'Đã bổ nhiệm chỉ huy'); }}><option value="">+ chỉ huy</option>{free.map((x) => <option key={x.id} value={x.id}>{x.name} ({RANK_VI[x.rank]})</option>)}</select>}</span></div>
       <div class="ftabs">{([['info', 'Thông tin'], ['mob', 'Động viên'], ['mods', 'Sửa đổi']] as const).map(([k, l]) => <button key={k} class={`ftab${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>{l}</button>)}</div>
       {tab === 'info' && <div>
+        {(() => { const capB = Math.floor(manpowerCap(c, atWar(st, c.id)) / BATTALION); const all = (c.formations ?? []).reduce((s2, x) => s2 + (x.battalions ? Object.values(x.battalions).reduce((a, v) => a + (v ?? 0), 0) : Math.round(formationManpower(c, x) / BATTALION)), 0); return <div class="kv"><span class="k" title="Dân số × tỉ lệ theo luật quân đội; gấp đôi khi chiến tranh, tăng khi tổng động viên. Không tuyển thêm được khi vượt.">Tiểu đoàn toàn quốc / giới hạn tuyển quân</span><span class={`v num ${all > capB ? 'neg' : ''}`}>{all} / {capB}</span></div>; })()}
         {(['infantry', 'artillery', 'cavalry'] as const).map((arm) => { const b = bats.find((x) => x.arm === arm); return (
           <div class="farm" key={arm}>
             <span class="farm-n">{ARM_VI[arm]}</span>

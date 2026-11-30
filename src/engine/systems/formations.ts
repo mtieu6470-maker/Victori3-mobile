@@ -149,13 +149,16 @@ export const BATTALIONS_MAX = 999;
 function syncTarget(c: Country) { if ((c.formations ?? []).some((f) => f.battalions)) c.army.target = (c.formations ?? []).reduce((s, f) => s + fshare(f), 0) * BATTALION; }
 /** Player command: add or remove battalions of an arm in a formation. The first use turns every formation to battalions
  * (initialised from its current soldiers) so that all formations are counted the same way. */
-export function setFormationBattalions(c: Country, id: string, arm: string, delta: number): string | null {
+export function setFormationBattalions(c: Country, id: string, arm: string, delta: number, capBattalions = Infinity): string | null {
   const f = c.formations?.find((x) => x.id === id); if (!f) return 'No such formation';
   if (!(ARMS as string[]).includes(arm)) return 'Unknown arm';
   if (!Number.isInteger(delta) || Math.abs(delta) > 100) return 'Invalid change';
   if (!c.formations!.some((x) => x.battalions)) for (const x of c.formations!) x.battalions = Object.fromEntries(formationBattalions(c, x).map((b) => [b.arm, b.count]));
   const b = f.battalions ??= {};
-  b[arm as Arm] = Math.max(0, Math.min(BATTALIONS_MAX, (b[arm as Arm] ?? 0) + delta));
+  const next = Math.max(0, Math.min(BATTALIONS_MAX, (b[arm as Arm] ?? 0) + delta));
+  const total = c.formations!.reduce((s, x) => s + fshare(x), 0) - (b[arm as Arm] ?? 0) + next;
+  if (delta > 0 && total > capBattalions) return `Vượt giới hạn tuyển quân (${Math.floor(capBattalions)} tiểu đoàn)`;
+  b[arm as Arm] = next;
   syncTarget(c);
   return null;
 }
