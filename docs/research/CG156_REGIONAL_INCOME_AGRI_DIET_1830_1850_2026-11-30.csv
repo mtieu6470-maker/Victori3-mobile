@@ -32,11 +32,11 @@ income,Prussia-Westphalia,1849,GDP per capita,517.2,RM/person,Rhineland=620.8,83
 income,Prussia-Rhineland,1849,GDP per capita,620.8,RM/person,Rhineland=620.8,100.0,Ziblatt Structuring the State Table 3.1,p.36,verified,Regional ratio to Rhineland not national mean
 income,Prussia-East Prussia,1849,GDP per capita,chưa xác minh,RM/person,Prussia national mean,chưa xác minh,,,"chưa xác minh","East Prussia not separately identified in consulted table"
 income,Spain-regions,1840s,GDP or income per capita,chưa xác minh,unknown,Spain national mean,chưa xác minh,,,"chưa xác minh","Madoz taxable wealth is not accepted as GDP/income"
-income,France-regions-1840,GDP per capita,chưa xác minh,unknown,France national mean,chưa xác minh,,,"chưa xác minh","Only 1852 wage proxy located"
+income,France-regions-1840,1840,GDP per capita,chưa xác minh,unknown,France national mean,chưa xác minh,,,chưa xác minh,Only 1852 wage proxy located
 agri_productivity,USA,1840,corn output per agricultural worker,101.5,bushels/worker,one crop only,,US Census Bureau 1840 employment count and Census 1850 Abstract Maize section,p.62; Census Bureau webpage no page,proxy,"377531875 bushels / 3719951 agricultural workers; gross output, not net food supply"
-agri_productivity,Great Britain,1840,rural land per rural resident,8,acres/person,,,"Clark Political Economy of Poor Law Reform,p.27,proxy,"Not per agricultural worker"
-agri_productivity,Ireland,1840,rural land per rural resident,3,acres/person,,,"Clark Political Economy of Poor Law Reform,p.27,proxy,"Not per agricultural worker"
-agri_productivity,China,1840,cultivated area,1150000000,shih mou,,,"Ma et al Agricultural Output and Economic Development in China,p.10,proxy,"No agricultural-worker denominator; estimate based on Shi 1989 and Zhang 1991"
+agri_productivity,Great Britain,1840,rural land per rural resident,8,acres/person,,,"Clark, Political Economy of Poor Law Reform",p.27,proxy,Not per agricultural worker
+agri_productivity,Ireland,1840,rural land per rural resident,3,acres/person,,,"Clark, Political Economy of Poor Law Reform",p.27,proxy,Not per agricultural worker
+agri_productivity,China,1840,cultivated area,1150000000,shih mou,,,"Ma et al., Agricultural Output and Economic Development in China",p.10,proxy,No agricultural-worker denominator; estimate based on Shi 1989 and Zhang 1991
 agri_productivity,France,1840,arable land or food output per agricultural worker,chưa xác minh,unknown,,,"chưa xác minh",,"chưa xác minh","No matched labour denominator"
 agri_productivity,Prussia,1840,arable land or food output per agricultural worker,chưa xác minh,unknown,,,"chưa xác minh",,"chưa xác minh","No matched labour denominator"
 agri_productivity,Russia,1840,arable land or food output per agricultural worker,chưa xác minh,unknown,,,"chưa xác minh",,"chưa xác minh","Land-area series alone has no matching labour denominator"
@@ -47,7 +47,7 @@ diet,Ireland,1840-45,potato share of domestic food calories,71.6,percent,domesti
 diet,Ireland,1840-45,maize calorie share,chưa xác minh,percent,,,"chưa xác minh",,"chưa xác minh","No robust maize-specific calorie denominator"
 diet,USA,1839,corn share of net food calorie supply,35.2,percent,all listed net food calories,,Gallman and Wallis Table 2 Panel B,p.8,verified,"894/2539 kcal/person/day; net of seed/feed/export/milling waste"
 diet,USA,1839,potato share of net food calorie supply,6.3,percent,all listed net food calories,,Gallman and Wallis Table 2 Panel B,p.8,verified,"161/2539 kcal/person/day; net of seed/feed/export/milling waste"
-diet,Mexico,1800,maize production per capita,133,kg/person/year,,,"Coatsworth Cuadro V.6,p.122,proxy,"Production estimate, not consumption and not calorie share"
-diet,Mexico,1834-38,Mexico City maize consumption per capita,83.8,kg/person/year,,,"Coatsworth Cuadro V.6,p.122,proxy,"Urban consumption only; no total-calorie denominator"
+diet,Mexico,1800,maize production per capita,133,kg/person/year,,,"Coatsworth, Cuadro V.6",p.122,proxy,"Production estimate, not consumption and not calorie share"
+diet,Mexico,1834-38,Mexico City maize consumption per capita,83.8,kg/person/year,,,"Coatsworth, Cuadro V.6",p.122,proxy,Urban consumption only; no total-calorie denominator
 diet,Mexico,1830s,maize calorie share,chưa xác minh,percent,,,"chưa xác minh",,"chưa xác minh","No national calorie denominator"
 diet,Northern Italy,1830-50,maize/polenta calorie share,chưa xác minh,percent,,,"chưa xác minh",,"chưa xác minh","No observed diet survey with total-calorie denominator in target window"
