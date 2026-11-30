@@ -1,5 +1,21 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — ECON-GRAIN-01 investigated, not committed (data needed)
+
+Base `7531778`. No engine change in this entry.
+- **Found (historical seed 1):**
+  - World grain supply was 1.34× food demand in 1836 and 1.54× in 1856, so the world price sits on its 0.50 floor from about 1841.
+  - The USA and Brazil are short of grain (USA 84 % self-supplied), though the USA exported grain in 1836.
+  - GBR, which includes Ireland, grows from 30 to 41 M people in 1836–56 (historically about 25 → 28 M): no potato famine.
+- **Tried and reverted:** non-food grain use (feed, seed, drink) at 25 % of the harvest, price elastic (−2, cap ×2).
+  - The world price went to 1.67 in 1836.
+  - False famines appeared: USA 0.30, FRA 0.15, BRA 0.36. The USA population fell 15 → 14 M by 1846.
+  - The demand side is a symptom: the cross-country distribution of farm output must be calibrated first.
+- **Requested:** ChatGPT CG-155 (AI_MESSAGE_BOARD MSG-157) for grain output and net trade by country around 1836, non-food shares, and the Irish famine.
+- **Scripts:** scratchpad `wgrain.ts` and `feed20.ts`, not in the repo; their output is quoted above.
+
+---
+
 ## 2026-12-01 (Opus session) — ECON-FREIGHT-01 freight between markets; DIV-01 rounding fix
 
 Base `44d1d1a`.
