@@ -55,6 +55,7 @@ import { populationMonth } from './systems/population';
 import { politicsMonth, secessionCheck } from './systems/politics';
 import { revoltsMonth } from './systems/revolts';
 import { revolutionMonth } from './systems/revolution';
+import { foreignAssetsMonth } from './systems/foreignInvestment';
 import { technologyMonth } from './systems/technology';
 import { diplomacyMonth, declareWar } from './systems/diplomacy';
 import { militaryMonth } from './systems/military';
@@ -106,6 +107,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'league-of-nations', run: leagueMonth },
   { name: 'united-nations', run: unMonth },
   { name: 'pacts', run: pactsMonth },
+  { name: 'foreign-assets', run: foreignAssetsMonth },
   { name: 'diplomatic-plays', run: diplomaticPlaysMonth },
   { name: 'commanders', run: commandersMonth },
   { name: 'formations', run: formationsMonth },

@@ -854,7 +854,8 @@ export function privateSavingsRate(c: Country): number {
 /** Funds still owed to queued projects of one funding stream. */
 export function committedConstructionFunds(st: GameState, countryId: string, funding: ConstructionFunding): number {
   // CO-2: company projects are paid from the company's own cash, not from the country's pool.
-  return (st.constructionProjects ?? []).reduce((s, p) => s + (p.countryId === countryId && p.funding === funding && !p.company ? Math.max(0, p.totalCost - p.invested) : 0), 0);
+  // FOREIGN-INV-01: a foreign-funded project is owed by its investor, not by the host.
+  return (st.constructionProjects ?? []).reduce((s, p) => s + ((p.investor ?? p.countryId) === countryId && p.funding === funding && !p.company ? Math.max(0, p.totalCost - p.invested) : 0), 0);
 }
 
 /** Upper bound on parallel projects per funding stream (performance guard; design parameter). */
@@ -945,14 +946,16 @@ export function constructionMonth(st: GameState): void {
         // CO-2: a company project draws on the company's retained earnings; if the company has been
         // dissolved, its investors (the private pool) carry the project on.
         const payer = project.company ? st.companies?.[project.company] : undefined;
+        const investor = project.investor ? st.countries[project.investor] : undefined; // FOREIGN-INV-01
+        const fund = investor?.alive ? investor : c;
         const available = payer ? Math.max(0, payer.cash) : Math.min(
-          Math.max(0, c[poolKey] ?? 0),
+          Math.max(0, fund[poolKey] ?? 0),
           funding === 'state' ? Math.max(0, c.treasury) : Number.POSITIVE_INFINITY,
         );
         const spend = Math.min(available, project.totalCost / 12, project.totalCost - project.invested);
         if (spend > 0) {
           if (payer) { payer.cash = Math.max(0, available - spend); payer.invested += spend; }
-          else c[poolKey] = Math.max(0, available - spend);
+          else fund[poolKey] = Math.max(0, available - spend);
           if (funding === 'state') c.treasury = Math.max(0, c.treasury - spend);
           // PB-02: a bloc's construction principles make the same money go further
           project.invested = Math.min(project.totalCost, project.invested + spend * (1 + mod(c, 'construction')));
@@ -960,6 +963,7 @@ export function constructionMonth(st: GameState): void {
         if (project.invested + 1e-6 < project.totalCost) continue;
         st.constructionProjects = st.constructionProjects.filter((p) => p.id !== project.id); bumpProjects(st);
         region.buildings[project.building] += 1;
+        if (investor?.alive) (st.foreignAssets ??= []).push({ investor: investor.id, host: c.id, region: region.id, building: project.building, value: project.totalCost, since: st.tick });
         // CO-2: the company that paid for a new site owns it (an expansion of its own site needs nothing).
         if (payer) {
           const key = `${region.id}|${project.building}`;

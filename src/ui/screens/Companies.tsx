@@ -3,6 +3,8 @@
 import type { Building, Company, GameState } from '../../engine/types';
 import { COMPANY_V3, makesPrestigeGoods, charterBlocker, charterLimit, CHARTER_PARAMS, companyLawAllows, companySlots, COMPANY_PARAMS, foundCompanyBlocker, LEVELS_PER_SLOT, SLOTS_BY_ECONOMY_LAW, unlockedOperationalKinds } from '../../engine/systems/companies';
 import { data } from '../../engine/data/db';
+import { FOREIGN, assetsOf, investmentHosts } from '../../engine/systems/foreignInvestment';
+import { shortName } from '../game/names';
 import { COMPANY_THROUGHPUT } from '../../engine/systems/economy';
 import { Illustration } from '../components/Illustration';
 import { illustrationFor } from '../game/content';
@@ -136,6 +138,7 @@ export function CompaniesTab({ st }: { st: GameState }) {
   const slots = c ? companySlots(st, c) : 0; const mine = canCommand(st, id);
   return (
     <div class="pad">
+      <ForeignSec st={st} id={id} />
       <div class="metrics">
         <Metric label="Công ty / suất" icon="buildings" value={`${fmt(cos.length)} / ${fmt(slots)}`} d={<span class={allowed ? 'dim' : 'neg'}>{allowed ? `luật ${fmt(SLOTS_BY_ECONOMY_LAW[c!.laws.economy] ?? 0)} + công nghiệp ${fmt(slots - (SLOTS_BY_ECONOMY_LAW[c!.laws.economy] ?? 0))}` : 'luật chưa cho phép công ty cổ phần'}</span>} />
         <Metric label="Lợi nhuận / tháng" icon="gdp" value={money(sum((co) => co.lastProfit))} d={<span class="dim">cổ tức {compact(sum((co) => co.lastDividend))}</span>} />
@@ -148,5 +151,22 @@ export function CompaniesTab({ st }: { st: GameState }) {
       </Sec>}
       <div class="note">Mỗi công ty cần một suất: luật kinh tế cho 0–3 suất, cứ {fmt(LEVELS_PER_SLOT)} cấp công nghiệp, mỏ và đường sắt thêm 1 suất (tối đa {COMPANY_PARAMS.maxPerCountry}). Thành lập cần công nghệ mở khóa và ít nhất {COMPANY_PARAMS.minLevels} cấp công trình phù hợp chưa có chủ. {pct(COMPANY_PARAMS.payoutRatio, 0)} lợi nhuận được chia cổ tức; phần còn lại dùng để mở rộng cơ sở.</div>
     </div>
+  );
+}
+
+/** FOREIGN-INV-01: our investments abroad and foreign capital here (V3 foreign investment). One line each. */
+function ForeignSec({ st, id }: { st: GameState; id: string }) {
+  const hosts = investmentHosts(st, id); const as = assetsOf(st, id);
+  const out = as.filter((a) => a.investor === id), inn = as.filter((a) => a.host === id);
+  const queued = (st.constructionProjects ?? []).filter((p) => p.investor === id);
+  if (!hosts.length && !as.length && !queued.length) return null;
+  const div = (xs: typeof as) => xs.reduce((t, a) => t + (a.value * FOREIGN.yield) / 12, 0);
+  return (
+    <Sec title="Đầu tư nước ngoài" icon="treasury">
+      <div class="kv"><span class="k">Được quyền đầu tư vào</span><span class="v">{hosts.length ? hosts.map((h) => shortName(st, h)).join(', ') : '—'}</span></div>
+      <div class="kv"><span class="k">Tài sản ở nước ngoài</span><span class="v num">{out.length} cơ sở · cổ tức {money(div(out))}/tháng{queued.length ? ` · đang xây ${queued.length}` : ''}</span></div>
+      <div class="kv"><span class="k">Vốn nước ngoài trong nước</span><span class="v num">{inn.length} cơ sở · trả {money(div(inn))}/tháng</span></div>
+      <div class="note">Hiệp ước có "Quyền đầu tư" cho nhà đầu tư của bên nhận xây cơ sở ở bên cấp khi lợi nhuận ở đó cao hơn trong nước. Cơ sở thuộc nền kinh tế nước sở tại; nhà đầu tư nhận cổ tức {Math.round(FOREIGN.yield * 100)}%/năm. Chiến tranh giữa hai nước hoặc mất vùng thì tài sản bị tịch thu.</div>
+    </Sec>
   );
 }

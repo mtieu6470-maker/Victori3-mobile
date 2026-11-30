@@ -99,6 +99,8 @@ export interface ConstructionProject {
   createdTick: number;
   /** CO-2: company that pays for this project from its retained earnings (funding 'private'). */
   company?: string;
+  /** FOREIGN-INV-01: a foreign country whose private investors pay for this project (funding 'private'). */
+  investor?: string;
 }
 
 export interface AIMemory {
@@ -340,6 +342,8 @@ export interface GameState {
   version: number;
   /** REVOLT-01: local uprisings under way (absent when none). */
   revolts?: import('./systems/revolts').Revolt[];
+  /** FOREIGN-INV-01: buildings paid for by foreign investors (absent when none). */
+  foreignAssets?: import('./systems/foreignInvestment').ForeignAsset[];
   /** ECON-ORDERS-01: last month's sell/buy orders by source (report only; never read by the simulation, not saved). */
   orderBook?: Record<string, Partial<Record<Good, import('./systems/economy').OrderBook>>>;
   /** FLEET-01: `navy.strength`/`target` are ship counts; absent on older saves (migrated on load). */

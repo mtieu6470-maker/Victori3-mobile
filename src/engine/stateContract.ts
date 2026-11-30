@@ -184,6 +184,7 @@ export function validateWarsAndTreaties(st: Obj): void {
     oneOf(c.funding, ['state', 'private'], `${p}.funding`);
     nonNeg(c.totalCost, `${p}.totalCost`); nonNeg(c.invested, `${p}.invested`); tick(c.createdTick, `${p}.createdTick`);
     if (c.company !== undefined) { str(c.company, `${p}.company`); if (c.funding !== 'private') fail(`${p}.company`, 'company projects are privately funded'); }
+    if (c.investor !== undefined) { str(c.investor, `${p}.investor`); if (c.funding !== 'private') fail(`${p}.investor`, 'foreign projects are privately funded'); }
   });
   arr(st.territoryLog, 'territoryLog').forEach((x, i) => {
     const p = `territoryLog[${i}]`; const t = obj(x, p);
@@ -278,6 +279,7 @@ export function validateNestedState(st: GameState): void {
   for (const f of ['storyFired', 'flags'] as const) if (s[f] !== undefined) arr(s[f], f).forEach((x, i) => str(x, `${f}[${i}]`));
   if (s.pendingStory !== undefined) arr(s.pendingStory, 'pendingStory').forEach((p, i) => { const x = obj(p, `pendingStory[${i}]`); for (const f of ['id', 'event', 'country'] as const) str(x[f], `pendingStory[${i}].${f}`); num(x.firedAt, `pendingStory[${i}].firedAt`); num(x.expires, `pendingStory[${i}].expires`); });
   if (s.storyJournals !== undefined) arr(s.storyJournals, 'storyJournals').forEach((p, i) => { const x = obj(p, `storyJournals[${i}]`); str(x.id, `storyJournals[${i}].id`); str(x.country, `storyJournals[${i}].country`); num(x.started, `storyJournals[${i}].started`); num(x.progress, `storyJournals[${i}].progress`); if (x.awarded !== undefined) arr(x.awarded, `storyJournals[${i}].awarded`).forEach((a, k) => str(a, `storyJournals[${i}].awarded[${k}]`)); });
+  if (s.foreignAssets !== undefined) arr(s.foreignAssets, 'foreignAssets').forEach((v, i) => { const x = obj(v, `foreignAssets[${i}]`); for (const f of ['investor', 'host', 'region', 'building'] as const) str(x[f], `foreignAssets[${i}].${f}`); nonNeg(x.value, `foreignAssets[${i}].value`); tick(x.since, `foreignAssets[${i}].since`); }); // FOREIGN-INV-01
   if (s.revolts !== undefined) arr(s.revolts, 'revolts').forEach((v, i) => { // REVOLT-01
     const x = obj(v, `revolts[${i}]`); for (const f of ['id', 'country', 'region', 'cause'] as const) str(x[f], `revolts[${i}].${f}`);
     num(x.start, `revolts[${i}].start`); num(x.until, `revolts[${i}].until`); if (!fin(x.strength) || x.strength < 0 || x.strength > 1) fail(`revolts[${i}].strength`, 'must be 0..1');

@@ -1,5 +1,23 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-11-30_VI.md` (tóm tắt, kế hoạch theo ảnh V3, quy tắc rút ra, lời nhắn mở phiên).
 
+## 2026-11-30 (Opus session) — FOREIGN-INV-01 foreign investment under investment rights (V3)
+
+Base `2612d8b`.
+- **New `systems/foreignInvestment.ts`:**
+  - A pact article `investment_rights` from HOST to INVESTOR lets the investor's private investors fund buildings in the host. It applies in Sandbox and in any deal the player is part of; Historical AI does not invest abroad.
+  - The investor invests (staggered, every 3 months, at most 2 queued) when the host's best return is ≥ 0.10 and ≥ 1.2 × its best at home. Railways are excluded because their return is a planning heuristic (London scored 12).
+  - The project sits in the host's queue with `investor` set. The investor's private pool pays it, and `committedConstructionFunds` charges it to the investor, not the host.
+  - On completion the building is the host's (output, jobs, GDP) and the investor holds a `ForeignAsset` worth the project cost, paying 6 %/year moved from the host's private savings to the investor's (money conserved).
+  - The asset is expropriated at war between the two, or when its region changes owner. Monthly system `foreign-assets`.
+- **UI:** Economy › Companies › "Đầu tư nước ngoài": hosts that grant us rights, our assets abroad with dividends, foreign capital here.
+- **Tests:** new `tests/foreign-investment.test.ts` (3):
+  - British capital in Mexico: project queued in Mexico, paid by Britain, asset on completion, dividends conserve money, war expropriates, contract valid;
+  - no investment into Egypt, which yields less than Britain;
+  - none in Historical mode.
+- Full suite: 108 files, 639 tests passed. tsc clean.
+
+---
+
 ## 2026-11-30 (Opus session) — CO-5 prestige goods, headquarters and industry-wide company bonuses (V3)
 
 Base `f720815`. Owner: continue V3 on everything.

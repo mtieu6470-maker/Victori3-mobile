@@ -6,6 +6,7 @@ import { aiMilitaryMechanicsMonth } from './aiMilitaryMechanics';
 import { shipCostAt } from '../systems/fleet';
 import { navalNeed } from '../systems/navalNeed';
 import { aiMechanicsMonth } from './aiMechanics';
+import { foreignInvestment } from '../systems/foreignInvestment';
 import { journalPull, journalGoalValues, regimeLawInertia } from '../systems/regimes';
 import { lawUnlocked } from '../laws';
 import { warInfamy } from '../systems/diplomacy';
@@ -49,6 +50,7 @@ function aiMonthInner(st: GameState) {
     if (!c.alive || c.id === st.player) continue;
     budgetAI(st, c);
     privateInvestment(st, c);
+    foreignInvestment(st, c); // FOREIGN-INV-01 (Sandbox / deals with the player only)
     if (!c.decentralized) constructionAI(st, c);
     if (stagger(st, c, 3) && !c.decentralized) diplomacyAI(st, c);
     if (stagger(st, c, 4)) warAI(st, c);
@@ -57,7 +59,7 @@ function aiMonthInner(st: GameState) {
     if (stagger(st, c, 3)) aiMilitaryMechanicsMonth(st, c); // AI-MECH-02 (Sandbox only)
   }
   // the player's private sector still invests on its own
-  if (st.player && st.countries[st.player]?.alive) privateInvestment(st, st.countries[st.player]);
+  if (st.player && st.countries[st.player]?.alive) { privateInvestment(st, st.countries[st.player]); foreignInvestment(st, st.countries[st.player]); }
 }
 
 // ---------------------------------------------------------------- budget
