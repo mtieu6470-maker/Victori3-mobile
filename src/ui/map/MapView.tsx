@@ -3,6 +3,7 @@
 // mouse: wheel zoom, hover highlight with tooltip. Camera moves to a target are animated (fly-to).
 import { compact } from '../i18n/vi';
 import { formationGenerals, formationLimit, formationManpower } from '../../engine/systems/formations';
+import { countryHQs, strategicRegionOf } from '../../engine/systems/strategicRegions';
 import { useEffect, useRef } from 'preact/hooks';
 import { data } from '../../engine/data/db';
 import { rankings } from '../../engine/metrics';
@@ -118,21 +119,24 @@ export function MapView(p: Props) {
         ctx.fillStyle = '#1a140c'; ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ecd39a'; ctx.beginPath(); ctx.arc(x, y, 2.1, 0, Math.PI * 2); ctx.fill();
       }
     }
-    // FORM-01/02: the player's formations at their headquarters (number, soldiers; red when over the command
-    // limit or without a commander)
+    // FORM-01/02, MIL-05c: the player's HQs (one per strategic region) with the battalions stationed there; red when a
+    // formation there has no commander or is over its command limit. HQs without formations are shown at the capital only.
     const pc = st.player ? st.countries[st.player] : undefined;
-    if (pc?.formations?.length) {
-      const d = data(); let i = 0;
+    if (pc) {
+      const d = data();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (const f of pc.formations) {
-        i++; const mr = d.map.regions[d.regionIndex.get(f.hq) ?? -1]; if (!mr) continue;
-        const x = ((((mr.label[0] - c.x0) % grid.W) + grid.W) % grid.W) / c.scale + 14 + (i - 1) * 4, y = (mr.label[1] - c.y0) / c.scale - 14 - (i - 1) * 4;
+      for (const h of countryHQs(st, pc)) {
+        const fs = (pc.formations ?? []).filter((f) => strategicRegionOf(f.hq) === h.sr);
+        if (!fs.length && h.region !== pc.capital) continue;
+        const mr = d.map.regions[d.regionIndex.get(h.region) ?? -1]; if (!mr) continue;
+        const x = ((((mr.label[0] - c.x0) % grid.W) + grid.W) % grid.W) / c.scale + 14, y = (mr.label[1] - c.y0) / c.scale - 14;
         if (x < inset || x > s.w || y < 0 || y > s.h) continue;
-        const n = formationManpower(pc, f); const bad = !formationGenerals(pc, f).length || n > formationLimit(pc, f);
-        const label = `${i} · ${compact(n)}`; ctx.font = `600 11px ${SERIF}`; const w = ctx.measureText(label).width + 12;
-        ctx.fillStyle = 'rgba(26,20,12,0.88)'; ctx.strokeStyle = bad ? '#c0503a' : '#c9a85a'; ctx.lineWidth = 1.5;
+        const bat = Math.round(fs.reduce((t, f) => t + formationManpower(pc, f), 0) / 1000);
+        const bad = fs.some((f) => !formationGenerals(pc, f).length || formationManpower(pc, f) > formationLimit(pc, f));
+        const label = fs.length ? `${h.vi} HQ · ${bat}` : `${h.vi} HQ`; ctx.font = `600 11px ${SERIF}`; const w = ctx.measureText(label).width + 12;
+        ctx.fillStyle = 'rgba(26,20,12,0.88)'; ctx.strokeStyle = bad ? '#c0503a' : fs.length ? '#c9a85a' : 'rgba(201,168,90,0.5)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ecd39a'; ctx.fillText(label, x, y + 0.5);
+        ctx.fillStyle = fs.length ? '#ecd39a' : 'rgba(236,211,154,0.7)'; ctx.fillText(label, x, y + 0.5);
       }
     }
     const key = `${st.territoryLog.length}|${Object.values(st.countries).filter((x) => x.alive).length}|${focus}`;

@@ -11,6 +11,7 @@ import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
 import { BATTALION, DOCTRINES, MOBILIZE, UNIT_TYPES, armyFactors, fieldedUnit, mixFactors, shipClasses, unitType } from '../../engine/systems/armyComposition';
 import { ROLE_VI, fleetComposition } from '../../engine/systems/fleet';
 import { navalNeed } from '../../engine/systems/navalNeed';
+import { countryHQs, hqOfRegion } from '../../engine/systems/strategicRegions';
 import { MOB_OPTIONS } from '../../engine/systems/mobilization';
 import { amphibiousFactor } from '../../engine/systems/amphibious';
 import { BLOCKADE, FLEETS_MAX, MISSION_VI, fleetPower, fleetShips } from '../../engine/systems/fleets';
@@ -239,6 +240,7 @@ const MOB_GROUPS: [string, string[]][] = [['Tiếp tế', ['supply_trains']], ['
 
 function FormationCard({ st, c, f, mine }: { st: GameState; c: GameState['countries'][string]; f: NonNullable<GameState['countries'][string]['formations']>[number]; mine: boolean }) {
   const [tab, setTab] = useState<'info' | 'mob' | 'mods'>('info');
+  const hqs = countryHQs(st, c); const hq = hqOfRegion(st, c, f.hq); // MIL-05c strategic-region HQs
   const enemies = [...new Set(st.wars.flatMap((w) => w.attackers.members.includes(c.id) ? w.defenders.members : w.defenders.members.includes(c.id) ? w.attackers.members : []))].filter((e) => st.countries[e]?.alive);
   const gs = formationGenerals(c, f); const n = formationManpower(c, f); const lim = formationLimit(c, f);
   const free = (c.generals ?? []).filter((x) => !(c.formations ?? []).some((o) => o.generals?.includes(x.id)));
@@ -250,7 +252,7 @@ function FormationCard({ st, c, f, mine }: { st: GameState; c: GameState['countr
   const step = (arm: string, d: number) => send({ type: 'formation_battalions', id: f.id, arm, delta: d }, `${d > 0 ? 'Tuyển' : 'Giải ngũ'} ${Math.abs(d)} tiểu đoàn`);
   return (
     <div class="option fcard">
-      <div class="oh"><span class="ot">{f.name} <span class="dim">· {regionName(f.hq)}</span></span><span class={`tag ${eff >= 1 ? 'up' : 'down'}`}>×{fmt(eff, 2)}</span></div>
+      <div class="oh"><span class="ot">{f.name} <span class="dim">· {hq ? `${hq.vi} HQ` : regionName(f.hq)}</span></span><span class={`tag ${eff >= 1 ? 'up' : 'down'}`}>×{fmt(eff, 2)}</span></div>
       <div class="fstats">
         <span title="Tiểu đoàn hiện có / mục tiêu / giới hạn chỉ huy"><Icon name="army" /><b class={`num ${limB && (tgt ?? cur) > limB ? 'neg' : ''}`}>{cur}{tgt !== null ? `→${tgt}` : ''}/{limB || '—'}</b></span>
         <span title="Tinh thần"><Icon name="legitimacy" /><b class="num">{pct(c.army.morale)}</b></span>
@@ -269,8 +271,8 @@ function FormationCard({ st, c, f, mine }: { st: GameState; c: GameState['countr
             <b class="num">{b?.count ?? 0}{b?.target !== undefined && b.target !== b.count ? <span class="dim">→{b.target}</span> : null}</b>
             {mine && <span class="farm-b">{[-5, -1, 1, 5].map((d) => <button key={d} class="btn sm" onClick={() => step(arm, d)}>{d > 0 ? `+${d}` : d}</button>)}</span>}
           </div>); })}
-        <div class="kv"><span class="k">Tổng hành dinh</span><span class="v">{mine ? <select value={f.hq} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_move', id: f.id, hq: v }, `Hành quân tới ${regionName(v)} (${marchMonths(f.hq, v)} tháng)`); }}>
-          {st.regions.filter((r) => r.owner === c.id).sort((a, b) => regionName(a.id).localeCompare(regionName(b.id))).map((r) => <option key={r.id} value={r.id}>{regionName(r.id)}</option>)}</select> : regionName(f.hq)}</span></div>
+        <div class="kv"><span class="k">Tổng hành dinh</span><span class="v">{mine ? <select value={hq?.region ?? f.hq} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; const h = hqs.find((x) => x.region === v); void send({ type: 'formation_move', id: f.id, hq: v }, `Hành quân tới ${h ? `${h.vi} HQ` : regionName(v)} (${marchMonths(f.hq, v)} tháng)`); }}>
+          {hqs.map((h) => <option key={h.region} value={h.region}>{h.vi} HQ ({regionName(h.region)})</option>)}{!hq && <option value={f.hq}>{regionName(f.hq)}</option>}</select> : (hq ? `${hq.vi} HQ` : regionName(f.hq))}</span></div>
         <div class="kv"><span class="k">Mặt trận</span><span class="v">{mine ? <select value={f.front ?? ''} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_update', id: f.id, front: v || null }, v ? `Giao mặt trận: ${shortName(st, v)}` : 'Chuyển về dự bị'); }}>
           <option value="">Dự bị (mọi mặt trận)</option>{enemies.map((e) => <option key={e} value={e}>Đối đầu {shortName(st, e)}</option>)}</select> : (f.front ? `Đối đầu ${shortName(st, f.front)}` : 'Dự bị')}</span></div>
         {!f.battalions && <div class="kv"><span class="k">Học thuyết riêng</span><span class="v">{mine ? <select value={f.doctrine ?? ''} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; void send({ type: 'formation_update', id: f.id, doctrine: v || null }, v ? `Học thuyết quân đoàn: ${DOCTRINES[v].vi}` : 'Theo học thuyết quốc gia'); }}><option value="">— theo quốc gia —</option>{Object.entries(DOCTRINES).map(([k, d]) => <option key={k} value={k}>{d.vi}</option>)}</select> : (f.doctrine ? DOCTRINES[f.doctrine]?.vi : 'theo quốc gia')}</span></div>}

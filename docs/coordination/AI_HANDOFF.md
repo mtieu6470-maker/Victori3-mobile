@@ -1,3 +1,19 @@
+## 2026-11-30 (Opus session) — MIL-05c strategic regions and HQs
+
+Base `2b101ad`.
+- **Engine:** new `src/engine/systems/strategicRegions.ts`, read-only, no simulation change.
+  - 31 strategic regions defined as original lat/lon boxes, tested in order; an id may have several boxes.
+  - Examples: British Isles, Iberia (with the Azores), Western/Central/Eastern Europe, Russia, Scandinavia (with Iceland), Balkans, Italy, North Africa (Maghreb and Egypt), Sahel within Central Africa, Southern Africa with the Mascarenes, Oceania with Hawaii and the South Seas, the Americas, the Asias.
+  - All 662 regions fall in a named region; no region falls into the fallback.
+  - `countryHQs`: one HQ per strategic region with owned land, at the most populous owned region there; the capital's region uses the capital and is listed first. Also `hqOfRegion`.
+- **UI:**
+  - The formation card's HQ picker lists only "<region> HQ (state)", and the header shows the HQ name.
+  - The map draws one badge per player HQ that holds formations ("<region> HQ · battalions"; red when a formation there lacks a commander or is over its limit), plus the capital HQ. It replaces the per-formation badges of FORM-03.
+- **Checked in a browser:** Russia 1836, "Bắc Âu HQ · 1020" at St Petersburg (the capital is in the Scandinavia box), formation card header.
+- **Tests:** new `tests/strategic-regions.test.ts` (2). Targeted: strategic-regions, formations, mil05b, ui. tsc clean. Full suite not run (no simulation change).
+
+---
+
 ## 2026-11-30 (Opus session) — MIL-05b stored battalions and the V3-style formation card
 
 Base `1e6b782`.
