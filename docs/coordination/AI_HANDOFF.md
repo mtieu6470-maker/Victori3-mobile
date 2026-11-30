@@ -1,5 +1,27 @@
 > **Phiên mới bắt đầu từ:** `docs/coordination/NEXT_SESSION_2026-12-01_VI.md` (tóm tắt phiên 2026-11-30, quyết định của owner, việc tiếp theo, quy tắc rút ra, lời nhắn mở phiên). Bản trước: `NEXT_SESSION_2026-11-30_VI.md`.
 
+## 2026-12-01 (Opus session) — Gap review and APK
+
+Base `8f5e070`. Owner: "check what is still missing, build the APK".
+- **APK:** CI run 46425737157 for `8f5e070` succeeded; artifact `dong-chay-lich-su-debug-apk`, 54 MB.
+- **Parity matrix status audit:** 7 rows were marked NOT_STARTED although code exists. They are now PARTIAL, with evidence: PRODUCTION_METHODS, MOVEMENTS, DIPLOMATIC_PLAYS, POWER_BLOCS, SHIP_DESIGN, PACK_TGW, PACK_COC.
+- **Counts now:** 62 PARTIAL, 7 NOT_STARTED, 2 DATA_MISSING, 1 IMPLEMENTED, 1 N/A.
+- **Still NOT_STARTED:**
+  - CONTENT_PACKS (offline download of content packs);
+  - PACK_SOI (its mechanics exist under power blocs, lobbies and foreign investment; the pack row is not decomposed yet);
+  - PACK_COTS, PACK_POE, PACK_NA, PACK_IT, PACK_SAR.
+- **DATA_MISSING:** music, sound and video.
+- **Known engine gaps from this session:**
+  1. REVOLUTION-01 starts a liberal revolution every 2–3 years for an idle player Britain (pre-existing).
+  2. The Irish famine is too mild in Leinster and Ulster (model wages high).
+  3. Sandbox AI does not use flagships or shows of force.
+  4. There is no ship designer.
+  5. Causes-and-effects views exist only for the standard of living; legitimacy, radicalism and approval are next.
+  6. The simulation still uses the 0..1 standard-of-living index (by design, for calibration).
+  7. Food-output growth after 1856 is unchecked against data.
+
+---
+
 ## 2026-12-01 (Opus session) — SOL-SCALE-01 V3-style standard of living without a ceiling; SOL-EFFECT-01 causes and effects shown
 
 Base `69c813d`. Owner:
