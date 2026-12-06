@@ -205,6 +205,8 @@ export interface Country {
 export interface Region {
   id: string; owner: string; controller: string;
   pop: number; strata: number[]; culture: string; culture2: string | null; c2: number; religion: string;
+  /** REL-01: a religious minority and its share (optional: older saves have none). */
+  religion2?: string | null; r2?: number;
   literacy: number; sol: number; unrest: number; radical: number; nationalism: number;
   buildings: Record<Building, number>; res: string[]; terrain: string; coastal: boolean; area: number;
   devastation: number; blight: { until: number; severity: number } | null; epidemic: { until: number; rate: number } | null;

@@ -20,7 +20,7 @@
 // Every system runs every boundary regardless of mode; counters record each monthly run so tests
 // can prove that neither mode skips or weakens a system.
 import { movementsMonth } from './systems/movements';
-import { assimilationMonth } from './systems/assimilation';
+import { assimilationMonth, conversionMonth } from './systems/assimilation';
 import { storyEventsMonth } from './systems/storyEvents';
 import { diplomaticPlaysMonth } from './systems/diplomaticPlays';
 import { commandersMonth } from './systems/commanders';
@@ -72,6 +72,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'companies', run: companiesMonth },
   { name: 'population', run: populationMonth },
   { name: 'assimilation', run: assimilationMonth },
+  { name: 'conversion', run: conversionMonth },
   { name: 'institutions', run: institutionsMonth },
   { name: 'ig-leaders', run: igLeadersMonth },
   { name: 'movements', run: movementsMonth },

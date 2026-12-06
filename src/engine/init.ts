@@ -102,7 +102,7 @@ export function createGame(opts: NewGameOptions): GameState {
     const ownerLit = initialLiteracy(owner);
     const region: Region = {
       id: r.id, owner: r.owner, controller: r.controller ?? r.owner, pop: r.pop, strata,
-      culture: r.culture, culture2: r.culture2, c2: r.c2, religion: r.religion,
+      culture: r.culture, culture2: r.culture2, c2: r.c2, religion: r.religion, religion2: r.religion2 && r.r2 > 0 ? r.religion2 : null, r2: r.religion2 && r.r2 > 0 ? r.r2 : 0,
       literacy: ownerLit, sol: 0.5, unrest: 0, radical: 0.03, nationalism: 0.05,
       buildings, res: [...r.res], terrain: r.terrain, coastal: topo.coastal, area: topo.area_km2,
       devastation: 0, blight: null, epidemic: null, output: 0,

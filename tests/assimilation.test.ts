@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
 import { data } from '../src/engine/data/db';
-import { ASSIM, assimilationMonth, assimilationRate } from '../src/engine/systems/assimilation';
+import { ASSIM, CONVERT, assimilationMonth, assimilationRate, conversionMonth, conversionRate } from '../src/engine/systems/assimilation';
+import { serialize, deserialize } from '../src/engine/save';
 import { validateNestedState } from '../src/engine/stateContract';
 
 loadNodeData();
@@ -58,5 +59,45 @@ describe('ASSIM-01 assimilation', () => {
     expect(assimilationRate(st, gbr, r, otherCulture)).toBeCloseTo(home / ASSIM.homeland, 12);
     gbr.laws.citizenship = 'multicultural';
     expect(assimilationRate(st, gbr, r, r.culture)).toBeCloseTo(home * ASSIM.accepted, 12);
+  });
+});
+
+describe('REL-01 religious conversion', () => {
+  it('starts with the source religious minorities; a state religion converts others, secularism stops it', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: 'GBR' });
+    const uls = st.regions.find((r) => r.id === 'GBR_ULS')!;
+    expect(uls.religion2).toBe('protestant');
+    expect(uls.r2).toBeCloseTo(0.48, 6);
+    const gbr = st.countries.GBR;
+    gbr.laws.church = 'state_religion';
+    const rate = conversionRate(st, gbr, uls, uls.religion);
+    expect(rate).toBeGreaterThan(0);
+    gbr.laws.church = 'freedom_of_conscience';
+    expect(conversionRate(st, gbr, uls, uls.religion)).toBeCloseTo(rate * CONVERT.church.freedom_of_conscience, 12);
+    gbr.laws.church = 'secularism';
+    expect(conversionRate(st, gbr, uls, uls.religion)).toBe(0);
+    gbr.laws.church = 'state_religion';
+    // the state religion itself never converts
+    expect(conversionRate(st, gbr, uls, 'protestant')).toBe(0);
+    // swap past half; deterministic without RNG draws
+    const rng0 = JSON.stringify(st.rng);
+    uls.r2 = 0.49999; uls.nationalism = 0;
+    conversionMonth(st);
+    expect(JSON.stringify(st.rng)).toBe(rng0);
+    expect(uls.religion).toBe('protestant');
+    expect(uls.religion2).toBe('catholic');
+    expect(uls.r2).toBeLessThanOrEqual(0.5);
+    // a protestant region sheds a tiny catholic minority
+    uls.r2 = CONVERT.minShare * 1.0001; conversionMonth(st);
+    expect(uls.religion2).toBeNull();
+    expect(() => validateNestedState(st)).not.toThrow();
+  });
+
+  it('older saves without religion fields still load and run', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: 'GBR' });
+    for (const r of st.regions) { delete r.religion2; delete r.r2; }
+    const b = deserialize(serialize(st));
+    expect(() => conversionMonth(b)).not.toThrow();
+    expect(() => validateNestedState(b)).not.toThrow();
   });
 });

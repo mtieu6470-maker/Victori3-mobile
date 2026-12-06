@@ -12,7 +12,7 @@ import { ui } from '../game/ui';
 import { mapControls } from '../map/MapView';
 import { openCountryActions } from './Diplomacy';
 import { colonizeBlock, colonyGrowth } from '../../engine/systems/colonization';
-import { assimilationRate } from '../../engine/systems/assimilation';
+import { assimilationRate, conversionRate } from '../../engine/systems/assimilation';
 
 
 const RES_VI: Record<string, string> = { grain: 'Ngũ cốc', fish: 'Cá', live: 'Gia súc', coal: 'Than', iron: 'Sắt', timb: 'Gỗ', cash: 'Cây công nghiệp', lux: 'Hàng xa xỉ', cott: 'Bông', silv: 'Bạc', gold: 'Vàng', opium: 'Thuốc phiện' };
@@ -53,7 +53,8 @@ export function RegionWindow({ st, id, style, portrait, onGrip }: { st: GameStat
         <Sec title="Xã hội" icon="society">
           <div class="kv"><span class="k">Văn hóa</span><span class="v">{pretty(r.culture)}{r.culture2 ? ` · ${pretty(r.culture2)} (${pct(r.c2)})` : ''}</span></div>
           {(() => { const a = assimilationRate(st, owner, r, r.culture); return a > 0 ? <div class="kv"><span class="k">Đồng hóa</span><span class="v">{`${(a * 1200).toFixed(2)}%/năm`}</span></div> : null; })()}
-          <div class="kv"><span class="k">Tôn giáo</span><span class="v">{pretty(r.religion)}</span></div>
+          <div class="kv"><span class="k">Tôn giáo</span><span class="v">{pretty(r.religion)}{r.religion2 ? ` · ${pretty(r.religion2)} (${pct(r.r2 ?? 0)})` : ''}</span></div>
+          {(() => { const a = conversionRate(st, owner, r, r.religion); return a > 0 ? <div class="kv"><span class="k">Cải đạo</span><span class="v">{`${(a * 1200).toFixed(2)}%/năm`}</span></div> : null; })()}
           <div class="kv"><span class="k">Bất ổn · cực đoan · dân tộc</span><span class="v num">{pct(r.unrest)} · {pct(r.radical)} · {pct(r.nationalism)}</span></div>
           {r.devastation > 0.01 && <div class="kv"><span class="k">Tàn phá do chiến tranh</span><span class="v num neg">{pct(r.devastation)}</span></div>}
           {r.epidemic && <div class="kv"><span class="k">Dịch bệnh</span><span class="v neg">đang diễn ra · tử vong {pct(r.epidemic.rate, 1)}/tháng</span></div>}

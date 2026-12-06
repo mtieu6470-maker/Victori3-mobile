@@ -115,7 +115,7 @@ function Regions({ st }: { st: GameState }) {
 function Culture({ st }: { st: GameState }) {
   const id = viewedId(st); const regs = st.regions.filter((r) => r.owner === id); const pop = regs.reduce((s, r) => s + r.pop, 0) || 1;
   const cult = new Map<string, number>(), rel = new Map<string, number>();
-  for (const r of regs) { cult.set(r.culture, (cult.get(r.culture) ?? 0) + r.pop * (1 - r.c2)); if (r.culture2) cult.set(r.culture2, (cult.get(r.culture2) ?? 0) + r.pop * r.c2); rel.set(r.religion, (rel.get(r.religion) ?? 0) + r.pop); }
+  for (const r of regs) { cult.set(r.culture, (cult.get(r.culture) ?? 0) + r.pop * (1 - r.c2)); if (r.culture2) cult.set(r.culture2, (cult.get(r.culture2) ?? 0) + r.pop * r.c2); rel.set(r.religion, (rel.get(r.religion) ?? 0) + r.pop * (1 - (r.r2 ?? 0))); if (r.religion2) rel.set(r.religion2, (rel.get(r.religion2) ?? 0) + r.pop * (r.r2 ?? 0)); }
   const list = (m: Map<string, number>) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => ({ label: pretty(k), v: v / pop, key: k }));
   return (
     <div class="pad">

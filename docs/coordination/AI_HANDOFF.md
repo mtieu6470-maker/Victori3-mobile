@@ -1,3 +1,20 @@
+## 2026-12-06 — REL-01 religious conversion + SUBSIDY-02 AI subsidies
+
+- **REL-01:**
+  - Regions carry a religious minority from the source data (`religion2`, `r2`; 209 regions). The fields are optional, so older saves still load.
+  - System `conversion` runs after `assimilation`. Monthly rate = 0.00015 × church law (state religion 1, freedom of conscience 0.4, secularism 0) × religious schools 1.3 × clergy factor (0.5 + 10 × clergy share, at most 2) × (1 − 0.5 × nationalism).
+  - It uses the same model as ASSIM-01: a state-religion region sheds its minority, another region gains the state religion as its minority, and the two swap past 50%.
+  - The first rate (0.0003) flipped Silesia and Westphalia to Protestant, which is not historical, so it was halved.
+  - Measured with 0.00015 (Historical seed 1, 1836→1876): 2 of 662 regions changed majority religion (BAV_FRA, TUR_ERZ).
+  - UI: StateCard shows the religious minority and the conversion rate; Society weights religion shares by `r2`.
+- **SUBSIDY-02:** an AI country subsidises its arms works while at war with debt below half its credit limit, and its railways while debt-free and in surplus. The subsidies are dropped when the reason ends. `budgetAI` is exported for the test.
+- **Tests:**
+  - `tests/assimilation.test.ts` (+2 REL-01), `tests/subsidies.test.ts` (+1).
+  - Full suite (both changes together): 80 files, 545/545 passed.
+  - The rate halving came after an earlier full run had passed (80 files, 544/544).
+
+---
+
 ## 2026-12-06 — MOVE-01 political movements (V3 item 9)
 
 - **Catalogue** (`systems/movements.ts`): each movement demands the next step of one law.

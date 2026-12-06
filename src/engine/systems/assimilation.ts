@@ -5,7 +5,7 @@
 //   - a foreign-culture region gains the primary culture as its minority, and the two swap once it passes half.
 // Deterministic arithmetic, no RNG draws, no saved state beyond the region's culture fields.
 import { data } from '../data/db';
-import type { Country, GameState, Region } from '../types';
+import { S, type Country, type GameState, type Region } from '../types';
 import { acceptanceOf } from './acceptance';
 import { coreNationOf } from './population';
 
@@ -49,5 +49,46 @@ export function assimilationMonth(st: GameState): void {
     if (!r.culture2) { r.culture2 = p.culture; r.c2 = 0; }
     r.c2 += (1 - r.c2) * rate;
     if (r.c2 >= 0.5) { const old = r.culture; r.culture = r.culture2!; r.culture2 = old; r.c2 = 1 - r.c2; }
+  }
+}
+
+// REL-01: religious conversion (V3 reference: under a state religion, pops slowly convert to it; religious schools and
+// a strong clergy speed it). Original rules on the two-religion region model (religion + religion2 with share r2),
+// mirroring assimilation: a state-religion region sheds its minority; another region gains the state religion as its
+// minority and the two swap past half. Freedom of conscience slows it; secularism stops it.
+export const CONVERT = { base: 0.00015, church: { state_religion: 1, freedom_of_conscience: 0.4, secularism: 0 } as Record<string, number>, schools: { religious_schools: 1.3 } as Record<string, number>, clergy: 10, minShare: 0.005 } as const;
+
+const capitalReligion = (st: GameState, c: Country) => { const i = data().regionIndex.get(c.capital); return i === undefined ? undefined : st.regions[i].religion; };
+
+/** Monthly conversion rate of `religion` in region `r` owned by `c` (0 for the state religion or a secular state). */
+export function conversionRate(st: GameState, c: Country | undefined, r: Region, religion: string): number {
+  if (!c?.alive || c.decentralized || religion === capitalReligion(st, c)) return 0;
+  const church = CONVERT.church[c.laws.church ?? 'state_religion'] ?? 0;
+  if (!church) return 0;
+  const clergy = Math.min(2, 0.5 + r.strata[S.clergy] * CONVERT.clergy);
+  return CONVERT.base * church * (CONVERT.schools[c.laws.education] ?? 1) * clergy * (1 - 0.5 * r.nationalism);
+}
+
+export function conversionMonth(st: GameState): void {
+  const rel = new Map<string, string | undefined>();
+  for (const r of st.regions) {
+    const c = st.countries[r.owner];
+    if (!c?.alive || c.decentralized) continue;
+    if (!rel.has(c.id)) rel.set(c.id, capitalReligion(st, c));
+    const state = rel.get(c.id);
+    if (!state) continue;
+    const r2 = r.r2 ?? 0;
+    if (r.religion === state) {
+      if (!r.religion2 || r.religion2 === state) continue;
+      r.r2 = r2 - r2 * conversionRate(st, c, r, r.religion2);
+      if (r.r2 < CONVERT.minShare) { r.religion2 = null; r.r2 = 0; }
+      continue;
+    }
+    if (r.religion2 && r.religion2 !== state) continue;
+    const rate = conversionRate(st, c, r, r.religion);
+    if (rate <= 0) continue;
+    if (!r.religion2) { r.religion2 = state; r.r2 = 0; }
+    r.r2 = (r.r2 ?? 0) + (1 - (r.r2 ?? 0)) * rate;
+    if (r.r2 >= 0.5) { const old = r.religion; r.religion = r.religion2!; r.religion2 = old; r.r2 = 1 - r.r2; }
   }
 }
