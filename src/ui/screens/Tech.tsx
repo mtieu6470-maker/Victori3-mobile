@@ -47,6 +47,7 @@ export function TechScreen({ st, tab }: { st: GameState; tab: string }) {
         <Metric label="Điểm / tháng" icon="literacy" value={compact(pts)} d={<span class="dim">{cur ? `còn ~${fmt(Math.max(0, Math.ceil((curCost - c.research.progress) / Math.max(1, pts))))} tháng` : '—'}</span>} tip={{ title: 'Điểm nghiên cứu', note: 'Phụ thuộc dân số biết chữ, đại học và công nghệ “Điểm nghiên cứu”.' }} />
         <Metric label={`Nhánh ${TECH_TREE_VI[tab]?.toLowerCase() ?? ''}`} icon="tech" value={`${known}/${techs.length}`} d={<span class="dim">{c.techs.length}/{all.length} toàn bộ</span>} />
       </div>
+      {(c.researchQueue ?? []).length > 0 && <div class="kv"><span class="k">Hàng đợi ({c.researchQueue!.length})</span><span class="v" style="white-space:normal">{c.researchQueue!.map((t, i) => <span key={t}>{i > 0 && ' → '}<a class="lnk" onClick={() => open(t)}>{techName(t)}</a></span>)}{canCommand(st, id) && <> · <a class="lnk" onClick={() => send({ type: 'queue_research', tech: null }, 'Đã xóa hàng đợi nghiên cứu')}>xóa</a></>}</span></div>}
       <div class="tech-key"><span class="k known">Đã biết</span><span class="k cur">Đang nghiên cứu</span><span class="k avail">Có thể nghiên cứu</span><span class="k locked">Thiếu tiền đề</span></div>
       <div class="tree-scroll">
         <div class="tree" style={`width:${W}px;height:${H}px`}>
@@ -92,6 +93,7 @@ function TechDetail({ st, tid }: { st: GameState; tid: string }) {
         <div class="btns" style="margin-top:12px">
           {can && !isCur && <button class="btn primary" onClick={() => send({ type: 'set_research', tech: tid }, `Bắt đầu nghiên cứu ${techName(tid)}`)}>Nghiên cứu</button>}
           {!can && nextStep && <button class="btn" onClick={() => send({ type: 'set_research', tech: nextStep }, `Bắt đầu nghiên cứu tiền đề ${techName(nextStep)}`)}>Nghiên cứu tiền đề: {techName(nextStep)}</button>}
+          {!isCur && !(c.researchQueue ?? []).includes(tid) && <button class="btn" onClick={() => send({ type: 'queue_research', tech: tid }, `Đã thêm vào hàng đợi: ${techName(tid)}${can ? '' : ' (kèm tiền đề)'}`)}>Thêm vào hàng đợi{can ? '' : ' (kèm tiền đề)'}</button>}
         </div>
       )}
       {!can && !isKnown && missing.length > 0 && <div class="note">Bị chặn vì thiếu: {missing.map(techName).join(', ')}.</div>}

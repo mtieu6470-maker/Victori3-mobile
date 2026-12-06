@@ -160,6 +160,8 @@ export interface Country {
   admirals?: import('./systems/commanders').General[];
   admiralSeq?: number;
   admiralsUsed?: string[];
+  /** RESEARCH-Q-01: technologies queued after the current research. */
+  researchQueue?: string[];
   /** SUBSIDY-01: subsidised building types, and last month's bill for their losses (derived). */
   subsidies?: Building[];
   subsidyCost?: number;

@@ -1,3 +1,15 @@
+## 2026-12-06 — RESEARCH-Q-01 research queue (V3 item 125)
+
+- `Country.researchQueue`; command `queue_research {tech|null}`.
+- Queuing a locked technology also queues its missing prerequisites in dependency order (`prerequisiteChain`).
+- When the current research ends, the first queued technology that is available comes before the AI chooser. AI countries have no queue, so their behaviour is unchanged.
+- **UI:** a "Thêm vào hàng đợi" (Add to queue) button in the technology detail panel; the queue line in the tree view has a clear link.
+- **Tests:** `tests/research-queue.test.ts` (1).
+  - Passed: technology catalogue, command validation, save determinism, state contract, UI.
+  - The full suite was not rerun: the AI path is unchanged.
+
+---
+
 ## 2026-12-06 — SUBSIDY-01 building subsidies (V3 item 57)
 
 - **Rule:** for a subsidised building type, the state covers each site's monthly loss (cost minus revenue, weighted by utilisation).

@@ -117,12 +117,36 @@ export function techReservedByHistory(st: GameState, c: Country, techId: string)
   return !!w && st.date.y < w.earliest;
 }
 
+/**
+ * RESEARCH-Q-01: research queue (V3 reference: technologies can be queued; queuing one also queues its missing
+ * prerequisites in order). Known or impossible entries are dropped as the queue advances.
+ */
+export function prerequisiteChain(c: Country, id: string): string[] {
+  const out: string[] = []; const seen = new Set<string>();
+  const visit = (t: string) => { if (seen.has(t) || c.techs.includes(t)) return; seen.add(t); for (const p of data().tech.get(t)?.prereqs ?? []) visit(p); out.push(t); };
+  visit(id); return out;
+}
+export function queueResearch(c: Country, id: string): void {
+  const q = c.researchQueue ?? [];
+  for (const t of prerequisiteChain(c, id)) if (!q.includes(t) && t !== c.research.current) q.push(t);
+  if (q.length) c.researchQueue = q.slice(0, 20);
+}
+function nextQueued(c: Country, opts: string[]): string | null {
+  if (!c.researchQueue?.length) return null;
+  c.researchQueue = c.researchQueue.filter((t) => !c.techs.includes(t) && data().tech.has(t));
+  const t = c.researchQueue.find((x) => opts.includes(x)) ?? null;
+  if (t) c.researchQueue = c.researchQueue.filter((x) => x !== t);
+  if (!c.researchQueue.length) delete c.researchQueue;
+  return t;
+}
 export function technologyMonth(st: GameState, chooser: (c: Country, options: string[]) => string | null) {
   for (const c of Object.values(st.countries)) {
     if (!c.alive || c.decentralized) continue;
     if (!c.research.current || c.techs.includes(c.research.current)) {
       const opts = availableTechs(c).filter((t) => !techReservedByHistory(st, c, t));
-      c.research.current = opts.length ? chooser(c, opts) : null;
+      // RESEARCH-Q-01: the next queued technology whose prerequisites are known comes first
+      const queued = nextQueued(c, opts);
+      c.research.current = queued ?? (opts.length ? chooser(c, opts) : null);
       c.research.progress = 0;
     }
     const cur = c.research.current; if (!cur) continue;
