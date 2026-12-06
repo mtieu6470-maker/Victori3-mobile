@@ -1,3 +1,20 @@
+## 2026-12-06 — FISC-03: AI at its reserve limit lowers taxes
+
+- **Rule.** An AI state at its reserve limit (FISC-02's test, 90% of the limit) that is still in surplus (balance above 15% of income) lowers its tax rate by 0.002 a month, down to the 2% floor. It does this even with low radicalism; before, taxes came down only when radicalism exceeded 0.15. The money stays with households, because the tax rate enters standard of living through disposable income.
+- **Measured** (Historical seed 1, 1836→1866; before → after):
+  - Lost surplus: 36.5% → 19.1% of world income.
+  - World GDP: 1.2677e12 → 1.2498e12 (−1.4%).
+  - Weighted standard of living: 0.605 → 0.612. Weighted radicalism: 0.097 → 0.095.
+  - Countries alive: 212 → 208.
+  - Tax rates in 1866: FRA, PRU, RUS, QNG and JAP at the 2% floor, GBR 4.4%, USA 2.2%.
+  - Army sizes follow income: QNG 5.34M → 3.65M (already far above history before the change); JAP 394k → 234k; others about the same.
+- **Not resolved.**
+  - Many states end at the tax floor, which signals the structural imbalance; spending is still too low relative to revenue.
+  - A proper fix needs source-backed starting public debts and a calibrated level of military and civil spending.
+- **Tests:** `tests/fisc.test.ts` +1 (3 in all). Full suite 88 files, 567/567 passed, on this code before that test was added; the new test passes on its own.
+
+---
+
 ## 2026-12-06 — FISC-02: AI at its reserve limit spends more on schools and health
 
 - **Finding** (after FISC-01; Historical seed 1, 1866): the surplus lost above the reserve limit was **46% of all state income**. Spending is calibrated far below revenue.

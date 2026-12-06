@@ -32,4 +32,15 @@ describe('FISC-01 gold-reserve limit', () => {
     expect(c.budget.education).toBeCloseTo(edu + FISC2.education, 12);
     expect(c.budget.health).toBeCloseTo(health + FISC2.health, 12);
   });
+
+  it('FISC-03: an AI state at its reserve limit and in surplus lowers taxes even when calm', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: null as unknown as string });
+    const c = st.countries.FRA;
+    computeEconomy(st);
+    c.radicalism = 0; c.expense = c.income * 0.5; c.taxRate = 0.09;
+    c.treasury = 0; budgetAI(st, c);
+    expect(c.taxRate).toBe(0.09); // calm and below the limit: unchanged
+    c.treasury = reserveCap(c.income); budgetAI(st, c);
+    expect(c.taxRate).toBeCloseTo(0.088, 12);
+  });
 });

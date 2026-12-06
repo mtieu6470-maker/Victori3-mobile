@@ -116,7 +116,8 @@ export function budgetAI(st: GameState, c: Country) {
   const balance = c.income - c.expense;
   c.budget.construction = constructionBudgetShare(c, war, historicalBias(st, c, 'industrialize'));
   if (balance < -0.05 * c.income) c.taxRate = clamp(c.taxRate + 0.002, 0.02, 0.25);
-  else if (balance > 0.15 * c.income && c.radicalism > 0.15) c.taxRate = clamp(c.taxRate - 0.002, 0.02, 0.25);
+  // FISC-03: a state already at its reserve limit and still in surplus also lowers taxes (the money stays with households)
+  else if (balance > 0.15 * c.income && (c.radicalism > 0.15 || atCap)) c.taxRate = clamp(c.taxRate - 0.002, 0.02, 0.25);
   count(st, 'budget', c.id);
 }
 
