@@ -2,7 +2,8 @@
 // each layer carries its own legend with units/ranges. Political colours are muted so the map never
 // out-shouts the interface, and status (occupation) is also drawn as a hatch pattern, not by colour alone.
 import { data } from '../../engine/data/db';
-import { marketOf } from '../../engine/systems/economy';
+import { marketOf, railCoverage } from '../../engine/systems/economy';
+import { overseasColonial } from '../../engine/systems/independence';
 import { getRel } from '../../engine/core';
 import { frontRegions } from '../../engine/systems/fronts';
 import type { GameState, Region } from '../../engine/types';
@@ -144,7 +145,42 @@ export const LENSES: LensDef[] = [
     color: (r, st) => { const c = st.countries[r.owner]; if (!c || c.decentralized) return UNCLAIMED; const b = c.bloc ? st.powerBlocs?.[c.bloc] : undefined; return b ? mute(st.countries[b.leader]?.color ?? c.color) : '#e6dcc4'; },
     legend: () => [{ color: '#c9b9d6', label: 'Màu = nước đứng đầu khối' }, { color: '#e6dcc4', label: 'Không thuộc khối nào' }],
   },
+  {
+    id: 'infrastructure', name: 'Hạ tầng', unit: 'độ phủ đường sắt 0–5', desc: 'Độ phủ đường sắt của vùng (cấp đường sắt so với diện tích). Hạ tầng tăng năng suất, khả năng tiếp cận thị trường và giảm nạn đói; vùng ven biển có thêm tiếp cận đường biển.',
+    color: (r) => { const v = railCoverage(r); return v <= 0 ? (r.coastal ? '#e3ddc8' : SEQ[0]) : step(v, [-1, 1, 2.5, 4]); },
+    legend: () => [{ color: SEQ[0], label: 'Không có đường sắt' }, { color: '#e3ddc8', label: 'Chỉ có cảng biển' }, { color: SEQ[1], label: '< 1' }, { color: SEQ[2], label: '1–2,5' }, { color: SEQ[3], label: '2,5–4' }, { color: SEQ[4], label: '≥ 4' }],
+  },
+  {
+    id: 'migration', name: 'Di cư', desc: 'Ước tính theo quy tắc mô phỏng: vùng ven biển nghèo hoặc đói kém là nguồn di cư; vùng thưa dân của nước có mức sống cao và mở cửa là điểm đến hấp dẫn.',
+    color: (r, st) => {
+      const c = st.countries[r.owner]; if (!c || c.decentralized) return UNCLAIMED;
+      const famine = (r as Region & { famine?: number }).famine ?? 0;
+      if (r.coastal && (r.sol < 0.42 || famine > 0.1) && c.laws.labor !== 'serfdom' && c.laws.trade !== 'isolationism') return (0.42 - r.sol) * 0.004 + famine * 0.012 > 0.0012 ? '#b2553f' : '#d9947a';
+      if (c.laws.trade !== 'isolationism' && destSol(st, c.id) > 0.55 && r.pop / Math.max(50, r.area) < 25) return destSol(st, c.id) > 0.75 ? '#4f8f6a' : '#9cc4a0';
+      return '#e6dcc4';
+    },
+    legend: () => [{ color: '#b2553f', label: 'Nguồn di cư mạnh' }, { color: '#d9947a', label: 'Nguồn di cư' }, { color: '#9cc4a0', label: 'Điểm đến' }, { color: '#4f8f6a', label: 'Điểm đến rất hấp dẫn' }, { color: '#e6dcc4', label: 'Ổn định' }],
+  },
+  {
+    id: 'colonial', name: 'Phạm vi thuộc địa', desc: 'Với quốc gia đang chọn: lãnh thổ chính quốc, thuộc địa hải ngoại, chư hầu, và đất của các dân tộc chưa lập nhà nước có thể thuộc địa hóa (giáp biên hoặc ven biển trong tầm hải quân).',
+    color: (r, st, focus) => {
+      if (!focus) return UNCLAIMED; const c = st.countries[r.owner]; const f = st.countries[focus];
+      if (r.owner === focus) return overseasColonial(st, r) ? '#d08a4a' : '#7d5a3c';
+      if (c?.overlord === focus) return '#d9b98a';
+      if (c?.decentralized && f && !f.decentralized) { const i = data().regionIndex.get(r.id) ?? -1; const near = data().landNeighbors[i]?.some((n) => st.regions[data().regionIndex.get(n)!].owner === focus) || (r.coastal && f.navy.strength >= 2); return near ? '#8fb37a' : '#cfd8bd'; }
+      return '#e6dcc4';
+    },
+    legend: () => [{ color: '#7d5a3c', label: 'Chính quốc' }, { color: '#d08a4a', label: 'Thuộc địa hải ngoại' }, { color: '#d9b98a', label: 'Chư hầu' }, { color: '#8fb37a', label: 'Có thể thuộc địa hóa' }, { color: '#cfd8bd', label: 'Chưa lập nhà nước (ngoài tầm)' }],
+  },
 ];
+/** Average SoL of a country's regions, cached per state tick (the migration lens colours every region). */
+let solCache: { st: GameState | null; tick: number; m: Map<string, number> } = { st: null, tick: -1, m: new Map() };
+function destSol(st: GameState, id: string): number {
+  if (solCache.st !== st || solCache.tick !== st.tick) solCache = { st, tick: st.tick, m: new Map() };
+  let v = solCache.m.get(id);
+  if (v === undefined) { let p = 0, s = 0; for (const r of st.regions) if (r.owner === id && r.controller === id) { p += r.pop; s += r.sol * r.pop; } v = p > 0 ? s / p : 0; solCache.m.set(id, v); }
+  return v;
+}
 const GOV_VI: Record<string, string> = { absolute: 'Quân chủ chuyên chế', constitutional: 'Quân chủ lập hiến', republic: 'Cộng hòa', dictatorship: 'Độc tài', one_party: 'Nhà nước độc đảng', theocracy: 'Thần quyền' };
 const GOV_COL: Record<string, string> = { absolute: '#b9876a', constitutional: '#d8b878', republic: '#8fb3a0', dictatorship: '#9a7a8a', one_party: '#c4705f', theocracy: '#a894c2' };
 const govKind = (l: Record<string, string>) => l.governance === 'theocracy' || l.power === 'theocracy' ? 'theocracy' : l.power === 'one_party_state' ? 'one_party' : l.governance === 'monarchy' ? (l.power === 'autocracy' ? 'absolute' : 'constitutional') : l.power === 'autocracy' ? 'dictatorship' : 'republic';

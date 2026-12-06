@@ -1,3 +1,13 @@
+## 2026-12-06 — LENS-03 infrastructure, migration and colonial-range map layers (V3 items 9, 11, 13)
+
+- `ui/map/lenses.ts` has three new layers, all derived in the UI:
+  - **Hạ tầng (infrastructure):** railway coverage 0–5; coast-only regions marked as ports.
+  - **Di cư (migration):** emigration sources and destinations, estimated by the rules in `population.ts`.
+  - **Phạm vi thuộc địa (colonial range):** for the focused country, its home territory, overseas colonies, subjects, and colonisable lands of peoples without a state, either bordering the country or coastal within its naval reach.
+- **Tests:** `tests/map-lenses.test.ts` (1): every layer gives every region a colour. `ui.test` passes (10/10).
+
+---
+
 ## 2026-12-06 — POP-NEEDS-01 household needs and basket (V3 item 25)
 
 - `economy.ts`:
