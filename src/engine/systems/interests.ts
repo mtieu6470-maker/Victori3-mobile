@@ -9,7 +9,6 @@ import { data } from '../data/db';
 import type { Country, GameState } from '../types';
 import { hash } from './commanders';
 import { allied, greatPowers, rivals } from './diplomacy';
-import { bordersOf } from '../cache';
 
 interface Box { id: string; vi: string; lat: [number, number]; lon: [number, number] }
 /** Order matters: the first box containing a region's centroid is its strategic region. */
@@ -18,7 +17,7 @@ export const STRATEGIC_REGIONS: Box[] = [
   { id: 'central_america', vi: 'Trung Mỹ & Caribe', lat: [7, 24], lon: [-120, -58] },
   { id: 'south_america', vi: 'Nam Mỹ', lat: [-60, 13], lon: [-92, -30] },
   { id: 'western_europe', vi: 'Tây Âu', lat: [35, 60], lon: [-11, 8] },
-  { id: 'northern_europe', vi: 'Bắc Âu', lat: [54, 90], lon: [-25, 32] },
+  { id: 'northern_europe', vi: 'Bắc Âu', lat: [54, 90], lon: [-25, 28] },
   { id: 'central_europe', vi: 'Trung Âu', lat: [45, 55], lon: [8, 24] },
   { id: 'southern_europe', vi: 'Nam Âu & Balkan', lat: [35, 47], lon: [6, 30] },
   { id: 'middle_east', vi: 'Trung Đông', lat: [35, 43], lon: [26, 34] }, // Anatolia
@@ -86,14 +85,22 @@ export function revokeInterest(c: Country, sr: string): void {
   if (!c.interests.length) delete c.interests;
 }
 
-/** How much `c` cares about strategic region `sr`: its own regions there, neighbours, allies, subjects and rivals. */
-function stake(st: GameState, c: Country, sr: string, neighbours: Set<string>): number {
-  let s = 0;
-  for (const r of st.regions) if (r.owner === c.id && strategicRegionOf(r.id) === sr) s += 0.5;
+/**
+ * How much `c` cares about strategic region `sr`: its own regions there, foreign regions there that border its own,
+ * and allies, subjects and rivals whose home region it is.
+ */
+function stake(st: GameState, c: Country, sr: string): number {
+  const d = data();
+  let s = 0; const borderRegions = new Set<number>();
+  st.regions.forEach((r, i) => {
+    if (r.owner !== c.id) return;
+    if (strategicRegionOf(r.id) === sr) s += 0.5;
+    for (const n of d.landNeighbors[i]) { const j = d.regionIndex.get(n); if (j !== undefined && st.regions[j].owner !== c.id && strategicRegionOf(n) === sr) borderRegions.add(j); }
+  });
+  s += 0.5 * borderRegions.size;
   for (const o of Object.values(st.countries)) {
     if (!o.alive || o.id === c.id || homeRegion(o) !== sr) continue;
     if (o.overlord === c.id) s += 3;
-    if (neighbours.has(o.id)) s += 1;
     if (allied(st, c.id, o.id)) s += 2;
     if (rivals(st, c.id, o.id)) s += 2;
   }
@@ -108,8 +115,7 @@ export function interestsMonth(st: GameState): void {
     const slots = interestSlots(st, c);
     if (c.interests) { c.interests = c.interests.filter((x) => x !== homeRegion(c)).slice(0, slots); if (!c.interests.length) delete c.interests; }
     if (c.id === st.player) continue;
-    const nb = bordersOf(st, c.id);
-    const ranked = STRATEGIC_IDS.filter((sr) => sr !== homeRegion(c)).map((sr) => ({ sr, s: stake(st, c, sr, nb) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s || a.sr.localeCompare(b.sr)).slice(0, slots).map((x) => x.sr);
+    const ranked = STRATEGIC_IDS.filter((sr) => sr !== homeRegion(c)).map((sr) => ({ sr, s: stake(st, c, sr) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s || a.sr.localeCompare(b.sr)).slice(0, slots).map((x) => x.sr);
     if (ranked.length) c.interests = ranked; else delete c.interests;
   }
 }

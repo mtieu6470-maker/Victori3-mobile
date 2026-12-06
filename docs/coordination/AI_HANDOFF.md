@@ -1,3 +1,16 @@
+## 2026-12-06 — INTEREST-01b: geographic stake fix
+
+- **Cause:** QNG took an interest in Northern Europe because Russia's capital, St Petersburg, fell in that box, and a neighbour's stake was counted at its capital's region.
+- **Fix:**
+  - Northern Europe's eastern edge moves to 28°E, so St Petersburg is in Eastern Europe.
+  - A neighbour now counts by the foreign regions actually bordering one's own regions in that strategic region (+0.5 each).
+- **Measured again** (Historical seed 1, 1836→1866):
+  - QNG: India, Central Asia, East Asia, Eastern Europe. Eastern Europe is Russia's home region; it most likely comes from the stake for rivals there, not checked.
+  - RUS: Middle East, Central Europe, Central Asia, China.
+- **Tests:** full suite 83 files, 556/556 passed.
+
+---
+
 ## 2026-12-06 — INTEREST-01 strategic regions and interests (V3-style)
 
 - **Strategic regions:** 22, as original latitude/longitude boxes over region centroids (first match wins). Only POR_AZO and POR_CPV fall outside, in "other".
