@@ -1,3 +1,16 @@
+## 2026-12-06 — ASSIM-01 cultural assimilation (V3 item 44)
+
+- **Rule:** in a non-decentralized country, a non-primary culture slowly adopts the primary (capital) culture.
+  - Monthly rate = 0.0005 × (0.5 + literacy) × schools (none 0.6, religious 1, public 1.4) × (accepted culture 0.5) × (in its 1836 homeland 0.5) × (1 − nationalism).
+  - On the region model (culture + culture2 with share c2): a primary-culture region sheds its foreign minority, which is removed below 0.5%. A foreign region gains the primary culture as its minority (only if the minority slot is free or already primary), and the two swap past 50%.
+- **System:** `assimilation` runs after `population`. No RNG draws.
+- **UI:** StateCard shows a "Đồng hóa" (Assimilation) rate in %/year.
+- **Measured** (Historical seed 1, 1836→1876): 2 of 662 regions changed majority culture (DEN_GRL, GBR_BLZ); 307 regions have a minority above 5%.
+- **Not done:** religious conversion; the region holds only one religion, so it needs a new field.
+- **Tests:** `tests/assimilation.test.ts` (2). Full suite: 79 files, 540/540 passed.
+
+---
+
 ## 2026-12-06 — COLONY-01 peaceful colonisation (V3 item 95)
 
 - **Rule:** with any colonial law other than `no_colonial_affairs`, a country may colonise a region owned by a decentralized nation.
