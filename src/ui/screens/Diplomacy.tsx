@@ -43,15 +43,13 @@ function InterestsTab({ st }: { st: GameState }) {
   return (
     <div class="pad">
       <div class="s dim" style="margin-bottom:8px">Vùng nhà ({STRATEGIC_BY_ID[home]?.vi}) luôn là lợi ích. Đã khai báo {used}/{slots} (cường quốc được {INTEREST.greatPowerSlots}). Cường quốc có lợi ích ở vùng đang tranh chấp sẽ nhập cuộc khủng hoảng như nước láng giềng; chiến tranh với nước ngoài vùng lợi ích và không giáp biên tăng tai tiếng thêm {Math.round(INTEREST.infamy * 100)}%.</div>
-      <table class="dt"><thead><tr><th>Vùng chiến lược</th><th>Trạng thái</th><th class="r">Cường quốc có lợi ích</th><th /></tr></thead><tbody>
+      <table class="dt"><thead><tr><th>Vùng chiến lược · cường quốc có lợi ích</th><th /></tr></thead><tbody>
         {STRATEGIC_IDS.map((sr) => {
           const on = hasInterest(st, id, sr); const gps = greatPowers(st).filter((g) => hasInterest(st, g, sr));
           return (
             <tr key={sr} style="cursor:default">
-              <td>{STRATEGIC_BY_ID[sr].vi}</td>
-              <td>{sr === home ? <span class="tag up">vùng nhà</span> : on ? <span class="tag up">lợi ích</span> : <span class="dim">—</span>}</td>
-              <td class="r">{gps.map((g) => shortName(st, g)).join(', ') || '—'}</td>
-              <td>{mine && sr !== home && (on ? <button class="btn sm" onClick={() => send({ type: 'interest', region: sr, on: false }, `Bỏ lợi ích: ${STRATEGIC_BY_ID[sr].vi}`)}>Bỏ</button> : <button class="btn sm" disabled={used >= slots} onClick={() => send({ type: 'interest', region: sr, on: true }, `Khai báo lợi ích: ${STRATEGIC_BY_ID[sr].vi}`)}>Khai báo</button>)}</td>
+              <td><div class="nm">{STRATEGIC_BY_ID[sr].vi} {sr === home ? <span class="tag up">vùng nhà</span> : on ? <span class="tag up">lợi ích</span> : null}</div><div class="sub">{gps.map((g) => shortName(st, g)).join(', ') || '—'}</div></td>
+              <td class="r">{mine && sr !== home && (on ? <button class="btn sm" onClick={() => send({ type: 'interest', region: sr, on: false }, `Bỏ lợi ích: ${STRATEGIC_BY_ID[sr].vi}`)}>Bỏ</button> : <button class="btn sm" disabled={used >= slots} onClick={() => send({ type: 'interest', region: sr, on: true }, `Khai báo lợi ích: ${STRATEGIC_BY_ID[sr].vi}`)}>Chọn</button>)}</td>
             </tr>
           );
         })}

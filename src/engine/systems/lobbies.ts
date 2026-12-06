@@ -44,13 +44,16 @@ export function formLobbies(st: GameState, c: Country): Lobby[] {
 /** Approval change for interest group `ig` from the country's lobbies and its present policy. */
 export function lobbyApproval(st: GameState, c: Country, ig: IG): number {
   let a = 0;
-  for (const l of c.lobbies ?? []) {
-    if (!l.igs.includes(ig) || !st.countries[l.target]?.alive) continue;
-    const war = atWarWith(st, c.id, l.target), riv = rivals(st, c.id, l.target), ally = allied(st, c.id, l.target);
-    if (l.pro) a += (war ? LOBBY.pro.war : 0) + (riv ? LOBBY.pro.rival : 0) + (ally ? LOBBY.pro.ally : 0);
-    else a += (ally ? LOBBY.anti.ally : 0) + (war ? LOBBY.anti.war : 0) + (riv ? LOBBY.anti.rival : 0);
-  }
+  for (const l of c.lobbies ?? []) if (l.igs.includes(ig)) a += lobbyEffect(st, c, l);
   return a;
+}
+
+/** Approval change one lobby gives each of its member groups under the present policy. */
+export function lobbyEffect(st: GameState, c: Country, l: Lobby): number {
+  if (!st.countries[l.target]?.alive) return 0;
+  const war = atWarWith(st, c.id, l.target), riv = rivals(st, c.id, l.target), ally = allied(st, c.id, l.target);
+  return l.pro ? (war ? LOBBY.pro.war : 0) + (riv ? LOBBY.pro.rival : 0) + (ally ? LOBBY.pro.ally : 0)
+    : (ally ? LOBBY.anti.ally : 0) + (war ? LOBBY.anti.war : 0) + (riv ? LOBBY.anti.rival : 0);
 }
 
 /** Lobby pull of country `c` towards `target`: positive for a friendly lobby, negative for a hostile one. */

@@ -1,3 +1,26 @@
+## 2026-12-06 — UI-QA-01: runtime screenshots of the new panels; two UI fixes
+
+- **What was checked.** First runtime check of the panels added this session (until now they were checked with tsc only).
+  - Method: `npm run build`, then the real app in headless Chromium, landscape 915×412.
+  - Sandbox seed 1: FRA after 120 months, and Kraków (KRA) at the start.
+- **Panels:**
+  - Economy → construction (FDI metric not shown: France holds no investment rights there, as designed);
+  - Military → mobilisation options;
+  - Politics → government (movements, agitators, lobbies);
+  - Diplomacy → interests;
+  - Country overview (ruler traits).
+- **No page errors.**
+- **Fixed:**
+  - **Interests tab:** the action button was clipped at the right edge. The status now sits beside the region name, the great powers in a sub-line, and the button is labelled "Chọn" (Choose).
+  - **Lobbies table:**
+    - Display error: each row's "approval effect" summed every lobby its groups belong to (both pro lobbies share the same groups), not that row's lobby alone.
+    - Fix: added `lobbyEffect(st, c, lobby)`, and `lobbyApproval` is now its sum. Simulation behaviour is unchanged (tests unchanged).
+    - Columns merged so the table fits the window.
+- **Not checked:** portrait layout; the decree panel in the region card; the obligations line in Relations; the FDI metric with real foreign investment.
+- **Tests:** targeted (lobbies, ui, interests) 15/15 passed. Full suite 87 files, 565/565 passed.
+
+---
+
 ## 2026-12-06 — RULER-01: ruler traits (V3-style)
 
 - **Traits.** 10 original traits in `src/engine/systems/rulers.ts`:

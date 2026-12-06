@@ -1,7 +1,8 @@
 // Politics window: Government (regime, ruler, legitimacy, reform in progress, clout structure), Interest groups
 // (ledger of clout, approval and law preferences from the engine's IG_PREFS) and Laws (three domains; each law
 // opens a detail window comparing every option's support with the current law, using the engine's reform rule).
-import { lobbyApproval } from '../../engine/systems/lobbies';
+import { lobbyEffect } from '../../engine/systems/lobbies';
+import { shortName } from '../game/names';
 import type { GameState, IG } from '../../engine/types';
 import { IGS } from '../../engine/types';
 import type { LawGroup } from '../../engine/data/dbTypes';
@@ -89,11 +90,10 @@ function LobbiesSec({ st, c }: { st: GameState; c: GameState['countries'][string
   return (
     <Sec title="Nhóm vận động đối ngoại" icon="diplomacy" x={ls.length ? `${ls.length} nhóm` : undefined}>
       {ls.length === 0 ? <div class="empty sm">Chưa có nhóm vận động nào.</div> : (
-        <table class="dt"><thead><tr><th>Nhóm</th><th>Thành viên</th><th class="r">Ảnh hưởng</th><th class="r">Tác động hài lòng</th></tr></thead><tbody>
-          {ls.map((l) => { const eff = lobbyApproval(st, c, l.igs[0]); return (
+        <table class="dt"><thead><tr><th>Nhóm · thành viên</th><th class="r">Ảnh hưởng</th><th class="r">Hài lòng</th></tr></thead><tbody>
+          {ls.map((l) => { const eff = lobbyEffect(st, c, l); return (
             <tr key={`${l.target}${l.pro}`} style="cursor:default">
-              <td><span class={`tag ${l.pro ? 'up' : 'down'}`}>{l.pro ? 'Thân' : 'Chống'}</span> {st.countries[l.target]?.nameVi ?? l.target}</td>
-              <td>{l.igs.map((g) => IG_VI[g]).join(', ')}</td>
+              <td><div class="nm"><span class={`tag ${l.pro ? 'up' : 'down'}`}>{l.pro ? 'Thân' : 'Chống'}</span> {shortName(st, l.target)}</div><div class="sub">{l.igs.map((g) => IG_VI[g]).join(', ')}</div></td>
               <td class="r num">{pct(l.clout)}</td>
               <td class={`r num ${eff > 0 ? 'pos' : eff < 0 ? 'neg' : ''}`}>{eff > 0 ? '+' : ''}{fmt(eff, 1)}</td>
             </tr>
