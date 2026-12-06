@@ -1,3 +1,21 @@
+## 2026-12-06 — FISC finding (documentation only; no code change): AI states hoard their treasuries
+
+- **Measured** (Historical seed 1, AI only). Treasury in months of income:
+  - 1846: GBR 43, AUS 87.
+  - 1866: GBR 93, FRA 132, PRU 114, QNG 216, JAP 194.
+  - All of them are debt-free.
+- **Cause.** Every AI spending line is a share of income: admin 0.15; education and health 0.02–0.15; construction 0.16–0.32; army sized from income × military share. Together they cover only about 60–80% of income, so the surplus share does not depend on the tax rate.
+- **Tried and reverted (not committed):**
+  - *Tax cut once the treasury exceeds 24 months of income.* Taxes fell to the 2% floor, but expense/income stayed at 0.74–0.86. The ratio got worse because income fell.
+  - *Up to 3 state projects a month when uncommitted construction funds allow (was 1).* World GDP changed by +0.2% and major countries by −2…+2%. The treasury stayed at 80–215 months.
+- **Why this needs its own slice.** Even the earmarked state construction pool goes unspent (QNG 60 months, JAP 53), because the AI finds too few projects that pass the return test.
+- **A real fix needs a fiscal-balance slice:**
+  - AI spending should track income, with a reserve target;
+  - a use for the surplus (state construction of infrastructure and services, or a treasury cap as in V3's gold-reserve limit);
+  - calibration against the GDP and army tests.
+
+---
+
 ## 2026-12-06 — OBLIG-02: AI obligations in crises (owed debts count; gifts)
 
 - **Fix.** When an AI crisis leader picked a third party to sway, it ignored obligations already owed to it, although `sway()` itself counts them. They now count in the choice: `aiSwayChoice` in `diplomaticPlays.ts`.
