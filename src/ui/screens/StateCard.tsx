@@ -7,10 +7,12 @@ import { canBuild, buildingReturn, buildCost } from '../../engine/systems/econom
 import { QualityMark, Sec, Metric, StackBar, WinHead } from '../components/ui';
 import { STRATA_VI, BUILD_VI, fmt, pct, compact, money } from '../i18n/vi';
 import { shortName } from '../game/names';
-import { Flag, openCountry, canCommand, STRATA_COL, regionName } from './common';
+import { Flag, openCountry, canCommand, STRATA_COL, regionName, send } from './common';
 import { ui } from '../game/ui';
 import { mapControls } from '../map/MapView';
 import { openCountryActions } from './Diplomacy';
+import { colonizeBlock, colonyGrowth } from '../../engine/systems/colonization';
+
 
 const RES_VI: Record<string, string> = { grain: 'Ngũ cốc', fish: 'Cá', live: 'Gia súc', coal: 'Than', iron: 'Sắt', timb: 'Gỗ', cash: 'Cây công nghiệp', lux: 'Hàng xa xỉ', cott: 'Bông', silv: 'Bạc', gold: 'Vàng', opium: 'Thuốc phiện' };
 const TERRAIN_VI: Record<string, string> = { pl: 'Đồng bằng', hi: 'Đồi', mo: 'Núi', st: 'Thảo nguyên', sa: 'Xavan', ju: 'Rừng nhiệt đới', ma: 'Đầm lầy', de: 'Sa mạc', tu: 'Lãnh nguyên', fo: 'Rừng' };
@@ -46,6 +48,7 @@ export function RegionWindow({ st, id, style, portrait, onGrip }: { st: GameStat
           {owner && !owner.decentralized && st.player && r.owner !== st.player && <button class="btn sm" onClick={() => openCountryActions(st, r.owner)}>Ngoại giao</button>}
           <button class="btn sm" onClick={() => mapControls.focusRegion(id, 0.012)}>Phóng tới vùng</button>
         </div>
+        {owner?.decentralized && <ColonyPanel st={st} id={id} />}
         <Sec title="Xã hội" icon="society">
           <div class="kv"><span class="k">Văn hóa</span><span class="v">{pretty(r.culture)}{r.culture2 ? ` · ${pretty(r.culture2)} (${pct(r.c2)})` : ''}</span></div>
           <div class="kv"><span class="k">Tôn giáo</span><span class="v">{pretty(r.religion)}</span></div>
@@ -67,5 +70,26 @@ export function RegionWindow({ st, id, style, portrait, onGrip }: { st: GameStat
         <div class="note">Vùng: {regionName(id)}. Dân số khởi đầu có ký hiệu độ tin cậy; chạm ký hiệu để xem nguồn. {dbr && <QualityMark quality={dbr.pop_quality} />}</div>
       </div>
     </section>
+  );
+}
+
+/** COLONY-01: colonisation of a region of a people without a state. */
+const BLOCK_VI: Record<string, string> = {
+  'Needs a colonial-affairs law': 'Cần luật thuộc địa (bóc lột hoặc di dân thuộc địa)', 'Out of reach (needs a border or a navy for a coastal region)': 'Ngoài tầm (cần giáp biên, hoặc có hải quân nếu vùng ven biển)',
+  'No free colony slot': 'Hết suất thuộc địa (đầu tư thêm thể chế Sự vụ thuộc địa)', 'Already being colonised': 'Đang có nước khác thuộc địa hóa', 'At war with its people': 'Đang chiến tranh với dân bản địa', Contested: 'Đang bị tranh chấp',
+};
+function ColonyPanel({ st, id }: { st: GameState; id: string }) {
+  const me = st.player ? st.countries[st.player] : undefined;
+  const holder = Object.values(st.countries).find((c) => c.colonies?.some((k) => k.region === id));
+  const k = holder?.colonies?.find((x) => x.region === id);
+  const why = me ? colonizeBlock(st, me, id) : 'none';
+  return (
+    <Sec title="Thuộc địa hóa" icon="anchor">
+      {k && holder ? <>
+        <div class="kv"><span class="k">Đang thuộc địa hóa</span><span class="v">{shortName(st, holder.id)} · {pct(k.progress)} · ~{fmt(Math.ceil((1 - k.progress) / Math.max(1e-6, colonyGrowth(st, holder, id))))} tháng nữa</span></div>
+        {me && holder.id === me.id && canCommand(st, me.id) && <div class="btns"><button class="btn sm danger" onClick={() => send({ type: 'colonize', region: id, on: false }, 'Đã bỏ thuộc địa')}>Bỏ thuộc địa</button></div>}
+      </> : me && canCommand(st, me.id) ? (why ? <div class="dim" style="font-size:13px">Không thể thuộc địa hóa: {BLOCK_VI[why] ?? why}</div> : <div class="btns"><button class="btn sm primary" onClick={() => send({ type: 'colonize', region: id, on: true }, `Bắt đầu thuộc địa hóa ${regionName(id)}`)}>Thiết lập thuộc địa (~{fmt(Math.ceil(1 / colonyGrowth(st, me, id)))} tháng)</button></div>) : null}
+      <div class="note">Thuộc địa phát triển dần rồi được sáp nhập. Nhanh hơn nhờ đầu tư thể chế Sự vụ thuộc địa, công nghệ (lợi thế thuộc địa) và luật di dân; vùng nhiệt đới chậm hơn nếu chưa có thuốc ký ninh. Quá nửa chặng, dân bản địa kháng cự làm chậm tiến độ.</div>
+    </Sec>
   );
 }

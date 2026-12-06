@@ -27,6 +27,7 @@ import { isReformableLaw } from './laws';
 import { HOUSEHOLD_GOODS, consumptionTaxSlots } from './systems/economy';
 import { BUILDINGS, type Good } from './types';
 import { queueResearch } from './systems/technology';
+import { abandonColony, establishColony } from './systems/colonization';
 import { endInvasion, planInvasion } from './systems/navalWar';
 
 export type Command =
@@ -63,6 +64,7 @@ export type Command =
   | { type: 'consumption_tax'; good: string; on: boolean }
   | { type: 'subsidize'; building: string; on: boolean }
   | { type: 'queue_research'; tech: string | null }
+  | { type: 'colonize'; region: string; on: boolean }
   | { type: 'offer_white_peace'; war: string }
   | { type: 'decide'; pendingId: string; option: string }
   | { type: 'journal'; entry: string; action: 'complete' | 'abandon' }
@@ -111,6 +113,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'set_doctrine': return typeof cmd.doctrine === 'string' && cmd.doctrine in DOCTRINES ? null : 'Unknown doctrine';
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'break_pact': return typeof cmd.pact === 'string' ? null : 'Invalid treaty';
+    case 'colonize': return typeof cmd.region === 'string' && typeof cmd.on === 'boolean' ? null : 'Invalid colony';
     case 'queue_research': return cmd.tech === null || typeof cmd.tech === 'string' ? null : 'Invalid research queue';
     case 'subsidize': return (BUILDINGS as readonly string[]).includes(cmd.building) && typeof cmd.on === 'boolean' ? null : 'Invalid subsidy';
     case 'consumption_tax': return (HOUSEHOLD_GOODS as readonly string[]).includes(cmd.good) && typeof cmd.on === 'boolean' ? null : 'Invalid consumption tax';
@@ -192,6 +195,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     }
     case 'set_doctrine': me.army.doctrine = cmd.doctrine === 'balanced' ? undefined : cmd.doctrine; if (!me.army.doctrine) delete me.army.doctrine; return { ok: true };
     case 'propose_pact': { if (!st.countries[cmd.target]) return { ok: false, reason: 'Unknown country' }; const why = proposePact(st, me.id, cmd.target, cmd.articles, cmd.years); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'colonize': { if (!cmd.on) { abandonColony(me, cmd.region); return { ok: true }; } const why = establishColony(st, me, cmd.region); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'queue_research': {
       if (cmd.tech === null) { delete me.researchQueue; return { ok: true }; }
       if (!data().tech.has(cmd.tech) || me.techs.includes(cmd.tech)) return { ok: false, reason: 'Unknown or already known technology' };

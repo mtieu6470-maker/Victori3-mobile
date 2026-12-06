@@ -1,3 +1,18 @@
+## 2026-12-06 — COLONY-01 peaceful colonisation (V3 item 95)
+
+- **Rule:** with any colonial law other than `no_colonial_affairs`, a country may colonise a region owned by a decentralized nation.
+  - Reach: a land border, or a coastal target plus a navy of at least 2.
+  - Slots: 1 + floor(colonial affairs institution level / 2).
+- **Progress:** a base of 72 months, sped up by the institution (+12% per level) and technology (up to +50%).
+  - Tropical regions (jungle, savanna) progress at 40% speed without quinine prophylaxis; colonial resettlement is ×1.15 faster.
+  - After 50% progress, native resistance slows progress by 15%.
+  - On completion the region transfers to the coloniser with cause `colonization`.
+- **Command:** `colonize {region, on}`. StateCard has a "Thuộc địa hóa" (Colonise) panel showing progress or the reason it is blocked.
+- **AI:** sandbox only, roughly once a year (hash-gated, no RNG draws), picks the most populous valid target.
+- **Tests:** `tests/colonization.test.ts` (2). Full suite: 78 files, 538/538 passed.
+
+---
+
 ## 2026-12-06 — RESEARCH-Q-01 research queue (V3 item 125)
 
 - `Country.researchQueue`; command `queue_research {tech|null}`.
