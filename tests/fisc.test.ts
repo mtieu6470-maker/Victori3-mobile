@@ -16,9 +16,14 @@ describe('FISC-01 gold-reserve limit', () => {
     expect(c.finance?.reserveLoss).toBeUndefined(); // the 1836 treasuries are far below the limit
     c.treasury = c.income * FISC.reserveMonths * 3; c.statePool = c.treasury;
     computeEconomy(st);
-    expect(c.treasury).toBeCloseTo(reserveCap(c.income), 0);
-    expect(c.statePool).toBeLessThanOrEqual(c.treasury);
     expect(c.finance?.reserveLoss).toBeGreaterThan(0);
+    // FISC-04: per month at most max(a month's income, FISC.drain of the excess) is lost; the excess drains to the limit
+    expect(c.finance!.reserveLoss!).toBeLessThanOrEqual(Math.max(c.income, FISC.drain * c.income * FISC.reserveMonths * 2) * 1.05);
+    expect(c.treasury).toBeGreaterThan(reserveCap(c.income) * 1.5); // not wiped in one month
+    expect(c.statePool).toBeLessThanOrEqual(c.treasury);
+    for (let i = 0; i < 200 && c.treasury > reserveCap(c.income) * 1.001; i++) computeEconomy(st);
+    expect(c.treasury).toBeLessThanOrEqual(reserveCap(c.income) * 1.001);
+    expect(c.treasury).toBeGreaterThan(reserveCap(c.income) * 0.9);
     expect(() => validateNestedState(st)).not.toThrow();
   });
 

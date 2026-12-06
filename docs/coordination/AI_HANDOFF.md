@@ -1,3 +1,13 @@
+## 2026-12-06 — FISC-04: reserve-limit losses drain gradually (Claude)
+
+- **Long-run check 1836→1936** (historical, seed 1, no player): no NaN and a valid state contract every decade; 360–510 ms/month; 176 countries alive in 1936; FDI sites grew to 39. Anomaly found: in 1886, world reserve losses equalled world monthly income (other decades 0.12–0.21 of income).
+- **Cause:** the limit is 36 × the current month's income, so a small dip in income lowered the limit by 36× the dip, and the whole excess was destroyed in one month. In 1886 GBR lost 1.69e9 against an income of 7.94e8 (FRA and USA were similar).
+- **Fix (`economy.ts`, `FISC.drain = 0.1`):** each month the excess above the limit drains by at most the larger of one month's income or 10% of the excess. The state still cannot hoard, because the drain is at least the monthly surplus, and the excess decays geometrically.
+- **Full suite:** 88 files, 568 tests, EXIT=0.
+- **Test `fisc.test.ts`:**
+  - The first test now checks that a treasury of 3× the limit is not wiped in one month, that the loss is bounded, and that the treasury converges to the limit.
+  - The old assertion (treasury equals the limit after one month) no longer matches the design and was replaced; the test was not loosened.
+- **Not yet done:** the long run has not been re-measured after the fix. Fiscal calibration from sourced starting debts is still open.
 ## 2026-12-06 — FISC-03: AI at its reserve limit lowers taxes
 
 - **Rule.** An AI state at its reserve limit (FISC-02's test, 90% of the limit) that is still in surplus (balance above 15% of income) lowers its tax rate by 0.002 a month, down to the 2% floor. It does this even with low radicalism; before, taxes came down only when radicalism exceeded 0.15. The money stays with households, because the tax rate enters standard of living through disposable income.
