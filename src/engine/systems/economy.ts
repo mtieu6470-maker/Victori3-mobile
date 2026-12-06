@@ -418,7 +418,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const m = markets[marketOf(st, c)]; if (!m) continue;
     const atWar = st.wars.some((w) => w.attackers.members.includes(c.id) || w.defenders.members.includes(c.id));
     m.dm.arms += c.army.manpower * 15 * (atWar ? 3 : 1);
-    m.dm.steel += c.navy.strength * 1500;
+    m.dm.steel += c.navy.strength * 15000; // NAVY-03: per ship, with the ×10 ship cost
   }
   // ---- 2. markets: local clearing blended with a world market
   const mIds = Object.keys(markets);
@@ -609,7 +609,8 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
 }
 
 const SOLDIER_COST = (gdpPc: number) => 0.35 * gdpPc + 20;
-export const SHIP_COST = 150000;
+/** NAVY-03: yearly cost of one ship (scaled ×10 with the AI navy share, so fleet sizes stay near the 1836 scale). */
+export const SHIP_COST = 1500000;
 
 function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, importsValue: number) {
   const gdpPc = pop > 0 ? gdpYear / pop : 0;

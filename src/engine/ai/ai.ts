@@ -88,7 +88,8 @@ function budgetAI(st: GameState, c: Country) {
   c.army.target = (c.income * 12 * milShare) / (0.35 * gdpPc + 20);
   if (c.decentralized) c.army.target = c.stats.pop * 0.015;
   const navalBias = c.personality.naval + historicalBias(st, c, 'naval') * 0.3;
-  c.navy.target = c.decentralized ? 0 : (c.income * 12 * clamp(navalBias * 0.3, 0, 0.4)) / SHIP_COST;
+  // NAVY-03: at most 12% of income on the navy (it was up to 40% at a tenth of the ship cost: ~100× the 1836 fleets)
+  c.navy.target = c.decentralized ? 0 : (c.income * 12 * clamp(navalBias * 0.1, 0, 0.12)) / SHIP_COST;
   c.budget.education = clamp(0.02 + c.personality.reformism * 0.08 + (c.laws.education === 'public_schools' ? 0.04 : 0), 0, 0.15);
   c.budget.health = clamp(0.02 + (c.famine > 0.05 ? 0.08 : 0), 0, 0.12);
   c.budget.admin = 0.15;
