@@ -2,6 +2,7 @@
 // issued for a single state, such as promoting national values, violent suppression or a campaign to attract
 // migrants). Original rules: authority capacity is derived from the laws and the home-affairs institution (no saved
 // state); each decree costs a fixed amount; decrees beyond the capacity lapse, newest first.
+import { rulerAuthority } from './rulers';
 import { data } from '../data/db';
 import { log } from '../core';
 import type { Country, GameState, Region } from '../types';
@@ -27,7 +28,7 @@ const AUTH_LAW: Record<string, number> = {
 export function authorityOf(c: Country): number {
   let a = DECREE.base;
   for (const v of Object.values(c.laws as Record<string, string>)) a += AUTH_LAW[v] ?? 0;
-  return a + 10 * (c.institutions?.home_affairs ?? 0);
+  return a + 10 * (c.institutions?.home_affairs ?? 0) + rulerAuthority(c); // RULER-01
 }
 export const authorityUsed = (c: Country) => (c.decrees?.length ?? 0) * DECREE.cost;
 export const hasDecree = (c: Country | undefined, region: string, type: DecreeType) => !!c?.decrees?.some((d) => d.region === region && d.type === type);

@@ -16,6 +16,7 @@ import { fullName, shortName } from '../game/names';
 import { ui } from '../game/ui';
 import { Flag, CountryLink, YoY, IG_COL, LOG_ICON, focusRegion, regionName, leaderName } from './common';
 import { useContent, entityContent, symbolFor, characterByName, charactersOf, asset, type ContentCharacter } from '../game/content';
+import { RULER_TRAITS, rulerTraits } from '../../engine/systems/rulers';
 import { AssetImg, SourcedText, AssetCredit } from '../components/identity';
 
 const SEC_VI: Record<string, string> = { political: 'Chính trị', territory: 'Lãnh thổ', economy: 'Kinh tế', society: 'Xã hội', diplomacy: 'Ngoại giao', military: 'Quân sự', technology: 'Khoa học – công nghệ', historical_ai: 'Ưu tiên lịch sử & tính cách AI' };
@@ -60,6 +61,7 @@ export function CountryScreen({ st, id, tab }: { st: GameState; id: string; tab:
           <Sec title="Chính quyền" icon="politics" go={() => ui.go('politics', 'gov')}>
             <div class="kv"><span class="k">Chính thể</span><span class="v">{lawVi(c.laws.governance)} · {lawVi(c.laws.power)}</span></div>
             <div class="kv"><span class="k">Nguyên thủ</span><span class="v">{leaderName(c.leader.name)}</span></div>
+            {rulerTraits(c).map((t) => <div key={t} class="kv"><span class="k">· {RULER_TRAITS[t].vi}</span><span class="v dim">{RULER_TRAITS[t].note}</span></div>)}
             {c.heir && <div class="kv"><span class="k">Người kế vị</span><span class="v">{c.heir.name}</span></div>}
             <div class="kv"><span class="k">Cải cách</span><span class="v">{c.reform ? `${GROUP_VI[c.reform.group]} → ${lawVi(c.reform.value)} (${pct(c.reform.progress)})` : 'Không có'}</span></div>
             <div style="margin-top:10px"><div class="sub-t">Ảnh hưởng nhóm lợi ích</div>
@@ -201,7 +203,7 @@ function IdentityHeader({ st, id, rank }: { st: GameState; id: string; rank: num
         <span class="rt">
           <span class="lbl">{c.leader.titleVi ?? titleVi(leaderTitle(c))}</span>
           <b>{ruler ? display(ruler) : leaderName(c.leader.name)}</b>
-          <span class="s">{ruler?.title ? `${ruler.title} · ` : ''}từ {c.leader.since}{c.leader.historical ? '' : ' · nhân vật mô phỏng'}</span>
+          <span class="s">{ruler?.title ? `${ruler.title} · ` : ''}từ {c.leader.since}{c.leader.historical ? '' : ' · nhân vật mô phỏng'}{rulerTraits(c).length ? ` · ${rulerTraits(c).map((t) => RULER_TRAITS[t].vi).join(', ')}` : ''}</span>
         </span>
       </button>
     </div>

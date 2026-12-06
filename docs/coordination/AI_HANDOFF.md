@@ -1,3 +1,34 @@
+## 2026-12-06 — RULER-01: ruler traits (V3-style)
+
+- **Traits.** 10 original traits in `src/engine/systems/rulers.ts`:
+  - reformer: reform progress +0.02/month, intelligentsia +1, landowners −1;
+  - pious: clergy +2, intelligentsia −1;
+  - charismatic: legitimacy +5;
+  - imperious: authority +25, legitimacy −2;
+  - cautious: AI war appetite −0.15;
+  - ambitious: AI war appetite +0.15, armed forces +2;
+  - corrupt: tax efficiency −5%;
+  - able administrator: tax efficiency +5%;
+  - militarist: army +5%, armed forces +2, intelligentsia −1;
+  - populist: rural folk +1, trade unions +1, landowners −1, industrialists −1.
+- **Who gets traits.** A generated ruler has 1 trait, or 2 compatible ones (about a third of rulers). No opposed pairs: cautious/ambitious, corrupt/able administrator, reformer/imperious. Recorded historical persons have no traits, because the project does not attribute a personality to real people without a source.
+- **Derivation.** Traits come from a mixed hash of country id, name and accession year. Nothing extra is saved and no RNG is drawn.
+- **Hash fixes before commit:**
+  - Without the country id, 106 of 119 generated rulers in 1836 shared one name and so one trait.
+  - Without a mixing step, the low bits clustered.
+  - After both fixes, the 10 traits are spread across 9–20 of the 1836 generated rulers each.
+- **Hooks:**
+  - `Country.rulerMods` (recomputed monthly, read through `mods.ts`);
+  - decree authority (`authorityOf`);
+  - the AI war utility (aggression + ruler aggression).
+- **UI:** country overview and ruler card (tsc only, not checked in a browser).
+- **Measured** (Historical seed 1, 1836→1866):
+  - Generated rulers: 119/251 in 1836, 104/213 in 1866.
+  - World GDP −0.6% against the run without traits (1.1825e12 vs 1.1894e12). 213 countries alive vs 214.
+- **Tests:** `tests/rulers.test.ts` (2). Full suite 87 files, 565/565 passed.
+
+---
+
 ## 2026-12-06 — MOB-02: mobilisation options (V3-style)
 
 - **Options** (original set, in `armyComposition.ts`). Each works only while the army is mobilised and needs its technology. Each adds a share of the army's cost every month (`financeMonth`).

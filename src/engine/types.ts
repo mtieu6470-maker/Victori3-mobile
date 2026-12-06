@@ -200,6 +200,8 @@ export interface Country {
   /** INST-01: institution investment levels and their modifier contributions (derived). */
   institutions?: Record<string, number>;
   instMods?: Record<string, number>;
+  /** RULER-01: modifier contributions of the ruler's traits (derived monthly). */
+  rulerMods?: Record<string, number>;
   /** LAW-CAL-02: tick each political idea (mass_politics, feminism) was adopted — movements need time to grow. */
   ideasSince?: Record<string, number>;
   /** LAW-CAL-01: last tick the country fought (not nominally) in a great war — mass mobilisation. */
