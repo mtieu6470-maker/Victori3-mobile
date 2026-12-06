@@ -9,7 +9,7 @@ import { powerScore, allianceAcceptance, allied, rivals, warSides, boundSubject 
 import { armyStrength } from '../../engine/systems/military';
 import { sharesBorder } from '../../engine/systems/politics';
 import { Sec, Metric, DBar, Seg, modals, details, useWidth, useSort } from '../components/ui';
-import { fmt, compact, govVi, SUBJECT_VI } from '../i18n/vi';
+import { fmt, compact, govVi, SUBJECT_VI, money } from '../i18n/vi';
 import { shortName, fullName } from '../game/names';
 import { viewedId, canCommand, send, CountryLink, Flag, openCountry, regionName } from './common';
 import { ui } from '../game/ui';
@@ -19,6 +19,7 @@ import { CrisesTab } from './Crises';
 import { PactList, openPactDialog } from './Pacts';
 import { pactsOf } from '../../engine/systems/pacts';
 import { ATTITUDES, attitude } from '../../engine/systems/attitudes';
+import { OBLIG, giftCost, owes } from '../../engine/systems/obligations';
 import { PLAY, GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 const GOAL_OPTIONS = ['conquer', 'treaty_port', 'reparations', 'force_open_market', 'humiliate', 'subjugate', 'make_protectorate', 'make_tributary', 'regime_change', 'transfer_subject', 'liberate_subject', 'cut_down_to_size', 'ban_slavery', 'contain_threat'];
 
@@ -129,6 +130,10 @@ function CountryActions({ st, target }: { st: GameState; target: string }) {
         <Metric label="Sức mạnh" value={fmt(powerScore(st, t))} d={<span class="dim">lục quân {compact(t.army.manpower)}</span>} />
       </div>
       <div class="kv"><span class="k">Thủ đô</span><span class="v">{regionName(t.capital)}</span></div>
+      {(() => { const theyOwe = owes(st, target, viewer), weOwe = owes(st, viewer, target); const cost = me ? giftCost(st, me) : 0; return (
+        <div class="kv"><span class="k">Ân tình</span><span class="v" style="white-space:normal">{theyOwe ? `Họ nợ ta ${theyOwe}` : 'Họ không nợ ta'} · {weOwe ? `ta nợ họ ${weOwe}` : 'ta không nợ họ'}
+          {mine && me !== target && <button class="btn sm" style="margin-left:6px" disabled={!st.countries[me!] || st.countries[me!].treasury < cost || theyOwe >= OBLIG.max} title="Tặng tiền để họ nợ ta một ân tình: ta có thể dùng nó khi đề nghị liên minh, hiệp ước, hoặc khi cần họ giúp phòng thủ." onClick={() => send({ type: 'gift_money', target }, `Đã tặng tiền cho ${shortName(st, target)}`)}>Tặng {money(cost)}</button>}</span></div>
+      ); })()}
       {(() => { const a = ATTITUDES[attitude(st, target, viewer)]; return <div class="kv"><span class="k">Thái độ với ta</span><span class="v" style="white-space:normal"><b class={a.ally > 0 ? 'pos' : a.ally <= -10 ? 'neg' : ''}>{a.vi}</b> · {a.note} · chấp nhận liên minh {a.ally > 0 ? '+' : ''}{fmt(a.ally)}</span></div>; })()}
       <div class="kv"><span class="k">Quan hệ đặc biệt</span><span class="v">{[isAlly && 'Đồng minh', isRiv && 'Đối thủ', atWarWith && 'Đang chiến tranh', sharesBorder(st, viewer, target) && 'Giáp biên'].filter(Boolean).join(' · ') || '—'}</span></div>
       <div class="btns" style="margin:10px 0 4px"><button class="btn sm" onClick={() => openCountry(target)}>Hồ sơ quốc gia</button></div>

@@ -334,6 +334,8 @@ export interface GameState {
   treaties: Treaty[];
   relations: Record<string, number>;
   rivalries: string[]; // "A|B"
+  /** OBLIG-01: obligations owed, keyed "debtor>creditor". */
+  obligations?: Record<string, number>;
   worldPrices: Record<Good, number>;
   marketPrices: Record<string, Record<Good, number>>;
   /** Last month's market clearing per market and good (engine units; prices are indices, 1 = base price). */

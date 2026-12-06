@@ -2,6 +2,7 @@
 // input). Original article set, values and rules. A pact holds articles between two countries for a number of
 // years; articles take effect through modifiers (mods.ts via Country.pactMods), payments or existing treaty records.
 // Breaking a pact before its term costs relations and infamy. AI countries weigh each proposal by its value to them.
+import { OBLIG, callInIfNeeded, owes } from './obligations';
 import { addRel, clamp, getRel, log, newId } from '../core';
 import type { Country, GameState } from '../types';
 import { allied, guarantee, rivals } from './diplomacy';
@@ -48,6 +49,7 @@ export function articleValue(st: GameState, ar: Article, who: string): number {
 export function acceptance(st: GameState, from: string, to: string, articles: Article[], years: number): number {
   let s = getRel(st, from, to) / 20 - 1.5 + (rivals(st, from, to) ? -6 : 0) + (allied(st, from, to) ? 1 : 0);
   for (const ar of articles) s += articleValue(st, ar, to);
+  if (owes(st, to, from)) s += OBLIG.pact; // OBLIG-01
   return s - Math.max(0, years - 10) * 0.05;
 }
 
@@ -69,7 +71,9 @@ function validate(st: GameState, from: string, to: string, articles: Article[], 
 /** Propose a pact; the AI decides at once (the player's own proposals to the AI). Returns null when signed. */
 export function proposePact(st: GameState, from: string, to: string, articles: Article[], years: number): string | null {
   const why = validate(st, from, to, articles, years); if (why) return why;
-  if (to !== st.player && acceptance(st, from, to, articles, years) < 0) { addRel(st, from, to, -2); return 'Refused'; }
+  const acc = to === st.player ? 0 : acceptance(st, from, to, articles, years);
+  if (to !== st.player && acc < 0) { addRel(st, from, to, -2); return 'Refused'; }
+  if (to !== st.player && owes(st, to, from)) callInIfNeeded(st, to, from, acc, OBLIG.pact); // OBLIG-01
   signPact(st, from, to, articles, years, 'negotiated');
   return null;
 }

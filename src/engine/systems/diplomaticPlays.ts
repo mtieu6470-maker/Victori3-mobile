@@ -6,6 +6,7 @@
 // sway third parties with promised war goals; uncommitted states lean in by their own interests) → countdown
 // (sides locked) → war. At any point after the opening a leader may back down: the target concedes the PRIMARY
 // demand (enforced without a war; secondary demands are not), or the initiator withdraws (prestige loss).
+import { OBLIG, grantObligation, owes, spendObligation } from './obligations';
 import { clamp, addRel, getRel, log, newId, relKey } from '../core';
 import { data } from '../data/db';
 import type { GameState, WarGoal } from '../types';
@@ -196,8 +197,14 @@ export function sway(st: GameState, playId: string, by: string, who: string): st
   const side = by === p.initiator ? 'a' : by === p.target ? 'd' : null; if (!side) return 'Only a crisis leader can sway';
   if (who === st.player) return 'The player decides for itself';
   const offer = swayOffer(st, p, side, who);
-  if (stance(st, p, side, who) + offer.value < PLAY.swayThreshold) { addRel(st, by, who, -3); return 'Refused'; }
-  return joinPlay(st, playId, who, side, offer.goal);
+  // OBLIG-01: an obligation owed to the crisis leader is called in if it is needed; a sway won without one leaves the
+  // leader owing the country that came over
+  const debt = owes(st, who, by) ? OBLIG.sway : 0;
+  const s = stance(st, p, side, who) + offer.value;
+  if (s + debt < PLAY.swayThreshold) { addRel(st, by, who, -3); return 'Refused'; }
+  const why = joinPlay(st, playId, who, side, offer.goal);
+  if (!why) { if (s < PLAY.swayThreshold) spendObligation(st, who, by); else grantObligation(st, by, who); }
+  return why;
 }
 
 /** Region indices within `steps` land steps of the disputed regions (and of the target's capital). */

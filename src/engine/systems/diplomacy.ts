@@ -1,5 +1,6 @@
 // Diplomacy Engine (shared): relation drift, rivalries, alliances, guarantees, customs unions, war declaration with
 // calls to arms and great-power intervention, AI acceptance of proposals.
+import { OBLIG, callInIfNeeded, grantObligation, owes, spendObligation } from './obligations';
 import { data } from '../data/db';
 import type { Country, GameState, War, WarGoal } from '../types';
 import { clamp, getRel, addRel, relKey, log, newId, rand } from '../core';
@@ -107,13 +108,16 @@ export function allianceAcceptance(st: GameState, from: string, to: string): num
   for (const x of [a, b]) { const t = infamyTier(x); if (t === 'notorious') s -= 6; if (t === 'pariah') s -= 100; }
   // DIPLO-ATT-01: the answering country's attitude
   s += ATTITUDES[attitude(st, to, from)].ally;
+  if (owes(st, to, from)) s += OBLIG.ally; // OBLIG-01: the proposer calls in an obligation
   return s;
 }
 /** Subjects other than tributaries have no independent foreign policy (same rule for AI and player). */
 export const boundSubject = (c: Country | undefined) => !!c?.overlord && c.subjectType !== 'tributary';
 export function formAlliance(st: GameState, a: string, b: string): boolean {
   if (boundSubject(st.countries[a]) || boundSubject(st.countries[b])) return false;
-  if (allied(st, a, b) || allianceAcceptance(st, a, b) < 0) return false;
+  const acc = allianceAcceptance(st, a, b);
+  if (allied(st, a, b) || acc < 0) return false;
+  if (owes(st, b, a)) callInIfNeeded(st, b, a, acc, OBLIG.ally); // OBLIG-01
   st.treaties.push({ id: newId(st, 'ally'), type: 'alliance', members: [a, b], start: st.tick });
   addRel(st, a, b, 15);
   log(st, { type: 'diplomacy', text: `${st.countries[a].name} and ${st.countries[b].name} form an alliance.`, textVi: `${st.countries[a].nameVi} và ${st.countries[b].nameVi} lập liên minh.`, actors: [a, b] });
@@ -233,6 +237,8 @@ export function declareWar(st: GameState, attacker: string, defender: string, go
   a.infamy += sides.infamy * (1 - (a.blocMods?.infamy ?? 0)); // PB-03b aggressive coordination
   for (const x of w.attackers.members) for (const y of w.defenders.members) st.relations[relKey(x, y)] = Math.min(st.relations[relKey(x, y)] ?? 0, -60);
   st.wars.push(w);
+  // OBLIG-01: a debtor who comes to the defence settles one obligation; otherwise the defender now owes its helper
+  for (const j of sides.joined) if (w.defenders.members.includes(j.id) && j.reason !== 'subject') { if (!spendObligation(st, j.id, defender)) grantObligation(st, defender, j.id); }
   // CTA-01 (owner 2026-11-23): the player's ally is attacked — a journal entry asks the player to answer the call
   for (const m of sides.called) {
     (st.journal ??= []).push({ id: `jc_${w.id}`, kind: 'call_to_arms', event: w.id, country: m, started: st.tick, expires: st.tick + CALL_TO_ARMS.months, status: 'active' });
@@ -283,6 +289,7 @@ export function joinInterest(st: GameState, who: string, attacker: string, defen
   // PB-01: members of one power bloc with defensive cooperation stand by each other
   // (PB-02: the strength comes from the bloc's principles in force — Country.blocMods.defend)
   if (c.bloc && c.bloc === def?.bloc) s += c.blocMods?.defend ?? 0;
+  if (owes(st, who, defender)) s += OBLIG.join; // OBLIG-01
   return s;
 }
 

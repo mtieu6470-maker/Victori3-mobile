@@ -1,3 +1,24 @@
+## 2026-12-06 — OBLIG-01 diplomatic obligations (V3-style)
+
+- **Storage:** `GameState.obligations`, keyed "debtor>creditor", at most 3 per pair.
+- **Earned:**
+  - When a country (not a subject) joins a war in another's defence, the defender owes it one; if the helper already owed the defender, its debt is settled instead.
+  - When a crisis leader wins a sway without needing an obligation, the leader owes the swayed country.
+  - A money gift: command `gift_money {target}` costs 6 months of the giver's income, gives +10 relations, and the receiver owes one.
+- **Called in** (spent) only when it makes the difference:
+  - Alliance acceptance +6.
+  - Treaty acceptance +3.
+  - Sway in a crisis +1.5 (threshold 0.9).
+  - When a debtor joins its creditor's defence, the debt is settled. Its willingness to join gets +1.5.
+- **UI:** a "Ân tình" (Obligations) line in the Diplomacy country detail (both directions) and a "Tặng" (Gift) button.
+- **Measured** (Historical seed 1, 1836→1866):
+  - First version, with wars only: 0 obligations. Wars here mostly come from crises, where third parties are swayed.
+  - After adding sway: 20 pairs, 30 obligations.
+- **AI:** gives no gifts yet.
+- **Tests:** `tests/obligations.test.ts` (4). Full suite: 82 files, 553/553 passed.
+
+---
+
 ## 2026-12-06 — DECREE-01 authority and state decrees (V3-style)
 
 - **Authority:** derived, not saved: 100 + law bonuses + 10 × home-affairs institution level.
