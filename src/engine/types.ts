@@ -168,6 +168,8 @@ export interface Country {
   agitators?: import('./systems/movements').Agitator[];
   /** DECREE-01: decrees in force. */
   decrees?: import('./systems/decrees').Decree[];
+  /** INTEREST-01: declared strategic interests (the home region is implicit). */
+  interests?: string[];
   /** RESEARCH-Q-01: technologies queued after the current research. */
   researchQueue?: string[];
   /** SUBSIDY-01: subsidised building types, and last month's bill for their losses (derived). */

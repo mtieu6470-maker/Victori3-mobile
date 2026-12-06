@@ -1,5 +1,6 @@
 // Diplomacy Engine (shared): relation drift, rivalries, alliances, guarantees, customs unions, war declaration with
 // calls to arms and great-power intervention, AI acceptance of proposals.
+import { INTEREST, interestedIn } from './interests';
 import { OBLIG, callInIfNeeded, grantObligation, owes, spendObligation } from './obligations';
 import { data } from '../data/db';
 import type { Country, GameState, War, WarGoal } from '../types';
@@ -234,7 +235,9 @@ export function declareWar(st: GameState, attacker: string, defender: string, go
   if (nonAggression(st, attacker, defender)) return null; // TREATY-01
   const sides = warSides(st, attacker, defender, goals);
   const w: War = { id: newId(st, 'war'), name: name ?? `${a.name}–${dC.name} War`, kind, attackers: { leader: attacker, members: sides.attackers }, defenders: { leader: sides.defenderLeader, members: sides.defenders }, goals, start: st.tick, score: 0, occupied: [], battles: 0, exhaustion: { a: 0, d: 0 } };
-  a.infamy += sides.infamy * (1 - (a.blocMods?.infamy ?? 0)); // PB-03b aggressive coordination
+  // INTEREST-01: a war outside one's interests (against a non-neighbour) costs more infamy
+  const outside = !interestedIn(st, attacker, defender) && !sharesBorder(st, attacker, defender) ? 1 + INTEREST.infamy : 1;
+  a.infamy += sides.infamy * outside * (1 - (a.blocMods?.infamy ?? 0)); // PB-03b aggressive coordination
   for (const x of w.attackers.members) for (const y of w.defenders.members) st.relations[relKey(x, y)] = Math.min(st.relations[relKey(x, y)] ?? 0, -60);
   st.wars.push(w);
   // OBLIG-01: a debtor who comes to the defence settles one obligation; otherwise the defender now owes its helper

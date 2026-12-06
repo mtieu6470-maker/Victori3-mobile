@@ -1,3 +1,22 @@
+## 2026-12-06 — INTEREST-01 strategic regions and interests (V3-style)
+
+- **Strategic regions:** 22, as original latitude/longitude boxes over region centroids (first match wins). Only POR_AZO and POR_CPV fall outside, in "other".
+- **Interests:** the home region (the capital's) is implicit. Declared interests are stored in `Country.interests`: great powers (top 8) get 4 slots, others 1.
+  - Command `interest {region, on}`.
+  - AI: once a year (staggered), it declares where its stake is largest. Stake counts its own regions, neighbours, allies, subjects and rivals there, with a minimum of 2.
+- **Effects:**
+  - Crisis stance: a great power with an interest in the disputed region does not get the −1 for distant bystanders.
+  - A war against a non-neighbour outside one's interests costs +25% infamy.
+  - Attitude: not "disinterested" towards a country in a region of interest.
+- **UI:** a Diplomacy tab "Lợi ích chiến lược" (Strategic interests): list, great powers with an interest in each region, declare and revoke buttons.
+- **Measured** (Historical seed 1, 1836→1866): 64 countries have interests.
+  - GBR: Central America, North America, Southern Africa, West Africa.
+  - RUS: Middle East, Central Europe, Eastern Europe, Central Asia.
+  - Oddities not yet investigated: QNG has an interest in Northern Europe; USA in Western Europe, Central Europe and East Asia.
+- **Tests:** `tests/interests.test.ts` (3). Full suite: 83 files, 556/556 passed.
+
+---
+
 ## 2026-12-06 — OBLIG-01 diplomatic obligations (V3-style)
 
 - **Storage:** `GameState.obligations`, keyed "debtor>creditor", at most 3 per pair.

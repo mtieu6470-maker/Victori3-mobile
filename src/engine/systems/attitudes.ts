@@ -3,6 +3,7 @@
 // colours how it answers proposals). Original rules: the attitude is derived each time from the present relationship
 // (relations, rivalry, alliance, subjects, wars, embargoes, relative power, borders, infamy), so it needs no saved
 // state and stays deterministic.
+import { interestedIn } from './interests';
 import { getRel } from '../core';
 import type { GameState } from '../types';
 import { allied, powerScore, rivals, infamyTier } from './diplomacy';
@@ -42,6 +43,6 @@ export function attitude(st: GameState, who: string, to: string): Attitude {
   if ((border && pb > 1.5 * pa && rel < 30) || ['notorious', 'pariah'].includes(infamyTier(b))) return 'wary';
   if (rel >= 25) return 'cooperative';
   if (border && pb > pa) return 'conciliatory';
-  if (!border && rel < 10) return 'disinterested';
+  if (!border && rel < 10 && !interestedIn(st, who, to)) return 'disinterested'; // INTEREST-01
   return rel >= 0 ? 'cooperative' : 'wary';
 }

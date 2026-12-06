@@ -6,6 +6,7 @@
 // sway third parties with promised war goals; uncommitted states lean in by their own interests) → countdown
 // (sides locked) → war. At any point after the opening a leader may back down: the target concedes the PRIMARY
 // demand (enforced without a war; secondary demands are not), or the initiator withdraws (prestige loss).
+import { hasInterest, strategicRegionOf } from './interests';
 import { OBLIG, grantObligation, owes, spendObligation } from './obligations';
 import { clamp, addRel, getRel, log, newId, relKey } from '../core';
 import { data } from '../data/db';
@@ -181,7 +182,8 @@ export function stance(st: GameState, p: DiplomaticPlay, side: 'a' | 'd', who: s
   if (sharesBorder(st, who, enemy) && powerScore(st, E) > powerScore(st, c) * 0.7) s += 0.6;
   const gp = greatPowers(st).includes(who);
   // only states near the disputed land (or great powers) have a stake; colonial borders far away do not count
-  if (!nearDispute(st, p, who)) s -= gp ? 1 : 3;
+  // INTEREST-01: a great power with an interest in the disputed strategic region is not a distant bystander
+  if (!nearDispute(st, p, who)) s -= gp ? (hasInterest(st, who, strategicRegionOf(st.countries[p.goals[0].target]?.capital ?? '')) ? 0 : 1) : 3;
   // minor states keep out of the quarrels of much larger ones
   if (!gp && powerScore(st, c) < 0.1 * Math.min(powerScore(st, L), powerScore(st, E))) s -= 0.8;
   if (atWar(st, who)) s -= 2;
