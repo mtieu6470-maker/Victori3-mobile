@@ -10,6 +10,7 @@ import { transferRegion, createNation, makeSubject, killCountry } from '../world
 import { casualtyFactor, generalFactor, leadGeneral, recordBattle } from './commanders';
 import { MOBILIZE, armyFactors } from './armyComposition';
 import { ORDER, orderOf } from './fronts';
+import { blockadeScore } from './navalWar';
 
 const ARMY_LAW: Record<string, number> = { feudal_levies: 0.75, professional_army: 1.15, mass_conscription: 1.05 };
 const MOBILIZATION: Record<string, number> = { feudal_levies: 0.02, professional_army: 0.012, mass_conscription: 0.035 };
@@ -149,7 +150,8 @@ function warMonth(st: GameState, w: War) {
   const capFallen = capDef && w.attackers.members.includes(st.regions[d.regionIndex.get(capDef.capital)!]?.controller) ? 25 : 0;
   const capLost = capAtt && w.defenders.members.includes(st.regions[d.regionIndex.get(capAtt.capital)!]?.controller) ? 25 : 0;
   const ratio = A / Math.max(1, A + D);
-  const target = clamp(aOcc * 120 + (goalHeld / goalTot) * 35 + capFallen - dOcc * 120 - capLost + (ratio - 0.5) * 30, -100, 100);
+  // NAVY-01: last month's blockade weighs on the war score
+  const target = clamp(aOcc * 120 + (goalHeld / goalTot) * 35 + capFallen - dOcc * 120 - capLost + (ratio - 0.5) * 30 + blockadeScore(w), -100, 100);
   w.score = w.score * 0.85 + target * 0.15;
   const exA = Math.max(...w.attackers.members.map((m) => st.countries[m].warExhaustion));
   const exD = Math.max(...w.defenders.members.map((m) => st.countries[m].warExhaustion));

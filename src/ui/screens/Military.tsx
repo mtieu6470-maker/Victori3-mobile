@@ -7,6 +7,7 @@ import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../e
 import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { RANK_VI, TRAITS } from '../../engine/systems/commanders';
 import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
+import { NAVY } from '../../engine/systems/navalWar';
 import { DOCTRINES, MOBILIZE, armyFactors, unitType } from '../../engine/systems/armyComposition';
 import { Sec, Metric, DBar, Bar, LineChart, useWidth, modals } from '../components/ui';
 import { Icon } from '../components/icons';
@@ -83,6 +84,15 @@ function Forces({ st }: { st: GameState }) {
         </tbody></table> : <div class="empty sm">Chưa có tướng.</div>}
         <div class="note">Số tướng theo quy mô lục quân (1 tướng / 80 nghìn quân, tối đa 8). Tướng giỏi nhất chỉ huy mỗi trận; đặc điểm tăng hiệu quả tấn công hoặc phòng thủ và thay đổi thương vong. Thắng trận tích kinh nghiệm và được thăng cấp.</div>
       </Sec>
+      <Sec title="Đô đốc" x={`${c.admirals?.length ?? 0} người`} icon="navy">
+        {(c.admirals ?? []).length ? <table class="dt"><thead><tr><th>Đô đốc</th><th>Đặc điểm</th><th class="r">Hải chiến (thắng)</th></tr></thead><tbody>
+          {[...(c.admirals ?? [])].sort((a, b) => b.rank - a.rank || b.xp - a.xp).map((g) => (
+            <tr key={g.id} style="cursor:default"><td><div class="nm">{g.name}{g.historical ? <span class="dim"> · lịch sử</span> : null}</div><div class="sub">{ADM_RANK_VI[g.rank]} · {st.date.y - g.born} tuổi</div></td>
+              <td style="white-space:normal">{g.traits.map((t) => <span key={t} class={`tag ${(TRAITS[t]?.off ?? 0) + (TRAITS[t]?.def ?? 0) >= 0 ? 'up' : 'down'}`} style="margin-right:6px">{TRAITS[t]?.vi ?? t}</span>)}</td>
+              <td class="r num">{g.battles} ({g.wins})</td></tr>))}
+        </tbody></table> : <div class="empty sm">Chưa có đô đốc (cần ít nhất {NAVY.minShips} tàu).</div>}
+        <div class="note">1 đô đốc / {NAVY.shipsPerAdmiral} tàu, tối đa {NAVY.maxAdmirals}. Đô đốc giỏi nhất chỉ huy hạm đội trong hải chiến. Bên làm chủ biển phong tỏa bờ biển đối phương: giảm năng lực thương mại, thu thuế quan, tăng mệt mỏi chiến tranh và cộng điểm chiến tranh.</div>
+      </Sec>
       <Sec title="Các lục quân mạnh nhất" x="sức mạnh hiệu dụng">
         <table class="dt">
           <thead><tr><th>Quốc gia</th><th>Sức mạnh</th>{w >= 420 && <th class="r">Quân số</th>}<th class="r">Tàu</th></tr></thead>
@@ -132,6 +142,7 @@ function WarCard({ st, w, ours }: { st: GameState; w: War; ours: boolean }) {
       <div class="kv"><span class="k">Thời gian · trận đánh</span><span class="v num">{years} năm {months % 12} tháng · {w.battles} trận</span></div>
       {w.occupied.length > 0 && <div class="kv"><span class="k">Vùng bị chiếm ({w.occupied.length})</span><span class="v links">{w.occupied.slice(0, 8).map((r) => <a key={r} class="lnk" onClick={() => focusRegion(r)}>{regionName(r)}</a>)}{w.occupied.length > 8 ? '…' : ''}</span></div>}
       <FrontsBlock st={st} w={w} />
+      <NavalBlock st={st} w={w} />
       {(w.reports ?? []).length > 0 && <div style="margin-top:6px"><div class="sub">Trận đánh gần đây</div>
         {[...(w.reports ?? [])].reverse().slice(0, 5).map((r, i) => (
           <div class="kv" key={i}><span class="k">Trận {regionName(r.region)} · {1836 + Math.floor(r.tick / 12)}</span><span class="v" style="white-space:normal"><b class={r.winner === 'a' ? 'pos' : 'neg'}>{shortName(st, r.winner === 'a' ? r.att : r.def)} thắng</b> · {r.attGen ?? '—'} vs {r.defGen ?? '—'} · thương vong {compact(r.attLoss)} / {compact(r.defLoss)}</span></div>))}
@@ -177,3 +188,19 @@ function PeaceDialog({ st, w }: { st: GameState; w: War }) {
   );
 }
 export const MILITARY_TABS: [string, string][] = [['forces', 'Lực lượng'], ['wars', 'Chiến tranh']];
+
+/** NAVY-01: the war at sea — sea control, blockade and naval battles. */
+const ADM_RANK_VI = ['', 'Chuẩn đô đốc', 'Phó đô đốc', 'Đô đốc'] as const;
+function NavalBlock({ st, w }: { st: GameState; w: War }) {
+  const n = w.naval; if (!n) return null;
+  const who = n.control > 0.05 ? 'bên tấn công' : n.control < -0.05 ? 'bên phòng thủ' : 'không bên nào';
+  return (
+    <div style="margin-top:6px">
+      <div class="sub">Trên biển · {n.battles} trận hải chiến</div>
+      <div class="score"><span class="num">{n.control > 0 ? '+' : ''}{fmt(n.control * 100)}%</span><DBar v={n.control} w={180} /><span class="s">{who} làm chủ biển</span></div>
+      <div class="kv"><span class="k">Phong tỏa</span><span class="v" style="white-space:normal">{n.blockade ? <b class="warn">{n.blockade === 'a' ? 'Bên tấn công' : 'Bên phòng thủ'} phong tỏa bờ biển đối phương · cường độ {fmt((n.intensity ?? 0) * 100)}%</b> : 'Không'}</span></div>
+      {[...(n.reports ?? [])].reverse().slice(0, 3).map((r, i) => (
+        <div class="kv" key={i}><span class="k">Hải chiến · {1836 + Math.floor(r.tick / 12)}</span><span class="v" style="white-space:normal"><b class={r.winner === 'a' ? 'pos' : 'neg'}>{shortName(st, r.winner === 'a' ? r.att : r.def)} thắng</b> · {r.attAdm ?? '—'} vs {r.defAdm ?? '—'} · tàu mất {fmt(r.attLoss)} / {fmt(r.defLoss)}</span></div>))}
+    </div>
+  );
+}

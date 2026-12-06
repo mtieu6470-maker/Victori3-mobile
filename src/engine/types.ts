@@ -156,6 +156,12 @@ export interface Country {
   generalSeq?: number;
   /** MIL-02b: historical commanders already used (names). */
   generalsUsed?: string[];
+  /** NAVY-01: admirals, the counter that names new ones, historical admirals already used (names). */
+  admirals?: import('./systems/commanders').General[];
+  admiralSeq?: number;
+  admiralsUsed?: string[];
+  /** NAVY-01: modifier contributions of an enemy blockade (derived monthly). */
+  warMods?: Record<string, number>;
   /** POL-02b: historical political figures already used (names). */
   figuresUsed?: string[];
   /** POL-02: interest-group leaders. */
@@ -235,6 +241,8 @@ export interface War {
   reports?: import('./systems/commanders').BattleReport[];
   /** FRONT-01: each side's front order (absent = balanced). */
   orders?: { a?: import('./systems/fronts').FrontOrder; d?: import('./systems/fronts').FrontOrder };
+  /** NAVY-01: the war at sea (sea control, blockade, naval battles). */
+  naval?: import('./systems/navalWar').NavalWar;
 }
 
 export interface Treaty { id: string; type: 'alliance' | 'guarantee' | 'customs_union'; members: string[]; leader?: string; start: number; source?: string }

@@ -159,6 +159,13 @@ export function validateWarsAndTreaties(st: Obj): void {
     if (!fin(w.score) || Math.abs(w.score) > 100) fail(`${p}.score`, 'must be within -100..100');
     strings(w.occupied, `${p}.occupied`); tick(w.battles, `${p}.battles`);
     const ex = obj(w.exhaustion, `${p}.exhaustion`); num(ex.a, `${p}.exhaustion.a`); num(ex.d, `${p}.exhaustion.d`);
+    if (w.naval !== undefined) {
+      const n = obj(w.naval, `${p}.naval`);
+      if (!fin(n.control) || Math.abs(n.control as number) > 1) fail(`${p}.naval.control`, 'must be within -1..1');
+      tick(n.battles, `${p}.naval.battles`);
+      if (n.blockade !== undefined) { oneOf(n.blockade, ['a', 'd'] as const, `${p}.naval.blockade`); num(n.intensity, `${p}.naval.intensity`); }
+      if (n.reports !== undefined) arr(n.reports, `${p}.naval.reports`);
+    }
   });
   arr(st.treaties, 'treaties').forEach((x, i) => {
     const p = `treaties[${i}]`; const t = obj(x, p);

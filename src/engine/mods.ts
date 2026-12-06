@@ -11,4 +11,4 @@ export const MOD_KEYS = [
 export type ModKey = (typeof MOD_KEYS)[number];
 
 export const mod = (c: Country | undefined, k: string): number =>
-  ((c?.blocMods as Record<string, number> | undefined)?.[k] ?? 0) + (c?.eventMods?.[k] ?? 0) + (c?.lawMods?.[k] ?? 0) + (c?.pactMods?.[k] ?? 0) + (c?.instMods?.[k] ?? 0);
+  ((c?.blocMods as Record<string, number> | undefined)?.[k] ?? 0) + (c?.eventMods?.[k] ?? 0) + (c?.lawMods?.[k] ?? 0) + (c?.pactMods?.[k] ?? 0) + (c?.instMods?.[k] ?? 0) + (c?.warMods?.[k] ?? 0);

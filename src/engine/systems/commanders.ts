@@ -42,7 +42,7 @@ const NAMES: Record<string, string[]> = {
   generic: ['Commander Alvarez', 'Commander Hassan', 'Commander Okoro', 'Commander Petrov', 'Commander Tanaka', 'Commander Silva'],
 };
 
-const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
+export const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 function familyOf(st: GameState, c: Country): string {
   const d = data(); const r = st.regions[d.regionIndex.get(c.capital) ?? -1];
   const fam = r ? d.db.cultures.find((x) => x.id === r.culture)?.family : undefined;
@@ -59,14 +59,18 @@ function familyOf(st: GameState, c: Country): string {
 export const GENERALS = { perManpower: 80000, max: 8, retireAge: 68, effect: 1 } as const;
 
 function newGeneral(st: GameState, c: Country, n: number): General {
+  return makeCommander(st, c, `${c.id}#${n}`, `${c.id}_g${n}`);
+}
+/** A generated commander: name and traits from a hash of `key` (NAVY-01 admirals use their own keys). */
+export function makeCommander(st: GameState, c: Country, key: string, id: string): General {
   const pool = NAMES[familyOf(st, c)];
-  const h = hash(`${c.id}#${n}`);
+  const h = hash(key);
   const name = pool[h % pool.length];
   const traitIds = Object.keys(TRAITS); const tot = traitIds.reduce((s, t) => s + TRAITS[t].w, 0);
   const pick = (x: number) => { let r = (x % 10000) / 10000 * tot; for (const t of traitIds) { r -= TRAITS[t].w; if (r <= 0) return t; } return traitIds[0]; };
-  const t1 = pick(hash(`${c.id}#${n}#t1`)); const t2 = pick(hash(`${c.id}#${n}#t2`));
+  const t1 = pick(hash(`${key}#t1`)); const t2 = pick(hash(`${key}#t2`));
   const traits = [...new Set([t1, ...(h % 3 === 0 ? [t2] : [])])].filter((t, _, a) => !(t === 'brilliant' && a.includes('incompetent')));
-  return { id: `${c.id}_g${n}`, name, rank: 1, traits, xp: 0, born: st.date.y - 38 - (h % 15), battles: 0, wins: 0 };
+  return { id, name, rank: 1, traits, xp: 0, born: st.date.y - 38 - (h % 15), battles: 0, wins: 0 };
 }
 
 /**
@@ -118,17 +122,18 @@ export const casualtyFactor = (g: General | undefined) => (g ? g.traits.reduce((
 
 /** After a battle: experience, promotion, and a report kept on the war (latest 12). */
 export function recordBattle(st: GameState, w: War, rep: BattleReport, attG?: General, defG?: General): void {
-  for (const [g, won] of [[attG, rep.winner === 'a'], [defG, rep.winner === 'd']] as const) {
-    if (!g) continue;
-    g.battles++; g.xp += won ? 2 : 1; if (won) g.wins++;
-    const next = g.rank === 1 && g.xp >= 8 ? 2 : g.rank === 2 && g.xp >= 20 ? 3 : g.rank;
-    if (next !== g.rank) { g.rank = next as 1 | 2 | 3; }
-  }
+  for (const [g, won] of [[attG, rep.winner === 'a'], [defG, rep.winner === 'd']] as const) if (g) gainExperience(g, won);
   (w.reports ??= []).push(rep);
   if (w.reports.length > 12) w.reports.splice(0, w.reports.length - 12);
   if (st.player && (rep.att === st.player || rep.def === st.player) && (rep.attLoss + rep.defLoss) > 20000) {
     const rn = data().region.get(rep.region)?.name ?? rep.region;
     log(st, { type: 'war', text: `Battle of ${rn}: ${rep.winner === 'a' ? st.countries[rep.att]?.name : st.countries[rep.def]?.name} wins.`, textVi: `Trận ${rn}: ${rep.winner === 'a' ? st.countries[rep.att]?.nameVi : st.countries[rep.def]?.nameVi} thắng.`, actors: [rep.att, rep.def] });
   }
+}
+/** Experience and promotion after a battle (land or sea). */
+export function gainExperience(g: General, won: boolean): void {
+  g.battles++; g.xp += won ? 2 : 1; if (won) g.wins++;
+  const next = g.rank === 1 && g.xp >= 8 ? 2 : g.rank === 2 && g.xp >= 20 ? 3 : g.rank;
+  if (next !== g.rank) g.rank = next as 1 | 2 | 3;
 }
 export const RANK_VI = ['', 'Thiếu tướng', 'Trung tướng', 'Đại tướng'] as const;

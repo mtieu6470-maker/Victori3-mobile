@@ -1,3 +1,23 @@
+## 2026-12-06 — NAVY-01 admirals, naval battles, sea control and blockades (owner: "make it like Victoria 3")
+
+- **Recovery:** HEAD `013dcbc` verified clean; the 2026-11-29 commits are recorded here (INST-01, FRONT-01, FRONT-01b, LAW-EXT-02 (CG-69), MIL-02b (CG-73), POL-02b (CG-75), CG72-S1: six new industries).
+- **Engine** `systems/navalWar.ts`, system `naval-war` after `military`. Deterministic and hash-based, with no RNG draws.
+  - **Admirals** (`Country.admirals`): one per 30 ships, at most 4. Historical admirals from CG-73 (`naval: true`) serve in their own years; the rest are generated (`makeCommander`, shared with generals and refactored without changing their output).
+  - **Naval battles:** both fleets at sea, the weaker one at least 25% of the stronger, and a 35% chance each month. The odds go by effective power to the power 1.5, with the lead admiral's skill counting. The loser loses 8% of the smaller fleet, the winner 3%. Results go to `War.naval.reports`, and admirals gain experience.
+  - **Sea control** runs from −1 to +1. Above 0.4 the stronger side blockades the coastal, centralised enemies:
+    - trade −25% and tariffs −40% at full intensity (`Country.warMods`, read by `mod()`);
+    - war exhaustion +0.5 a month;
+    - war score ±10.
+- **UI** (Military): an Admirals section on the Forces tab; the war card has a "Trên biển" (At sea) block: control bar, blockade, latest naval battles.
+- **Tests:** `tests/naval-war.test.ts` (4).
+- **Calibration note:** Historical seed 1, 1836–1914, combined similarity was 0.872 before and 0.859 after. That figure is from one seed and was measured before decentralised peoples were excluded from blockades. The owner chose V3-style behaviour over Historical calibration, so the comparison was stopped there.
+- **Not done:**
+  - The full test suite did not finish: it hit the 30-minute limit of a background task.
+  - Fleets as separate units and naval invasions with preparation (NAVY-02), convoys and trade routes are not built yet.
+  - Navy strengths in late Historical runs are very large (GBR about 1e5 "ships" in 1914, a pre-existing scale issue); fixing that needs a separate task.
+
+---
+
 ## 2026-11-28 — V3 depth push (owner: "as varied as Victoria 3"; final week before a ~1-month pause)
 
 All on `ccr-b27f3fb8-epfpd6`. Each slice has tests, and the law, economy and tech calibration tests pass.
