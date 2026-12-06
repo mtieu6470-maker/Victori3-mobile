@@ -9,6 +9,7 @@ import { decideSite, ECONOMY_FLAGS, newSiteOps, siteKey, type SiteOps } from './
 import { activeMethod } from './productionMethods';
 import { opennessFromTariff, TARIFF_EVIDENCE_1836 } from '../data/tradePolicy1836';
 import { armyFactors } from './armyComposition';
+import { DISCRIMINATION, discriminatedShare } from './acceptance';
 import { institutionCostShare } from './institutions';
 
 export const OPENNESS: Record<string, number> = { isolationism: 0.03, protectionism: 0.3, free_trade: 0.7 };
@@ -593,7 +594,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const wageIncomePerCapita = (r.wages ?? []).reduce((sum, wage, si) => sum + wage * (r.employment?.[si] ?? 0), 0) * 12 / Math.max(1, r.pop);
     const disposableIncome = gdpPc * 0.7 + wageIncomePerCapita * 0.3;
     const raw = 0.5 + 0.33 * Math.log(Math.max(1e-3, (disposableIncome * (1 - c.taxRate) * laborShare) / (basket * 2)));
-    const target = clamp(raw - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0), 0, 1);
+    const target = clamp(raw - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0) + (calibrate ? 0 : DISCRIMINATION.sol * discriminatedShare(st, c, r)), 0, 1); // CULT-01
     r.sol = calibrate ? target : r.sol * 0.85 + target * 0.15;
     (r as Region & { famine?: number }).famine = famine;
   }

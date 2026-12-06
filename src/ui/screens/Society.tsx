@@ -6,6 +6,8 @@ import { data } from '../../engine/data/db';
 import { Sec, Metric, LineChart, QualityMark, HBars, Donut, useWidth, useSort } from '../components/ui';
 import { STRATA_VI, GOOD_VI, fmt, pct, compact, money } from '../i18n/vi';
 import type { Good } from '../../engine/types';
+import { ACCEPT_VI, DISCRIMINATION, acceptanceOf } from '../../engine/systems/acceptance';
+import { lawVi } from '../i18n/vi';
 import { viewedId, monthYear, focusRegion, regionName, STRATA_COL, YoY } from './common';
 import { ui } from '../game/ui';
 
@@ -121,6 +123,7 @@ function Culture({ st }: { st: GameState }) {
         <Sec title="Văn hóa" icon="people" x={`${cult.size} nhóm`}><Donut parts={list(cult).map((r, i) => ({ label: r.label, v: r.v, c: PALETTE[i % PALETTE.length] }))} size={116} center={`${cult.size}`} sub="NHÓM" /></Sec>
         <Sec title="Tôn giáo" icon="scroll" x={`${rel.size} nhóm`}><Donut parts={list(rel).map((r, i) => ({ label: r.label, v: r.v, c: PALETTE[(i + 3) % PALETTE.length] }))} size={116} center={`${rel.size}`} sub="NHÓM" /></Sec>
       </div>
+      <AcceptanceTable st={st} id={id} />
       <div class="note">Tên văn hóa và tôn giáo hiển thị theo mã của cơ sở dữ liệu (chưa có bản dịch tiếng Việt).</div>
     </div>
   );
@@ -151,6 +154,25 @@ function NeedsBasket({ st, id }: { st: GameState; id: string }) {
           <tr key={g} style="cursor:default"><td>{GOOD_VI[g] ?? g}</td><td class="r num">{fmt(b[g]![0], b[g]![0] < 10 ? 2 : 0)}</td><td class={`r num ${b[g]![1] > 1.2 ? 'neg' : b[g]![1] < 0.85 ? 'pos' : ''}`}>{fmt(b[g]![1], 2)}</td><td class="r num">{pct(spend(g) / tot)}</td></tr>))}
       </tbody></table>
       <div class="note">Giỏ hàng tiêu dùng bình quân của dân. Khi thu nhập tăng, dân mua thêm quần áo, đồ gia dụng, hàng xa xỉ và điện; lương thực chiếm phần nhỏ dần. Giá cao (đỏ) làm giỏ hàng đắt hơn và kéo mức sống xuống.</div>
+    </Sec>
+  );
+}
+
+/** CULT-01: each culture's standing under the citizenship law. */
+function AcceptanceTable({ st, id }: { st: GameState; id: string }) {
+  const c = st.countries[id]; if (!c || c.decentralized) return null;
+  const regs = st.regions.filter((r) => r.owner === id); const pop = regs.reduce((s, r) => s + r.pop, 0) || 1;
+  const m = new Map<string, { pop: number; rel: string; rad: number }>();
+  const add = (cu: string, rel: string, p: number, rad: number) => { const x = m.get(cu) ?? { pop: 0, rel, rad: 0 }; x.pop += p; x.rad += rad * p; m.set(cu, x); };
+  for (const r of regs) { add(r.culture, r.religion, r.pop * (1 - r.c2), r.radical); if (r.culture2) add(r.culture2, r.religion, r.pop * r.c2, r.radical); }
+  const rows = [...m.entries()].map(([cu, x]) => ({ cu, ...x, a: acceptanceOf(st, c, cu, x.rel) })).sort((a, b) => b.pop - a.pop).slice(0, 20);
+  const disc = rows.filter((r) => r.a === 'discriminated').reduce((s, r) => s + r.pop, 0);
+  return (
+    <Sec title="Chấp nhận văn hóa" icon="people" x={`bị phân biệt ${pct(disc / pop)} dân số`}>
+      <table class="dt"><thead><tr><th>Văn hóa</th><th>Địa vị</th><th class="r">Dân số</th><th class="r">Cực đoan</th></tr></thead><tbody>
+        {rows.map((r) => <tr key={r.cu} style="cursor:default"><td>{pretty(r.cu)}</td><td><span class={`tag ${r.a === 'discriminated' ? 'down' : r.a === 'primary' ? 'up' : 'flat'}`}>{ACCEPT_VI[r.a]}</span></td><td class="r num">{pct(r.pop / pop)}</td><td class="r num">{pct(r.rad / Math.max(1, r.pop))}</td></tr>)}
+      </tbody></table>
+      <div class="note">Luật quyền công dân hiện hành: <b>{lawVi(c.laws.citizenship ?? 'national_supremacy')}</b>. Nhà nước dân tộc chỉ chấp nhận văn hóa chính; Dân tộc thượng đẳng chấp nhận cùng ngữ hệ; Loại trừ văn hóa chấp nhận cùng ngữ hệ hoặc cùng tôn giáo; Đa văn hóa chấp nhận tất cả. Dân bị phân biệt: mức sống {fmt(DISCRIMINATION.sol * 100)} điểm, cực đoan +{fmt(DISCRIMINATION.radical * 100)} điểm, tinh thần dân tộc tăng.</div>
     </Sec>
   );
 }

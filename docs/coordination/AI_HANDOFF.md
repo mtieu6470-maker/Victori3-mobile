@@ -1,3 +1,21 @@
+## 2026-12-06 — CULT-01 cultural acceptance and discrimination (V3 items 34, 202, 219)
+
+- `systems/acceptance.ts`: the citizenship law decides which cultures are accepted.
+  - The primary culture is the capital culture's nation.
+  - **Ethnostate:** the primary culture only.
+  - **National supremacy:** the primary culture's family as well.
+  - **Cultural exclusion:** the same family or the same religion.
+  - **Multicultural:** every culture.
+- **Effects on a discriminated population share** (`DISCRIMINATION`): SoL −0.03, radicalism target +0.03, nationalism target +0.05.
+- **UI:** Society › Culture has a table of each culture's standing, population share and radicalism.
+- **Tests:** `tests/acceptance.test.ts` (1). Full suite: 73 files, 531/531 passed.
+- **Calibration note:**
+  - The first values (−0.05, +0.04, +0.08) failed `simulation.test` Sandbox: GBR homeland/CoW was 0.483 against a threshold of 0.5; it was 0.503 before the change.
+  - With the lower values it is 0.613. This benchmark is very sensitive to Sandbox chaos and was already sitting at its threshold.
+- **Data note:** CG-69 gives AUS, RUS, TUR and SPA `ethnostate` in 1836, so most of the Habsburg, Russian and Ottoman populations are discriminated. ChatGPT should review this (confidence C).
+
+---
+
 ## 2026-12-06 — LENS-03 infrastructure, migration and colonial-range map layers (V3 items 9, 11, 13)
 
 - `ui/map/lenses.ts` has three new layers, all derived in the UI:

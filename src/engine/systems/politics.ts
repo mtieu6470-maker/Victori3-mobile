@@ -10,6 +10,7 @@ import { lawUnlocked } from '../laws';
 import { EXT_IG_PREFS, EXT_LAW_GROUPS, lawModsOf } from '../lawsExtended';
 import { ideologyStance } from './igLeaders';
 import { governmentBonus, governmentPush } from './government';
+import { DISCRIMINATION, discriminatedShare } from './acceptance';
 import { eraWave, overseasColonial } from './independence';
 /** DECOL-03: radicalism added in nationalist overseas colonies by the anti-colonial wave. */
 const colonialRadical = (y: number) => 0.25 * eraWave(y);
@@ -165,7 +166,7 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
     const ideas = (r.literacy * 0.5) * (c.laws.power === 'autocracy' || c.laws.power === 'theocracy' ? 1 : 0.4) * (c.laws.press === 'censorship' ? 0.6 : 1);
     const serf = c.laws.labor === 'serfdom' ? 0.08 : 0;
     const colonialWave = r.nationalism > 0.3 && overseasColonial(st, r) ? colonialRadical(st.date.y) : 0; // DECOL-03
-    const t = clamp(0.02 + Math.max(0, 0.5 - r.sol) * 0.6 + famine * 0.5 + ideas * 0.25 + serf + r.nationalism * 0.2 + (c.legitimacy < 40 ? 0.05 : 0) + colonialWave, 0, 0.9);
+    const t = clamp(0.02 + Math.max(0, 0.5 - r.sol) * 0.6 + famine * 0.5 + ideas * 0.25 + serf + r.nationalism * 0.2 + (c.legitimacy < 40 ? 0.05 : 0) + colonialWave + DISCRIMINATION.radical * discriminatedShare(st, c, r), 0, 0.9); // CULT-01
     const tt = clamp(t + mod(c, 'radicalism'), 0, 0.95) * (1 - mod(c, 'police')); // PB-01 police coordination
     r.radical = init ? tt : r.radical + (tt - r.radical) * 0.04;
     radPop += r.radical * r.pop;
