@@ -2,6 +2,7 @@
 // function built from the country's state and personality; in Historical Mode the historical layer adds a bias
 // term (historicalBias) to some utilities. Anti-stagnation safeguards: cooldowns, anti-oscillation of laws,
 // war duration caps (military.ts) and minimum activity guarantees.
+import { aiAdminBudget } from '../systems/bureaucracy';
 import { influenceBlocker } from '../systems/influence';
 import { rulerAggression } from '../systems/rulers';
 import { MOVE, movementPush } from '../systems/movements';
@@ -113,7 +114,7 @@ export function budgetAI(st: GameState, c: Country) {
   const atCap = c.treasury >= 0.9 * reserveCap(c.income) && c.income > 0 ? 1 : 0;
   c.budget.education = clamp(0.02 + c.personality.reformism * 0.08 + (c.laws.education === 'public_schools' ? 0.04 : 0) + atCap * FISC2.education, 0, 0.15 + atCap * FISC2.education);
   c.budget.health = clamp(0.02 + (c.famine > 0.05 ? 0.08 : 0) + atCap * FISC2.health, 0, 0.12 + atCap * FISC2.health);
-  c.budget.admin = 0.15;
+  c.budget.admin = aiAdminBudget(st, c); // BUREAU-01: larger states need a larger administration
   const balance = c.income - c.expense;
   c.budget.construction = constructionBudgetShare(c, war, historicalBias(st, c, 'industrialize'));
   if (balance < -0.05 * c.income) c.taxRate = clamp(c.taxRate + 0.002, 0.02, 0.25);

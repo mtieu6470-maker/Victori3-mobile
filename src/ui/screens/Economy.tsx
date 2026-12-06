@@ -1,6 +1,7 @@
 // Economy window: Overview (output, finance, employment, key goods), Market (goods grouped by category with the
 // persisted market statistics; detail window per good), Buildings (grouped by sector; detail lists regions),
 // Construction (opportunities ranked by the engine's own return estimate) and Budget (the engine's monthly lines).
+import { adminCoverage, adminNeed, adminShortfall } from '../../engine/systems/bureaucracy';
 import { useState } from 'preact/hooks';
 import type { GameState, Good, Building, Region } from '../../engine/types';
 import { GOODS, BUILDINGS } from '../../engine/types';
@@ -364,7 +365,7 @@ export function BudgetTab({ st }: { st: GameState }) {
           <div class="s">Thu thực tế phụ thuộc hiệu quả hành chính.</div>
         </div>
         <div class="cols c2">
-          {slider('admin', 'Hành chính', 'Tăng hiệu quả thu thuế')}{slider('education', 'Giáo dục', 'Tăng biết chữ')}
+          {slider('admin', 'Hành chính', `Tăng hiệu quả thu thuế · bộ máy cần ${pct(adminNeed(st, c))}${adminCoverage(st, c) < 1 ? ` — đang thiếu, thu thuế −${pct(adminShortfall(st, c))}` : ' — đủ'}`)}{slider('education', 'Giáo dục', 'Tăng biết chữ')}
           {slider('health', 'Y tế', 'Giảm tử vong')}{slider('construction', 'Xây dựng', 'Nạp quỹ xây dựng nhà nước')}
         </div>
       </Sec>

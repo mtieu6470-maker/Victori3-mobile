@@ -1,3 +1,23 @@
+## 2026-12-06 — BUREAU-01: administrative capacity (Claude)
+
+- **New `src/engine/systems/bureaucracy.ts`** (V3 reference: a larger state needs a larger bureaucracy; original numbers). Computed each month; nothing is saved.
+  - **Need (share of income):** 0.06 + 0.012·√regions + 0.008·log10(1 + population in millions).
+    - Bureaucracy law factor: hereditary ×1.15, appointed ×1, elected ×0.95.
+    - Divided by (1 + admin_efficiency technology).
+  - **Coverage:** `budget.admin` ÷ need. Below 1, tax efficiency falls by 0.5 × (1 − coverage) (`economy.ts` taxEff).
+  - **AI:** `budget.admin` = clamp(need × 1.05, 0.15, 0.3), replacing the flat 0.15.
+- **Measured in 1836:** QNG needs 0.170, RUS 0.164, GBR 0.147, FRA and USA 0.129, SAR 0.093.
+  - By 1846 only 2 of 139 AI countries fund above 0.15, so the effect is small for the AI. It matters mostly for the player and for states that expand.
+  - 1836–46 at 295 ms/month.
+  - Loss to the reserve limit, compared with and without this change (git stash), is about the same (0.36–0.65 of income in the 1840s). BUREAU-01 is not the cause.
+- **UI:** the administration slider in the budget shows the need and, when short, the tax loss.
+- **Tests:**
+  - `tests/bureaucracy.test.ts` (2).
+  - Full suite: 91 files, 574/574 passed, EXIT=0.
+- **Found while measuring (next slice, FISC-05):** the AI tax rate falls to the 2% floor through a spiral introduced by FISC-03.
+  - The reserve limit is 36 × income. At the limit, the AI cuts taxes; income drops, so the limit drops too, and the state is again over the limit.
+  - Expenses are shares of income, so cutting taxes never closes the surplus.
+  - In 1846, 98 AI countries were losing reserves. QNG at 2% tax spends 0.84 of income and loses 1.00 × income per month.
 ## 2026-12-06 — LAW-02: law enactment checkpoints (Claude)
 
 - **New `src/engine/systems/lawEnactment.ts`** (V3 reference: a law under debate may advance, stall or keep being debated; original numbers).

@@ -1,5 +1,6 @@
 // Economy Engine (shared by both modes): production by sector, national/customs-union markets blended with a
 // world market, prices, food security, standard of living, state finance and private investment.
+import { adminShortfall } from './bureaucracy';
 import { addForeignLevel } from './fdi';
 import { DECREE, suppressed } from './decrees';
 import { mod } from '../mods';
@@ -637,7 +638,7 @@ export const reserveCap = (income: number) => Math.max(0, income) * FISC.reserve
 
 function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, importsValue: number) {
   const gdpPc = pop > 0 ? gdpYear / pop : 0;
-  const taxEff = clamp(0.45 + 1.4 * c.budget.admin + 0.1 * (c.laws.power === 'autocracy' ? 0 : 1) + techEffect(c, 'admin_efficiency') + mod(c, 'tax'), 0.25, 1.05);
+  const taxEff = clamp(0.45 + 1.4 * c.budget.admin + 0.1 * (c.laws.power === 'autocracy' ? 0 : 1) + techEffect(c, 'admin_efficiency') + mod(c, 'tax') - adminShortfall(st, c), 0.25, 1.05); // BUREAU-01
   const tax = (c.taxRate * gdpYear * taxEff) / 12;
   const tariff = (importsValue * (TARIFF[c.laws.trade] ?? 0.2) * (1 + mod(c, 'tariff'))) / 12; // PB-03b bloc external tariff
   c.tariffIncome = tariff;
