@@ -4,7 +4,7 @@
 import { useState } from 'preact/hooks';
 import type { GameState, Good, Building, Region } from '../../engine/types';
 import { GOODS, BUILDINGS } from '../../engine/types';
-import { marketOf, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor, CREDIT, creditLimit, interestRate, CONS_TAX, consumptionTaxSlots, HOUSEHOLD_GOODS } from '../../engine/systems/economy';
+import { marketOf, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor, CREDIT, creditLimit, interestRate, CONS_TAX, consumptionTaxSlots, HOUSEHOLD_GOODS, FISC, reserveCap } from '../../engine/systems/economy';
 import { Icon } from '../components/icons';
 import { Illustration } from '../components/Illustration';
 import { FDI, foreignSummary, investmentHosts } from '../../engine/systems/fdi';
@@ -342,7 +342,7 @@ export function BudgetTab({ st }: { st: GameState }) {
   return (
     <div class="pad">
       <div class="metrics">
-        <Metric label="Ngân khố" icon="treasury" value={money(c.treasury)} />
+        <Metric label="Ngân khố" icon="treasury" value={money(c.treasury)} d={<span class={f?.reserveLoss ? 'neg' : 'dim'}>trần dự trữ {compact(reserveCap(c.income))}{f?.reserveLoss ? ` · vượt trần, mất ${compact(f.reserveLoss)}/tháng` : ''}</span>} tip={{ title: 'Trần dự trữ', note: `Ngân khố giữ tối đa ${FISC.reserveMonths} tháng thu nhập; phần vượt trần bị mất. Hãy giảm thuế hoặc tăng chi (xây dựng, quân đội, giáo dục).` }} />
         <Metric label="Cán cân / tháng" icon="gdp" value={<span class={bal >= 0 ? 'pos' : 'neg'}>{bal >= 0 ? '+' : '−'}{compact(Math.abs(bal))}</span>} />
         <Metric label="Nợ công" icon="scroll" value={money(c.debt)} d={<span class={c.debt > creditLimit(c.income) ? 'neg' : 'dim'}>lãi {pct(interestRate(c.debt, c.income), 1)}/năm · hạn mức {compact(creditLimit(c.income))}</span>} />
         <Metric label="Thuế suất" icon="laws" value={pct(c.taxRate, 1)} d={<span class="dim">trên GDP</span>} />

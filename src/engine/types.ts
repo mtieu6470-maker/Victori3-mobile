@@ -138,7 +138,7 @@ export interface Country {
   /** ECON-GROWTH baseline (productivity, knowledge stock Σtfp, literacy) set after the 1836 calibration; absent in older saves. */
   growthBase?: { productivity: number; tfp?: number; literacy: number };
   /** Last month's budget lines (same figures that make up income and expense); absent before the first month. */
-  finance?: { tax: number; tariff: number; army: number; navy: number; admin: number; education: number; health: number; construction: number; interest: number; institutions?: number; consumption?: number; subsidies?: number };
+  finance?: { tax: number; tariff: number; army: number; navy: number; admin: number; education: number; health: number; construction: number; interest: number; institutions?: number; consumption?: number; subsidies?: number; /** FISC-01: reserves lost above the gold-reserve limit last month. */ reserveLoss?: number };
   techs: string[]; research: { current: string | null; progress: number };
   army: Army; navy: Navy;
   prestige: number; infamy: number; warExhaustion: number; lastWarLost: number | null;

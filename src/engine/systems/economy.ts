@@ -631,6 +631,9 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
 const SOLDIER_COST = (gdpPc: number) => 0.35 * gdpPc + 20;
 /** NAVY-03: yearly cost of one ship (scaled ×10 with the AI navy share, so fleet sizes stay near the 1836 scale). */
 export const SHIP_COST = 1500000;
+/** FISC-01 design parameter: the gold-reserve limit in months of income. */
+export const FISC = { reserveMonths: 36 } as const;
+export const reserveCap = (income: number) => Math.max(0, income) * FISC.reserveMonths;
 
 function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, importsValue: number) {
   const gdpPc = pop > 0 ? gdpYear / pop : 0;
@@ -669,8 +672,13 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   const construction = Math.min(plannedConstruction, Math.max(0, c.treasury - c.statePool));
   c.statePool += construction;
   const expense = operatingExpense + construction;
+  // FISC-01: gold-reserve limit (V3 reference): reserves beyond FISC.reserveMonths of income are lost, so a state in
+  // surplus cannot hoard without end (earmarked construction funds included; they are part of the treasury)
+  const cap = reserveCap(income);
+  const reserveLoss = income > 0 && c.treasury > cap ? c.treasury - cap : 0;
+  if (reserveLoss > 0) { c.treasury = cap; if (c.statePool > cap) c.statePool = cap; }
   c.income = income; c.expense = expense;
-  c.finance = { tax, tariff, army: armyCost, navy: navyCost, admin: income * c.budget.admin, education: income * c.budget.education, health: income * c.budget.health, construction, interest, ...(instCost ? { institutions: instCost } : {}), ...(consumption ? { consumption } : {}), ...(subsidies ? { subsidies } : {}) };
+  c.finance = { tax, tariff, army: armyCost, navy: navyCost, admin: income * c.budget.admin, education: income * c.budget.education, health: income * c.budget.health, construction, interest, ...(instCost ? { institutions: instCost } : {}), ...(consumption ? { consumption } : {}), ...(subsidies ? { subsidies } : {}), ...(reserveLoss ? { reserveLoss } : {}) };
   // private investment from the savings of property-owning strata
   c.privatePool = (c.privatePool ?? 0) + (gdpYear * privateSavingsRate(c)) / 12;
   // REGIME-01b: under a command economy there is no private investment; the state plans and funds

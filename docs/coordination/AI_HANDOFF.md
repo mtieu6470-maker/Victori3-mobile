@@ -1,3 +1,22 @@
+## 2026-12-06 — FISC-01: gold-reserve limit (V3-style); portrait UI check
+
+- **Rule** (V3 reference: gold reserves have a limit and the surplus beyond it is lost; the limit below is original):
+  - A treasury above `FISC.reserveMonths` (36) × monthly income is cut to that limit, for every country including the player.
+  - Earmarked construction funds are part of the treasury, so `statePool` is capped to it.
+  - The loss is recorded in `finance.reserveLoss`.
+- **Why.** This follows the diagnosis recorded earlier in this session (AI treasuries at 80–215 months of income). The cap stops the hoard without touching spending or the GDP calibration.
+- **UI:** the Ngân sách (budget) tab's treasury metric shows the limit and, when exceeded, the monthly loss, with advice to cut taxes or spend. Checked with tsc only.
+- **Measured** (Historical seed 1, 1836→1866):
+  - Major treasuries now sit at 34–36 months of income.
+  - World GDP 1.1825e12 vs 1.1860e12 without the cap (−0.3%).
+- **Still open:**
+  - The AI still runs a 20–40% surplus and now loses it, instead of spending it.
+  - The real cause remains: spending is defined as shares of income, and there are too few state projects that pass the return test.
+- **Portrait UI check** (412×915, real app): military options, lobbies, interests and relations render without errors or clipping.
+- **Tests:** `tests/fisc.test.ts` (1). Full suite 88 files, 566/566 passed.
+
+---
+
 ## 2026-12-06 — UI-QA-01: runtime screenshots of the new panels; two UI fixes
 
 - **What was checked.** First runtime check of the panels added this session (until now they were checked with tsc only).
