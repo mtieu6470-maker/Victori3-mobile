@@ -97,6 +97,8 @@ export interface ConstructionProject {
   createdTick: number;
   /** CO-2: company that pays for this project from its retained earnings (funding 'private'). */
   company?: string;
+  /** FDI-01: foreign country whose investors pay for this project (the levels become foreign-owned). */
+  investor?: string;
 }
 
 export interface AIMemory {
@@ -172,6 +174,8 @@ export interface Country {
   interests?: string[];
   /** LOBBY-01: foreign-policy lobbies (formed yearly). */
   lobbies?: import('./systems/lobbies').Lobby[];
+  /** FDI-01: dividends received from (in) and remitted abroad (out) last month. */
+  fdiIn?: number; fdiOut?: number;
   /** RESEARCH-Q-01: technologies queued after the current research. */
   researchQueue?: string[];
   /** SUBSIDY-01: subsidised building types, and last month's bill for their losses (derived). */
@@ -340,6 +344,8 @@ export interface GameState {
   rivalries: string[]; // "A|B"
   /** OBLIG-01: obligations owed, keyed "debtor>creditor". */
   obligations?: Record<string, number>;
+  /** FDI-01: foreign-owned building sites, keyed `${regionId}|${building}`. */
+  foreignSites?: Record<string, import('./systems/fdi').ForeignSite>;
   worldPrices: Record<Good, number>;
   marketPrices: Record<string, Record<Good, number>>;
   /** Last month's market clearing per market and good (engine units; prices are indices, 1 = base price). */

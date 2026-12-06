@@ -181,7 +181,14 @@ export function validateWarsAndTreaties(st: Obj): void {
     oneOf(c.funding, ['state', 'private'], `${p}.funding`);
     nonNeg(c.totalCost, `${p}.totalCost`); nonNeg(c.invested, `${p}.invested`); tick(c.createdTick, `${p}.createdTick`);
     if (c.company !== undefined) { str(c.company, `${p}.company`); if (c.funding !== 'private') fail(`${p}.company`, 'company projects are privately funded'); }
+     if (c.investor !== undefined) { str(c.investor, `${p}.investor`); if (c.funding !== 'private' || c.company !== undefined) fail(`${p}.investor`, 'foreign projects are privately funded, not by a company'); }
   });
+  if (st.foreignSites !== undefined) for (const [k, x] of Object.entries(obj(st.foreignSites, 'foreignSites'))) {
+    const p = `foreignSites.${k}`; const f = obj(x, p);
+    if (!/^[^|]+\|[a-z_]+$/.test(k)) fail(p, 'key must be regionId|building');
+    str(f.investor, `${p}.investor`); str(f.host, `${p}.host`); tick(f.levels, `${p}.levels`);
+    if (f.investor === f.host) fail(p, 'investor must differ from host');
+  }
   arr(st.territoryLog, 'territoryLog').forEach((x, i) => {
     const p = `territoryLog[${i}]`; const t = obj(x, p);
     tick(t.tick, `${p}.tick`);

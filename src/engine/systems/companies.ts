@@ -183,6 +183,12 @@ export function siteOwners(st: GameState): Map<string, string> {
   for (const co of Object.values(st.companies ?? {})) for (const s of co.sites) m.set(s, co.id);
   return m;
 }
+/** FDI-01: company owners plus foreign-owned sites (which no company may take over or extend). */
+function takenSites(st: GameState): Map<string, string> {
+  const m = siteOwners(st);
+  for (const [s, f] of Object.entries(st.foreignSites ?? {})) if (!m.has(s)) m.set(s, `fdi:${f.investor}`);
+  return m;
+}
 
 /** CO-3 design parameter: company slots granted by the economy law (no slots under traditionalism). */
 export const SLOTS_BY_ECONOMY_LAW: Record<string, number> = { traditionalism: 0, mercantilism: 1, interventionism: 2, laissez_faire: 3, command_economy: 0 };
@@ -217,7 +223,7 @@ function formationSites(st: GameState, c: Country, kindBuildings: string[], owne
 }
 
 /** Kinds this country could found now (unlocked, not yet present, enough unowned plant). */
-export function foundableKinds(st: GameState, c: Country, owners = siteOwners(st)) {
+export function foundableKinds(st: GameState, c: Country, owners = takenSites(st)) {
   const present = new Set(companiesOf(st, c.id).map((co) => co.kind));
   return unlockedOperationalKinds(c).filter((k) => !present.has(k.id)
     && formationSites(st, c, k.buildings, owners).reduce((s, x) => s + x.levels, 0) >= COMPANY_PARAMS.minLevels);
@@ -231,7 +237,7 @@ export function foundCompanyBlocker(st: GameState, c: Country, kindId: string): 
   if (!kind.unlocked_by.some((t) => c.techs.includes(t))) return 'Technology not researched';
   if (companiesOf(st, c.id).some((co) => co.kind === kindId)) return 'A company of this kind already exists';
   if (companiesOf(st, c.id).length >= companySlots(st, c)) return 'No free company slot';
-  const total = formationSites(st, c, kind.buildings, siteOwners(st)).reduce((s, x) => s + x.levels, 0);
+  const total = formationSites(st, c, kind.buildings, takenSites(st)).reduce((s, x) => s + x.levels, 0);
   if (total < COMPANY_PARAMS.minLevels) return `Needs ${COMPANY_PARAMS.minLevels} unowned building levels (has ${total})`;
   return null;
 }
@@ -261,7 +267,7 @@ function formCompany(st: GameState, c: Country, kindId: string, owners: Map<stri
 export function foundCompany(st: GameState, c: Country, kindId: string): Company | null {
   st.companies ??= {};
   if (foundCompanyBlocker(st, c, kindId)) return null;
-  return formCompany(st, c, kindId, siteOwners(st));
+  return formCompany(st, c, kindId, takenSites(st));
 }
 
 export function companiesMonth(st: GameState): void {
@@ -297,7 +303,7 @@ export function companiesMonth(st: GameState): void {
   }
   // ---- 2. formation (yearly, staggered per country). The player's country never forms companies by
   // itself: the player founds them (foundCompany), like every other economic decision.
-  const owners = siteOwners(st);
+  const owners = takenSites(st);
   for (const c of Object.values(st.countries)) {
     if (!c.alive || c.decentralized || c.id === st.player || !stagger(c.id, st.tick, COMPANY_PARAMS.formationPeriod) || !companyLawAllows(c)) continue;
     const room = companiesOf(st, c.id).length < companySlots(st, c);

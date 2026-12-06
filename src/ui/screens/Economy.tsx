@@ -7,6 +7,7 @@ import { GOODS, BUILDINGS } from '../../engine/types';
 import { marketOf, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor, CREDIT, creditLimit, interestRate, CONS_TAX, consumptionTaxSlots, HOUSEHOLD_GOODS } from '../../engine/systems/economy';
 import { Icon } from '../components/icons';
 import { Illustration } from '../components/Illustration';
+import { FDI, foreignSummary, investmentHosts } from '../../engine/systems/fdi';
 import { CompaniesTab } from './Companies';
 import { methodsFor, activeMethod, methodUnitCost } from '../../engine/systems/productionMethods';
 import { techName } from '../i18n/vi';
@@ -276,6 +277,9 @@ export function ConstructionTab({ st }: { st: GameState }) {
       <div class="metrics">
         <Metric label="Quỹ xây dựng nhà nước" icon="construction" value={money(statePool)} d={<span class="dim">{pct(c.budget.construction)} thu nhập mỗi tháng</span>} tip={{ title: 'Quỹ xây dựng nhà nước', note: 'Vốn được earmark từ ngân sách. Số dư quỹ không có nghĩa là có thể giải ngân vượt số tiền thực có trong ngân khố.' }} />
         <Metric label="Quỹ đầu tư tư nhân" icon="treasury" value={money(privatePool)} d={<span class="dim">tích lũy từ tiết kiệm tư nhân</span>} tip={{ title: 'Đầu tư tư nhân', note: 'Tiết kiệm của các tầng lớp có tài sản; mức tích lũy phụ thuộc luật kinh tế.' }} />
+        {(() => { const f = foreignSummary(st, c.id); return (f.ownedAbroad > 0 || f.foreignOwned > 0 || investmentHosts(st, c.id).length > 0) && (
+          <Metric label="Đầu tư nước ngoài" icon="treasury" value={`${f.ownedAbroad} / ${f.foreignOwned} cấp`} d={<span class="dim">cổ tức +{money(c.fdiIn ?? 0)} / −{money(c.fdiOut ?? 0)} mỗi tháng</span>} tip={{ title: 'Đầu tư nước ngoài', note: `Cấp nhà máy ta sở hữu ở nước ngoài / cấp nhà máy nước ngoài sở hữu ở nước ta. Nhà đầu tư được xây ở ${investmentHosts(st, c.id).length} nước có quyền đầu tư (chư hầu, thành viên khối, hiệp ước). Mỗi tháng ${Math.round(FDI.payout * 100)}% lợi nhuận phần sở hữu nước ngoài chuyển về nước chủ.` }} />
+        ); })()}
       </div>
 
       <Sec title="Dự án đang thi công" icon="construction" x={`${queued.length} dự án`}>
@@ -284,7 +288,7 @@ export function ConstructionTab({ st }: { st: GameState }) {
             <thead><tr><th>Dự án · vùng</th><th>Tiến độ</th><th class="r">Vốn</th>{mine && <th />}</tr></thead>
             <tbody>{queued.map((p) => {
               const progress = p.totalCost > 0 ? Math.max(0, Math.min(1, p.invested / p.totalCost)) : 0;
-              const funded = p.funding === 'state' ? 'Nhà nước' : 'Tư nhân';
+              const funded = p.funding === 'state' ? 'Nhà nước' : p.investor ? `Vốn ${shortName(st, p.investor)}` : 'Tư nhân';
               return (
                 <tr key={p.id} style="cursor:default">
                   <td><div class="nm">{BUILD_VI[p.building]}</div><div class="sub ellipsis" style="max-width:220px">{regionName(p.regionId)} · {funded}</div></td>

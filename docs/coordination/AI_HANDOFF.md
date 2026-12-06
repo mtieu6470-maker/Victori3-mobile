@@ -1,3 +1,32 @@
+## 2026-12-06 — FDI-01: foreign investment (V3-style)
+
+- **Rules** (original, `src/engine/systems/fdi.ts`). Investment rights come from three sources:
+  - an overlord in its subjects;
+  - a power-bloc leader in the bloc's members;
+  - a treaty's `investment_rights` article (from = host, to = investor).
+  Rights end when the two countries are at war or the host has a command economy.
+- **Investors:**
+  - Each investor looks abroad once a quarter (staggered, no RNG). It starts at most one project per search and runs at most 4 at once.
+  - It chooses a new site, or a site it already owns, using the host's own return test, which must exceed 0.1.
+  - Sites owned by companies or by another foreign investor are excluded.
+  - The project sits in the host's private queue and counts against its cap, but is paid from the investor's private savings.
+  - When built, the level is recorded in `st.foreignSites` (key `regionId|building`).
+- **Dividends:** each month, 50% of the foreign levels' share of operating profit (`st.industry`) moves from the host's private savings to the investor's. This is a transfer, so no money is created. `fdiIn`/`fdiOut` record it.
+- **Loss of property:** foreign property is lost when the region changes hands, and seized (logged) on war or under a command economy. A project whose investor loses its rights passes to the host's investors.
+- **Other code touched:**
+  - Construction: payment from the investor; foreign projects are excluded from the host's committed funds.
+  - Companies: foreign sites count as taken when companies form or invest (`takenSites`). `siteOwners` is unchanged: a first version added foreign sites to it and broke a `companies.test.ts` assertion, so this was fixed in the code, not the test.
+  - stateContract: validates `investor` and `foreignSites`.
+  - Pacts: the AI adds `investment_rights` when one side's productivity is more than 1.3× the other's. The article's value is now +1 for the investor and +0.5 for the host (before: −0.3 / +1).
+  - UI: an Economy metric "Đầu tư nước ngoài" (Foreign investment: levels owned abroad / foreign-owned levels, dividends in/out); foreign-funded projects are labelled "Vốn X" ("Capital from X"). Checked with tsc only, not in a browser.
+- **Measured** (Historical seed 1, 1836→1866):
+  - Foreign-owned: 11 sites, 61 levels. Investors: GBR 40, NED 10, EIC 7, FRA 4. Hosts: EIC 33, PRU 10, MEX 7, PRI 7, MOR 4.
+  - GBR dividends in ≈ 7.2e6 a month against a monthly GDP of 1.1e10 (≈0.06%). Still small; the scale grows mainly with rights from treaties.
+  - Cost: the first version took 40 ms a month. After a single-pass rights map and the investment cache: 6.5 ms out of ≈330 ms, with identical results.
+- **Tests:** `tests/fdi.test.ts` (2). Full suite 85 files, 560/560 passed.
+
+---
+
 ## 2026-12-06 — LOBBY-01: foreign-policy lobbies (V3-style)
 
 - **Rules** (original, `src/engine/systems/lobbies.ts`):

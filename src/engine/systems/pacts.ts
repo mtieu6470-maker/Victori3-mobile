@@ -16,7 +16,7 @@ export const ARTICLES: Record<ArticleType, { vi: string; mutual: boolean; desc: 
   trade_privilege: { vi: 'Ưu đãi thương mại', mutual: false, desc: 'Bên nhận được ưu đãi thương mại (+5% thương mại).' },
   most_favoured_nation: { vi: 'Tối huệ quốc', mutual: true, desc: 'Hai bên dành cho nhau thuế quan ưu đãi nhất (+3% thương mại mỗi bên).' },
   technology_sharing: { vi: 'Chia sẻ công nghệ', mutual: false, desc: 'Bên nhận tiếp thu công nghệ nhanh hơn (+10%).' },
-  investment_rights: { vi: 'Quyền đầu tư', mutual: false, desc: 'Bên cấp quyền nhận vốn đầu tư: xây dựng +5%.' },
+  investment_rights: { vi: 'Quyền đầu tư', mutual: false, desc: 'Bên cấp quyền nhận vốn đầu tư (xây dựng +5%); nhà đầu tư bên nhận được xây nhà máy tại đó và hưởng cổ tức.' },
   money_transfer: { vi: 'Chuyển tiền', mutual: false, desc: 'Bên trả chuyển một phần thu nhập mỗi tháng cho bên nhận.' },
   guarantee_independence: { vi: 'Bảo đảm độc lập', mutual: false, desc: 'Bên cấp cam kết bảo vệ bên nhận nếu bị tấn công.' },
   defensive_pact: { vi: 'Hiệp ước phòng thủ', mutual: true, desc: 'Hai bên bảo vệ nhau nếu bị tấn công.' },
@@ -38,7 +38,7 @@ export function articleValue(st: GameState, ar: Article, who: string): number {
     case 'trade_privilege': return gets ? 1.5 : -1;
     case 'most_favoured_nation': return 1 + (me.laws.trade === 'free_trade' ? 0.5 : me.laws.trade === 'isolationism' ? -2 : 0);
     case 'technology_sharing': return gets ? 2 : -0.5 - (rivals(st, who, other.id) ? 3 : 0);
-    case 'investment_rights': return gets ? -0.3 : 1; // the host gains capital; the investor gains access
+    case 'investment_rights': return gets ? 1 : 0.5; // FDI-01: the investor gains access and dividends; the host gains capital but remits profits
     case 'money_transfer': { const share = (ar.amount ?? 0) / Math.max(1, (gets ? me : st.countries[ar.from]).income); return gets ? share * 40 : -share * 60; }
     case 'guarantee_independence': return gets ? 3 : -1.5 + (getRel(st, who, other.id) > 50 ? 1 : 0);
     case 'defensive_pact': return mutual ? 1 + (getRel(st, who, other.id) - 30) / 30 : 0;
@@ -137,6 +137,9 @@ export function pactsMonth(st: GameState): void {
       if (!o.alive || o.decentralized || o.id === c.id || o.id === st.player || getRel(st, c.id, o.id) < 50 || pactsOf(st, o.id).some((p) => p.a === c.id || p.b === c.id)) continue;
       const arts: Article[] = [{ type: 'most_favoured_nation', from: c.id, to: o.id }];
       if (c.techs.length + 5 < o.techs.length) arts.push({ type: 'technology_sharing', from: o.id, to: c.id });
+      // FDI-01: a markedly richer partner's investors ask for access to the poorer economy
+      if (c.productivity > 1.3 * o.productivity) arts.push({ type: 'investment_rights', from: o.id, to: c.id });
+      else if (o.productivity > 1.3 * c.productivity) arts.push({ type: 'investment_rights', from: c.id, to: o.id });
       const v = Math.min(acceptance(st, c.id, o.id, arts, 10), acceptance(st, o.id, c.id, arts, 10));
       if (v >= 0 && (!best || v > best.v || (v === best.v && o.id < best.o.id))) best = { o, arts, v };
     }
