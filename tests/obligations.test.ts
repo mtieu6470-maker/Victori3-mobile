@@ -82,4 +82,23 @@ describe('OBLIG-01 in crises', () => {
     }
     expect(!!reluctant || !!willing).toBe(true);
   });
+
+  it('OBLIG-02: an AI leader counts owed obligations and buys a missing one with a gift', async () => {
+    const { startPlay, stance, swayOffer, PLAY, diplomaticPlaysMonth, aiSwayChoice } = await import('../src/engine/systems/diplomaticPlays');
+    const st = createGame({ mode: 'sandbox', seed: 1, player: null });
+    const target = st.regions.filter((r) => r.owner === 'BAV' && st.countries.BAV.capital !== r.id).sort((a, b) => b.pop - a.pop)[0].id;
+    const p = startPlay(st, 'PRU', 'BAV', [{ by: 'PRU', type: 'conquer', target: 'BAV', regions: [target] }]);
+    if (typeof p === 'string') throw new Error(p);
+    st.tick++; diplomaticPlaysMonth(st);
+    const score = (who: string) => stance(st, p, 'a', who) + swayOffer(st, p, 'a', who).value;
+    const reluctant = Object.values(st.countries).find((c) => c.alive && !c.decentralized && !p.attackers.includes(c.id) && !p.defenders.includes(c.id) && c.id !== 'PRU' && c.id !== 'BAV' && score(c.id) < PLAY.swayThreshold && score(c.id) + OBLIG.sway >= PLAY.swayThreshold)!;
+    expect(reluctant).toBeDefined();
+    const pru = st.countries.PRU;
+    pru.treasury = (OBLIG.aiGiftReserve + 1) * giftCost(st, 'PRU');
+    expect(aiSwayChoice(st, p, 'a', 'PRU', [reluctant.id])).toEqual({ who: reluctant.id, gift: true });
+    pru.treasury = 0; // no money to spare: no gift
+    expect(aiSwayChoice(st, p, 'a', 'PRU', [reluctant.id])).toBeNull();
+    grantObligation(st, reluctant.id, 'PRU'); // an obligation already owed is enough
+    expect(aiSwayChoice(st, p, 'a', 'PRU', [reluctant.id])).toEqual({ who: reluctant.id, gift: false });
+  });
 });

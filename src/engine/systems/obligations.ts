@@ -6,7 +6,7 @@
 import { addRel, log } from '../core';
 import type { GameState } from '../types';
 
-export const OBLIG = { max: 3, ally: 6, pact: 3, join: 1.5, sway: 1.5, giftMonths: 6, giftRel: 10 } as const;
+export const OBLIG = { max: 3, ally: 6, pact: 3, join: 1.5, sway: 1.5, giftMonths: 6, giftRel: 10, /** OBLIG-02: an AI gives a gift only with this many gifts' worth in the treasury. */ aiGiftReserve: 3 } as const;
 
 const key = (debtor: string, creditor: string) => `${debtor}>${creditor}`;
 /** How many obligations `debtor` owes `creditor`. */
@@ -36,7 +36,7 @@ export function giftMoney(st: GameState, from: string, to: string): string | nul
   a.treasury -= cost; b.treasury += cost;
   addRel(st, from, to, OBLIG.giftRel);
   grantObligation(st, to, from);
-  log(st, { type: 'diplomacy', text: `${a.name} makes a gift to ${b.name}, who now owes it an obligation.`, textVi: `${a.nameVi} tặng tiền cho ${b.nameVi}; ${b.nameVi} nợ ${a.nameVi} một ân tình.`, actors: [from, to] });
+  if (from === st.player || to === st.player) log(st, { type: 'diplomacy', text: `${a.name} makes a gift to ${b.name}, who now owes it an obligation.`, textVi: `${a.nameVi} tặng tiền cho ${b.nameVi}; ${b.nameVi} nợ ${a.nameVi} một ân tình.`, actors: [from, to] });
   return null;
 }
 

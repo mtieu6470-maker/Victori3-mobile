@@ -7,8 +7,8 @@
 // (sides locked) → war. At any point after the opening a leader may back down: the target concedes the PRIMARY
 // demand (enforced without a war; secondary demands are not), or the initiator withdraws (prestige loss).
 import { hasInterest, strategicRegionOf } from './interests';
-import { OBLIG, grantObligation, owes, spendObligation } from './obligations';
-import { clamp, addRel, getRel, log, newId, relKey } from '../core';
+import { OBLIG, giftCost, giftMoney, grantObligation, owes, spendObligation } from './obligations';
+import { clamp, addRel, count, getRel, log, newId, relKey } from '../core';
 import { data } from '../data/db';
 import type { GameState, WarGoal } from '../types';
 import { armyStrength, atWar, enforceGoal } from './military';
@@ -228,6 +228,25 @@ export function nearDispute(st: GameState, p: DiplomaticPlay, who: string): bool
 }
 
 /** Countries worth courting: great powers and neighbours of either leader not yet committed. */
+/**
+ * OBLIG-02: whom an AI crisis leader courts this month. An obligation already owed counts towards the sway; if nobody
+ * would agree, but one country would with one more obligation, a leader with money to spare buys it with a gift.
+ */
+export function aiSwayChoice(st: GameState, p: DiplomaticPlay, side: 'a' | 'd', leader: string, cands: string[]): { who: string; gift: boolean } | null {
+  let best: { who: string; s: number } | null = null, gift: { who: string; s: number } | null = null;
+  for (const who of cands) {
+    if (who === st.player) continue;
+    const owed = owes(st, who, leader) > 0;
+    const s = stance(st, p, side, who) + swayOffer(st, p, side, who).value + (owed ? OBLIG.sway : 0);
+    if (s >= PLAY.swayThreshold) { if (!best || s > best.s) best = { who, s }; }
+    else if (!owed && s + OBLIG.sway >= PLAY.swayThreshold && (!gift || s > gift.s)) gift = { who, s };
+  }
+  if (best) return { who: best.who, gift: false };
+  const l = st.countries[leader];
+  if (gift && l && giftCost(st, leader) > 0 && l.treasury > OBLIG.aiGiftReserve * giftCost(st, leader)) return { who: gift.who, gift: true };
+  return null;
+}
+
 export function swayCandidates(st: GameState, p: DiplomaticPlay): string[] {
   const out = new Set<string>(greatPowers(st));
   for (const c of Object.values(st.countries)) if (c.alive && !c.decentralized && (sharesBorder(st, c.id, p.initiator) || sharesBorder(st, c.id, p.target)) && nearDispute(st, p, c.id)) out.add(c.id);
@@ -284,9 +303,9 @@ export function diplomaticPlaysMonth(st: GameState): void {
       const cands = swayCandidates(st, p);
       for (const [side, leader] of [['a', p.initiator], ['d', p.target]] as const) {
         if (leader === st.player) continue;
-        let best: { who: string; s: number } | null = null;
-        for (const who of cands) { if (who === st.player) continue; const s = stance(st, p, side, who) + swayOffer(st, p, side, who).value; if (s >= PLAY.swayThreshold && (!best || s > best.s)) best = { who, s }; }
-        if (best) sway(st, p.id, leader, best.who);
+        const pick = aiSwayChoice(st, p, side, leader, cands);
+        if (pick?.gift) { if (giftMoney(st, leader, pick.who)) continue; count(st, 'gift', leader); }
+        if (pick) sway(st, p.id, leader, pick.who);
       }
       for (const who of swayCandidates(st, p)) {
         if (who === st.player) continue;

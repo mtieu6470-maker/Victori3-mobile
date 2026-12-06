@@ -1,3 +1,19 @@
+## 2026-12-06 — OBLIG-02: AI obligations in crises (owed debts count; gifts)
+
+- **Fix.** When an AI crisis leader picked a third party to sway, it ignored obligations already owed to it, although `sway()` itself counts them. They now count in the choice: `aiSwayChoice` in `diplomaticPlays.ts`.
+- **New.** If nobody would accept, but one country would with one more obligation, the leader gives a gift (6 months of income) and then sways. It does this only when its treasury holds at least `OBLIG.aiGiftReserve` (3) gifts' worth.
+- **Logging.** `giftMoney` now logs only when the player is involved, so AI gifts do not flood the log.
+- **First attempt, dropped (not committed).** A gift after a refused alliance gave 0 gifts in 30 years.
+  - In the measurement, 81 refusals came from the proposer's own side ("theirs" ≤ 0).
+  - Only 1 refusal had the acceptor's score within one obligation of acceptance.
+  - Because a gift cannot help in that case, the alliance variant was removed.
+- **Measured** (Historical seed 1, 1836→1866): 1 AI gift in 30 years. Alliances are unchanged (167 formed / 160 standing). The effect is small and honest: an obligation is rarely the deciding margin.
+- **Side observation, not fixed.** AI treasuries are very large around 1846: GBR 43, AUS 87 and BAV 74 months of income, all debt-free.
+- **Tests:** `tests/obligations.test.ts` +1 (gift when one obligation short and affordable; no gift without money; an owed obligation is enough).
+  Full suite 85 files, 561/561 passed.
+
+---
+
 ## 2026-12-06 — FDI-01: foreign investment (V3-style)
 
 - **Rules** (original, `src/engine/systems/fdi.ts`). Investment rights come from three sources:
