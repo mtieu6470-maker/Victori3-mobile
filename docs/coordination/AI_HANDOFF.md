@@ -1,3 +1,19 @@
+## 2026-12-06 — MOB-02: mobilisation options (V3-style)
+
+- **Options** (original set, in `armyComposition.ts`). Each works only while the army is mobilised and needs its technology. Each adds a share of the army's cost every month (`financeMonth`).
+  - `rations` (no technology): morale +0.05; cost +6%.
+  - `field_hospitals` (anesthesia): casualties ×0.85, or ×0.75 with antiseptic surgery; cost +12%.
+  - `rail_transport` (railway_mobilization): supply +0.1, which may exceed 1; cost +8%.
+- **AI:** while mobilised, with at least 12 months of income in the treasury it takes every option it has the technology for. With 6–12 months it takes field hospitals only. The player's choices are never changed by the AI.
+- **Player:** command `mob_option {option, on}`. In Military → Binh chủng & huy động (Arms & mobilisation), each option is listed with its effect, cost and technology requirement. The UI is checked with tsc only, not in a browser.
+- **Contract:** `army.mobOptions` must be known option ids.
+- **Measured** (Historical seed 1, 1836→1866):
+  - Mobilised country-months: 1,725. Months with options: 933 (rations 933, field hospitals 20; rail transport not yet, as its technology is from 1866).
+  - World GDP +0.3%. One fewer country alive (214 vs 215). RUS −1 and PRU −1 regions.
+- **Tests:** `tests/mob-options.test.ts` (2). Full suite 86 files, 563/563 passed.
+
+---
+
 ## 2026-12-06 — FISC finding (documentation only; no code change): AI states hoard their treasuries
 
 - **Measured** (Historical seed 1, AI only). Treasury in months of income:

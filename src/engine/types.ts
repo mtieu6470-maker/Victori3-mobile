@@ -80,6 +80,8 @@ export interface Leader {
 export interface Army { manpower: number; target: number; quality: number; morale: number; supply: number
   /** MIL-03: doctrine (composition of arms) and mobilisation. */
   doctrine?: string; mobilized?: boolean;
+  /** MOB-02: mobilisation options chosen (in effect only while mobilised). */
+  mobOptions?: import('./systems/armyComposition').MobOption[];
 }
 export interface Navy { strength: number; target: number; quality: number }
 

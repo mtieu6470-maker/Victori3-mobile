@@ -3,6 +3,7 @@
 // migration) and every simulation-worker snapshot. Only required fields of each interface in
 // types.ts are checked; optional/legacy fields are checked only when present. Numeric domains follow
 // each field's meaning (finite, non-negative, 0..1, safe integer for ticks). Never repairs.
+import { MOB_OPTIONS } from './systems/armyComposition';
 import { STRATA, type GameState } from './types';
 
 type Obj = Record<string, unknown>;
@@ -97,8 +98,9 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
   strings(c.techs, `${path}.techs`);
   const research = obj(c.research, `${path}.research`); strOrNull(research.current, `${path}.research.current`); num(research.progress, `${path}.research.progress`);
   { // MIL-03: doctrine (string) and mobilised (boolean) are the army's only non-numeric fields
-    const { doctrine, mobilized, ...nums } = obj(c.army, `${path}.army`) as Record<string, unknown>;
+    const { doctrine, mobilized, mobOptions, ...nums } = obj(c.army, `${path}.army`) as Record<string, unknown>;
     numRecord(nums, `${path}.army`, nonNeg);
+    if (mobOptions !== undefined) { strings(mobOptions, `${path}.army.mobOptions`); for (const o of mobOptions as string[]) if (!(o in MOB_OPTIONS)) fail(`${path}.army.mobOptions`, `unknown option ${o}`); } // MOB-02
     if (doctrine !== undefined) str(doctrine, `${path}.army.doctrine`);
     if (mobilized !== undefined && typeof mobilized !== 'boolean') fail(`${path}.army.mobilized`, 'must be a boolean');
   }

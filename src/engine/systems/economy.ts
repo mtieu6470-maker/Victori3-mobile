@@ -10,7 +10,7 @@ import { regionsOf } from '../cache';
 import { decideSite, ECONOMY_FLAGS, newSiteOps, siteKey, type SiteOps } from './industry';
 import { activeMethod } from './productionMethods';
 import { opennessFromTariff, TARIFF_EVIDENCE_1836 } from '../data/tradePolicy1836';
-import { armyFactors } from './armyComposition';
+import { armyFactors, mobCostShare } from './armyComposition';
 import { DISCRIMINATION, discriminatedShare } from './acceptance';
 import { addModifier } from './storyEvents';
 import { institutionCostShare } from './institutions';
@@ -640,7 +640,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   c.tariffIncome = tariff;
   const consumption = consumptionTaxIncome(c, pop); // TAX-CONS-01
   const income = tax + tariff + consumption;
-  const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1); // MIL-03
+  const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1) * (1 + mobCostShare(c)); // MIL-03, MOB-02
   const navyCost = (c.navy.strength * SHIP_COST) / 12;
   const instCost = income * institutionCostShare(c); // INST-01
   const civil = income * (c.budget.admin + c.budget.education + c.budget.health) + instCost;

@@ -8,7 +8,7 @@ import { techEffect } from './economy';
 import { setLaw } from './politics';
 import { transferRegion, createNation, makeSubject, killCountry } from '../world';
 import { casualtyFactor, generalFactor, leadGeneral, recordBattle } from './commanders';
-import { MOBILIZE, armyFactors } from './armyComposition';
+import { MOB, MOBILIZE, aiMobOptions, armyFactors, mobActive, mobCasualties } from './armyComposition';
 import { ORDER, orderOf } from './fronts';
 import { blockadeScore, endInvasion, invasionTarget, NAVY, planInvasion } from './navalWar';
 
@@ -38,10 +38,11 @@ export function militaryMonth(st: GameState) {
     // MIL-03: AI countries mobilise for a war or a crisis they take part in, and stand down afterwards
     if (c.id !== st.player) c.army.mobilized = war || (st.plays ?? []).some((p) => p.attackers.includes(c.id) || p.defenders.includes(c.id)) || undefined;
     if (!c.army.mobilized) delete c.army.mobilized;
+    if (c.id !== st.player) { const o = aiMobOptions(c); if (o) c.army.mobOptions = o; else delete c.army.mobOptions; } // MOB-02
     c.army.quality = (ARMY_LAW[c.laws.army] ?? 1) * (1 + techEffect(c, 'army_quality') + mod(c, 'army')) * (c.decentralized ? 0.55 : 1);
     const p = st.marketPrices[c.customsUnion ?? c.id] ?? st.worldPrices;
-    c.army.supply = clamp(1.4 - p.arms * 0.35, 0.35, 1);
-    c.army.morale = clamp(0.45 + c.legitimacy / 200 - c.warExhaustion / 250, 0.2, 1);
+    c.army.supply = clamp(1.4 - p.arms * 0.35, 0.35, 1) + (mobActive(c, 'rail_transport') ? MOB.supply : 0); // MOB-02
+    c.army.morale = clamp(0.45 + c.legitimacy / 200 - c.warExhaustion / 250 + (mobActive(c, 'rations') ? MOB.morale : 0), 0.2, 1);
     const cap = c.stats.pop * (MOBILIZATION[c.laws.army] ?? 0.015) * (war ? 2 : c.army.mobilized ? MOBILIZE.manpowerCap : 1);
     const target = Math.min(c.army.target, cap);
     c.army.manpower += clamp(target - c.army.manpower, -c.army.manpower * 0.04, Math.max(500, c.stats.pop * 0.002 * (war ? 2 : 1)));
@@ -135,7 +136,7 @@ function warMonth(st: GameState, w: War) {
     // casualties
     const engaged = Math.min(so, sd) * 0.08;
     let lossTotal = 0;
-    const cas = (ids: string[], f: number) => { lossTotal = 0; for (const id of ids) { const c = st.countries[id]; const loss = (c.army.manpower / Math.max(1, ids.reduce((s, x) => s + st.countries[x].army.manpower, 0))) * engaged * f; c.army.manpower = Math.max(0, c.army.manpower - loss); lossTotal += loss; const normX = postwarNorm(st) && (w.kind === 'conquest' || w.kind === 'colonial') && w.attackers.members.includes(id) ? POST_1945_NORM.exhaustion : 1; c.warExhaustion = clamp(c.warExhaustion + ((loss / Math.max(1, c.stats.pop)) * 4000 + 0.3) * normX, 0, 100); } };
+    const cas = (ids: string[], f: number) => { lossTotal = 0; for (const id of ids) { const c = st.countries[id]; const loss = (c.army.manpower / Math.max(1, ids.reduce((s, x) => s + st.countries[x].army.manpower, 0))) * engaged * f * mobCasualties(c); /* MOB-02 */ c.army.manpower = Math.max(0, c.army.manpower - loss); lossTotal += loss; const normX = postwarNorm(st) && (w.kind === 'conquest' || w.kind === 'colonial') && w.attackers.members.includes(id) ? POST_1945_NORM.exhaustion : 1; c.warExhaustion = clamp(c.warExhaustion + ((loss / Math.max(1, c.stats.pop)) * 4000 + 0.3) * normX, 0, 100); } };
     cas(off, (win ? 0.6 : 1.2) * casualtyFactor(ga?.g) * oOff.casualties); const offLoss = lossTotal;
     cas(dfn, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g) * oDef.casualties); const defLoss = lossTotal;
     w.battles++;

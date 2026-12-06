@@ -8,7 +8,7 @@ import { GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { RANK_VI, TRAITS } from '../../engine/systems/commanders';
 import { frontAdvantage, frontsOf, orderOf } from '../../engine/systems/fronts';
 import { NAVY } from '../../engine/systems/navalWar';
-import { DOCTRINES, MOBILIZE, armyFactors, unitType } from '../../engine/systems/armyComposition';
+import { DOCTRINES, MOBILIZE, MOB_OPTIONS, armyFactors, mobActive, mobCostShare, mobOptionAvailable, unitType, type MobOption } from '../../engine/systems/armyComposition';
 import { Sec, Metric, DBar, Bar, LineChart, useWidth, modals } from '../components/ui';
 import { Icon } from '../components/icons';
 import { fmt, pct, compact } from '../i18n/vi';
@@ -73,6 +73,11 @@ function Forces({ st }: { st: GameState }) {
           {Object.entries(DOCTRINES).map(([k, d]) => <button key={k} class={`btn sm${(c.army.doctrine ?? 'balanced') === k ? ' on' : ''}`} onClick={() => send({ type: 'set_doctrine', doctrine: k }, `Học thuyết: ${d.vi}`)}>{d.vi}</button>)}
           <button class={`btn sm${c.army.mobilized ? ' danger' : ''}`} onClick={() => send({ type: 'mobilize', on: !c.army.mobilized }, c.army.mobilized ? 'Đã giải ngũ' : 'Đã tổng động viên')}>{c.army.mobilized ? 'Giải ngũ' : 'Tổng động viên'}</button>
         </div>}
+        <div class="kv"><span class="k">Lựa chọn động viên</span><span class="v">{(c.army.mobOptions ?? []).map((o) => MOB_OPTIONS[o]?.vi).join(', ') || 'Không'}{c.army.mobilized && mobCostShare(c) > 0 ? ` · chi quân sự +${pct(mobCostShare(c))}` : ''}</span></div>
+        {(Object.keys(MOB_OPTIONS) as MobOption[]).map((o) => { const m = MOB_OPTIONS[o]; const on = !!c.army.mobOptions?.includes(o); const ok = mobOptionAvailable(c, o); return (
+          <div key={o} class="kv"><span class="k">{m.vi}<div class="sub">{m.note} Chi phí +{pct(m.cost)}.{ok ? '' : ' Cần công nghệ.'}{on && !mobActive(c, o) && ok ? ' Chỉ có hiệu lực khi huy động.' : ''}</div></span>
+            {mine ? <button class={`btn sm${on ? ' on' : ''}`} disabled={!ok && !on} onClick={() => send({ type: 'mob_option', option: o, on: !on }, on ? `Bỏ ${m.vi}` : `Chọn ${m.vi}`)}>{on ? 'Bỏ' : 'Chọn'}</button> : <span class="v">{on ? 'Có' : '—'}</span>}</div>
+        ); })}
         <div class="note">Loại đơn vị nâng cấp theo công nghệ (súng trường, súng máy, pháo bắn nhanh, xe tăng…). Pháo binh mạnh cả công lẫn thủ nhưng đắt; kỵ binh đánh mạnh, giữ yếu. Huy động tăng sức mạnh và trần quân số trong khủng hoảng hoặc chiến tranh, đổi lại tốn ngân khố. AI tự huy động khi vào khủng hoảng hoặc chiến tranh.</div>
       </Sec>
       <Sec title="Tướng lĩnh" x={`${c.generals?.length ?? 0} người`} icon="army">

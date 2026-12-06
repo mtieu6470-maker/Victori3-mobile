@@ -1,5 +1,6 @@
 // Player command API. Every command calls the SAME functions the AI uses, so the player plays by the AI's rules.
 // The UI layer must only issue these commands (no rule logic in the UI).
+import { MOB_OPTIONS, mobOptionAvailable, type MobOption } from './systems/armyComposition';
 import { declareInterest, revokeInterest } from './systems/interests';
 import { giftMoney } from './systems/obligations';
 import { DECREES, issueDecree, revokeDecree, type DecreeType } from './systems/decrees';
@@ -59,6 +60,7 @@ export type Command =
   | { type: 'play_join'; play: string; side: 'a' | 'd' }
   | { type: 'set_doctrine'; doctrine: string }
   | { type: 'mobilize'; on: boolean }
+  | { type: 'mob_option'; option: string; on: boolean }
   | { type: 'propose_pact'; target: string; articles: Article[]; years: number }
   | { type: 'break_pact'; pact: string }
   | { type: 'negotiate_peace'; war: string; goals: number[] }
@@ -121,6 +123,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'play_back_down': case 'play_sway': case 'play_join': return typeof cmd.play === 'string' ? null : 'Invalid crisis';
     case 'set_doctrine': return typeof cmd.doctrine === 'string' && cmd.doctrine in DOCTRINES ? null : 'Unknown doctrine';
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
+    case 'mob_option': return typeof cmd.on === 'boolean' && typeof cmd.option === 'string' && cmd.option in MOB_OPTIONS ? null : 'Invalid mobilisation option';
     case 'break_pact': return typeof cmd.pact === 'string' ? null : 'Invalid treaty';
     case 'colonize': return typeof cmd.region === 'string' && typeof cmd.on === 'boolean' ? null : 'Invalid colony';
     case 'decree': return typeof cmd.region === 'string' && typeof cmd.on === 'boolean' && Object.hasOwn(DECREES, cmd.decree) ? null : 'Invalid decree';
@@ -247,6 +250,12 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'negotiate_peace': { const w = st.wars.find((x) => x.id === cmd.war); if (!w || !(w.attackers.members.includes(me.id) || w.defenders.members.includes(me.id))) return { ok: false, reason: 'No such war' }; if (w.scripted) return { ok: false, reason: 'This war ends on its historical date' }; return negotiatePeace(st, w, me.id, [...new Set(cmd.goals)].filter((i) => i < w.goals.length)) ? { ok: true } : { ok: false, reason: 'The enemy refuses these terms' }; }
     case 'break_pact': { const why = breakPact(st, cmd.pact, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'mobilize': if (cmd.on) me.army.mobilized = true; else delete me.army.mobilized; return { ok: true };
+    case 'mob_option': { // MOB-02
+      const o = cmd.option as MobOption;
+      if (cmd.on) { if (!mobOptionAvailable(me, o)) return { ok: false, reason: 'Technology required' }; if (!me.army.mobOptions?.includes(o)) me.army.mobOptions = [...(me.army.mobOptions ?? []), o]; }
+      else if (me.army.mobOptions) { me.army.mobOptions = me.army.mobOptions.filter((x) => x !== o); if (!me.army.mobOptions.length) delete me.army.mobOptions; }
+      return { ok: true };
+    }
     case 'play_back_down': { const why = backDown(st, cmd.play, me.id); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'play_sway': { if (!st.countries[cmd.target]) return { ok: false, reason: 'Unknown country' }; const why = sway(st, cmd.play, me.id, cmd.target); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'play_join': { if (cmd.side !== 'a' && cmd.side !== 'd') return { ok: false, reason: 'Invalid side' }; const why = joinPlay(st, cmd.play, me.id, cmd.side); return why ? { ok: false, reason: why } : { ok: true }; }
