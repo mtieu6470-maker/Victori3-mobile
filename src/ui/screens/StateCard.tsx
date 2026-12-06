@@ -90,6 +90,7 @@ function ColonyPanel({ st, id }: { st: GameState; id: string }) {
     <Sec title="Thuộc địa hóa" icon="anchor">
       {k && holder ? <>
         <div class="kv"><span class="k">Đang thuộc địa hóa</span><span class="v">{shortName(st, holder.id)} · {pct(k.progress)} · ~{fmt(Math.ceil((1 - k.progress) / Math.max(1e-6, colonyGrowth(st, holder, id))))} tháng nữa</span></div>
+        {k.uprising && <div class="kv"><span class="k">Nổi dậy</span><span class="v down">Người bản địa đang cầm vũ khí: thuộc địa ngừng tiến triển cho đến khi chiến tranh kết thúc</span></div>}
         {me && holder.id === me.id && canCommand(st, me.id) && <div class="btns"><button class="btn sm danger" onClick={() => send({ type: 'colonize', region: id, on: false }, 'Đã bỏ thuộc địa')}>Bỏ thuộc địa</button></div>}
       </> : me && canCommand(st, me.id) ? (why ? <div class="dim" style="font-size:13px">Không thể thuộc địa hóa: {BLOCK_VI[why] ?? why}</div> : <div class="btns"><button class="btn sm primary" onClick={() => send({ type: 'colonize', region: id, on: true }, `Bắt đầu thuộc địa hóa ${regionName(id)}`)}>Thiết lập thuộc địa (~{fmt(Math.ceil(1 / colonyGrowth(st, me, id)))} tháng)</button></div>) : null}
       <div class="note">Thuộc địa phát triển dần rồi được sáp nhập. Nhanh hơn nhờ đầu tư thể chế Sự vụ thuộc địa, công nghệ (lợi thế thuộc địa) và luật di dân; vùng nhiệt đới chậm hơn nếu chưa có thuốc ký ninh. Quá nửa chặng, dân bản địa kháng cự làm chậm tiến độ.</div>

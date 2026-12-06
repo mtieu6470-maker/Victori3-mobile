@@ -7,8 +7,11 @@ import type { Country, GameState } from '../types';
 import { techEffect } from './economy';
 import { transferRegion } from '../world';
 import { hash } from './commanders';
+import { declareWar } from './diplomacy';
 
-export interface Colony { region: string; progress: number; start: number }
+export interface Colony { region: string; progress: number; start: number; /** COLONY-02: resistance has been met (once). */ rose?: true; /** COLONY-02: the uprising war and its start. */ uprising?: { war: string; since: number } }
+/** COLONY-02: a native uprising breaks out in 1 of `uprisingOdds` colonies when resistance begins (hash-gated). */
+export const UPRISING = { odds: 3 } as const;
 
 /** Design parameters: base years to complete, institution and technology bonuses, tropical penalty, resistance. */
 export const COLONY = { baseMonths: 72, instBonus: 0.12, techBonus: 0.5, tropical: 0.4, resistance: 0.15, resistAt: 0.5 } as const;
@@ -65,6 +68,21 @@ export function colonizationMonth(st: GameState): void {
     for (const k of [...c.colonies]) {
       const i = data().regionIndex.get(k.region); const r = i === undefined ? undefined : st.regions[i];
       if (!r || !st.countries[r.owner]?.decentralized || !colonialLawAllows(c)) { abandonColony(c, k.region); continue; }
+      // COLONY-02: while the natives are in arms the colony does not grow; their victory ends it, a colonial victory
+      // annexes the region through the war goal, a white peace lets the colony go on
+      if (k.uprising) {
+        if (st.wars.some((w) => w.id === k.uprising!.war)) continue;
+        const lost = c.lastWarLost !== null && c.lastWarLost >= k.uprising.since;
+        delete k.uprising;
+        if (lost) { abandonColony(c, k.region); log(st, { type: 'war', text: `${c.name}'s colony in ${data().region.get(k.region)?.name ?? k.region} is abandoned after the native uprising.`, textVi: `${c.nameVi} bỏ thuộc địa ${data().region.get(k.region)?.name ?? k.region} sau cuộc nổi dậy của người bản địa.`, actors: [c.id, r.owner] }); continue; }
+      }
+      if (k.progress >= COLONY.resistAt && !k.rose) {
+        k.rose = true;
+        if (hash(`${k.region}|uprising|${c.id}`) % UPRISING.odds === 0) {
+          const w = declareWar(st, r.owner, c.id, [{ by: r.owner, type: 'humiliate', target: c.id }, { by: c.id, type: 'colonize', target: r.owner, regions: [k.region] }], `${st.countries[r.owner].name} native uprising`, 'colonial');
+          if (w) { k.uprising = { war: w.id, since: st.tick }; log(st, { type: 'war', text: `The natives of ${data().region.get(k.region)?.name ?? k.region} rise against ${c.name}'s colonists.`, textVi: `Người bản địa ở ${data().region.get(k.region)?.name ?? k.region} nổi dậy chống thực dân ${c.nameVi}.`, actors: [r.owner, c.id] }); continue; }
+        }
+      }
       let g = colonyGrowth(st, c, k.region);
       // native resistance past the halfway mark: growth slows, relations sour (deterministic)
       if (k.progress >= COLONY.resistAt) { g *= 1 - COLONY.resistance; if (hash(`${k.region}|res|${st.tick}`) % 24 === 0) addRel(st, c.id, r.owner, -5); }

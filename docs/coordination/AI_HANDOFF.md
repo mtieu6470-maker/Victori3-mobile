@@ -1,3 +1,19 @@
+## 2026-12-06 — COLONY-02 native uprisings (V3-style)
+
+- **Trigger:** when a colony reaches 50% (resistance begins), an uprising breaks out in 1 of 3 colonies (hash-gated on region and coloniser).
+- **The war:** the native owner declares a colonial war on the coloniser.
+  - Goals: the natives' `humiliate` and the coloniser's `colonize` of the region.
+  - The colony does not grow while the war lasts.
+- **Outcome:**
+  - Natives win (`lastWarLost` since the uprising began): the colony is abandoned.
+  - Coloniser wins: the war goal annexes the region.
+  - White or negotiated peace: the colony continues.
+- **UI:** StateCard shows an uprising line.
+- **Determinism:** declaring the war lets allies decide with the seeded RNG (existing `declareWar` behaviour). Without an uprising there are no RNG draws.
+- **Tests:** `tests/colonization.test.ts` (+1). Full suite: 80 files, 547/547 passed.
+
+---
+
 ## 2026-12-06 — AGIT-01 agitators (V3-style)
 
 - **Appearance:** each new year, a movement of strength ≥ 0.4 without an agitator gains one in 1 of 3 cases (hash-gated, no RNG draws).
