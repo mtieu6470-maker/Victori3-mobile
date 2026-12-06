@@ -67,6 +67,7 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
   if (c.reform !== null) {
     const r = obj(c.reform, `${path}.reform`);
     str(r.group, `${path}.reform.group`); str(r.value, `${path}.reform.value`); num(r.progress, `${path}.reform.progress`); tick(r.startedTick, `${path}.reform.startedTick`);
+    if (r.lastCheck !== undefined && !['advance', 'stall', 'debate'].includes(r.lastCheck as string)) fail(`${path}.reform.lastCheck`, 'is invalid'); // LAW-02
   }
   if (c.regimeChangedAt !== null) num(c.regimeChangedAt, `${path}.regimeChangedAt`);
   if (c.regimeLaws !== undefined) numRecord(c.regimeLaws, `${path}.regimeLaws`);

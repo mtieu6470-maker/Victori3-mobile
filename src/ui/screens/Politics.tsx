@@ -1,6 +1,7 @@
 // Politics window: Government (regime, ruler, legitimacy, reform in progress, clout structure), Interest groups
 // (ledger of clout, approval and law preferences from the engine's IG_PREFS) and Laws (three domains; each law
 // opens a detail window comparing every option's support with the current law, using the engine's reform rule).
+import { checkpointOdds, nextCheckpoint } from '../../engine/systems/lawEnactment';
 import { lobbyEffect } from '../../engine/systems/lobbies';
 import { shortName } from '../game/names';
 import type { GameState, IG } from '../../engine/types';
@@ -71,6 +72,9 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
               <div class="kv"><span class="k">{GROUP_VI[c.reform.group]}</span><span class="v">{lawVi(c.laws[c.reform.group])} → {lawVi(c.reform.value)}</span></div>
               <div style="margin:8px 0 4px"><Bar frac={c.reform.progress} /></div>
               <div class="s">Tiến độ {pct(c.reform.progress)} · bắt đầu {year(c.reform.startedTick)} · ủng hộ hiện tại {fmt(reformSupport(c, c.reform.group, c.reform.value), 2)}</div>
+              {(() => { const o = checkpointOdds(reformSupport(c, c.reform.group, c.reform.value)); const last = c.reform.lastCheck; return ( // LAW-02
+                <div class="s dim">Mốc tranh luận tiếp theo tháng {(nextCheckpoint(st, c)! % 12) + 1}/{year(nextCheckpoint(st, c)!)}: tiến triển {pct(o.advance)} · đình trệ {pct(o.stall)} · tiếp tục tranh luận {pct(o.debate)}{last ? ` · mốc trước: ${last === 'advance' ? 'tiến triển' : last === 'stall' ? 'đình trệ' : 'tranh luận'}` : ''}</div>
+              ); })()}
             </div>
           ) : <div class="empty sm">Không có cải cách nào đang tiến hành.</div>}
         </Sec>

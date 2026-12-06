@@ -19,6 +19,7 @@ export const canCommand = (st: GameState, id: string) => !!st.player && st.playe
 
 const REASONS_VI: [RegExp, string][] = [
   [/Observer Mode/i, 'Chế độ quan sát: không điều khiển quốc gia nào.'],
+  [/lacks diplomatic influence/i, 'Không đủ ảnh hưởng ngoại giao (ta hoặc đối phương) cho cam kết mới.'], // INFLUENCE-01
   [/No free company slot/i, 'Không còn suất công ty trống.'],
   [/monopoly charters/i, 'Luật kinh tế không cho phép độc quyền.'],
   [/not prosperous enough/i, 'Công ty chưa đủ thịnh vượng.'],

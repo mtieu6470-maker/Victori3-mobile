@@ -1,3 +1,24 @@
+## 2026-12-06 — LAW-02: law enactment checkpoints (Claude)
+
+- **New `src/engine/systems/lawEnactment.ts`** (V3 reference: a law under debate may advance, stall or keep being debated; original numbers).
+  - **Checkpoints:** every 6 months after a reform starts.
+  - **Odds** come from net support (`reformSupport`):
+    - advance = clamp(0.25 + 0.3·support, 0.05, 0.6);
+    - stall = clamp(0.25 − 0.3·support, 0.05, 0.6);
+    - debate takes the remainder.
+  - **Effect on progress:** advance adds 0.1, stall subtracts 0.1, debate changes nothing.
+  - **Determinism:** the outcome comes from a hash of country, law, start and month, so there are no RNG draws.
+  - The monthly progress rule is unchanged.
+- **Wiring:**
+  - `politics.ts` calls `lawCheckpoint` after the monthly progress, and logs to the player when a reform advances or stalls.
+  - New optional field `Reform.lastCheck`, checked by `stateContract`; old saves stay compatible.
+- **UI:**
+  - The "Cải cách" (Reform) section shows the month of the next checkpoint, the three odds and the last outcome. Screenshot taken at 915×412 with FRA debating free trade: support −1.07 gives advance 5%, stall 57%, debate 38%; no page errors.
+  - INFLUENCE-01 follow-up: the reason "lacks diplomatic influence" now has a Vietnamese toast message.
+- **Tests:**
+  - `tests/law-enactment.test.ts` (2): odds within bounds; a checkpoint every 6 months; progress moves by the outcome; deterministic; no RNG draws; saved and validated; higher support gives a better net result.
+  - Full suite: 90 files, 572/572 passed, EXIT=0. The suite ran before two UI-only edits (checkpoint month display, toast text); after those, tsc and build pass.
+- **Not done:** the effect on the historical law-change calendar has not been measured separately. The existing calibration tests still pass.
 ## 2026-12-06 — INFLUENCE-01: diplomatic influence (Claude)
 
 - **Problem it fixes (measured):** with no limit, AI diplomacy tangled into an unrealistic web. In 1846 (historical, seed 1) 97 of 230 countries would be over a reasonable capacity, and PRU held 16 alliances and 13 treaties.

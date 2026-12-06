@@ -1,4 +1,5 @@
 // Political Engine (shared): interest groups, legitimacy, radicalism, law reforms, revolutions and secession.
+import { lawCheckpoint } from './lawEnactment';
 import { lobbyApproval } from './lobbies';
 import { DECREE, suppressed } from './decrees';
 import { MOVE, movementFrustration, movementPush } from './movements';
@@ -212,6 +213,8 @@ export function politicsMonth(st: GameState) {
     if (c.reform) {
       const sup = reformSupport(c, c.reform.group, c.reform.value);
       c.reform.progress += clamp(0.06 + sup * 0.25 + journalMomentum(st, c, c.reform.group, c.reform.value) + SUFFRAGE_MOVEMENT.progress * suffrageMovement(st, c, c.reform.group, c.reform.value) + MOVE.progress * movementPush(c, c.reform.group, c.reform.value) + mod(c, 'reform') + governmentPush(c, c.reform.group, c.reform.value, (ig, laws) => igApproval(c, ig, laws as Country['laws'])), -0.05, 0.25);
+      const check = lawCheckpoint(st, c, sup); // LAW-02: enactment checkpoint every few months
+      if (check && check !== 'debate' && c.id === st.player) log(st, { type: 'politics', text: `${c.name}: the ${c.reform.group} reform ${check === 'advance' ? 'advances' : 'stalls'}.`, textVi: `${c.nameVi}: cải cách luật ${c.reform.group} ${check === 'advance' ? 'tiến triển' : 'bị đình trệ'}.`, actors: [c.id] });
       if (c.reform.progress >= 1) { setLaw(st, c, c.reform.group, c.reform.value, 'reform'); c.reform = null; c.legitimacy = clamp(c.legitimacy + 2, 0, 100); }
       else if (c.reform.progress < -0.3 || st.tick - c.reform.startedTick > 48) {
         log(st, { type: 'politics', text: `${c.name}'s reform of ${c.reform.group} failed.`, textVi: `Cải cách ${c.reform.group} của ${c.nameVi} thất bại.`, actors: [c.id] });

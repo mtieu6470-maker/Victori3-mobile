@@ -111,7 +111,7 @@ export interface AIMemory {
   planTarget?: string | null;
 }
 
-export interface Reform { group: LawGroup; value: string; progress: number; startedTick: number }
+export interface Reform { group: LawGroup; value: string; progress: number; startedTick: number; /** LAW-02: outcome of the last enactment checkpoint. */ lastCheck?: 'advance' | 'stall' | 'debate' }
 
 export interface Country {
   id: string; name: string; nameVi: string; color: string; kind: string; tier: string;
