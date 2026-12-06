@@ -164,6 +164,8 @@ export interface Country {
   colonies?: import('./systems/colonization').Colony[];
   /** MOVE-01: political movements (derived monthly). */
   lawMovements?: import('./systems/movements').Movement[];
+  /** AGIT-01: agitators leading this country's movements. */
+  agitators?: import('./systems/movements').Agitator[];
   /** RESEARCH-Q-01: technologies queued after the current research. */
   researchQueue?: string[];
   /** SUBSIDY-01: subsidised building types, and last month's bill for their losses (derived). */
@@ -348,6 +350,8 @@ export interface GameState {
   decolonised?: string[];
   /** DECOL-03: independence movements (key nation|owner) and embargoes. */
   movements?: Record<string, import('./systems/independence').MovementState>;
+  /** AGIT-01: exiled agitators (oldest first). */
+  exiles?: import('./systems/movements').Exile[];
   embargoes?: import('./systems/independence').Embargo[];
   /** EVT-01: fired story events (event id or id|binding), flags, the player's pending events and running story journals. */
   storyFired?: string[];

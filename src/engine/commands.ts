@@ -28,6 +28,7 @@ import { HOUSEHOLD_GOODS, consumptionTaxSlots } from './systems/economy';
 import { BUILDINGS, type Good } from './types';
 import { queueResearch } from './systems/technology';
 import { abandonColony, establishColony } from './systems/colonization';
+import { exileAgitator, inviteAgitator } from './systems/movements';
 import { endInvasion, planInvasion } from './systems/navalWar';
 
 export type Command =
@@ -65,6 +66,8 @@ export type Command =
   | { type: 'subsidize'; building: string; on: boolean }
   | { type: 'queue_research'; tech: string | null }
   | { type: 'colonize'; region: string; on: boolean }
+  | { type: 'exile_agitator'; id: string }
+  | { type: 'invite_agitator'; id: string }
   | { type: 'offer_white_peace'; war: string }
   | { type: 'decide'; pendingId: string; option: string }
   | { type: 'journal'; entry: string; action: 'complete' | 'abandon' }
@@ -114,6 +117,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'break_pact': return typeof cmd.pact === 'string' ? null : 'Invalid treaty';
     case 'colonize': return typeof cmd.region === 'string' && typeof cmd.on === 'boolean' ? null : 'Invalid colony';
+    case 'exile_agitator': case 'invite_agitator': return typeof cmd.id === 'string' ? null : 'Invalid agitator';
     case 'queue_research': return cmd.tech === null || typeof cmd.tech === 'string' ? null : 'Invalid research queue';
     case 'subsidize': return (BUILDINGS as readonly string[]).includes(cmd.building) && typeof cmd.on === 'boolean' ? null : 'Invalid subsidy';
     case 'consumption_tax': return (HOUSEHOLD_GOODS as readonly string[]).includes(cmd.good) && typeof cmd.on === 'boolean' ? null : 'Invalid consumption tax';
@@ -195,6 +199,8 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     }
     case 'set_doctrine': me.army.doctrine = cmd.doctrine === 'balanced' ? undefined : cmd.doctrine; if (!me.army.doctrine) delete me.army.doctrine; return { ok: true };
     case 'propose_pact': { if (!st.countries[cmd.target]) return { ok: false, reason: 'Unknown country' }; const why = proposePact(st, me.id, cmd.target, cmd.articles, cmd.years); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'exile_agitator': { const why = exileAgitator(st, me, cmd.id, true); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'invite_agitator': { const why = inviteAgitator(st, me, cmd.id); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'colonize': { if (!cmd.on) { abandonColony(me, cmd.region); return { ok: true }; } const why = establishColony(st, me, cmd.region); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'queue_research': {
       if (cmd.tech === null) { delete me.researchQueue; return { ok: true }; }

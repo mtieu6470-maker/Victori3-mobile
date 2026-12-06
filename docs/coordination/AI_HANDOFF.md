@@ -1,3 +1,17 @@
+## 2026-12-06 — AGIT-01 agitators (V3-style)
+
+- **Appearance:** each new year, a movement of strength ≥ 0.4 without an agitator gains one in 1 of 3 cases (hash-gated, no RNG draws).
+  - The agitator is a generated character (`Country.agitators`).
+  - It multiplies the movement's support by 1.3 × press factor (censorship 0.8, limited 1, free 1.15).
+- **Exile:** when its movement disappears, the agitator goes into exile (`GameState.exiles`, at most 24 kept).
+  - Command `exile_agitator {id}`: costs 3 legitimacy.
+  - AI under censorship exiles agitators, about half the time per year.
+- **Invite:** command `invite_agitator {id}` brings in an exile from another country. The movement must exist here and have no agitator. An exile cannot return to the country that banished them.
+- **UI:** in Politics → Political movements, the agitator's name with a "Trục xuất" (Exile) button, and a list of exiles to invite.
+- **Tests:** `tests/movements.test.ts` (+1). Full suite: 80 files, 546/546 passed.
+
+---
+
 ## 2026-12-06 — REL-01 religious conversion + SUBSIDY-02 AI subsidies
 
 - **REL-01:**

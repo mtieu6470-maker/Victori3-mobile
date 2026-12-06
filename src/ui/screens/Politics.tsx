@@ -16,7 +16,7 @@ import { leaderTitle } from '../../engine/systems/politics';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
 import { ui } from '../game/ui';
-import { MOVE, MOVEMENTS } from '../../engine/systems/movements';
+import { AGIT, MOVE, MOVEMENTS } from '../../engine/systems/movements';
 
 const mood = (a: number): [string, string] => (a >= 5 ? ['Hài lòng', 'up'] : a <= -5 ? ['Phẫn nộ', 'down'] : a < -1 ? ['Bất mãn', 'warn'] : ['Trung lập', 'flat']);
 const LAW_COLS: [string, LawGroup[]][] = [['Cơ cấu quyền lực', ['governance', 'power', 'bureaucracy', 'internal_security', 'policing', 'army']], ['Kinh tế', ['economy', 'trade', 'taxation', 'labor', 'colonization']], ['Xã hội', ['church', 'press', 'education', 'citizenship', 'migration', 'welfare', 'health', 'women', 'children']]];
@@ -92,7 +92,8 @@ function MovementsSec({ st, c }: { st: GameState; c: GameState['countries'][stri
             const angry = m.strength > MOVE.radicalAt && !debating;
             return (
               <tr key={m.id} style="cursor:default">
-                <td>{MOVEMENTS[m.id]?.vi ?? m.id}{angry && <span class="tag down" style="margin-left:6px">bất mãn</span>}</td>
+                <td>{MOVEMENTS[m.id]?.vi ?? m.id}{angry && <span class="tag down" style="margin-left:6px">bất mãn</span>}
+                  {(() => { const a = c.agitators?.find((x) => x.movement === m.id); return a ? <div class="s dim">Người kích động: {a.name} (từ {a.since}){mine && <button class="btn sm" style="margin-left:6px" onClick={() => send({ type: 'exile_agitator', id: a.id }, `Đã trục xuất ${a.name}`)}>Trục xuất</button>}</div> : null; })()}</td>
                 <td>{GROUP_VI[m.group]}: {lawVi(m.value)}</td>
                 <td class="r num">{pct(m.support)}</td>
                 <td style="min-width:80px"><Bar frac={m.strength} /></td>
@@ -102,7 +103,14 @@ function MovementsSec({ st, c }: { st: GameState; c: GameState['countries'][stri
           })}
         </tbody></table>
       )}
-      <div class="s dim" style="margin-top:6px">Phong trào mạnh giúp cải cách luật nó đòi tiến nhanh hơn. Phong trào mạnh trên {pct(MOVE.radicalAt)} mà luật nó đòi không được đưa ra tranh luận thì làm dân cực đoan hơn.</div>
+      {mine && (st.exiles ?? []).some((e) => e.from !== c.id && ms.some((m) => m.id === e.movement) && !c.agitators?.some((a) => a.movement === e.movement)) && (
+        <div style="margin-top:6px"><div class="s">Người kích động lưu vong có thể mời:</div>
+          {(st.exiles ?? []).filter((e) => e.from !== c.id && ms.some((m) => m.id === e.movement) && !c.agitators?.some((a) => a.movement === e.movement)).map((e) => (
+            <div class="kv" key={e.id}><span class="k">{e.name} · {MOVEMENTS[e.movement]?.vi} · bị {st.countries[e.from]?.nameVi ?? e.from} trục xuất</span><span class="v"><button class="btn sm" onClick={() => send({ type: 'invite_agitator', id: e.id }, `Đã mời ${e.name}`)}>Mời</button></span></div>
+          ))}
+        </div>
+      )}
+      <div class="s dim" style="margin-top:6px">Người kích động làm phong trào mạnh thêm {pct(AGIT.boost - 1)} (tùy luật báo chí); trục xuất tốn {AGIT.exileLegitimacy} chính danh. Phong trào mạnh giúp cải cách luật nó đòi tiến nhanh hơn. Phong trào mạnh trên {pct(MOVE.radicalAt)} mà luật nó đòi không được đưa ra tranh luận thì làm dân cực đoan hơn.</div>
     </Sec>
   );
 }

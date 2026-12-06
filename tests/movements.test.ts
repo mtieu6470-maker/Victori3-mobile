@@ -68,3 +68,49 @@ describe('MOVE-01 political movements', () => {
     expect(deserialize(serialize(st)).countries.RUS.lawMovements).toEqual(rus.lawMovements);
   });
 });
+
+describe('AGIT-01 agitators', () => {
+  it('strong movements find agitators who boost them; exile costs legitimacy; exiles can be invited elsewhere', async () => {
+    const { AGIT, agitatorBoost, spawnAgitators, exileAgitator, inviteAgitator } = await import('../src/engine/systems/movements');
+    const { execute } = await import('../src/engine/commands');
+    const st = createGame({ mode: 'historical', seed: 1, player: 'RUS' });
+    const rus = st.countries.RUS; const date0 = { ...st.date };
+    rus.laws.labor = 'serfdom';
+    movementsMonth(st);
+    const land = rus.lawMovements!.find((m) => m.id === 'land_reform')!;
+    expect(land.strength).toBeGreaterThanOrEqual(AGIT.appearAt);
+    // hash-gated yearly: some year within a decade brings an agitator; no RNG draws
+    const rng0 = JSON.stringify(st.rng);
+    for (let y = 0; y < 10 && !rus.agitators?.some((a) => a.movement === 'land_reform'); y++) { st.date.y++; spawnAgitators(st, rus); }
+    expect(JSON.stringify(st.rng)).toBe(rng0);
+    const a = rus.agitators!.find((x) => x.movement === 'land_reform')!;
+    expect(a.name.length).toBeGreaterThan(0);
+    expect(agitatorBoost(rus, 'land_reform')).toBeCloseTo(AGIT.boost * (AGIT.press[rus.laws.press] ?? 1), 12);
+    const before = movementsOf(st, rus).find((m) => m.id === 'land_reform')!.support;
+    const saved = rus.agitators; rus.agitators = undefined;
+    expect(movementsOf(st, rus).find((m) => m.id === 'land_reform')!.support).toBeLessThan(before);
+    rus.agitators = saved;
+    // the player exiles the agitator
+    const leg = rus.legitimacy;
+    expect(execute(st, { type: 'exile_agitator', id: 'nope' }).ok).toBe(false);
+    expect(execute(st, { type: 'exile_agitator', id: a.id }).ok).toBe(true);
+    expect(rus.legitimacy).toBeCloseTo(Math.max(0, leg - AGIT.exileLegitimacy), 9);
+    expect(st.exiles?.[0]).toMatchObject({ id: a.id, from: 'RUS', movement: 'land_reform' });
+    // they cannot return; another country with the movement can invite them
+    expect(inviteAgitator(st, rus, a.id)).not.toBeNull();
+    const aus = st.countries.AUS; aus.laws.labor = 'serfdom'; movementsMonth(st);
+    expect(aus.lawMovements?.some((m) => m.id === 'land_reform')).toBe(true);
+    aus.agitators = aus.agitators?.filter((x) => x.movement !== 'land_reform');
+    expect(inviteAgitator(st, aus, a.id)).toBeNull();
+    expect(aus.agitators?.some((x) => x.id === a.id)).toBe(true);
+    expect(st.exiles?.some((x) => x.id === a.id)).toBe(false);
+    // the movement's demand is met: its agitator leaves into exile at the new year
+    aus.laws.labor = 'traditional_tenancy'; st.date.m = 1; movementsMonth(st);
+    expect(aus.agitators?.some((x) => x.id === a.id) ?? false).toBe(false);
+    expect(st.exiles?.some((x) => x.id === a.id && x.from === 'AUS')).toBe(true);
+    expect(exileAgitator(st, aus, 'nope', true)).not.toBeNull();
+    st.date = date0; // the test moved the calendar by hand
+    expect(() => validateNestedState(st)).not.toThrow();
+    expect(deserialize(serialize(st)).exiles).toEqual(st.exiles);
+  });
+});
