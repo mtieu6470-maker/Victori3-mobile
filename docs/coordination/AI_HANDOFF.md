@@ -1,3 +1,32 @@
+## 2026-12-06 — MOVE-01 political movements (V3 item 9)
+
+- **Catalogue** (`systems/movements.ts`): each movement demands the next step of one law.
+  - liberal: press, then church up to freedom of conscience
+  - abolitionist: slavery → free labour
+  - land reform: serfdom → tenancy
+  - public education: schools
+  - labour (needs socialist thought): welfare, then children
+  - clerical: secularism → freedom of conscience; public → religious schools
+  - reactionary: free press → limited press
+  - The existing suffrage movement (LAW-CAL-01) is unchanged and separate.
+- **Support** = Σ pop × strata weights × literacy factor / pop. Strength = min(1, 4 × support). Derived monthly into `Country.lawMovements`. No RNG draws.
+- **Effects:**
+  - Reform progress + 0.1 × strength when the reform matches a demand.
+  - AI reform utility + 1.5 × strength.
+  - A movement stronger than 0.5 whose demand is not under debate adds up to +0.04 to the radicalism target.
+- **UI:** a "Phong trào chính trị" (Political movements) section in Politics shows the demand, support, a strength bar and a "bất mãn" (discontented) tag. The player can start the reform from it.
+- **Measured** (Historical seed 1, 1836→1866, with vs without movements):
+  - Austria abolishes serfdom in 1850 (without: no change; historically 1848).
+  - France gets religious schools in 1854 and the USA freedom of conscience in 1862.
+  - Britain adds free press (1844), freedom of conscience (1846) and guaranteed liberties (1858).
+  - Russia keeps serfdom to 1866 (historically abolished in 1861).
+  - Radicalism changes by −0.055 to +0.04.
+  - Bug found during measurement: the first clerical version pushed the USA to state religion. It was removed; the clerical movement no longer demands state religion.
+- **Pre-existing, not fixed:** the USA adopts state religion in 1837 even without movements.
+- **Tests:** `tests/movements.test.ts` (2). Full suite: 80 files, 542/542 passed.
+
+---
+
 ## 2026-12-06 — ASSIM-01 cultural assimilation (V3 item 44)
 
 - **Rule:** in a non-decentralized country, a non-primary culture slowly adopts the primary (capital) culture.

@@ -162,6 +162,8 @@ export interface Country {
   admiralsUsed?: string[];
   /** COLONY-01: colonies being established. */
   colonies?: import('./systems/colonization').Colony[];
+  /** MOVE-01: political movements (derived monthly). */
+  lawMovements?: import('./systems/movements').Movement[];
   /** RESEARCH-Q-01: technologies queued after the current research. */
   researchQueue?: string[];
   /** SUBSIDY-01: subsidised building types, and last month's bill for their losses (derived). */

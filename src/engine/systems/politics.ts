@@ -1,4 +1,5 @@
 // Political Engine (shared): interest groups, legitimacy, radicalism, law reforms, revolutions and secession.
+import { MOVE, movementFrustration, movementPush } from './movements';
 import { mod } from '../mods';
 import { data } from '../data/db';
 import { LAW_GROUPS, type LawGroup } from '../data/dbTypes';
@@ -161,12 +162,13 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
   c.legitimacy = init ? crisisTarget : c.legitimacy + (crisisTarget - c.legitimacy) * 0.05;
   // radicalism per region
   let radPop = 0;
+  const frustration = movementFrustration(c); // MOVE-01
   for (const r of regs) {
     const famine = (r as any).famine ?? 0;
     const ideas = (r.literacy * 0.5) * (c.laws.power === 'autocracy' || c.laws.power === 'theocracy' ? 1 : 0.4) * (c.laws.press === 'censorship' ? 0.6 : 1);
     const serf = c.laws.labor === 'serfdom' ? 0.08 : 0;
     const colonialWave = r.nationalism > 0.3 && overseasColonial(st, r) ? colonialRadical(st.date.y) : 0; // DECOL-03
-    const t = clamp(0.02 + Math.max(0, 0.5 - r.sol) * 0.6 + famine * 0.5 + ideas * 0.25 + serf + r.nationalism * 0.2 + (c.legitimacy < 40 ? 0.05 : 0) + colonialWave + DISCRIMINATION.radical * discriminatedShare(st, c, r), 0, 0.9); // CULT-01
+    const t = clamp(0.02 + Math.max(0, 0.5 - r.sol) * 0.6 + famine * 0.5 + ideas * 0.25 + serf + r.nationalism * 0.2 + (c.legitimacy < 40 ? 0.05 : 0) + colonialWave + DISCRIMINATION.radical * discriminatedShare(st, c, r) + frustration, 0, 0.9); // CULT-01, MOVE-01
     const tt = clamp(t + mod(c, 'radicalism'), 0, 0.95) * (1 - mod(c, 'police')); // PB-01 police coordination
     r.radical = init ? tt : r.radical + (tt - r.radical) * 0.04;
     radPop += r.radical * r.pop;
@@ -207,7 +209,7 @@ export function politicsMonth(st: GameState) {
     // reforms progress monthly with support; strong opposition can stall them
     if (c.reform) {
       const sup = reformSupport(c, c.reform.group, c.reform.value);
-      c.reform.progress += clamp(0.06 + sup * 0.25 + journalMomentum(st, c, c.reform.group, c.reform.value) + SUFFRAGE_MOVEMENT.progress * suffrageMovement(st, c, c.reform.group, c.reform.value) + mod(c, 'reform') + governmentPush(c, c.reform.group, c.reform.value, (ig, laws) => igApproval(c, ig, laws as Country['laws'])), -0.05, 0.25);
+      c.reform.progress += clamp(0.06 + sup * 0.25 + journalMomentum(st, c, c.reform.group, c.reform.value) + SUFFRAGE_MOVEMENT.progress * suffrageMovement(st, c, c.reform.group, c.reform.value) + MOVE.progress * movementPush(c, c.reform.group, c.reform.value) + mod(c, 'reform') + governmentPush(c, c.reform.group, c.reform.value, (ig, laws) => igApproval(c, ig, laws as Country['laws'])), -0.05, 0.25);
       if (c.reform.progress >= 1) { setLaw(st, c, c.reform.group, c.reform.value, 'reform'); c.reform = null; c.legitimacy = clamp(c.legitimacy + 2, 0, 100); }
       else if (c.reform.progress < -0.3 || st.tick - c.reform.startedTick > 48) {
         log(st, { type: 'politics', text: `${c.name}'s reform of ${c.reform.group} failed.`, textVi: `Cải cách ${c.reform.group} của ${c.nameVi} thất bại.`, actors: [c.id] });

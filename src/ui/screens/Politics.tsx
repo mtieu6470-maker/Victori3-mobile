@@ -16,6 +16,7 @@ import { leaderTitle } from '../../engine/systems/politics';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
 import { ui } from '../game/ui';
+import { MOVE, MOVEMENTS } from '../../engine/systems/movements';
 
 const mood = (a: number): [string, string] => (a >= 5 ? ['Hài lòng', 'up'] : a <= -5 ? ['Phẫn nộ', 'down'] : a < -1 ? ['Bất mãn', 'warn'] : ['Trung lập', 'flat']);
 const LAW_COLS: [string, LawGroup[]][] = [['Cơ cấu quyền lực', ['governance', 'power', 'bureaucracy', 'internal_security', 'policing', 'army']], ['Kinh tế', ['economy', 'trade', 'taxation', 'labor', 'colonization']], ['Xã hội', ['church', 'press', 'education', 'citizenship', 'migration', 'welfare', 'health', 'women', 'children']]];
@@ -70,10 +71,39 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
           ) : <div class="empty sm">Không có cải cách nào đang tiến hành.</div>}
         </Sec>
       </div>
+      <MovementsSec st={st} c={c} />
       <Sec title="Cơ cấu ảnh hưởng" icon="people" x="tỷ trọng ảnh hưởng (clout)" go={() => ui.tab('politics', 'igs')}>
         <Donut parts={igs.map((g) => ({ label: `${IG_VI[g]}${c.igs[g].approval <= -5 ? ' — phẫn nộ' : c.igs[g].approval >= 5 ? ' — hài lòng' : ''}`, v: c.igs[g].clout, c: IG_COL[g] }))} size={120} center={pct(c.igs[igs[0]].clout)} sub={IG_VI[igs[0]].toUpperCase()} />
       </Sec>
     </div>
+  );
+}
+
+/** MOVE-01: political movements — who demands which law, how strongly, and whether they are radicalising. */
+function MovementsSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const ms = c.lawMovements ?? [];
+  const mine = canCommand(st, c.id);
+  return (
+    <Sec title="Phong trào chính trị" icon="radical" x={ms.length ? `${ms.length} phong trào` : undefined}>
+      {ms.length === 0 ? <div class="empty sm">Không có phong trào nào đòi thay đổi luật.</div> : (
+        <table class="dt"><thead><tr><th>Phong trào</th><th>Yêu cầu</th><th class="r">Ủng hộ</th><th>Sức mạnh</th><th /></tr></thead><tbody>
+          {ms.map((m) => {
+            const debating = c.reform?.group === m.group && c.reform.value === m.value;
+            const angry = m.strength > MOVE.radicalAt && !debating;
+            return (
+              <tr key={m.id} style="cursor:default">
+                <td>{MOVEMENTS[m.id]?.vi ?? m.id}{angry && <span class="tag down" style="margin-left:6px">bất mãn</span>}</td>
+                <td>{GROUP_VI[m.group]}: {lawVi(m.value)}</td>
+                <td class="r num">{pct(m.support)}</td>
+                <td style="min-width:80px"><Bar frac={m.strength} /></td>
+                <td>{debating ? <span class="dim">đang tranh luận</span> : mine && !c.reform ? <button class="btn sm" onClick={() => send({ type: 'start_reform', group: m.group, value: m.value }, `Bắt đầu cải cách: ${lawVi(m.value)}`)}>Cải cách</button> : null}</td>
+              </tr>
+            );
+          })}
+        </tbody></table>
+      )}
+      <div class="s dim" style="margin-top:6px">Phong trào mạnh giúp cải cách luật nó đòi tiến nhanh hơn. Phong trào mạnh trên {pct(MOVE.radicalAt)} mà luật nó đòi không được đưa ra tranh luận thì làm dân cực đoan hơn.</div>
+    </Sec>
   );
 }
 
