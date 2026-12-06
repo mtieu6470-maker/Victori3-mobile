@@ -1,3 +1,13 @@
+## 2026-12-06 — TAX-CONS-01 consumption taxes per good (V3 item 45)
+
+- **Rule:** each taxed household good yields 15% of household spending on it (from `Country.basket`) and lowers SoL by 0.3 × rate × the taxed share of the basket.
+- **Slots by taxation law:** land tax 1, consumption tax 4, proportional or graduated tax 2.
+- **Command:** `consumption_tax {good, on}`. Revenue shows as `finance.consumption`. The Budget tab has a toggle for each good.
+- **AI:** taxes the household good it spends most on, never grain, while debt is above 50% of the credit limit and the budget is in deficit. It repeals the taxes once debt-free.
+- **Tests:** `tests/consumption-tax.test.ts` (1). Full suite: 75 files, 534/534 passed.
+
+---
+
 ## 2026-12-06 — ECON-DEBT-01 public credit (V3 items 48, 59)
 
 - **Credit limit:** 2.5 years of revenue.

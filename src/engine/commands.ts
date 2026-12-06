@@ -24,6 +24,8 @@ import { setInstitution } from './systems/institutions';
 import { clamp, log } from './core';
 import { data } from './data/db';
 import { isReformableLaw } from './laws';
+import { HOUSEHOLD_GOODS, consumptionTaxSlots } from './systems/economy';
+import type { Good } from './types';
 import { endInvasion, planInvasion } from './systems/navalWar';
 
 export type Command =
@@ -57,6 +59,7 @@ export type Command =
   | { type: 'set_institution'; institution: string; level: number }
   | { type: 'front_order'; war: string; order: string }
   | { type: 'naval_invasion'; war: string; region: string | null }
+  | { type: 'consumption_tax'; good: string; on: boolean }
   | { type: 'offer_white_peace'; war: string }
   | { type: 'decide'; pendingId: string; option: string }
   | { type: 'journal'; entry: string; action: 'complete' | 'abandon' }
@@ -105,6 +108,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'set_doctrine': return typeof cmd.doctrine === 'string' && cmd.doctrine in DOCTRINES ? null : 'Unknown doctrine';
     case 'mobilize': return typeof cmd.on === 'boolean' ? null : 'Invalid mobilisation';
     case 'break_pact': return typeof cmd.pact === 'string' ? null : 'Invalid treaty';
+    case 'consumption_tax': return (HOUSEHOLD_GOODS as readonly string[]).includes(cmd.good) && typeof cmd.on === 'boolean' ? null : 'Invalid consumption tax';
     case 'naval_invasion': return typeof cmd.war === 'string' && (cmd.region === null || typeof cmd.region === 'string') ? null : 'Invalid invasion';
     case 'front_order': return typeof cmd.war === 'string' && ['advance', 'balanced', 'defend'].includes(cmd.order) ? null : 'Invalid order';
     case 'set_institution': return typeof cmd.institution === 'string' && Number.isInteger(cmd.level) ? null : 'Invalid institution';
@@ -183,6 +187,13 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     }
     case 'set_doctrine': me.army.doctrine = cmd.doctrine === 'balanced' ? undefined : cmd.doctrine; if (!me.army.doctrine) delete me.army.doctrine; return { ok: true };
     case 'propose_pact': { if (!st.countries[cmd.target]) return { ok: false, reason: 'Unknown country' }; const why = proposePact(st, me.id, cmd.target, cmd.articles, cmd.years); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'consumption_tax': {
+      const cur = me.consumptionTaxes ?? []; const g = cmd.good as Good;
+      if (!cmd.on) { me.consumptionTaxes = cur.filter((x) => x !== g); if (!me.consumptionTaxes.length) delete me.consumptionTaxes; return { ok: true }; }
+      if (cur.includes(g)) return { ok: true };
+      if (cur.length >= consumptionTaxSlots(me)) return { ok: false, reason: 'No free consumption-tax slot under the current taxation law' };
+      me.consumptionTaxes = [...cur, g]; return { ok: true };
+    }
     case 'naval_invasion': {
       const w = st.wars.find((x) => x.id === cmd.war); if (!w) return { ok: false, reason: 'No such war' };
       const side = w.attackers.members.includes(me.id) ? 'a' : w.defenders.members.includes(me.id) ? 'd' : null; if (!side) return { ok: false, reason: 'Not in this war' };

@@ -4,7 +4,7 @@
 import { useState } from 'preact/hooks';
 import type { GameState, Good, Building, Region } from '../../engine/types';
 import { GOODS, BUILDINGS } from '../../engine/types';
-import { marketOf, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor, CREDIT, creditLimit, interestRate } from '../../engine/systems/economy';
+import { marketOf, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor, CREDIT, creditLimit, interestRate, CONS_TAX, consumptionTaxSlots, HOUSEHOLD_GOODS } from '../../engine/systems/economy';
 import { Icon } from '../components/icons';
 import { Illustration } from '../components/Illustration';
 import { CompaniesTab } from './Companies';
@@ -324,7 +324,7 @@ export function ConstructionTab({ st }: { st: GameState }) {
 export function BudgetTab({ st }: { st: GameState }) {
   const id = viewedId(st); const c = st.countries[id]; const mine = canCommand(st, id); const f = c.finance;
   const bal = c.income - c.expense; const [rate, setRate] = useState(c.taxRate);
-  const inc: [string, number][] = f ? [['Thuế', f.tax], ['Thuế quan', f.tariff]] : [['Thuế', c.income - c.tariffIncome], ['Thuế quan', c.tariffIncome]];
+  const inc: [string, number][] = f ? [['Thuế', f.tax], ['Thuế quan', f.tariff], ...(f.consumption ? [['Thuế tiêu dùng', f.consumption] as [string, number]] : [])] : [['Thuế', c.income - c.tariffIncome], ['Thuế quan', c.tariffIncome]];
   const exp: [string, number][] = f ? [['Lục quân', f.army], ['Hải quân', f.navy], ['Hành chính', f.admin], ['Giáo dục', f.education], ['Y tế', f.health], ['Xây dựng (vào quỹ)', f.construction], ['Lãi nợ', f.interest]] : [];
   const maxLine = Math.max(...inc.map((x) => x[1]), ...exp.map((x) => x[1]), 1);
   const line = (k: string, v: number, sign: 1 | -1) => <div class="ledger-l" key={k}><span class="k">{k}</span><span class="bar"><i style={`width:${(v / maxLine) * 100}%;background:${sign > 0 ? 'var(--pos)' : 'var(--neg)'}`} /></span><span class={`num ${sign > 0 ? 'pos' : 'neg'}`}>{sign > 0 ? '+' : '−'}{compact(v)}</span></div>;
@@ -344,6 +344,7 @@ export function BudgetTab({ st }: { st: GameState }) {
         <Metric label="Thuế suất" icon="laws" value={pct(c.taxRate, 1)} d={<span class="dim">trên GDP</span>} />
       </div>
       <CreditBlock c={c} />
+      <ConsumptionTaxes st={st} c={c} />
       <div class="cols c2">
         <Sec title="Thu tháng" icon="treasury" x={`¤ ${compact(c.income)}`}>{inc.map(([k, v]) => line(k, v, 1))}</Sec>
         <Sec title="Chi tháng" icon="coins" x={`¤ ${compact(c.expense)}`}>{exp.length ? exp.map(([k, v]) => line(k, v, -1)) : <div class="empty sm">Phân rã chi tiêu có sau tháng mô phỏng đầu tiên.</div>}</Sec>
@@ -389,6 +390,22 @@ function CreditBlock({ c }: { c: GameState['countries'][string] }) {
       <div class="kv"><span class="k">Ngưỡng vỡ nợ</span><span class="v num">¤ {compact(lim * CREDIT.defaultAt)}</span></div>
       {bankrupt && <div class="kv"><span class="k">Phá sản</span><span class="v neg">đang chịu hậu quả phá sản (giảm dần)</span></div>}
       <div class="note">Nợ càng gần hạn mức, lãi càng cao. Vượt {pct(CREDIT.defaultAt, 0)} hạn mức thì quốc gia vỡ nợ: xóa nửa nợ nhưng mất chính danh, uy tín và chịu 5 năm phá sản (thu thuế −10%, xây dựng −25%).</div>
+    </Sec>
+  );
+}
+
+/** TAX-CONS-01: consumption taxes on household goods (slots set by the taxation law). */
+function ConsumptionTaxes({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const mine = canCommand(st, c.id); const taxed = c.consumptionTaxes ?? []; const slots = consumptionTaxSlots(c);
+  const b = c.basket; if (!b) return null;
+  const goods = HOUSEHOLD_GOODS.filter((g) => b[g]);
+  return (
+    <Sec title="Thuế tiêu dùng" icon="coins" x={`${taxed.length}/${slots} mặt hàng`}>
+      <div class="btns" style="flex-wrap:wrap">
+        {goods.map((g) => { const on = taxed.includes(g); const yr = b[g]![0] * b[g]![1] * c.stats.pop * CONS_TAX.rate; return (
+          <button key={g} class={`btn sm${on ? ' on' : ''}`} disabled={!mine || (!on && taxed.length >= slots)} onClick={() => send({ type: 'consumption_tax', good: g, on: !on }, `${on ? 'Bỏ' : 'Đánh'} thuế tiêu dùng: ${GOOD_VI[g]}`)}>{GOOD_VI[g]} · ¤{compact(yr / 12)}/th</button>); })}
+      </div>
+      <div class="note">Mỗi mặt hàng chịu thuế {pct(CONS_TAX.rate, 0)} chi tiêu hộ gia đình: tăng thu ngân sách nhưng giỏ hàng đắt hơn, kéo mức sống xuống. Số mặt hàng được đánh thuế theo luật thuế: thuế đất 1, thuế tiêu dùng 4, thuế tỷ lệ hoặc lũy tiến 2.</div>
     </Sec>
   );
 }

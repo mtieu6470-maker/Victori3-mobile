@@ -11,7 +11,7 @@ import { BUILDINGS, type Building, type Country, type GameState, type Good, type
 import { clamp, count, getRel, rand, chance, relKey } from '../core';
 import { historicalBias } from '../historical';
 import { CATCHUP_FLAGS } from '../systems/technology';
-import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment, SHIP_COST } from '../systems/economy';
+import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment, SHIP_COST, creditLimit, consumptionTaxSlots } from '../systems/economy';
 import { reformSupport, startReform, sharesBorder, suffrageMovement, SUFFRAGE_MOVEMENT } from '../systems/politics';
 import { techCost } from '../systems/technology';
 import { joinProbability } from '../systems/diplomacy';
@@ -90,6 +90,13 @@ function budgetAI(st: GameState, c: Country) {
   const navalBias = c.personality.naval + historicalBias(st, c, 'naval') * 0.3;
   // NAVY-03: at most 12% of income on the navy (it was up to 40% at a tenth of the ship cost: ~100× the 1836 fleets)
   c.navy.target = c.decentralized ? 0 : (c.income * 12 * clamp(navalBias * 0.1, 0, 0.12)) / SHIP_COST;
+  // TAX-CONS-01: an indebted state in deficit taxes the most-bought household good (not bread); repealed once debt-free
+  if (c.id !== st.player) {
+    if (c.debt > creditLimit(c.income) * 0.5 && c.expense > c.income && c.basket && (c.consumptionTaxes?.length ?? 0) < consumptionTaxSlots(c)) {
+      const g = (Object.keys(c.basket) as Good[]).filter((x) => x !== 'grain' && !c.consumptionTaxes?.includes(x)).sort((a, b) => c.basket![b]![0] * c.basket![b]![1] - c.basket![a]![0] * c.basket![a]![1] || a.localeCompare(b))[0];
+      if (g) c.consumptionTaxes = [...(c.consumptionTaxes ?? []), g];
+    } else if (c.consumptionTaxes && c.debt <= 0) delete c.consumptionTaxes;
+  }
   c.budget.education = clamp(0.02 + c.personality.reformism * 0.08 + (c.laws.education === 'public_schools' ? 0.04 : 0), 0, 0.15);
   c.budget.health = clamp(0.02 + (c.famine > 0.05 ? 0.08 : 0), 0, 0.12);
   c.budget.admin = 0.15;

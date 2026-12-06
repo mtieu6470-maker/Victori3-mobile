@@ -595,7 +595,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const wageIncomePerCapita = (r.wages ?? []).reduce((sum, wage, si) => sum + wage * (r.employment?.[si] ?? 0), 0) * 12 / Math.max(1, r.pop);
     const disposableIncome = gdpPc * 0.7 + wageIncomePerCapita * 0.3;
     const raw = 0.5 + 0.33 * Math.log(Math.max(1e-3, (disposableIncome * (1 - c.taxRate) * laborShare) / (basket * 2)));
-    const target = clamp(raw - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0) + (calibrate ? 0 : DISCRIMINATION.sol * discriminatedShare(st, c, r)), 0, 1); // CULT-01
+    const target = clamp(raw - consumptionTaxBurden(c) - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0) + (calibrate ? 0 : DISCRIMINATION.sol * discriminatedShare(st, c, r)), 0, 1); // CULT-01
     r.sol = calibrate ? target : r.sol * 0.85 + target * 0.15;
     (r as Region & { famine?: number }).famine = famine;
   }
@@ -636,7 +636,8 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   const tax = (c.taxRate * gdpYear * taxEff) / 12;
   const tariff = (importsValue * (TARIFF[c.laws.trade] ?? 0.2) * (1 + mod(c, 'tariff'))) / 12; // PB-03b bloc external tariff
   c.tariffIncome = tariff;
-  const income = tax + tariff;
+  const consumption = consumptionTaxIncome(c, pop); // TAX-CONS-01
+  const income = tax + tariff + consumption;
   const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1); // MIL-03
   const navyCost = (c.navy.strength * SHIP_COST) / 12;
   const instCost = income * institutionCostShare(c); // INST-01
@@ -666,7 +667,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   c.statePool += construction;
   const expense = operatingExpense + construction;
   c.income = income; c.expense = expense;
-  c.finance = { tax, tariff, army: armyCost, navy: navyCost, admin: income * c.budget.admin, education: income * c.budget.education, health: income * c.budget.health, construction, interest, ...(instCost ? { institutions: instCost } : {}) };
+  c.finance = { tax, tariff, army: armyCost, navy: navyCost, admin: income * c.budget.admin, education: income * c.budget.education, health: income * c.budget.health, construction, interest, ...(instCost ? { institutions: instCost } : {}), ...(consumption ? { consumption } : {}) };
   // private investment from the savings of property-owning strata
   c.privatePool = (c.privatePool ?? 0) + (gdpYear * privateSavingsRate(c)) / 12;
   // REGIME-01b: under a command economy there is no private investment; the state plans and funds
@@ -715,6 +716,23 @@ export const RAIL_REVENUE_CAPTURE = 0.3;
  * defaults). Original numbers: the credit limit is 2.5 years of revenue; the rate climbs from 4% to 10% as debt
  * approaches the limit; default at 1.6× the limit (= 4 years of revenue, the earlier default threshold).
  */
+/**
+ * TAX-CONS-01: consumption taxes on household goods (V3 reference: taxes on chosen goods raise revenue and make the
+ * pops' basket dearer). Original numbers: 15% of household spending on each taxed good; the number of taxed goods is
+ * set by the taxation law; the SoL burden is 0.3 × rate × taxed share of the basket.
+ */
+export const CONS_TAX = { rate: 0.15, burden: 0.3, slots: { land_tax: 1, consumption_tax: 4, proportional_tax: 2, graduated_tax: 2 } as Record<string, number> } as const;
+export const consumptionTaxSlots = (c: Country) => CONS_TAX.slots[c.laws.taxation ?? ''] ?? 1;
+const basketSpend = (c: Country, g: Good) => { const b = c.basket?.[g]; return b ? b[0] * b[1] : 0; };
+export function consumptionTaxIncome(c: Country, pop: number): number {
+  if (!c.consumptionTaxes?.length || !c.basket) return 0;
+  return c.consumptionTaxes.reduce((s, g) => s + basketSpend(c, g), 0) * pop * CONS_TAX.rate / 12;
+}
+export function consumptionTaxBurden(c: Country): number {
+  if (!c.consumptionTaxes?.length || !c.basket) return 0;
+  const tot = (Object.keys(c.basket) as Good[]).reduce((s, g) => s + basketSpend(c, g), 0);
+  return tot > 0 ? CONS_TAX.burden * CONS_TAX.rate * c.consumptionTaxes.reduce((s, g) => s + basketSpend(c, g), 0) / tot : 0;
+}
 export const CREDIT = { years: 2.5, base: 0.04, risk: 0.06, defaultAt: 1.6, bankruptMonths: 60, bankruptEffects: { tax: -0.1, construction: -0.25, legitimacy: -5, prestige: -0.05 } } as const;
 export const creditLimit = (income: number) => Math.max(0, income * 12 * CREDIT.years);
 export function interestRate(debt: number, income: number): number {
