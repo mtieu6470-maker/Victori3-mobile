@@ -4,7 +4,7 @@
 import { useState } from 'preact/hooks';
 import type { GameState, Good, Building, Region } from '../../engine/types';
 import { GOODS, BUILDINGS } from '../../engine/types';
-import { marketOf, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor } from '../../engine/systems/economy';
+import { marketOf, buildCost, buildingReturn, canBuild, RECIPES, LEVEL_WORKERS, recipeFor, CREDIT, creditLimit, interestRate } from '../../engine/systems/economy';
 import { Icon } from '../components/icons';
 import { Illustration } from '../components/Illustration';
 import { CompaniesTab } from './Companies';
@@ -340,9 +340,10 @@ export function BudgetTab({ st }: { st: GameState }) {
       <div class="metrics">
         <Metric label="Ngân khố" icon="treasury" value={money(c.treasury)} />
         <Metric label="Cán cân / tháng" icon="gdp" value={<span class={bal >= 0 ? 'pos' : 'neg'}>{bal >= 0 ? '+' : '−'}{compact(Math.abs(bal))}</span>} />
-        <Metric label="Nợ công" icon="scroll" value={money(c.debt)} d={<span class="dim">lãi 5%/năm</span>} />
+        <Metric label="Nợ công" icon="scroll" value={money(c.debt)} d={<span class={c.debt > creditLimit(c.income) ? 'neg' : 'dim'}>lãi {pct(interestRate(c.debt, c.income), 1)}/năm · hạn mức {compact(creditLimit(c.income))}</span>} />
         <Metric label="Thuế suất" icon="laws" value={pct(c.taxRate, 1)} d={<span class="dim">trên GDP</span>} />
       </div>
+      <CreditBlock c={c} />
       <div class="cols c2">
         <Sec title="Thu tháng" icon="treasury" x={`¤ ${compact(c.income)}`}>{inc.map(([k, v]) => line(k, v, 1))}</Sec>
         <Sec title="Chi tháng" icon="coins" x={`¤ ${compact(c.expense)}`}>{exp.length ? exp.map(([k, v]) => line(k, v, -1)) : <div class="empty sm">Phân rã chi tiêu có sau tháng mô phỏng đầu tiên.</div>}</Sec>
@@ -376,3 +377,18 @@ export function EconomyScreen({ st, tab }: { st: GameState; tab: string }) {
 }
 export const ECONOMY_TABS: [string, string][] = [['overview', 'Tổng quan'], ['market', 'Thị trường'], ['buildings', 'Công trình'], ['companies', 'Công ty'], ['construction', 'Xây dựng'], ['budget', 'Ngân sách']];
 export { CountryLink };
+
+/** ECON-DEBT-01: credit limit, interest rate and default risk. */
+function CreditBlock({ c }: { c: GameState['countries'][string] }) {
+  const lim = creditLimit(c.income); const u = lim > 0 ? c.debt / lim : 0; const bankrupt = (c.modifiers ?? []).find((m) => m.id === 'bankruptcy');
+  return (
+    <Sec title="Tín dụng công" icon="scroll" x={u >= CREDIT.defaultAt * 0.85 ? 'nguy cơ vỡ nợ' : u >= 1 ? 'vượt hạn mức' : 'an toàn'}>
+      <div class="gauge"><span>Nợ / hạn mức</span><Bar frac={Math.min(1, u / CREDIT.defaultAt)} color={u >= 1 ? 'var(--neg)' : undefined} /><b class="num">{pct(u)}</b></div>
+      <div class="kv"><span class="k">Hạn mức tín dụng</span><span class="v num">¤ {compact(lim)} ({fmt(CREDIT.years, 1)} năm thu ngân sách)</span></div>
+      <div class="kv"><span class="k">Lãi suất</span><span class="v num">{pct(interestRate(c.debt, c.income), 1)}/năm (từ {pct(CREDIT.base, 0)} đến {pct(CREDIT.base + CREDIT.risk, 0)})</span></div>
+      <div class="kv"><span class="k">Ngưỡng vỡ nợ</span><span class="v num">¤ {compact(lim * CREDIT.defaultAt)}</span></div>
+      {bankrupt && <div class="kv"><span class="k">Phá sản</span><span class="v neg">đang chịu hậu quả phá sản (giảm dần)</span></div>}
+      <div class="note">Nợ càng gần hạn mức, lãi càng cao. Vượt {pct(CREDIT.defaultAt, 0)} hạn mức thì quốc gia vỡ nợ: xóa nửa nợ nhưng mất chính danh, uy tín và chịu 5 năm phá sản (thu thuế −10%, xây dựng −25%).</div>
+    </Sec>
+  );
+}

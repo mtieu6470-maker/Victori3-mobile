@@ -10,6 +10,7 @@ import { activeMethod } from './productionMethods';
 import { opennessFromTariff, TARIFF_EVIDENCE_1836 } from '../data/tradePolicy1836';
 import { armyFactors } from './armyComposition';
 import { DISCRIMINATION, discriminatedShare } from './acceptance';
+import { addModifier } from './storyEvents';
 import { institutionCostShare } from './institutions';
 
 export const OPENNESS: Record<string, number> = { isolationism: 0.03, protectionism: 0.3, free_trade: 0.7 };
@@ -641,7 +642,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   const instCost = income * institutionCostShare(c); // INST-01
   const civil = income * (c.budget.admin + c.budget.education + c.budget.health) + instCost;
   const plannedConstruction = income * c.budget.construction;
-  const interest = (c.debt * 0.05) / 12;
+  const interest = (c.debt * interestRate(c.debt, income)) / 12; // ECON-DEBT-01
   const operatingExpense = armyCost + navyCost + civil + interest;
 
   // Treasury is gross cash-on-hand; statePool is the earmarked subset of that cash.
@@ -671,9 +672,10 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   // REGIME-01b: under a command economy there is no private investment; the state plans and funds
   // construction from the surplus that owners would otherwise have invested (V3-style).
   if (c.laws.economy === 'command_economy') { const planned = (gdpYear * COMMAND_ECONOMY_STATE_SAVINGS * (1 + techEffect(c, 'investment'))) / 12; c.treasury += planned; c.statePool += planned; }
-  // default
-  if (income > 0 && c.debt > income * 12 * 4) {
+  // default (ECON-DEBT-01: beyond the credit ceiling; bankruptcy then weighs on the state for five years)
+  if (income > 0 && c.debt > creditLimit(income) * CREDIT.defaultAt) {
     c.debt *= 0.5; c.legitimacy = clamp(c.legitimacy - 15, 0, 100); c.prestige -= 10;
+    addModifier(st, c.id, { id: 'bankruptcy', name_vi: 'Phá sản quốc gia', name_en: 'State bankruptcy', months: CREDIT.bankruptMonths, decaying: true, effects: { ...CREDIT.bankruptEffects }, source: 'default' });
     log(st, { type: 'economy', text: `${c.name} defaults on its public debt.`, textVi: `${c.nameVi} vỡ nợ công.`, actors: [c.id] });
   }
 }
@@ -708,6 +710,17 @@ export const RAIL_OPERATING_RATIO = 0.6;
  * gross railway receipts in industrial economies (memory estimate, pending sourced series: CG-35).
  */
 export const RAIL_REVENUE_CAPTURE = 0.3;
+/**
+ * ECON-DEBT-01: public credit (V3 reference: a credit limit; interest rises with the debt; beyond the limit the state
+ * defaults). Original numbers: the credit limit is 2.5 years of revenue; the rate climbs from 4% to 10% as debt
+ * approaches the limit; default at 1.6× the limit (= 4 years of revenue, the earlier default threshold).
+ */
+export const CREDIT = { years: 2.5, base: 0.04, risk: 0.06, defaultAt: 1.6, bankruptMonths: 60, bankruptEffects: { tax: -0.1, construction: -0.25, legitimacy: -5, prestige: -0.05 } } as const;
+export const creditLimit = (income: number) => Math.max(0, income * 12 * CREDIT.years);
+export function interestRate(debt: number, income: number): number {
+  const lim = creditLimit(income); const u = lim > 0 ? Math.min(1.6, debt / lim) : debt > 0 ? 1.6 : 0;
+  return CREDIT.base + CREDIT.risk * Math.min(1, u * u);
+}
 export function railCoverage(r: Pick<Region, 'buildings' | 'area'>): number {
   const levels = Math.max(0, r.buildings.railway);
   return Math.min(5, (levels * RAIL_LEVEL_KM2) / Math.max(RAIL_LEVEL_KM2, r.area || RAIL_LEVEL_KM2));

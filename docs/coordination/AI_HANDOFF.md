@@ -1,3 +1,15 @@
+## 2026-12-06 — ECON-DEBT-01 public credit (V3 items 48, 59)
+
+- **Credit limit:** 2.5 years of revenue.
+- **Interest:** rises from 4% to 10% with the square of debt over the limit. It was a flat 5% before.
+- **Default:** at 1.6× the limit, which equals the old threshold of 4 years of revenue.
+  - Half the debt is written off; legitimacy −15, prestige −10.
+  - A **bankruptcy** modifier lasts 60 months and decays: tax −10%, construction −25%, legitimacy −5, prestige −0.05.
+- **UI:** Economy › Budget shows a "Tín dụng công" (Public credit) block (debt/limit gauge, rate, default threshold), and the debt metric shows the rate and the limit.
+- **Tests:** `tests/public-credit.test.ts` (2). Full suite: 74 files, 533/533 passed.
+
+---
+
 ## 2026-12-06 — CULT-01 cultural acceptance and discrimination (V3 items 34, 202, 219)
 
 - `systems/acceptance.ts`: the citizenship law decides which cultures are accepted.
