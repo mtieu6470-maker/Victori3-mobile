@@ -81,7 +81,7 @@ export function constructionBudgetShare(c: Country, war: boolean, industrializat
   );
 }
 
-function budgetAI(st: GameState, c: Country) {
+export function budgetAI(st: GameState, c: Country) {
   const war = atWar(st, c.id);
   const threat = c.decentralized ? 0 : threatLevel(st, c);
   const milShare = clamp(0.18 + c.personality.aggression * 0.2 + threat * 0.12 + (war ? 0.2 : 0), 0.1, 0.75);
@@ -97,6 +97,12 @@ function budgetAI(st: GameState, c: Country) {
       const g = (Object.keys(c.basket) as Good[]).filter((x) => x !== 'grain' && !c.consumptionTaxes?.includes(x)).sort((a, b) => c.basket![b]![0] * c.basket![b]![1] - c.basket![a]![0] * c.basket![a]![1] || a.localeCompare(b))[0];
       if (g) c.consumptionTaxes = [...(c.consumptionTaxes ?? []), g];
     } else if (c.consumptionTaxes && c.debt <= 0) delete c.consumptionTaxes;
+    // SUBSIDY-02: a solvent state at war keeps its arms works running; railways are subsidised while debt-free and in surplus
+    const levels = (b: Building) => regionsOf(st, c.id).reduce((s, r) => s + r.buildings[b], 0);
+    const want: Building[] = [];
+    if (war && c.debt < creditLimit(c.income) * 0.5 && levels('arms_works') > 0) want.push('arms_works');
+    if (c.debt <= 0 && c.income > c.expense && levels('railway') > 0) want.push('railway');
+    if (want.length) c.subsidies = want; else if (c.subsidies) delete c.subsidies;
   }
   c.budget.education = clamp(0.02 + c.personality.reformism * 0.08 + (c.laws.education === 'public_schools' ? 0.04 : 0), 0, 0.15);
   c.budget.health = clamp(0.02 + (c.famine > 0.05 ? 0.08 : 0), 0, 0.12);

@@ -24,3 +24,25 @@ describe('SUBSIDY-01 subsidies', () => {
     expect(st.countries.GBR.subsidies).toBeUndefined();
   }, 180_000);
 });
+
+describe('SUBSIDY-02 AI subsidies', () => {
+  it('a solvent AI at war subsidises its arms works; a debt-free AI in surplus its railways; dropped when the reason ends', async () => {
+    const { budgetAI } = await import('../src/engine/ai/ai');
+    const { declareWar } = await import('../src/engine/systems/diplomacy');
+    const st = createGame({ mode: 'historical', seed: 1, player: 'GBR' });
+    const fra = st.countries.FRA;
+    st.wars = st.wars.filter((w) => !w.attackers.members.includes('FRA') && !w.defenders.members.includes('FRA')); // France fights in Algeria in 1836
+    const reg = st.regions.find((r) => r.owner === 'FRA')!;
+    reg.buildings.arms_works = Math.max(1, reg.buildings.arms_works); reg.buildings.railway = Math.max(1, reg.buildings.railway);
+    fra.debt = 0; fra.income = 100; fra.expense = 50;
+    budgetAI(st, fra);
+    expect(fra.subsidies).toEqual(['railway']);
+    declareWar(st, 'FRA', 'SPA', [{ by: 'FRA', type: 'humiliate', target: 'SPA' }]);
+    fra.debt = 0; fra.income = 100; fra.expense = 50;
+    budgetAI(st, fra);
+    expect(fra.subsidies).toEqual(['arms_works', 'railway']);
+    st.wars = []; fra.debt = 1e12; fra.income = 100; fra.expense = 50;
+    budgetAI(st, fra);
+    expect(fra.subsidies).toBeUndefined();
+  });
+});
