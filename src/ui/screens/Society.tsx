@@ -4,7 +4,8 @@ import type { GameState } from '../../engine/types';
 import { STRATA } from '../../engine/types';
 import { data } from '../../engine/data/db';
 import { Sec, Metric, LineChart, QualityMark, HBars, Donut, useWidth, useSort } from '../components/ui';
-import { STRATA_VI, fmt, pct, compact, money } from '../i18n/vi';
+import { STRATA_VI, GOOD_VI, fmt, pct, compact, money } from '../i18n/vi';
+import type { Good } from '../../engine/types';
 import { viewedId, monthYear, focusRegion, regionName, STRATA_COL, YoY } from './common';
 import { ui } from '../game/ui';
 
@@ -80,6 +81,7 @@ export function SocietyScreen({ st, tab }: { st: GameState; tab: string }) {
           <HBars rows={litB.map((v, k) => ({ label: `${fmt(litEdges[k] * 100)}–${fmt(Math.min(100, litEdges[k + 1] * 100))}%`, v: v / pop }))} max={1} fmtV={(v) => pct(v)} color="#93bad6" />
         </Sec>
       </div>
+      <NeedsBasket st={st} id={id} />
       <Sec title="Dân số theo năm" icon="gdp"><LineChart years={h.map((x) => x.y)} series={[{ name: 'Dân số', color: '#d9bd7c', values: h.map((x) => x.pop) }]} fmtY={compact} height={120} /></Sec>
       <div class="note">Phân bố tính trên các vùng của quốc gia, mỗi vùng mang giá trị trung bình của vùng đó và được tính theo dân số.</div>
     </div>
@@ -124,3 +126,31 @@ function Culture({ st }: { st: GameState }) {
   );
 }
 export const SOCIETY_TABS: [string, string][] = [['pop', 'Tổng quan'], ['regions', 'Vùng'], ['culture', 'Văn hóa & tôn giáo']];
+
+/** POP-NEEDS-01: the pops' needs (V3 reference: pops buy goods to meet needs such as food, clothing, heating,
+ * luxury; the basket's cost against income sets the standard of living). Engine-derived yearly basket per person. */
+const NEED_GROUPS: { vi: string; goods: Good[]; c: string }[] = [
+  { vi: 'Lương thực', goods: ['grain'], c: '#c9a45e' },
+  { vi: 'Quần áo', goods: ['textiles', 'clothes'], c: '#6c9dd0' },
+  { vi: 'Sưởi ấm và năng lượng', goods: ['coal', 'electricity'], c: '#9aa7b0' },
+  { vi: 'Hàng thuộc địa và kích thích', goods: ['cash_crops', 'opium'], c: '#8cc46b' },
+  { vi: 'Đồ gia dụng và xa xỉ', goods: ['furniture', 'luxury'], c: '#b48edb' },
+  { vi: 'Sách báo, giấy', goods: ['paper'], c: '#5fb3ae' },
+];
+function NeedsBasket({ st, id }: { st: GameState; id: string }) {
+  const b = st.countries[id]?.basket;
+  if (!b) return <Sec title="Nhu cầu và giỏ hàng" icon="market"><div class="empty sm">Có số liệu sau tháng đầu tiên.</div></Sec>;
+  const spend = (g: Good) => (b[g] ? b[g]![0] * b[g]![1] : 0);
+  const groups = NEED_GROUPS.map((n) => ({ ...n, v: n.goods.reduce((s, g) => s + spend(g), 0) })).filter((n) => n.v > 0);
+  const tot = groups.reduce((s, n) => s + n.v, 0) || 1;
+  return (
+    <Sec title="Nhu cầu và giỏ hàng" icon="market" x="mỗi người mỗi năm">
+      <HBars rows={groups.map((n) => ({ label: n.vi, v: n.v / tot }))} max={1} fmtV={(v) => pct(v)} color="#c7ad6a" />
+      <table class="dt" style="margin-top:8px"><thead><tr><th>Hàng</th><th class="r">Lượng / người</th><th class="r">Giá</th><th class="r">Tỷ trọng chi</th></tr></thead><tbody>
+        {(Object.keys(b) as Good[]).sort((x, y) => spend(y) - spend(x)).map((g) => (
+          <tr key={g} style="cursor:default"><td>{GOOD_VI[g] ?? g}</td><td class="r num">{fmt(b[g]![0], b[g]![0] < 10 ? 2 : 0)}</td><td class={`r num ${b[g]![1] > 1.2 ? 'neg' : b[g]![1] < 0.85 ? 'pos' : ''}`}>{fmt(b[g]![1], 2)}</td><td class="r num">{pct(spend(g) / tot)}</td></tr>))}
+      </tbody></table>
+      <div class="note">Giỏ hàng tiêu dùng bình quân của dân. Khi thu nhập tăng, dân mua thêm quần áo, đồ gia dụng, hàng xa xỉ và điện; lương thực chiếm phần nhỏ dần. Giá cao (đỏ) làm giỏ hàng đắt hơn và kéo mức sống xuống.</div>
+    </Sec>
+  );
+}

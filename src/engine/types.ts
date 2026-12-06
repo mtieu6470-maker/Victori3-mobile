@@ -160,6 +160,8 @@ export interface Country {
   admirals?: import('./systems/commanders').General[];
   admiralSeq?: number;
   admiralsUsed?: string[];
+  /** POP-NEEDS-01: household basket: good → [yearly quantity per person, price in the country's market] (derived monthly). */
+  basket?: Partial<Record<Good, [number, number]>>;
   /** NAVY-01: modifier contributions of an enemy blockade (derived monthly). */
   warMods?: Record<string, number>;
   /** POL-02b: historical political figures already used (names). */

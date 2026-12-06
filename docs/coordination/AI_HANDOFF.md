@@ -1,3 +1,14 @@
+## 2026-12-06 — POP-NEEDS-01 household needs and basket (V3 item 25)
+
+- `economy.ts`:
+  - Household demand is now an explicit basket `hh`, made of `HOUSEHOLD_GOODS`: grain, textiles, cash crops, luxury, coal, opium, clothes, furniture, paper, electricity. Productive demand (tools, chemicals, engines, inputs) stays separate.
+  - `Country.basket` (derived monthly) maps each good to `[yearly quantity per person, market price]`.
+  - The simulation result is bit-identical: same hash of prices, GDP, income, SoL and output after 6 months (Historical seed 1), before and after.
+- **UI:** Society › Overview › "Nhu cầu và giỏ hàng" (Needs and basket) shows spending by need group (food, clothing, heating/energy, colonial goods, household/luxury, paper) and a table of goods with quantity, price and share.
+- **Tests:** `tests/pop-needs.test.ts` (1). Economy calibration, UI, state contract, save determinism and new industries: 93/93 passed. The full suite was not rerun, because the simulation result is identical.
+
+---
+
 ## 2026-12-06 — NAVY-03 navy scale fix; DIPLO-ATT-01 AI diplomatic attitudes
 
 - **NAVY-03:** the AI navy target is now `income × 12 × clamp(navalBias × 0.1, 0, 0.12) / SHIP_COST`, so at most 12% of income goes to the navy.

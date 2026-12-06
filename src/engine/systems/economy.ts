@@ -55,6 +55,8 @@ export const RECIPES: Partial<Record<Building, { out: Good; perWorker: number; i
  * CG72-S1: households and industry take up a new good gradually after its enabling invention (30 years to full
  * demand, never before 1836), so the 1836 economy and its calibration are unchanged.
  */
+/** POP-NEEDS-01: goods bought by households (the rest of demand is productive: tools, chemicals, engines, inputs). */
+export const HOUSEHOLD_GOODS = ['grain', 'textiles', 'cash_crops', 'luxury', 'coal', 'opium', 'clothes', 'furniture', 'paper', 'electricity'] as const satisfies readonly Good[];
 export const eraRamp = (year: number, from: number) => clamp((year - Math.max(1836, from)) / 30, 0, 1);
 export const NEW_INDUSTRY_TECH: Partial<Record<Building, string>> = { clothing_workshop: 'sewing_machine', furniture_workshop: 'interchangeable_parts', paper_mill: 'steam_press', chemical_plant: 'chemical_fertilizers', motor_industry: 'bessemer_steel', power_plant: 'electricity' };
 
@@ -267,6 +269,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   for (const r of st.regions) (regionsBy[r.owner] ??= []).push(r);
   const calc: RegionCalc[] = new Array(st.regions.length);
   const markets: Record<string, MarketAggregate> = {};
+  const hhAcc: Record<string, { pop: number; q: Partial<Record<Good, number>> }> = {};
 
   // ECON-CAL-03: countries with working coal mines (household coal reaches their coasts and railways).
   const coalProducers = new Set<string>();
@@ -386,25 +389,30 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     // consumption and growth stalled in gluts. 12 leaves room for the whole 1836-2026 range.
     const wealth = clamp(outputWealth * (0.85 + wagePower * 0.15), 0.3, WEALTH_CAP);
     const grainNeed = r.pop * 200 * (1 + 0.25 * Math.log(wealth));
-    demand.grain += grainNeed;
-    demand.textiles += r.pop * 12 * Math.pow(wealth, 0.8);
-    // ECON-CAL-04 (Engel): colonial goods (tea, coffee, sugar, tobacco) are income-inelastic; linear
-    // demand made rich markets absorb ever more and drove a worldwide plantation boom.
-    // Base-year calibration: 2.4 per person (was 6) so the 1836 market roughly clears at base prices,
-    // as every base price index = 1 assumes; at 6 it opened 62% short and drove a plantation boom.
-    demand.cash_crops += r.pop * 2.4 * Math.pow(wealth, CASH_CROP_INCOME_ELASTICITY);
-    demand.luxury += r.pop * (sh[S.aristocrats] + sh[S.capitalists] + sh[S.middle] * 0.4) * 160 * wealth;
-    demand.tools += agriWorkers * 2 + (LF * sh[S.workers]) * 8 + mineWorkers * 6;
-    demand.coal += r.pop * 1.5 * wealth * householdCoalAccess(r, coalProducers.has(r.owner));
-    demand.opium += r.pop * (c.id === 'QNG' ? 0.6 : 0.03);
-    // CG72-S1: the new industries' goods (gradual uptake after each invention; see eraRamp)
+    // POP-NEEDS-01: household consumption (the pops' basket), kept apart from productive demand for the needs panel
     const yr = st.date.y; const upper = sh[S.aristocrats] + sh[S.capitalists] + sh[S.middle];
-    demand.clothes += r.pop * 1.5 * Math.pow(wealth, 0.9) * eraRamp(yr, 1850);
-    demand.furniture += r.pop * (1 + 6 * upper) * Math.pow(wealth, 1) * eraRamp(yr, 1853);
-    demand.paper += r.pop * (0.1 + 0.6 * r.literacy) * Math.pow(wealth, 0.8) * eraRamp(yr, 1836);
+    const hh: Partial<Record<Good, number>> = {
+      grain: grainNeed,
+      textiles: r.pop * 12 * Math.pow(wealth, 0.8),
+      // ECON-CAL-04 (Engel): colonial goods (tea, coffee, sugar, tobacco) are income-inelastic; linear
+      // demand made rich markets absorb ever more and drove a worldwide plantation boom.
+      // Base-year calibration: 2.4 per person (was 6) so the 1836 market roughly clears at base prices,
+      // as every base price index = 1 assumes; at 6 it opened 62% short and drove a plantation boom.
+      cash_crops: r.pop * 2.4 * Math.pow(wealth, CASH_CROP_INCOME_ELASTICITY),
+      luxury: r.pop * (sh[S.aristocrats] + sh[S.capitalists] + sh[S.middle] * 0.4) * 160 * wealth,
+      coal: r.pop * 1.5 * wealth * householdCoalAccess(r, coalProducers.has(r.owner)),
+      opium: r.pop * (c.id === 'QNG' ? 0.6 : 0.03),
+      // CG72-S1: the new industries' goods (gradual uptake after each invention; see eraRamp)
+      clothes: r.pop * 1.5 * Math.pow(wealth, 0.9) * eraRamp(yr, 1850),
+      furniture: r.pop * (1 + 6 * upper) * Math.pow(wealth, 1) * eraRamp(yr, 1853),
+      paper: r.pop * (0.1 + 0.6 * r.literacy) * Math.pow(wealth, 0.8) * eraRamp(yr, 1836),
+      electricity: r.pop * (upper + sh[S.workers]) * 2 * wealth * eraRamp(yr, 1882),
+    };
+    for (const g of HOUSEHOLD_GOODS) demand[g] += hh[g]!;
+    if (!calibrate) { const acc = (hhAcc[c.id] ??= { pop: 0, q: {} }); acc.pop += r.pop; for (const g of HOUSEHOLD_GOODS) acc.q[g] = (acc.q[g] ?? 0) + hh[g]!; }
+    demand.tools += agriWorkers * 2 + (LF * sh[S.workers]) * 8 + mineWorkers * 6;
     demand.chemicals += (agriWorkers * 0.4 + LF * sh[S.workers] * 1.2) * eraRamp(yr, 1850);
     demand.engines += (LF * sh[S.workers] * 1.5 + r.buildings.railway * 300) * eraRamp(yr, 1860);
-    demand.electricity += r.pop * (upper + sh[S.workers]) * 2 * wealth * eraRamp(yr, 1882);
     const marketId = marketOf(st, c);
     calc[i] = { supply, demand, services: svc, inputsNeed, factoryOut, factoryInputs, factoryWorkersByGood, marketId, employment, grainLocal: grain, grainNeed, sites };
     const mk = marketId;
@@ -537,6 +545,14 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
       stats[good] = { supply: m.s[good], demand: m.dm[good], imports, short: marketShort[id][good], exports, used, unsold };
     }
     marketImports[id] = importsValue;
+  }
+
+  // POP-NEEDS-01: each country's household basket (yearly quantity per person and price in its market)
+  if (!calibrate) for (const c of Object.values(st.countries)) {
+    const a = hhAcc[c.id]; if (!a || a.pop <= 0 || !c.alive) { if (c.basket) delete c.basket; continue; }
+    const pr = st.marketPrices[marketOf(st, c)] ?? st.worldPrices; const b: NonNullable<typeof c.basket> = {};
+    for (const g of HOUSEHOLD_GOODS) { const q = (a.q[g] ?? 0) / a.pop; if (q > 1e-6) b[g] = [Math.round(q * 1000) / 1000, Math.round((pr[g] ?? 1) * 1000) / 1000]; }
+    c.basket = b;
   }
 
   // ---- 3. value added, food security, SoL per region; country GDP
