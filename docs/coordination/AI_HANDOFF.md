@@ -1,3 +1,16 @@
+## 2026-12-06 — NAVY-03 navy scale fix; DIPLO-ATT-01 AI diplomatic attitudes
+
+- **NAVY-03:** the AI navy target is now `income × 12 × clamp(navalBias × 0.1, 0, 0.12) / SHIP_COST`, so at most 12% of income goes to the navy.
+  - `SHIP_COST` rose from 150k to 1.5M; steel per ship rose from 1,500 to 15,000.
+  - Historical seed 1, GBR: before, 1,474 ships in 1846 and 16,109 in 1856, with navy spending about 38% of income. Now 310 in 1846 and 480 in 1856; 1866: GBR 690, FRA 222, RUS 79, USA 77, QNG 62.
+- **DIPLO-ATT-01** (`systems/attitudes.ts`): V3-style attitudes, derived each time (no saved state):
+  - the nine attitudes: belligerent, antagonistic, domineering, wary, disinterested, conciliatory, cooperative, protective, genial;
+  - each changes alliance acceptance (from −30 to +3) and the choice of side in a crisis;
+  - UI: a "Thái độ với ta" (Attitude towards us) column in Diplomacy › Relations, and a line in the country detail panel.
+- **Tests:** `tests/attitudes.test.ts` (2). Full suite: 70 files, 528/528 passed.
+
+---
+
 ## 2026-12-06 — NAVY-02 naval invasions with preparation
 
 - A long-range expedition by a dominant navy is now a **naval invasion**. The old rule targeted every enemy coastal region at once; the new one runs in three steps:

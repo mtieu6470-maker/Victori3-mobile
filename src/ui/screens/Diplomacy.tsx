@@ -18,6 +18,7 @@ import { PowerBlocsTab } from './PowerBlocs';
 import { CrisesTab } from './Crises';
 import { PactList, openPactDialog } from './Pacts';
 import { pactsOf } from '../../engine/systems/pacts';
+import { ATTITUDES, attitude } from '../../engine/systems/attitudes';
 import { PLAY, GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 const GOAL_OPTIONS = ['conquer', 'treaty_port', 'reparations', 'force_open_market', 'humiliate', 'subjugate', 'make_protectorate', 'make_tributary', 'regime_change', 'transfer_subject', 'liberate_subject', 'cut_down_to_size', 'ban_slavery', 'contain_threat'];
 
@@ -36,7 +37,7 @@ function Relations({ st }: { st: GameState }) {
   const id = viewedId(st); const [q, setQ] = useState(''); const [ref, w] = useWidth<HTMLDivElement>(); const sel = details.use()?.key;
   const [only, setOnly] = useState<'all' | 'near' | 'special'>('all');
   const { s, th } = useSort<'name' | 'rel' | 'pow'>('pow');
-  const others = Object.values(st.countries).filter((c) => c.alive && !c.decentralized && c.id !== id).map((c) => ({ c, rel: getRel(st, id, c.id), pow: powerScore(st, c), border: sharesBorder(st, id, c.id), ally: allied(st, id, c.id), riv: rivals(st, id, c.id), subj: c.overlord === id, over: st.countries[id].overlord === c.id, war: st.wars.some((x) => (x.attackers.members.includes(id) && x.defenders.members.includes(c.id)) || (x.defenders.members.includes(id) && x.attackers.members.includes(c.id))) }));
+  const others = Object.values(st.countries).filter((c) => c.alive && !c.decentralized && c.id !== id).map((c) => ({ c, rel: getRel(st, id, c.id), pow: powerScore(st, c), border: sharesBorder(st, id, c.id), ally: allied(st, id, c.id), riv: rivals(st, id, c.id), subj: c.overlord === id, over: st.countries[id].overlord === c.id, war: st.wars.some((x) => (x.attackers.members.includes(id) && x.defenders.members.includes(c.id)) || (x.defenders.members.includes(id) && x.attackers.members.includes(c.id))), att: attitude(st, c.id, id) }));
   let rows = others.filter((o) => !q || shortName(st, o.c.id).toLowerCase().includes(q.toLowerCase()) || o.c.name.toLowerCase().includes(q.toLowerCase()));
   if (only === 'near') rows = rows.filter((o) => o.border);
   if (only === 'special') rows = rows.filter((o) => o.ally || o.riv || o.subj || o.over || o.war);
@@ -49,11 +50,12 @@ function Relations({ st }: { st: GameState }) {
         <Seg value={only} onChange={setOnly} options={[['all', 'Tất cả'], ['near', 'Láng giềng'], ['special', 'Quan hệ đặc biệt']] as const} />
       </div>
       <table class="dt">
-        <thead><tr>{th('name', 'Quốc gia')}{th('rel', 'Quan hệ', 'r')}{w >= 450 && <th>Quan hệ đặc biệt</th>}{th('pow', 'Sức mạnh', 'r')}</tr></thead>
+        <thead><tr>{th('name', 'Quốc gia')}{th('rel', 'Quan hệ', 'r')}<th>Thái độ với ta</th>{w >= 450 && <th>Quan hệ đặc biệt</th>}{th('pow', 'Sức mạnh', 'r')}</tr></thead>
         <tbody>{rows.map((o) => { const tg = tags(o); return (
           <tr key={o.c.id} class={sel === `dip:${o.c.id}` ? 'on' : ''} onClick={() => openCountryActions(st, o.c.id)}>
             <td><span class="cell-ic"><Flag c={o.c} sm /><span><div class="nm">{shortName(st, o.c.id)}</div>{w < 470 && tg.length > 0 && <div class="sub">{tg.map(([t]) => t).join(' · ')}</div>}</span></span></td>
             <td class="r"><div class="bal" style="justify-content:flex-end"><span class={`num ${o.rel > 0 ? 'pos' : o.rel < 0 ? 'neg' : 'muted'}`}>{o.rel > 0 ? '+' : ''}{fmt(o.rel)}</span><DBar v={o.rel / 100} w={48} /></div></td>
+            <td><span class={`tag ${ATTITUDES[o.att].ally > 0 ? 'up' : ATTITUDES[o.att].ally <= -10 ? 'down' : 'flat'}`} title={ATTITUDES[o.att].note}>{ATTITUDES[o.att].vi}</span></td>
             {w >= 450 && <td>{tg.length ? tg.map(([t, cls]) => <span key={t} class={`tag ${cls}`} style="margin-right:10px">{t}</span>) : <span class="dim">—</span>}</td>}
             <td class="r num">{fmt(o.pow)}</td>
           </tr>); })}</tbody>
@@ -127,6 +129,7 @@ function CountryActions({ st, target }: { st: GameState; target: string }) {
         <Metric label="Sức mạnh" value={fmt(powerScore(st, t))} d={<span class="dim">lục quân {compact(t.army.manpower)}</span>} />
       </div>
       <div class="kv"><span class="k">Thủ đô</span><span class="v">{regionName(t.capital)}</span></div>
+      {(() => { const a = ATTITUDES[attitude(st, target, viewer)]; return <div class="kv"><span class="k">Thái độ với ta</span><span class="v" style="white-space:normal"><b class={a.ally > 0 ? 'pos' : a.ally <= -10 ? 'neg' : ''}>{a.vi}</b> · {a.note} · chấp nhận liên minh {a.ally > 0 ? '+' : ''}{fmt(a.ally)}</span></div>; })()}
       <div class="kv"><span class="k">Quan hệ đặc biệt</span><span class="v">{[isAlly && 'Đồng minh', isRiv && 'Đối thủ', atWarWith && 'Đang chiến tranh', sharesBorder(st, viewer, target) && 'Giáp biên'].filter(Boolean).join(' · ') || '—'}</span></div>
       <div class="btns" style="margin:10px 0 4px"><button class="btn sm" onClick={() => openCountry(target)}>Hồ sơ quốc gia</button></div>
       {mine && me !== target && (

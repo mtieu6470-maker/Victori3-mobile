@@ -6,6 +6,7 @@ import { clamp, getRel, addRel, relKey, log, newId, rand } from '../core';
 import { armyStrength, atWar, navalStrength } from './military';
 import { sharesBorder } from './politics';
 import { coreNationOf } from './population';
+import { ATTITUDES, attitude } from './attitudes';
 import { nonAggression } from './pacts';
 
 export const allied = (st: GameState, a: string, b: string) => st.treaties.some((t) => t.type === 'alliance' && t.members.includes(a) && t.members.includes(b));
@@ -104,6 +105,8 @@ export function allianceAcceptance(st: GameState, from: string, to: string): num
   if (atWar(st, from)) s -= 2;
   // INFAMY-01: nobody wants to be tied to a notorious state; a pariah cannot gain allies at all.
   for (const x of [a, b]) { const t = infamyTier(x); if (t === 'notorious') s -= 6; if (t === 'pariah') s -= 100; }
+  // DIPLO-ATT-01: the answering country's attitude
+  s += ATTITUDES[attitude(st, to, from)].ally;
   return s;
 }
 /** Subjects other than tributaries have no independent foreign policy (same rule for AI and player). */

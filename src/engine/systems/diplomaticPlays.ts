@@ -12,6 +12,7 @@ import type { GameState, WarGoal } from '../types';
 import { armyStrength, atWar, enforceGoal } from './military';
 import { allied, declareWar, greatPowers, powerScore, rivals, warInfamy, warSides } from './diplomacy';
 import { sharesBorder } from './politics';
+import { ATTITUDES, attitude } from './attitudes';
 import { nonAggression } from './pacts';
 
 export type PlayPhase = 'opening' | 'maneuvering' | 'countdown';
@@ -184,6 +185,8 @@ export function stance(st: GameState, p: DiplomaticPlay, side: 'a' | 'd', who: s
   if (!gp && powerScore(st, c) < 0.1 * Math.min(powerScore(st, L), powerScore(st, E))) s -= 0.8;
   if (atWar(st, who)) s -= 2;
   s -= c.warExhaustion / 30;
+  // DIPLO-ATT-01: attitudes towards the side's leader and its enemy
+  s += ATTITUDES[attitude(st, who, leader)].sway / 2 - ATTITUDES[attitude(st, who, enemy)].sway / 2;
   return s;
 }
 /** A leader offers `who` a promised war goal to join its side; the AI accepts by interest + value. */
