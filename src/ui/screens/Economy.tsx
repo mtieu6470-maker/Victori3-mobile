@@ -325,7 +325,7 @@ export function BudgetTab({ st }: { st: GameState }) {
   const id = viewedId(st); const c = st.countries[id]; const mine = canCommand(st, id); const f = c.finance;
   const bal = c.income - c.expense; const [rate, setRate] = useState(c.taxRate);
   const inc: [string, number][] = f ? [['Thuế', f.tax], ['Thuế quan', f.tariff], ...(f.consumption ? [['Thuế tiêu dùng', f.consumption] as [string, number]] : [])] : [['Thuế', c.income - c.tariffIncome], ['Thuế quan', c.tariffIncome]];
-  const exp: [string, number][] = f ? [['Lục quân', f.army], ['Hải quân', f.navy], ['Hành chính', f.admin], ['Giáo dục', f.education], ['Y tế', f.health], ['Xây dựng (vào quỹ)', f.construction], ['Lãi nợ', f.interest]] : [];
+  const exp: [string, number][] = f ? [['Lục quân', f.army], ['Hải quân', f.navy], ['Hành chính', f.admin], ['Giáo dục', f.education], ['Y tế', f.health], ['Xây dựng (vào quỹ)', f.construction], ['Lãi nợ', f.interest], ...(f.subsidies ? [['Trợ cấp công trình', f.subsidies] as [string, number]] : [])] : [];
   const maxLine = Math.max(...inc.map((x) => x[1]), ...exp.map((x) => x[1]), 1);
   const line = (k: string, v: number, sign: 1 | -1) => <div class="ledger-l" key={k}><span class="k">{k}</span><span class="bar"><i style={`width:${(v / maxLine) * 100}%;background:${sign > 0 ? 'var(--pos)' : 'var(--neg)'}`} /></span><span class={`num ${sign > 0 ? 'pos' : 'neg'}`}>{sign > 0 ? '+' : '−'}{compact(v)}</span></div>;
   const slider = (key: 'education' | 'health' | 'admin' | 'construction', label: string, hint: string) => (
@@ -345,6 +345,7 @@ export function BudgetTab({ st }: { st: GameState }) {
       </div>
       <CreditBlock c={c} />
       <ConsumptionTaxes st={st} c={c} />
+      <Subsidies st={st} c={c} />
       <div class="cols c2">
         <Sec title="Thu tháng" icon="treasury" x={`¤ ${compact(c.income)}`}>{inc.map(([k, v]) => line(k, v, 1))}</Sec>
         <Sec title="Chi tháng" icon="coins" x={`¤ ${compact(c.expense)}`}>{exp.length ? exp.map(([k, v]) => line(k, v, -1)) : <div class="empty sm">Phân rã chi tiêu có sau tháng mô phỏng đầu tiên.</div>}</Sec>
@@ -406,6 +407,28 @@ function ConsumptionTaxes({ st, c }: { st: GameState; c: GameState['countries'][
           <button key={g} class={`btn sm${on ? ' on' : ''}`} disabled={!mine || (!on && taxed.length >= slots)} onClick={() => send({ type: 'consumption_tax', good: g, on: !on }, `${on ? 'Bỏ' : 'Đánh'} thuế tiêu dùng: ${GOOD_VI[g]}`)}>{GOOD_VI[g]} · ¤{compact(yr / 12)}/th</button>); })}
       </div>
       <div class="note">Mỗi mặt hàng chịu thuế {pct(CONS_TAX.rate, 0)} chi tiêu hộ gia đình: tăng thu ngân sách nhưng giỏ hàng đắt hơn, kéo mức sống xuống. Số mặt hàng được đánh thuế theo luật thuế: thuế đất 1, thuế tiêu dùng 4, thuế tỷ lệ hoặc lũy tiến 2.</div>
+    </Sec>
+  );
+}
+
+/** SUBSIDY-01: subsidised building types (the state covers their losses and keeps them open). */
+function Subsidies({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const mine = canCommand(st, c.id); const on = new Set(c.subsidies ?? []);
+  const loss = new Map<string, { levels: number; loss: number }>();
+  for (const r of st.regions) if (r.owner === c.id) for (const [b, n] of Object.entries(r.buildings)) {
+    if (!n || b === 'railway') continue;
+    const ops = st.industry[`${r.id}|${b}`]; const x = loss.get(b) ?? { levels: 0, loss: 0 };
+    x.levels += n; if (ops) x.loss += Math.max(0, ops.cost - ops.revenue); loss.set(b, x);
+  }
+  const rows = [...loss.entries()].sort((a, b) => b[1].loss - a[1].loss || b[1].levels - a[1].levels).slice(0, 16);
+  if (!rows.length) return null;
+  return (
+    <Sec title="Trợ cấp công trình" icon="factory" x={c.subsidyCost ? `¤ ${compact(c.subsidyCost)}/tháng` : `${on.size} loại`}>
+      <table class="dt"><thead><tr><th>Công trình</th><th class="r">Cấp</th><th class="r">Lỗ / tháng</th><th></th></tr></thead><tbody>
+        {rows.map(([b, x]) => <tr key={b} style="cursor:default"><td>{BUILD_VI[b as keyof typeof BUILD_VI] ?? b}</td><td class="r num">{fmt(x.levels)}</td><td class={`r num ${x.loss > 0 ? 'neg' : 'dim'}`}>{x.loss > 0 ? `¤ ${compact(x.loss)}` : '—'}</td>
+          <td class="r">{mine ? <button class={`btn sm${on.has(b as never) ? ' on' : ''}`} onClick={() => send({ type: 'subsidize', building: b, on: !on.has(b as never) }, `${on.has(b as never) ? 'Bỏ' : 'Bật'} trợ cấp: ${BUILD_VI[b as keyof typeof BUILD_VI] ?? b}`)}>{on.has(b as never) ? 'Đang trợ cấp' : 'Trợ cấp'}</button> : on.has(b as never) ? 'trợ cấp' : ''}</td></tr>)}
+      </tbody></table>
+      <div class="note">Công trình được trợ cấp không bị thu hẹp hay đóng cửa khi lỗ: ngân sách bù phần lỗ (trả vào tháng sau), giữ việc làm và nguồn cung.</div>
     </Sec>
   );
 }

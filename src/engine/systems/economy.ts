@@ -644,7 +644,8 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   const civil = income * (c.budget.admin + c.budget.education + c.budget.health) + instCost;
   const plannedConstruction = income * c.budget.construction;
   const interest = (c.debt * interestRate(c.debt, income)) / 12; // ECON-DEBT-01
-  const operatingExpense = armyCost + navyCost + civil + interest;
+  const subsidies = c.subsidies?.length ? c.subsidyCost ?? 0 : 0; // SUBSIDY-01 (last month's site losses)
+  const operatingExpense = armyCost + navyCost + civil + interest + subsidies;
 
   // Treasury is gross cash-on-hand; statePool is the earmarked subset of that cash.
   // Apply operating costs first, then preserve existing earmarks through debt service.
@@ -667,7 +668,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   c.statePool += construction;
   const expense = operatingExpense + construction;
   c.income = income; c.expense = expense;
-  c.finance = { tax, tariff, army: armyCost, navy: navyCost, admin: income * c.budget.admin, education: income * c.budget.education, health: income * c.budget.health, construction, interest, ...(instCost ? { institutions: instCost } : {}), ...(consumption ? { consumption } : {}) };
+  c.finance = { tax, tariff, army: armyCost, navy: navyCost, admin: income * c.budget.admin, education: income * c.budget.education, health: income * c.budget.health, construction, interest, ...(instCost ? { institutions: instCost } : {}), ...(consumption ? { consumption } : {}), ...(subsidies ? { subsidies } : {}) };
   // private investment from the savings of property-owning strata
   c.privatePool = (c.privatePool ?? 0) + (gdpYear * privateSavingsRate(c)) / 12;
   // REGIME-01b: under a command economy there is no private investment; the state plans and funds
@@ -1244,6 +1245,7 @@ export function marketLedgerAudit(st: GameState): { worstMarketResidual: number;
  */
 function updateSiteOperations(st: GameState, calc: RegionCalc[], plannedFactoryTotals: (Record<Good, number> | null)[]): void {
   const next: Record<string, SiteOps> = {};
+  const subsidyBill: Record<string, number> = {};
   for (let i = 0; i < st.regions.length; i++) {
     const r = st.regions[i]; const c = st.countries[r.owner]; const k = calc[i];
     if (!c || !k) continue;
@@ -1276,7 +1278,10 @@ function updateSiteOperations(st: GameState, calc: RegionCalc[], plannedFactoryT
       const cost = inputCost + wages;
       const key = siteKey(r.id, site.b);
       const prev = st.industry[key] ?? newSiteOps(cost);
-      next[key] = decideSite(prev, { revenue, cost, sellThrough: supplyW > 0 ? sell / supplyW : 1, shortage });
+      // SUBSIDY-01: the state covers a subsidised site's losses (paid next month) and keeps it open
+      const subsidised = c.subsidies?.includes(site.b) ?? false;
+      if (subsidised && cost > revenue) subsidyBill[c.id] = (subsidyBill[c.id] ?? 0) + (cost - revenue) * (prev.util > 0 ? prev.util : 0);
+      next[key] = decideSite(prev, { revenue: subsidised ? Math.max(revenue, cost) : revenue, cost, sellThrough: supplyW > 0 ? sell / supplyW : 1, shortage: subsidised ? 1 : shortage });
     }
     // CO-2b: railway sites earn transport revenue: a captured share of the regional value added the
     // network makes possible (the infra multiplier's share of output), with
@@ -1307,4 +1312,5 @@ function updateSiteOperations(st: GameState, calc: RegionCalc[], plannedFactoryT
     }
   }
   st.industry = next;
+  for (const c of Object.values(st.countries)) { const b = subsidyBill[c.id]; if (b && b > 0) c.subsidyCost = b; else if (c.subsidyCost !== undefined) delete c.subsidyCost; }
 }

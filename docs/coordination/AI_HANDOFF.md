@@ -1,3 +1,14 @@
+## 2026-12-06 — SUBSIDY-01 building subsidies (V3 item 57)
+
+- **Rule:** for a subsidised building type, the state covers each site's monthly loss (cost minus revenue, weighted by utilisation).
+  - The bill is `Country.subsidyCost`, paid the next month as `finance.subsidies`.
+  - Subsidised sites never shrink for losses, and idle ones are treated as in shortage, so they reopen after the waiting period.
+- **Command:** `subsidize {building, on}`. The Budget tab has a "Trợ cấp công trình" (Building subsidies) table: levels, loss per month, toggle.
+- **AI:** does not subsidise yet.
+- **Tests:** `tests/subsidies.test.ts` (1). Full suite: 76 files, 535/535 passed.
+
+---
+
 ## 2026-12-06 — TAX-CONS-01 consumption taxes per good (V3 item 45)
 
 - **Rule:** each taxed household good yields 15% of household spending on it (from `Country.basket`) and lowers SoL by 0.3 × rate × the taxed share of the basket.

@@ -134,7 +134,7 @@ export interface Country {
   /** ECON-GROWTH baseline (productivity, knowledge stock Σtfp, literacy) set after the 1836 calibration; absent in older saves. */
   growthBase?: { productivity: number; tfp?: number; literacy: number };
   /** Last month's budget lines (same figures that make up income and expense); absent before the first month. */
-  finance?: { tax: number; tariff: number; army: number; navy: number; admin: number; education: number; health: number; construction: number; interest: number; institutions?: number; consumption?: number };
+  finance?: { tax: number; tariff: number; army: number; navy: number; admin: number; education: number; health: number; construction: number; interest: number; institutions?: number; consumption?: number; subsidies?: number };
   techs: string[]; research: { current: string | null; progress: number };
   army: Army; navy: Navy;
   prestige: number; infamy: number; warExhaustion: number; lastWarLost: number | null;
@@ -160,6 +160,9 @@ export interface Country {
   admirals?: import('./systems/commanders').General[];
   admiralSeq?: number;
   admiralsUsed?: string[];
+  /** SUBSIDY-01: subsidised building types, and last month's bill for their losses (derived). */
+  subsidies?: Building[];
+  subsidyCost?: number;
   /** TAX-CONS-01: household goods under a consumption tax. */
   consumptionTaxes?: Good[];
   /** POP-NEEDS-01: household basket: good → [yearly quantity per person, price in the country's market] (derived monthly). */
