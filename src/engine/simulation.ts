@@ -23,6 +23,7 @@ import { rulersMonth } from './systems/rulers';
 import { fdiMonth } from './systems/fdi';
 import { lobbiesMonth } from './systems/lobbies';
 import { interestsMonth } from './systems/interests';
+import { influenceMonth } from './systems/influence';
 import { decreesMonth } from './systems/decrees';
 import { movementsMonth } from './systems/movements';
 import { assimilationMonth, conversionMonth } from './systems/assimilation';
@@ -99,6 +100,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'blocs', run: blocsMonth },
   { name: 'power-blocs', run: powerBlocsMonth },
   { name: 'interests', run: interestsMonth },
+  { name: 'influence', run: influenceMonth }, // INFLUENCE-01
   { name: 'diplomacy', run: diplomacyMonth },
   { name: 'league-of-nations', run: leagueMonth },
   { name: 'united-nations', run: unMonth },

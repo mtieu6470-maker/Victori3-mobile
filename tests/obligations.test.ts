@@ -1,4 +1,5 @@
 // OBLIG-01: obligations are earned by gifts and by coming to a country's defence, and called in for acceptance.
+import { influenceBlocker } from '../src/engine/systems/influence';
 import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
@@ -31,6 +32,10 @@ describe('OBLIG-01 obligations', () => {
     const st = createGame({ mode: 'historical', seed: 1, player: null });
     const [a, b] = ['SWE', 'SAR'];
     for (const t of st.treaties) if (t.members.includes(a) && t.members.includes(b)) t.members = [];
+    // INFLUENCE-01: both need room for one more alliance (their other bilateral alliances are dissolved for this test)
+    for (const t of st.treaties) if (t.type === 'alliance' && t.members.length === 2 && (t.members.includes(a) || t.members.includes(b))) t.members = [];
+    expect(influenceBlocker(st, a, 'alliance')).toBeNull();
+    expect(influenceBlocker(st, b, 'alliance')).toBeNull();
     setRel(st, a, b, 0);
     const base = allianceAcceptance(st, a, b);
     // find a relation level where the alliance is refused without the obligation but accepted with it

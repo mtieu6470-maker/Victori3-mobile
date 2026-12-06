@@ -2,6 +2,7 @@
 // function built from the country's state and personality; in Historical Mode the historical layer adds a bias
 // term (historicalBias) to some utilities. Anti-stagnation safeguards: cooldowns, anti-oscillation of laws,
 // war duration caps (military.ts) and minimum activity guarantees.
+import { influenceBlocker } from '../systems/influence';
 import { rulerAggression } from '../systems/rulers';
 import { MOVE, movementPush } from '../systems/movements';
 import { journalPull, journalGoalValues, regimeLawInertia } from '../systems/regimes';
@@ -380,7 +381,7 @@ function diplomacyAI(st: GameState, c: Country) {
     }
   }
   // guarantees: protect small neighbours of a rival, or as a historical 'support' priority
-  if (isGP && chance(st, 0.1)) for (const o of Object.values(st.countries)) {
+  if (isGP && chance(st, 0.1) && !influenceBlocker(st, c.id, 'guarantee')) for (const o of Object.values(st.countries)) { // INFLUENCE-01
     if (!o.alive || o.decentralized || o.overlord || powerScore(st, o) > powerScore(st, c) * 0.3) continue;
     const support = historicalBias(st, c, 'support', o.id);
     if (support > 0.3 || (getRel(st, c.id, o.id) > 40 && st.rivalries.some((k) => k.split('|').includes(c.id) && sharesBorder(st, k.replace(c.id, '').replace('|', ''), o.id)))) { guarantee(st, c.id, o.id); count(st, 'guarantee', c.id); break; }

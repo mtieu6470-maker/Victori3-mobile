@@ -5,6 +5,7 @@
 //   - in a crisis, a great power with an interest in the disputed region is not treated as a distant bystander;
 //   - a war against a country outside one's interests (and not a neighbour) costs more infamy;
 //   - an AI country is not 'disinterested' in a country whose region it has an interest in.
+import { influenceBlocker, influenceTable, interestRoom } from './influence';
 import { data } from '../data/db';
 import type { Country, GameState } from '../types';
 import { hash } from './commanders';
@@ -76,6 +77,7 @@ export function declareInterest(st: GameState, c: Country, sr: string): string |
   if (c.decentralized) return 'A decentralized nation has no interests';
   if (hasInterest(st, c.id, sr)) return 'Already an interest';
   if ((c.interests?.length ?? 0) >= interestSlots(st, c)) return 'No free interest slot';
+  const inf = influenceBlocker(st, c.id, 'interest'); if (inf) return inf; // INFLUENCE-01
   (c.interests ??= []).push(sr);
   return null;
 }
@@ -109,13 +111,14 @@ function stake(st: GameState, c: Country, sr: string): number {
 
 /** Yearly (staggered): trims interests beyond the slots; AI countries declare interests where their stake is largest. */
 export function interestsMonth(st: GameState): void {
+  let inf: ReturnType<typeof influenceTable> | undefined; // INFLUENCE-01: interests fit beside the other commitments
   for (const c of Object.values(st.countries)) {
     if (!c.alive || c.decentralized) { if (c.interests) delete c.interests; continue; }
     if ((st.tick + hash(`${c.id}|interest`)) % 12 !== 0) continue;
     const slots = interestSlots(st, c);
     if (c.interests) { c.interests = c.interests.filter((x) => x !== homeRegion(c)).slice(0, slots); if (!c.interests.length) delete c.interests; }
     if (c.id === st.player) continue;
-    const ranked = STRATEGIC_IDS.filter((sr) => sr !== homeRegion(c)).map((sr) => ({ sr, s: stake(st, c, sr) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s || a.sr.localeCompare(b.sr)).slice(0, slots).map((x) => x.sr);
+    const ranked = STRATEGIC_IDS.filter((sr) => sr !== homeRegion(c)).map((sr) => ({ sr, s: stake(st, c, sr) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s || a.sr.localeCompare(b.sr)).slice(0, Math.min(slots, interestRoom(st, c, inf ??= influenceTable(st)))).map((x) => x.sr);
     if (ranked.length) c.interests = ranked; else delete c.interests;
   }
 }

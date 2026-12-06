@@ -1,3 +1,34 @@
+## 2026-12-06 — INFLUENCE-01: diplomatic influence (Claude)
+
+- **Problem it fixes (measured):** with no limit, AI diplomacy tangled into an unrealistic web. In 1846 (historical, seed 1) 97 of 230 countries would be over a reasonable capacity, and PRU held 16 alliances and 13 treaties.
+- **New `src/engine/systems/influence.ts`** (V3 reference: limited diplomatic influence; original rules and numbers).
+  - **Capacity:** 10, plus 30 for a great power, plus min(20, 2·√(GDP/1e9)).
+  - **Usage:**
+
+    | Commitment | Cost | Note |
+    |---|---|---|
+    | Bilateral alliance | 6 | |
+    | Guarantee | 3 | only if not carried by a treaty |
+    | Treaty in force | 3 | |
+    | Subject | 2 | |
+    | Declared interest | 4 | |
+
+    Historical bloc treaties (`bloc:` / `pbloc:`) are not counted.
+  - **Blocks:** any commitment beyond capacity. An alliance or treaty needs room on both sides. Applies to the player commands `propose_alliance`, `propose_pact` and `guarantee`, to `interest` (via `declareInterest`), and to AI alliances, guarantees, treaties and interests.
+  - **`influenceMonth` (yearly, staggered):** an AI country over capacity drops one declared interest first, then the bilateral alliance with the lowest relations (never a co-belligerent's). Treaties expire on their own term.
+  - No RNG draws: the guarantee check comes after `chance()`, so the random sequence is unchanged.
+- **UI:** the "Lợi ích chiến lược" (Strategic interests) tab shows influence used/capacity with a breakdown, and the "Chọn" (Choose) button is disabled when there is no room. Screenshot taken at 915×412: renders correctly, no page errors.
+- **Measured (historical, seed 1):**
+  - At start, no country is over capacity.
+  - 1841: the largest user is GBR at 56/56. 1846: 1 country over (it sheds the excess the next year), 59 alliances and 57 treaties world-wide. Before the change PRU alone reached 139.
+  - 364–411 ms/month, the same as before.
+- **FISC-04 follow-up:** long run 1836→1896 after the fix. Reserve loss / world income per decade was 0.16–0.28, and the 1886 spike (previously 1.00) is gone. The single-month maximum was 0.69 in 1842-09 (not investigated further).
+- **Tests:** `tests/influence.test.ts` (2).
+- **Full suite** (89 files): 569/570 passed. The one failure was `obligations.test.ts` › "an obligation is called in only when it turns a refusal into an alliance": SAR no longer had influence room for a new alliance, which is the new rule working.
+  - **Fix:** the test setup now dissolves SWE's and SAR's other bilateral alliances and asserts that both have room (`influenceBlocker` is null).
+  - **Checks unchanged:** the assertions about obligations are as before, and `obligations` + `influence` re-run gives 7/7.
+  - **Not re-run:** the full suite was not run again after this test-only change; the source code is identical to the run above.
+- **Not done:** no influence technologies or modifiers, and no influence cost for power-bloc leadership.
 ## 2026-12-06 — FISC-04: reserve-limit losses drain gradually (Claude)
 
 - **Long-run check 1836→1936** (historical, seed 1, no player): no NaN and a valid state contract every decade; 360–510 ms/month; 176 countries alive in 1936; FDI sites grew to 39. Anomaly found: in 1886, world reserve losses equalled world monthly income (other decades 0.12–0.21 of income).

@@ -1,5 +1,6 @@
 // Diplomacy Engine (shared): relation drift, rivalries, alliances, guarantees, customs unions, war declaration with
 // calls to arms and great-power intervention, AI acceptance of proposals.
+import { influenceBlocker } from './influence';
 import { LOBBY, lobbyPull } from './lobbies';
 import { INTEREST, interestedIn } from './interests';
 import { OBLIG, callInIfNeeded, grantObligation, owes, spendObligation } from './obligations';
@@ -118,6 +119,7 @@ export function allianceAcceptance(st: GameState, from: string, to: string): num
 export const boundSubject = (c: Country | undefined) => !!c?.overlord && c.subjectType !== 'tributary';
 export function formAlliance(st: GameState, a: string, b: string): boolean {
   if (boundSubject(st.countries[a]) || boundSubject(st.countries[b])) return false;
+  if (influenceBlocker(st, a, 'alliance') || influenceBlocker(st, b, 'alliance')) return false; // INFLUENCE-01
   const acc = allianceAcceptance(st, a, b);
   if (allied(st, a, b) || acc < 0) return false;
   if (owes(st, b, a)) callInIfNeeded(st, b, a, acc, OBLIG.ally); // OBLIG-01

@@ -20,6 +20,7 @@ import { PactList, openPactDialog } from './Pacts';
 import { pactsOf } from '../../engine/systems/pacts';
 import { ATTITUDES, attitude } from '../../engine/systems/attitudes';
 import { OBLIG, giftCost, owes } from '../../engine/systems/obligations';
+import { INFLUENCE, influenceCapacity, influenceUse } from '../../engine/systems/influence';
 import { INTEREST, STRATEGIC_BY_ID, STRATEGIC_IDS, hasInterest, homeRegion, interestSlots } from '../../engine/systems/interests';
 import { PLAY, GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 const GOAL_OPTIONS = ['conquer', 'treaty_port', 'reparations', 'force_open_market', 'humiliate', 'subjugate', 'make_protectorate', 'make_tributary', 'regime_change', 'transfer_subject', 'liberate_subject', 'cut_down_to_size', 'ban_slavery', 'contain_threat'];
@@ -40,8 +41,11 @@ export function DiplomacyScreen({ st, tab }: { st: GameState; tab: string }) {
 function InterestsTab({ st }: { st: GameState }) {
   const id = viewedId(st); const c = st.countries[id]; const mine = canCommand(st, id);
   const home = homeRegion(c); const slots = interestSlots(st, c); const used = c.interests?.length ?? 0;
+  const u = influenceUse(st, c), cap = influenceCapacity(st, c); const noRoom = u.total + INFLUENCE.interest > cap; // INFLUENCE-01
   return (
     <div class="pad">
+      <div class="metrics"><Metric label="Ảnh hưởng ngoại giao" value={<span class={u.total > cap ? 'neg' : ''}>{fmt(u.total)}/{fmt(cap)}</span>} d={<span class="dim">liên minh {fmt(u.alliance)} · hiệp ước {fmt(u.pact)} · bảo đảm {fmt(u.guarantee)} · chư hầu {fmt(u.subject)} · lợi ích {fmt(u.interest)}</span>} /></div>
+      <div class="s dim" style="margin-bottom:8px">Mỗi cam kết chiếm ảnh hưởng (liên minh {INFLUENCE.alliance}, hiệp ước {INFLUENCE.pact}, bảo đảm {INFLUENCE.guarantee}, chư hầu {INFLUENCE.subject}, lợi ích {INFLUENCE.interest}); hết chỗ thì không nhận thêm cam kết mới.</div>
       <div class="s dim" style="margin-bottom:8px">Vùng nhà ({STRATEGIC_BY_ID[home]?.vi}) luôn là lợi ích. Đã khai báo {used}/{slots} (cường quốc được {INTEREST.greatPowerSlots}). Cường quốc có lợi ích ở vùng đang tranh chấp sẽ nhập cuộc khủng hoảng như nước láng giềng; chiến tranh với nước ngoài vùng lợi ích và không giáp biên tăng tai tiếng thêm {Math.round(INTEREST.infamy * 100)}%.</div>
       <table class="dt"><thead><tr><th>Vùng chiến lược · cường quốc có lợi ích</th><th /></tr></thead><tbody>
         {STRATEGIC_IDS.map((sr) => {
@@ -49,7 +53,7 @@ function InterestsTab({ st }: { st: GameState }) {
           return (
             <tr key={sr} style="cursor:default">
               <td><div class="nm">{STRATEGIC_BY_ID[sr].vi} {sr === home ? <span class="tag up">vùng nhà</span> : on ? <span class="tag up">lợi ích</span> : null}</div><div class="sub">{gps.map((g) => shortName(st, g)).join(', ') || '—'}</div></td>
-              <td class="r">{mine && sr !== home && (on ? <button class="btn sm" onClick={() => send({ type: 'interest', region: sr, on: false }, `Bỏ lợi ích: ${STRATEGIC_BY_ID[sr].vi}`)}>Bỏ</button> : <button class="btn sm" disabled={used >= slots} onClick={() => send({ type: 'interest', region: sr, on: true }, `Khai báo lợi ích: ${STRATEGIC_BY_ID[sr].vi}`)}>Chọn</button>)}</td>
+              <td class="r">{mine && sr !== home && (on ? <button class="btn sm" onClick={() => send({ type: 'interest', region: sr, on: false }, `Bỏ lợi ích: ${STRATEGIC_BY_ID[sr].vi}`)}>Bỏ</button> : <button class="btn sm" disabled={used >= slots || noRoom} onClick={() => send({ type: 'interest', region: sr, on: true }, `Khai báo lợi ích: ${STRATEGIC_BY_ID[sr].vi}`)}>Chọn</button>)}</td>
             </tr>
           );
         })}

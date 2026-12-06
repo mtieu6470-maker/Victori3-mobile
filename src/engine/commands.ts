@@ -1,5 +1,6 @@
 // Player command API. Every command calls the SAME functions the AI uses, so the player plays by the AI's rules.
 // The UI layer must only issue these commands (no rule logic in the UI).
+import { influenceBlocker } from './systems/influence';
 import { MOB_OPTIONS, mobOptionAvailable, type MobOption } from './systems/armyComposition';
 import { declareInterest, revokeInterest } from './systems/interests';
 import { giftMoney } from './systems/obligations';
@@ -195,10 +196,11 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'set_research': if (!availableTechs(me).includes(cmd.tech)) return { ok: false, reason: 'Prerequisites missing or already known' }; me.research = { current: cmd.tech, progress: 0 }; return { ok: true };
     case 'improve_relations': improveRelations(st, me.id, cmd.target); return { ok: true };
     case 'propose_alliance': if (boundSubject(me) || boundSubject(st.countries[cmd.target])) return { ok: false, reason: 'Subjects (other than tributaries) cannot form alliances' };
+      { const inf = influenceBlocker(st, me.id, 'alliance') ?? influenceBlocker(st, cmd.target, 'alliance'); if (inf) return { ok: false, reason: inf }; } // INFLUENCE-01
       return formAlliance(st, me.id, cmd.target) ? { ok: true } : { ok: false, reason: `Refused (acceptance ${allianceAcceptance(st, me.id, cmd.target).toFixed(1)} < 0)` };
     case 'break_alliance': breakAlliance(st, me.id, cmd.target); return { ok: true };
     case 'declare_rival': declareRivalry(st, me.id, cmd.target); return { ok: true };
-    case 'guarantee': guarantee(st, me.id, cmd.target); return { ok: true };
+    case 'guarantee': { const inf = influenceBlocker(st, me.id, 'guarantee'); if (inf) return { ok: false, reason: inf }; guarantee(st, me.id, cmd.target); return { ok: true }; } // INFLUENCE-01
     case 'join_customs_union': return joinCustomsUnion(st, me, cmd.union) ? { ok: true } : { ok: false, reason: 'Cannot join' };
     case 'declare_war': {
       // DIPLO-PLAY-01: the player, like the AI, opens a diplomatic play against a state; a placeholder polity is

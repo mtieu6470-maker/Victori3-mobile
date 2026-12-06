@@ -2,6 +2,7 @@
 // input). Original article set, values and rules. A pact holds articles between two countries for a number of
 // years; articles take effect through modifiers (mods.ts via Country.pactMods), payments or existing treaty records.
 // Breaking a pact before its term costs relations and infamy. AI countries weigh each proposal by its value to them.
+import { chargeInfluence, influenceBlocker, influenceTable } from './influence';
 import { OBLIG, callInIfNeeded, owes } from './obligations';
 import { addRel, clamp, getRel, log, newId } from '../core';
 import type { Country, GameState } from '../types';
@@ -71,6 +72,7 @@ function validate(st: GameState, from: string, to: string, articles: Article[], 
 /** Propose a pact; the AI decides at once (the player's own proposals to the AI). Returns null when signed. */
 export function proposePact(st: GameState, from: string, to: string, articles: Article[], years: number): string | null {
   const why = validate(st, from, to, articles, years); if (why) return why;
+  const inf = influenceBlocker(st, from, 'pact') ?? influenceBlocker(st, to, 'pact'); if (inf) return inf; // INFLUENCE-01
   const acc = to === st.player ? 0 : acceptance(st, from, to, articles, years);
   if (to !== st.player && acc < 0) { addRel(st, from, to, -2); return 'Refused'; }
   if (to !== st.player && owes(st, to, from)) callInIfNeeded(st, to, from, acc, OBLIG.pact); // OBLIG-01
@@ -130,11 +132,12 @@ export function pactsMonth(st: GameState): void {
   }
   if (st.tick % 6 !== 0) return;
   // AI: friendly neighbours and partners conclude simple treaties (deterministic choice; no RNG)
+  const inf = influenceTable(st); // INFLUENCE-01: both parties need room
   for (const c of Object.values(st.countries)) {
-    if (!c.alive || c.decentralized || c.id === st.player || pactsOf(st, c.id).length >= 3) continue;
+    if (!c.alive || c.decentralized || c.id === st.player || pactsOf(st, c.id).length >= 3 || influenceBlocker(st, c.id, 'pact', inf)) continue;
     let best: { o: Country; arts: Article[]; v: number } | null = null;
     for (const o of Object.values(st.countries)) {
-      if (!o.alive || o.decentralized || o.id === c.id || o.id === st.player || getRel(st, c.id, o.id) < 50 || pactsOf(st, o.id).some((p) => p.a === c.id || p.b === c.id)) continue;
+      if (!o.alive || o.decentralized || o.id === c.id || o.id === st.player || getRel(st, c.id, o.id) < 50 || pactsOf(st, o.id).some((p) => p.a === c.id || p.b === c.id) || influenceBlocker(st, o.id, 'pact', inf)) continue;
       const arts: Article[] = [{ type: 'most_favoured_nation', from: c.id, to: o.id }];
       if (c.techs.length + 5 < o.techs.length) arts.push({ type: 'technology_sharing', from: o.id, to: c.id });
       // FDI-01: a markedly richer partner's investors ask for access to the poorer economy
@@ -143,7 +146,7 @@ export function pactsMonth(st: GameState): void {
       const v = Math.min(acceptance(st, c.id, o.id, arts, 10), acceptance(st, o.id, c.id, arts, 10));
       if (v >= 0 && (!best || v > best.v || (v === best.v && o.id < best.o.id))) best = { o, arts, v };
     }
-    if (best) signPact(st, c.id, best.o.id, best.arts, 10, 'ai');
+    if (best) { signPact(st, c.id, best.o.id, best.arts, 10, 'ai'); chargeInfluence(inf, c.id, 'pact'); chargeInfluence(inf, best.o.id, 'pact'); }
   }
 }
 export const clampYears = (y: number) => clamp(Math.round(y), PACT.minYears, PACT.maxYears);
