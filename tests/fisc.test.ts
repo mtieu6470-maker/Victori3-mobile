@@ -4,6 +4,7 @@ import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
 import { FISC, computeEconomy, reserveCap } from '../src/engine/systems/economy';
 import { validateNestedState } from '../src/engine/stateContract';
+import { FISC2, budgetAI } from '../src/engine/ai/ai';
 
 loadNodeData();
 
@@ -19,5 +20,16 @@ describe('FISC-01 gold-reserve limit', () => {
     expect(c.statePool).toBeLessThanOrEqual(c.treasury);
     expect(c.finance?.reserveLoss).toBeGreaterThan(0);
     expect(() => validateNestedState(st)).not.toThrow();
+  });
+
+  it('FISC-02: an AI state at its reserve limit raises school and health spending', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: null as unknown as string });
+    const c = st.countries.FRA;
+    computeEconomy(st);
+    c.treasury = 0; budgetAI(st, c);
+    const edu = c.budget.education, health = c.budget.health;
+    c.treasury = reserveCap(c.income); budgetAI(st, c);
+    expect(c.budget.education).toBeCloseTo(edu + FISC2.education, 12);
+    expect(c.budget.health).toBeCloseTo(health + FISC2.health, 12);
   });
 });

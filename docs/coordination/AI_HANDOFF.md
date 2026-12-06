@@ -1,3 +1,18 @@
+## 2026-12-06 — FISC-02: AI at its reserve limit spends more on schools and health
+
+- **Finding** (after FISC-01; Historical seed 1, 1866): the surplus lost above the reserve limit was **46% of all state income**. Spending is calibrated far below revenue.
+- **Rule.** An AI state whose treasury is at least 90% of its reserve limit adds +0.08 to its education budget share and +0.05 to its health share. The usual caps rise by the same amounts.
+- **Measured** (1836→1866; before → after):
+  - Lost surplus: 46% → 37% of world income.
+  - World GDP: 1.1825e12 → 1.2677e12 (+7%), through literacy and productivity.
+  - Literacy in 1866: GBR 0.69 → 0.79; FRA 0.52 → 0.58; PRU 0.65 → 0.72; USA 0.75 → 0.85; RUS 0.13 → 0.18; QNG 0.21 → 0.26; JAP 0.36 → 0.41.
+- **Against history (approximate, unsourced).** Comparison with commonly cited approximate literacy figures for the 1860s–70s: England ≈ 0.75–0.8, France ≈ 0.65, Prussia ≈ 0.85, USA ≈ 0.8–0.9, Russia ≈ 0.1–0.15. The new values are mostly closer.
+  - These figures are not from the project's source register. A sourced calibration still needs to check them.
+- **Still open.** About 37% of state income is still lost. A real fiscal calibration is needed: starting public debts (Britain had a large one in 1836), military and other spending against revenue, and an AI tax policy.
+- **Tests:** `tests/fisc.test.ts` +1. Full suite 88 files, 566/566 passed. It ran on this code before the new test was added; the new test passes on its own.
+
+---
+
 ## 2026-12-06 — FISC-01: gold-reserve limit (V3-style); portrait UI check
 
 - **Rule** (V3 reference: gold reserves have a limit and the surplus beyond it is lost; the limit below is original):

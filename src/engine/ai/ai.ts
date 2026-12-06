@@ -13,7 +13,7 @@ import { BUILDINGS, type Building, type Country, type GameState, type Good, type
 import { clamp, count, getRel, rand, chance, relKey } from '../core';
 import { historicalBias } from '../historical';
 import { CATCHUP_FLAGS } from '../systems/technology';
-import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment, SHIP_COST, creditLimit, consumptionTaxSlots } from '../systems/economy';
+import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment, SHIP_COST, creditLimit, consumptionTaxSlots, reserveCap } from '../systems/economy';
 import { reformSupport, startReform, sharesBorder, suffrageMovement, SUFFRAGE_MOVEMENT } from '../systems/politics';
 import { techCost } from '../systems/technology';
 import { joinProbability } from '../systems/diplomacy';
@@ -82,6 +82,9 @@ export function constructionBudgetShare(c: Country, war: boolean, industrializat
   );
 }
 
+/** FISC-02 design parameters: extra budget shares of a state at its reserve limit. */
+export const FISC2 = { education: 0.08, health: 0.05 } as const;
+
 export function budgetAI(st: GameState, c: Country) {
   const war = atWar(st, c.id);
   const threat = c.decentralized ? 0 : threatLevel(st, c);
@@ -105,8 +108,10 @@ export function budgetAI(st: GameState, c: Country) {
     if (c.debt <= 0 && c.income > c.expense && levels('railway') > 0) want.push('railway');
     if (want.length) c.subsidies = want; else if (c.subsidies) delete c.subsidies;
   }
-  c.budget.education = clamp(0.02 + c.personality.reformism * 0.08 + (c.laws.education === 'public_schools' ? 0.04 : 0), 0, 0.15);
-  c.budget.health = clamp(0.02 + (c.famine > 0.05 ? 0.08 : 0), 0, 0.12);
+  // FISC-02: a state at its gold-reserve limit spends more on schools and health rather than lose the surplus
+  const atCap = c.treasury >= 0.9 * reserveCap(c.income) && c.income > 0 ? 1 : 0;
+  c.budget.education = clamp(0.02 + c.personality.reformism * 0.08 + (c.laws.education === 'public_schools' ? 0.04 : 0) + atCap * FISC2.education, 0, 0.15 + atCap * FISC2.education);
+  c.budget.health = clamp(0.02 + (c.famine > 0.05 ? 0.08 : 0) + atCap * FISC2.health, 0, 0.12 + atCap * FISC2.health);
   c.budget.admin = 0.15;
   const balance = c.income - c.expense;
   c.budget.construction = constructionBudgetShare(c, war, historicalBias(st, c, 'industrialize'));
