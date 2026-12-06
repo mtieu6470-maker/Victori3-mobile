@@ -1,5 +1,6 @@
 // Economy Engine (shared by both modes): production by sector, national/customs-union markets blended with a
 // world market, prices, food security, standard of living, state finance and private investment.
+import { DECREE, suppressed } from './decrees';
 import { mod } from '../mods';
 import { data } from '../data/db';
 import { GOODS, STRATA, S, type Country, type GameState, type Good, type Region, type Building, type MarketGoodStats, type ConstructionFunding, type ConstructionProject } from '../types';
@@ -595,7 +596,7 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     const wageIncomePerCapita = (r.wages ?? []).reduce((sum, wage, si) => sum + wage * (r.employment?.[si] ?? 0), 0) * 12 / Math.max(1, r.pop);
     const disposableIncome = gdpPc * 0.7 + wageIncomePerCapita * 0.3;
     const raw = 0.5 + 0.33 * Math.log(Math.max(1e-3, (disposableIncome * (1 - c.taxRate) * laborShare) / (basket * 2)));
-    const target = clamp(raw - consumptionTaxBurden(c) - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0) + (calibrate ? 0 : DISCRIMINATION.sol * discriminatedShare(st, c, r)), 0, 1); // CULT-01
+    const target = clamp(raw - consumptionTaxBurden(c) - famine * 0.6 - (c.laws.labor === 'serfdom' ? 0.05 : 0) + (calibrate ? 0 : DISCRIMINATION.sol * discriminatedShare(st, c, r) - (suppressed(st, r) ? DECREE.sol : 0)), 0, 1); // CULT-01, DECREE-01
     r.sol = calibrate ? target : r.sol * 0.85 + target * 0.15;
     (r as Region & { famine?: number }).famine = famine;
   }

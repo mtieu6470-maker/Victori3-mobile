@@ -4,6 +4,7 @@
 //   - a primary-culture region sheds its foreign minority (c2 shrinks);
 //   - a foreign-culture region gains the primary culture as its minority, and the two swap once it passes half.
 // Deterministic arithmetic, no RNG draws, no saved state beyond the region's culture fields.
+import { DECREE, promoted } from './decrees';
 import { data } from '../data/db';
 import { S, type Country, type GameState, type Region } from '../types';
 import { acceptanceOf } from './acceptance';
@@ -22,7 +23,7 @@ export function assimilationRate(st: GameState, c: Country | undefined, r: Regio
   const i = data().regionIndex.get(r.id);
   const homeland = i !== undefined && data().db.regions[i]?.culture === culture ? ASSIM.homeland : 1;
   const school = ASSIM.schools[c.laws.education ?? 'religious_schools'] ?? 1;
-  return ASSIM.base * (0.5 + r.literacy) * school * (acc === 'accepted' ? ASSIM.accepted : 1) * homeland * (1 - r.nationalism);
+  return ASSIM.base * (0.5 + r.literacy) * school * (acc === 'accepted' ? ASSIM.accepted : 1) * homeland * (1 - r.nationalism) * (promoted(st, r) ? DECREE.assimilation : 1); // DECREE-01
 }
 
 export function assimilationMonth(st: GameState): void {
@@ -66,7 +67,7 @@ export function conversionRate(st: GameState, c: Country | undefined, r: Region,
   const church = CONVERT.church[c.laws.church ?? 'state_religion'] ?? 0;
   if (!church) return 0;
   const clergy = Math.min(2, 0.5 + r.strata[S.clergy] * CONVERT.clergy);
-  return CONVERT.base * church * (CONVERT.schools[c.laws.education] ?? 1) * clergy * (1 - 0.5 * r.nationalism);
+  return CONVERT.base * church * (CONVERT.schools[c.laws.education] ?? 1) * clergy * (1 - 0.5 * r.nationalism) * (promoted(st, r) ? DECREE.conversion : 1); // DECREE-01
 }
 
 export function conversionMonth(st: GameState): void {

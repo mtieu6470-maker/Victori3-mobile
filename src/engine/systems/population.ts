@@ -1,5 +1,6 @@
 // Population Engine (shared): births/deaths, famine and epidemics, strata change following jobs and laws,
 // literacy, migration (internal and international) and nationalism.
+import { DECREE } from './decrees';
 import { mod } from '../mods';
 import { data } from '../data/db';
 import { S, type Country, type GameState, type Region } from '../types';
@@ -65,7 +66,8 @@ export function populationMonth(st: GameState) {
       if (!regs.length) continue;
       const sol = regs.reduce((s, r) => s + r.sol * r.pop, 0) / Math.max(1, regs.reduce((s, r) => s + r.pop, 0));
       const space = regs.reduce((s, r) => s + Math.max(0, 1 - r.pop / Math.max(50, r.area) / 25) * r.area, 0);
-      const w = Math.max(0, sol - 0.55) * Math.sqrt(space) * (1 + mod(c, 'attraction'));
+      const grass = Math.min(2, c.decrees?.filter((d) => d.type === 'greener_grass').length ?? 0) * DECREE.attraction; // DECREE-01
+      const w = Math.max(0, sol - 0.55) * Math.sqrt(space) * (1 + mod(c, 'attraction') + grass);
       if (w > 0) dests.push({ c, w, regions: regs.filter((r) => r.pop / Math.max(50, r.area) < 25) });
     }
     dests.sort((a, b) => b.w - a.w);
@@ -76,7 +78,8 @@ export function populationMonth(st: GameState) {
       const tw = top.reduce((s, x) => s + pull(e, x), 0); if (tw <= 0) continue;
       for (const t of top) {
       const share = (e.n * pull(e, t)) / tw; const rs = t.regions;
-      const tgt = rs[(st.tick + rs.length) % rs.length];
+      const campaign = t.c.decrees?.find((d) => d.type === 'greener_grass' && rs.some((x) => x.id === d.region)); // DECREE-01: immigrants go to the campaign region
+      const tgt = campaign ? rs.find((x) => x.id === campaign.region)! : rs[(st.tick + rs.length) % rs.length];
       tgt.pop += share;
       if (tgt.culture !== e.from.culture && tgt.c2 < 0.5) { tgt.culture2 = tgt.culture2 ?? e.from.culture; tgt.c2 = clamp(tgt.c2 + share / tgt.pop * 0.5, 0, 0.5); }
       }

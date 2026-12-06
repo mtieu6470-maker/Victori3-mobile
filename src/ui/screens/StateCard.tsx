@@ -13,6 +13,7 @@ import { mapControls } from '../map/MapView';
 import { openCountryActions } from './Diplomacy';
 import { colonizeBlock, colonyGrowth } from '../../engine/systems/colonization';
 import { assimilationRate, conversionRate } from '../../engine/systems/assimilation';
+import { DECREE, DECREES, authorityOf, authorityUsed, decreeBlock, type DecreeType } from '../../engine/systems/decrees';
 
 
 const RES_VI: Record<string, string> = { grain: 'Ngũ cốc', fish: 'Cá', live: 'Gia súc', coal: 'Than', iron: 'Sắt', timb: 'Gỗ', cash: 'Cây công nghiệp', lux: 'Hàng xa xỉ', cott: 'Bông', silv: 'Bạc', gold: 'Vàng', opium: 'Thuốc phiện' };
@@ -50,6 +51,7 @@ export function RegionWindow({ st, id, style, portrait, onGrip }: { st: GameStat
           <button class="btn sm" onClick={() => mapControls.focusRegion(id, 0.012)}>Phóng tới vùng</button>
         </div>
         {owner?.decentralized && <ColonyPanel st={st} id={id} />}
+        {owner && !owner.decentralized && <DecreePanel st={st} id={id} />}
         <Sec title="Xã hội" icon="society">
           <div class="kv"><span class="k">Văn hóa</span><span class="v">{pretty(r.culture)}{r.culture2 ? ` · ${pretty(r.culture2)} (${pct(r.c2)})` : ''}</span></div>
           {(() => { const a = assimilationRate(st, owner, r, r.culture); return a > 0 ? <div class="kv"><span class="k">Đồng hóa</span><span class="v">{`${(a * 1200).toFixed(2)}%/năm`}</span></div> : null; })()}
@@ -77,6 +79,27 @@ export function RegionWindow({ st, id, style, portrait, onGrip }: { st: GameStat
 }
 
 /** COLONY-01: colonisation of a region of a people without a state. */
+/** DECREE-01: decrees in force in this region; the owner (player) issues or revokes them within its authority. */
+function DecreePanel({ st, id }: { st: GameState; id: string }) {
+  const r = st.regions.find((x) => x.id === id)!; const c = st.countries[r.owner];
+  const mine = st.player === c.id;
+  const active = (c.decrees ?? []).filter((d) => d.region === id);
+  if (!mine && !active.length) return null;
+  const free = authorityOf(c) - authorityUsed(c);
+  return (
+    <Sec title="Sắc lệnh" icon="laws" x={mine ? `quyền lực ${fmt(free)}/${fmt(authorityOf(c))} còn trống` : undefined}>
+      {(Object.keys(DECREES) as DecreeType[]).filter((t) => mine || active.some((d) => d.type === t)).map((t) => {
+        const on = active.some((d) => d.type === t);
+        const why = on ? null : decreeBlock(st, c, id, t);
+        return (
+          <div class="kv" key={t}><span class="k">{DECREES[t].vi}<div class="s dim">{DECREES[t].note}</div></span>
+            <span class="v">{mine ? <button class="btn sm" disabled={!!why} title={why === 'Not enough authority' ? 'Không đủ quyền lực' : why ?? ''} onClick={() => send({ type: 'decree', region: id, decree: t, on: !on }, `${on ? 'Bãi bỏ' : 'Ban hành'}: ${DECREES[t].vi}`)}>{on ? 'Bãi bỏ' : `Ban hành (${DECREE.cost})`}</button> : <span class="tag up">đang hiệu lực</span>}</span></div>
+        );
+      })}
+    </Sec>
+  );
+}
+
 const BLOCK_VI: Record<string, string> = {
   'Needs a colonial-affairs law': 'Cần luật thuộc địa (bóc lột hoặc di dân thuộc địa)', 'Out of reach (needs a border or a navy for a coastal region)': 'Ngoài tầm (cần giáp biên, hoặc có hải quân nếu vùng ven biển)',
   'No free colony slot': 'Hết suất thuộc địa (đầu tư thêm thể chế Sự vụ thuộc địa)', 'Already being colonised': 'Đang có nước khác thuộc địa hóa', 'At war with its people': 'Đang chiến tranh với dân bản địa', Contested: 'Đang bị tranh chấp',

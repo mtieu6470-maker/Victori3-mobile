@@ -17,6 +17,7 @@ import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct
 import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
 import { ui } from '../game/ui';
 import { AGIT, MOVE, MOVEMENTS } from '../../engine/systems/movements';
+import { authorityOf, authorityUsed } from '../../engine/systems/decrees';
 
 const mood = (a: number): [string, string] => (a >= 5 ? ['Hài lòng', 'up'] : a <= -5 ? ['Phẫn nộ', 'down'] : a < -1 ? ['Bất mãn', 'warn'] : ['Trung lập', 'flat']);
 const LAW_COLS: [string, LawGroup[]][] = [['Cơ cấu quyền lực', ['governance', 'power', 'bureaucracy', 'internal_security', 'policing', 'army']], ['Kinh tế', ['economy', 'trade', 'taxation', 'labor', 'colonization']], ['Xã hội', ['church', 'press', 'education', 'citizenship', 'migration', 'welfare', 'health', 'women', 'children']]];
@@ -48,6 +49,7 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
       <div class="metrics">
         <Metric label="Chính danh" icon="legitimacy" value={fmt(c.legitimacy)} spark={h.map((x) => x.legitimacy)} tip={{ title: 'Chính danh', note: 'Thang 0–100. Giảm khi nhóm có ảnh hưởng bất mãn, khi thua trận hoặc vỡ nợ; thấp kéo dài làm tăng nguy cơ cách mạng.' }} />
         <Metric label="Dân cực đoan" icon="radical" value={pct(c.radicalism)} d={<span class="dim">tỷ lệ dân số</span>} />
+        <Metric label="Quyền lực" icon="crown" value={`${fmt(authorityUsed(c))}/${fmt(authorityOf(c))}`} d={<span class="dim">{c.decrees?.length ?? 0} sắc lệnh</span>} tip={{ title: 'Quyền lực', note: 'Đến từ luật (chuyên chế, quân chủ, mật vụ, quan lại bổ nhiệm) và thể chế Nội vụ; mỗi sắc lệnh ở một vùng tốn quyền lực. Ban hành từ thẻ vùng.' }} />
         <Metric label="Nhóm phẫn nộ" icon="people" value={fmt(angry.length)} d={<span class="dim">{angry.length ? angry.map((g) => IG_VI[g]).join(', ') : 'không có'}</span>} />
       </div>
       <GovernmentSec st={st} c={c} />

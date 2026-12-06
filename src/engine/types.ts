@@ -166,6 +166,8 @@ export interface Country {
   lawMovements?: import('./systems/movements').Movement[];
   /** AGIT-01: agitators leading this country's movements. */
   agitators?: import('./systems/movements').Agitator[];
+  /** DECREE-01: decrees in force. */
+  decrees?: import('./systems/decrees').Decree[];
   /** RESEARCH-Q-01: technologies queued after the current research. */
   researchQueue?: string[];
   /** SUBSIDY-01: subsidised building types, and last month's bill for their losses (derived). */

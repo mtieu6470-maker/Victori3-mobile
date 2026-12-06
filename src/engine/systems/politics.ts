@@ -1,4 +1,5 @@
 // Political Engine (shared): interest groups, legitimacy, radicalism, law reforms, revolutions and secession.
+import { DECREE, suppressed } from './decrees';
 import { MOVE, movementFrustration, movementPush } from './movements';
 import { mod } from '../mods';
 import { data } from '../data/db';
@@ -168,7 +169,7 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
     const ideas = (r.literacy * 0.5) * (c.laws.power === 'autocracy' || c.laws.power === 'theocracy' ? 1 : 0.4) * (c.laws.press === 'censorship' ? 0.6 : 1);
     const serf = c.laws.labor === 'serfdom' ? 0.08 : 0;
     const colonialWave = r.nationalism > 0.3 && overseasColonial(st, r) ? colonialRadical(st.date.y) : 0; // DECOL-03
-    const t = clamp(0.02 + Math.max(0, 0.5 - r.sol) * 0.6 + famine * 0.5 + ideas * 0.25 + serf + r.nationalism * 0.2 + (c.legitimacy < 40 ? 0.05 : 0) + colonialWave + DISCRIMINATION.radical * discriminatedShare(st, c, r) + frustration, 0, 0.9); // CULT-01, MOVE-01
+    const t = clamp(0.02 + Math.max(0, 0.5 - r.sol) * 0.6 + famine * 0.5 + ideas * 0.25 + serf + r.nationalism * 0.2 + (c.legitimacy < 40 ? 0.05 : 0) + colonialWave + DISCRIMINATION.radical * discriminatedShare(st, c, r) + frustration - (suppressed(st, r) ? DECREE.radical : 0), 0, 0.9); // CULT-01, MOVE-01, DECREE-01
     const tt = clamp(t + mod(c, 'radicalism'), 0, 0.95) * (1 - mod(c, 'police')); // PB-01 police coordination
     r.radical = init ? tt : r.radical + (tt - r.radical) * 0.04;
     radPop += r.radical * r.pop;

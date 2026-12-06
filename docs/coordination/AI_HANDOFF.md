@@ -1,3 +1,24 @@
+## 2026-12-06 — DECREE-01 authority and state decrees (V3-style)
+
+- **Authority:** derived, not saved: 100 + law bonuses + 10 × home-affairs institution level.
+  - Law bonuses: autocracy or one-party 100, theocracy 75, oligarchy 50, census suffrage 25, monarchy 25, secret police 50, national guard 25, appointed bureaucrats 25.
+  - Each decree costs 50. Decrees beyond the capacity lapse, newest first (the player is notified). Decrees in lost regions are dropped.
+- **Decrees** (`Country.decrees`):
+  - Promote National Values: assimilation ×2 and conversion ×1.5 in the region.
+  - Violent Suppression: radicalism target −0.08 and SoL target −0.02 in the region.
+  - Greener Grass Campaign: national immigration attraction +20% per decree (at most 2), and immigrants go to that region.
+- **Command:** `decree {region, decree, on}`.
+- **UI:** StateCard has a "Sắc lệnh" (Decrees) panel (free authority, issue and revoke buttons). Politics shows an "Quyền lực" (Authority) metric.
+- **AI:** once a year (staggered by country).
+  - Suppresses its region with the most radicals by headcount if that region's radicalism is above 0.35. It lifts suppression below 0.15.
+  - Promotes national values in its most populous foreign-culture region, using at most half its authority.
+- **Measured** (Historical seed 1, 1836→1866): 33 of 215 countries use decrees (55 national values, 2 suppression).
+  - First version: AI used all its authority on national values (92 decrees, 1 suppression), so the half-authority cap was added.
+  - Also fixed: the yearly hash check was replaced with a fixed yearly offset per country.
+- **Tests:** `tests/decrees.test.ts` (2). Full suite: 81 files, 549/549 passed.
+
+---
+
 ## 2026-12-06 — COLONY-02 native uprisings (V3-style)
 
 - **Trigger:** when a colony reaches 50% (resistance begins), an uprising breaks out in 1 of 3 colonies (hash-gated on region and coloniser).
