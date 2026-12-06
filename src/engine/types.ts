@@ -170,6 +170,8 @@ export interface Country {
   decrees?: import('./systems/decrees').Decree[];
   /** INTEREST-01: declared strategic interests (the home region is implicit). */
   interests?: string[];
+  /** LOBBY-01: foreign-policy lobbies (formed yearly). */
+  lobbies?: import('./systems/lobbies').Lobby[];
   /** RESEARCH-Q-01: technologies queued after the current research. */
   researchQueue?: string[];
   /** SUBSIDY-01: subsidised building types, and last month's bill for their losses (derived). */

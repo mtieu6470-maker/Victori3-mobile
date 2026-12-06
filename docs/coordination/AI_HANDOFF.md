@@ -1,3 +1,23 @@
+## 2026-12-06 — LOBBY-01: foreign-policy lobbies (V3-style)
+
+- **Rules** (original, `src/engine/systems/lobbies.ts`):
+  - Once a year (staggered per country, no RNG) a country forms up to 2 pro lobbies and 1 anti lobby.
+  - Pro targets: allies or relations ≥ 60, never own subjects. Anti targets: rivals or relations ≤ −60.
+  - Targets are weighted by relations, alliance or rivalry, and relative power: 80 × min(1, their power / ours).
+  - Pro members: industrialists, petty bourgeoisie, intelligentsia. Anti members: armed forces, landowners, clergy.
+  - Clout = the sum of the members' clout.
+- **Effects:**
+  - IG approval: a pro lobby gives war −3, rivalry −2, alliance +1. An anti lobby gives alliance −3, war +1, rivalry +0.5.
+  - Alliance acceptance towards the target changes by 4 × clout (positive for pro, negative for anti).
+- **UI:** a lobby section in Politics (tsc only, not checked in a browser).
+- **Measured** (Historical seed 1, 1836→1866):
+  - First version: pro lobbies targeted tiny states.
+  - Fix: subjects excluded, power weight added.
+  - After the fix: GBR +USA +BSO −RUS; FRA +GBR +SPA −NED; RUS +PRU +AUS −QNG; QNG +KOR +VNM −RUS. 110 countries have lobbies.
+- **Tests:** `tests/lobbies.test.ts` (2). Full suite 84 files, 558/558 passed.
+
+---
+
 ## 2026-12-06 — INTEREST-01b: geographic stake fix
 
 - **Cause:** QNG took an interest in Northern Europe because Russia's capital, St Petersburg, fell in that box, and a neighbour's stake was counted at its capital's region.

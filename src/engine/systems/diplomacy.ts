@@ -1,5 +1,6 @@
 // Diplomacy Engine (shared): relation drift, rivalries, alliances, guarantees, customs unions, war declaration with
 // calls to arms and great-power intervention, AI acceptance of proposals.
+import { LOBBY, lobbyPull } from './lobbies';
 import { INTEREST, interestedIn } from './interests';
 import { OBLIG, callInIfNeeded, grantObligation, owes, spendObligation } from './obligations';
 import { data } from '../data/db';
@@ -110,6 +111,7 @@ export function allianceAcceptance(st: GameState, from: string, to: string): num
   // DIPLO-ATT-01: the answering country's attitude
   s += ATTITUDES[attitude(st, to, from)].ally;
   if (owes(st, to, from)) s += OBLIG.ally; // OBLIG-01: the proposer calls in an obligation
+  s += LOBBY.alliance * lobbyPull(b, from); // LOBBY-01: the answering country's lobbies
   return s;
 }
 /** Subjects other than tributaries have no independent foreign policy (same rule for AI and player). */

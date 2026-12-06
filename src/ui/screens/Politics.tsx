@@ -1,6 +1,7 @@
 // Politics window: Government (regime, ruler, legitimacy, reform in progress, clout structure), Interest groups
 // (ledger of clout, approval and law preferences from the engine's IG_PREFS) and Laws (three domains; each law
 // opens a detail window comparing every option's support with the current law, using the engine's reform rule).
+import { lobbyApproval } from '../../engine/systems/lobbies';
 import type { GameState, IG } from '../../engine/types';
 import { IGS } from '../../engine/types';
 import type { LawGroup } from '../../engine/data/dbTypes';
@@ -74,10 +75,33 @@ export function PoliticsScreen({ st, tab }: { st: GameState; tab: string }) {
         </Sec>
       </div>
       <MovementsSec st={st} c={c} />
+      <LobbiesSec st={st} c={c} />
       <Sec title="Cơ cấu ảnh hưởng" icon="people" x="tỷ trọng ảnh hưởng (clout)" go={() => ui.tab('politics', 'igs')}>
         <Donut parts={igs.map((g) => ({ label: `${IG_VI[g]}${c.igs[g].approval <= -5 ? ' — phẫn nộ' : c.igs[g].approval >= 5 ? ' — hài lòng' : ''}`, v: c.igs[g].clout, c: IG_COL[g] }))} size={120} center={pct(c.igs[igs[0]].clout)} sub={IG_VI[igs[0]].toUpperCase()} />
       </Sec>
     </div>
+  );
+}
+
+/** LOBBY-01: foreign-policy lobbies and how present policy pleases or angers their members. */
+function LobbiesSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const ls = c.lobbies ?? [];
+  return (
+    <Sec title="Nhóm vận động đối ngoại" icon="diplomacy" x={ls.length ? `${ls.length} nhóm` : undefined}>
+      {ls.length === 0 ? <div class="empty sm">Chưa có nhóm vận động nào.</div> : (
+        <table class="dt"><thead><tr><th>Nhóm</th><th>Thành viên</th><th class="r">Ảnh hưởng</th><th class="r">Tác động hài lòng</th></tr></thead><tbody>
+          {ls.map((l) => { const eff = lobbyApproval(st, c, l.igs[0]); return (
+            <tr key={`${l.target}${l.pro}`} style="cursor:default">
+              <td><span class={`tag ${l.pro ? 'up' : 'down'}`}>{l.pro ? 'Thân' : 'Chống'}</span> {st.countries[l.target]?.nameVi ?? l.target}</td>
+              <td>{l.igs.map((g) => IG_VI[g]).join(', ')}</td>
+              <td class="r num">{pct(l.clout)}</td>
+              <td class={`r num ${eff > 0 ? 'pos' : eff < 0 ? 'neg' : ''}`}>{eff > 0 ? '+' : ''}{fmt(eff, 1)}</td>
+            </tr>
+          ); })}
+        </tbody></table>
+      )}
+      <div class="s dim" style="margin-top:6px">Nhóm thân một nước phật ý khi ta gây chiến hay thù địch với nước đó; nhóm chống phật ý khi ta liên minh với nước đó. Nhóm vận động cũng tác động đến việc ta chấp nhận liên minh.</div>
+    </Sec>
   );
 }
 

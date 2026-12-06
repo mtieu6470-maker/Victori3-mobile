@@ -1,4 +1,5 @@
 // Political Engine (shared): interest groups, legitimacy, radicalism, law reforms, revolutions and secession.
+import { lobbyApproval } from './lobbies';
 import { DECREE, suppressed } from './decrees';
 import { MOVE, movementFrustration, movementPush } from './movements';
 import { mod } from '../mods';
@@ -150,7 +151,7 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
   let legitTarget = 0;
   for (const g of IGS) {
     const clout = tot > 0 ? raw[g] / tot : 0;
-    const appr = clamp(igApproval(c, g) + (sol - 0.5) * 6 + (c.warExhaustion > 50 ? -2 : 0) + (g === 'clergy' ? mod(c, 'clergy') : 0) + mod(c, `ig_${g}`) + governmentBonus(c, g), -10, 10);
+    const appr = clamp(igApproval(c, g) + (sol - 0.5) * 6 + (c.warExhaustion > 50 ? -2 : 0) + (g === 'clergy' ? mod(c, 'clergy') : 0) + mod(c, `ig_${g}`) + governmentBonus(c, g) + lobbyApproval(st, c, g), -10, 10); // LOBBY-01
     c.igs[g] = { clout, approval: init ? appr : c.igs[g].approval * 0.8 + appr * 0.2 };
     legitTarget += clout * c.igs[g].approval;
   }
