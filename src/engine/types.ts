@@ -243,6 +243,8 @@ export interface War {
   orders?: { a?: import('./systems/fronts').FrontOrder; d?: import('./systems/fronts').FrontOrder };
   /** NAVY-01: the war at sea (sea control, blockade, naval battles). */
   naval?: import('./systems/navalWar').NavalWar;
+  /** NAVY-02: planned naval invasions (at most one per side). */
+  invasions?: import('./systems/navalWar').Invasion[];
 }
 
 export interface Treaty { id: string; type: 'alliance' | 'guarantee' | 'customs_union'; members: string[]; leader?: string; start: number; source?: string }

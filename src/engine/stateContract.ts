@@ -166,6 +166,7 @@ export function validateWarsAndTreaties(st: Obj): void {
       if (n.blockade !== undefined) { oneOf(n.blockade, ['a', 'd'] as const, `${p}.naval.blockade`); num(n.intensity, `${p}.naval.intensity`); }
       if (n.reports !== undefined) arr(n.reports, `${p}.naval.reports`);
     }
+    if (w.invasions !== undefined) arr(w.invasions, `${p}.invasions`).forEach((v, k) => { const x = obj(v, `${p}.invasions[${k}]`); oneOf(x.side, ['a', 'd'] as const, `${p}.invasions[${k}].side`); str(x.region, `${p}.invasions[${k}].region`); num(x.ready, `${p}.invasions[${k}].ready`); num(x.planned, `${p}.invasions[${k}].planned`); });
   });
   arr(st.treaties, 'treaties').forEach((x, i) => {
     const p = `treaties[${i}]`; const t = obj(x, p);

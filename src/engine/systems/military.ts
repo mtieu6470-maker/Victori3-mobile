@@ -10,7 +10,7 @@ import { transferRegion, createNation, makeSubject, killCountry } from '../world
 import { casualtyFactor, generalFactor, leadGeneral, recordBattle } from './commanders';
 import { MOBILIZE, armyFactors } from './armyComposition';
 import { ORDER, orderOf } from './fronts';
-import { blockadeScore } from './navalWar';
+import { blockadeScore, endInvasion, invasionTarget, NAVY, planInvasion } from './navalWar';
 
 const ARMY_LAW: Record<string, number> = { feudal_levies: 0.75, professional_army: 1.15, mass_conscription: 1.05 };
 const MOBILIZATION: Record<string, number> = { feudal_levies: 0.02, professional_army: 0.012, mass_conscription: 0.035 };
@@ -103,9 +103,18 @@ function warMonth(st: GameState, w: War) {
     const so = attackerTurn ? A : D, sd = attackerTurn ? D : A;
     const navalOk = (attackerTurn ? navA : navD) >= 0.6 * (attackerTurn ? navD : navA) && (attackerTurn ? navA : navD) > 0.5;
     let targets = frontTargets(st, off, dfn, navalOk);
-    // long-range expedition by a dominant navy (e.g. against distant coasts)
+    // NAVY-02: a long-range expedition by a dominant navy is a naval invasion: planned, prepared for some months,
+    // then a landing battle at one coastal region (the landing force fights at a disadvantage)
+    const sideK = attackerTurn ? 'a' : 'd';
+    let landing = false;
     if (!targets.length && navalOk && (attackerTurn ? navA : navD) > 3 * ((attackerTurn ? navD : navA) + 1) && (attackerTurn ? navA : navD) > 8) {
-      targets = st.regions.map((r, i) => (dfn.includes(r.controller) && r.coastal ? i : -1)).filter((i) => i >= 0);
+      const inv = w.invasions?.find((x) => x.side === sideK);
+      const leader = sideK === 'a' ? w.attackers.leader : w.defenders.leader;
+      if (!inv) { if (leader !== st.player) { const t = invasionTarget(st, w, sideK); if (t) planInvasion(st, w, sideK, t); } continue; }
+      if (st.tick < inv.ready) continue;
+      const ri = d.regionIndex.get(inv.region);
+      if (ri === undefined || !dfn.includes(st.regions[ri].controller)) { endInvasion(w, sideK); continue; }
+      targets = [ri]; landing = true;
     }
     if (!targets.length) continue;
     const goalRegions = new Set(w.goals.flatMap((g) => g.regions ?? []));
@@ -115,7 +124,7 @@ function warMonth(st: GameState, w: War) {
     const terrainDef = { mo: 1.5, hi: 1.25, fo: 1.2, ju: 1.3, ma: 1.2, de: 1.1, tu: 1.2, pl: 1, st: 1, sa: 1.05 }[reg.terrain] ?? 1;
     const offC = st.countries[off[0]];
     const tropical = (reg.terrain === 'ju' || reg.terrain === 'sa') && !offC.techs.includes('quinine_prophylaxis') && !st.countries[reg.controller].decentralized ? 1 : (reg.terrain === 'ju' || reg.terrain === 'sa') && !offC.techs.includes('quinine_prophylaxis') ? 0.6 : 1;
-    const effO = Math.pow(so * tropical * (1 + techEffect(offC, 'colonial_advantage') * (st.countries[reg.controller].decentralized ? 1 : 0)), 1.4);
+    const effO = Math.pow(so * (landing ? NAVY.landing : 1) * tropical * (1 + techEffect(offC, 'colonial_advantage') * (st.countries[reg.controller].decentralized ? 1 : 0)), 1.4);
     // MIL-02: the commanders of both sides (deterministic choice; no extra random draws)
     const ga = leadGeneral(st, off), gd = leadGeneral(st, dfn);
     // MIL-03: doctrine (normalised: the balanced mix is 1); mobilisation is already in armyStrength
@@ -131,6 +140,10 @@ function warMonth(st: GameState, w: War) {
     cas(dfn, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g) * oDef.casualties); const defLoss = lossTotal;
     w.battles++;
     recordBattle(st, w, { tick: st.tick, region: reg.id, att: off[0], def: dfn[0], attGen: ga?.g.name, defGen: gd?.g.name, attLoss: Math.round(offLoss), defLoss: Math.round(defLoss), winner: win ? 'a' : 'd' }, ga?.g, gd?.g);
+    if (landing) {
+      endInvasion(w, sideK);
+      if (st.player && (off.includes(st.player) || dfn.includes(st.player))) log(st, { type: 'war', text: `Naval invasion of ${data().region.get(reg.id)?.name ?? reg.id} ${win ? 'succeeds' : 'is repulsed'}.`, textVi: `Đổ bộ ${data().region.get(reg.id)?.name ?? reg.id} ${win ? 'thành công' : 'bị đẩy lùi'}.`, actors: [off[0], dfn[0]] });
+    }
     if (win) {
       reg.controller = off[0];
       reg.devastation = clamp(reg.devastation + 0.08, 0, 0.6);

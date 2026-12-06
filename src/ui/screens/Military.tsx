@@ -199,8 +199,33 @@ function NavalBlock({ st, w }: { st: GameState; w: War }) {
       <div class="sub">Trên biển · {n.battles} trận hải chiến</div>
       <div class="score"><span class="num">{n.control > 0 ? '+' : ''}{fmt(n.control * 100)}%</span><DBar v={n.control} w={180} /><span class="s">{who} làm chủ biển</span></div>
       <div class="kv"><span class="k">Phong tỏa</span><span class="v" style="white-space:normal">{n.blockade ? <b class="warn">{n.blockade === 'a' ? 'Bên tấn công' : 'Bên phòng thủ'} phong tỏa bờ biển đối phương · cường độ {fmt((n.intensity ?? 0) * 100)}%</b> : 'Không'}</span></div>
+      {(w.invasions ?? []).map((v) => (
+        <div class="kv" key={v.side}><span class="k">Đổ bộ ({v.side === 'a' ? 'bên tấn công' : 'bên phòng thủ'})</span><span class="v" style="white-space:normal"><a class="lnk" onClick={() => focusRegion(v.region)}>{regionName(v.region)}</a> · {st.tick >= v.ready ? 'sẵn sàng, chờ đổ bộ' : `chuẩn bị còn ${v.ready - st.tick} tháng`}</span></div>))}
+      <InvasionPlanner st={st} w={w} />
       {[...(n.reports ?? [])].reverse().slice(0, 3).map((r, i) => (
         <div class="kv" key={i}><span class="k">Hải chiến · {1836 + Math.floor(r.tick / 12)}</span><span class="v" style="white-space:normal"><b class={r.winner === 'a' ? 'pos' : 'neg'}>{shortName(st, r.winner === 'a' ? r.att : r.def)} thắng</b> · {r.attAdm ?? '—'} vs {r.defAdm ?? '—'} · tàu mất {fmt(r.attLoss)} / {fmt(r.defLoss)}</span></div>))}
+    </div>
+  );
+}
+
+/** NAVY-02: the war leader picks an enemy-held coastal region to invade (needs clear sea superiority to sail). */
+function InvasionPlanner({ st, w }: { st: GameState; w: War }) {
+  const me = st.player; const side = me && w.attackers.members.includes(me) ? 'a' : me && w.defenders.members.includes(me) ? 'd' : null;
+  const [sel, setSel] = useState('');
+  if (!side || (side === 'a' ? w.attackers.leader : w.defenders.leader) !== me) return null;
+  const foes = new Set(side === 'a' ? w.defenders.members : w.attackers.members);
+  const coast = st.regions.filter((r) => r.coastal && foes.has(r.controller)).sort((a, b) => b.pop - a.pop).slice(0, 30);
+  if (!coast.length) return null;
+  const planned = w.invasions?.find((x) => x.side === side);
+  return (
+    <div class="btns" style="margin-top:4px;flex-wrap:wrap">
+      <select aria-label="Vùng đổ bộ" value={sel} onChange={(e) => setSel((e.target as HTMLSelectElement).value)}>
+        <option value="">Chọn vùng đổ bộ…</option>
+        {coast.map((r) => <option key={r.id} value={r.id}>{regionName(r.id)} ({shortName(st, r.controller)})</option>)}
+      </select>
+      <button class="btn sm" disabled={!sel} onClick={() => send({ type: 'naval_invasion', war: w.id, region: sel }, `Chuẩn bị đổ bộ: ${regionName(sel)}`)}>Lên kế hoạch đổ bộ</button>
+      {planned && <button class="btn sm danger" onClick={() => send({ type: 'naval_invasion', war: w.id, region: null }, 'Đã hủy đổ bộ')}>Hủy</button>}
+      <div class="note">Đổ bộ cần {NAVY.invasionPrep} tháng chuẩn bị và ưu thế hải quân áp đảo (gấp 3 lần đối phương) khi không có mặt trận trên bộ; quân đổ bộ đánh với {Math.round(NAVY.landing * 100)}% sức mạnh. Mất quyền làm chủ biển thì kế hoạch bị hủy.</div>
     </div>
   );
 }

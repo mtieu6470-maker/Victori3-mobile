@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
 import { declareWar } from '../src/engine/systems/diplomacy';
-import { navalWarMonth, sidePower, NAVY } from '../src/engine/systems/navalWar';
+import { navalWarMonth, sidePower, NAVY, invasionTarget } from '../src/engine/systems/navalWar';
+import { execute } from '../src/engine/commands';
+import { militaryMonth } from '../src/engine/systems/military';
 import { mod } from '../src/engine/mods';
 import { stepMonth } from '../src/engine/simulation';
 import { validateNestedState } from '../src/engine/stateContract';
@@ -75,4 +77,20 @@ describe('NAVY-01 war at sea', () => {
     expect(sidePower(st, ['GBR']).power).toBeGreaterThan(sidePower(st, ['QNG']).power);
     expect(() => validateNestedState(st)).not.toThrow();
   }, 120_000);
+
+  it('NAVY-02: an overseas war needs a prepared naval invasion; the player leader plans it by command', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: 'GBR' });
+    const w = declareWar(st, 'GBR', 'QNG', [{ by: 'GBR', type: 'treaty_port', target: 'QNG' }])!;
+    const t = invasionTarget(st, w, 'a')!;
+    expect(st.regions.find((r) => r.id === t)?.coastal).toBe(true);
+    expect(execute(st, { type: 'naval_invasion', war: w.id, region: 'nope' }).ok).toBe(false);
+    expect(execute(st, { type: 'naval_invasion', war: w.id, region: t }).ok).toBe(true);
+    expect(w.invasions?.[0]).toMatchObject({ side: 'a', region: t, ready: st.tick + NAVY.invasionPrep });
+    expect(() => validateNestedState(st)).not.toThrow();
+    // no landing before the troops are ready
+    militaryMonth(st);
+    expect(st.regions.find((r) => r.id === t)?.controller).toBe('QNG');
+    expect(execute(st, { type: 'naval_invasion', war: w.id, region: null }).ok).toBe(true);
+    expect(w.invasions).toBeUndefined();
+  });
 });

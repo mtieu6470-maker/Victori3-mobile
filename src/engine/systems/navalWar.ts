@@ -27,7 +27,34 @@ export const NAVY = {
   trade: -0.25, tariff: -0.4, exhaustion: 0.5,
   /** War-score bonus at full intensity for the blockading side. */
   score: 10,
+  /** NAVY-02: months to prepare a naval invasion, and the landing force's strength factor in the landing battle. */
+  invasionPrep: 3, landing: 0.7,
 } as const;
+
+/** NAVY-02: a planned naval invasion of one side: target coastal region and the tick the troops are ready. */
+export interface Invasion { side: 'a' | 'd'; region: string; ready: number; planned: number }
+
+/** Deterministic target: an enemy-held coastal war-goal region, else the enemy leader's capital, else the most populous enemy coast. */
+export function invasionTarget(st: GameState, w: War, side: 'a' | 'd'): string | null {
+  const foes = new Set(side === 'a' ? w.defenders.members : w.attackers.members);
+  const coast = st.regions.filter((r) => r.coastal && foes.has(r.controller));
+  if (!coast.length) return null;
+  const goals = new Set(w.goals.filter((g) => (side === 'a') === w.attackers.members.includes(g.by)).flatMap((g) => g.regions ?? []));
+  const g = coast.filter((r) => goals.has(r.id)).sort((a, b) => b.pop - a.pop || a.id.localeCompare(b.id))[0];
+  if (g) return g.id;
+  const cap = st.countries[side === 'a' ? w.defenders.leader : w.attackers.leader]?.capital;
+  const c = coast.find((r) => r.id === cap); if (c) return c.id;
+  return [...coast].sort((a, b) => b.pop - a.pop || a.id.localeCompare(b.id))[0].id;
+}
+export function planInvasion(st: GameState, w: War, side: 'a' | 'd', region: string): Invasion {
+  w.invasions = (w.invasions ?? []).filter((x) => x.side !== side);
+  const inv: Invasion = { side, region, ready: st.tick + NAVY.invasionPrep, planned: st.tick };
+  w.invasions.push(inv);
+  return inv;
+}
+export function endInvasion(w: War, side: 'a' | 'd'): void {
+  if (!w.invasions) return; w.invasions = w.invasions.filter((x) => x.side !== side); if (!w.invasions.length) delete w.invasions;
+}
 
 const u01 = (s: string) => hash(s) / 4294967296;
 
@@ -106,6 +133,8 @@ function warAtSea(st: GameState, w: War, blockaded: Map<string, number>): void {
   const A2 = sidePower(st, activeOf(w, w.attackers.members)), D2 = sidePower(st, activeOf(w, w.defenders.members));
   const tot = A2.power + D2.power;
   nw.control = tot > 0 ? Math.round(((A2.power - D2.power) / tot) * 1000) / 1000 : 0;
+  // NAVY-02: an invasion fleet that lost the sea cannot sail
+  for (const inv of [...(w.invasions ?? [])]) if ((inv.side === 'a' ? nw.control : -nw.control) <= 0) endInvasion(w, inv.side);
   const side = nw.control > NAVY.blockadeAt && A2.power >= NAVY.blockadeMin ? 'a' : -nw.control > NAVY.blockadeAt && D2.power >= NAVY.blockadeMin ? 'd' : undefined;
   if (!side) { delete nw.blockade; delete nw.intensity; return; }
   const victims = activeOf(w, side === 'a' ? w.defenders.members : w.attackers.members).filter((id) => st.countries[id]?.alive && !st.countries[id].decentralized && hasCoast(st, id));

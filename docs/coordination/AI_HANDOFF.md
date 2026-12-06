@@ -1,3 +1,18 @@
+## 2026-12-06 — NAVY-02 naval invasions with preparation
+
+- A long-range expedition by a dominant navy is now a **naval invasion**. The old rule targeted every enemy coastal region at once; the new one runs in three steps:
+  1. **Plan** one target region (`War.invasions`). The AI picks it with `invasionTarget`: a war-goal coast first, then the enemy capital, then the most populous coast.
+  2. **Prepare** for 3 months.
+  3. **Land:** one landing battle, where the landing force fights at 70% strength.
+- Losing sea control cancels the plan.
+- **Player command:** `naval_invasion {war, region|null}`, for the war leader only. The war card's "Trên biển" (At sea) block has a region picker.
+- **Tests:**
+  - `tests/naval-war.test.ts`: 5 tests.
+  - **Full suite on this change:** 69 files, 526/526 passed.
+- **Found:** the AI navy target is `income × 12 × up to 40% / SHIP_COST`, about 100 times the 1836 initial navies. GBR 1856 has about 16,000 ships and spends about 38% of its income on the navy. To be fixed in NAVY-03.
+
+---
+
 ## 2026-12-06 — NAVY-01 admirals, naval battles, sea control and blockades (owner: "make it like Victoria 3")
 
 - **Recovery:** HEAD `013dcbc` verified clean; the 2026-11-29 commits are recorded here (INST-01, FRONT-01, FRONT-01b, LAW-EXT-02 (CG-69), MIL-02b (CG-73), POL-02b (CG-75), CG72-S1: six new industries).
