@@ -1,3 +1,18 @@
+## 2026-12-07 — IGACT-02: the AI lobbies for the law it debates (Claude)
+
+- **New `aiReformLobbying(st, c)` in `politics.ts`, called at the start of each country's monthly politics step:**
+  - It applies only to AI countries that are debating a law.
+  - It suppresses the interest group that weighs most against the law (clout × change in approval) and bolsters the one that weighs most for it.
+  - A group is ignored unless its weight is above `IGACT_AI.minWeight` (0.01).
+  - It uses only spare authority and always leaves one decree's worth (50) free.
+  - The actions are chosen once per debate and lifted when the debate ends.
+  - The player's country is never touched.
+- **Measured honestly** (AI only, 1836–1866, seeds 1–3, before and after in separate worktrees):
+  - **No change within noise:** reforms passed 407–412 against 410–414 before; mean legitimacy 57.8–58.0 against 57.7–57.9; radicalism 0.085 against 0.084–0.085; GDP 1.23–1.24 T against 1.23–1.25 T.
+  - The AI now uses the lever as in V3, but its effect on reform outcomes is small, because the monthly progress rule dominates.
+- **Visible in the UI:** another country's Interest groups tab shows its active actions as disabled buttons marked ✓.
+- **Test:** `tests/ig-actions.test.ts` gains 1 test (3 in total). It checks the choice of groups, the free authority, that the player is never touched, and that the actions are lifted.
+
 ## 2026-12-07 — IGACT-01: bolster and suppress interest groups (Claude)
 
 V3 reference: authority is spent to bolster or suppress interest groups. The numbers here are original.

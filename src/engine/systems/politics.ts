@@ -1,5 +1,5 @@
 // Political Engine (shared): interest groups, legitimacy, radicalism, law reforms, revolutions and secession.
-import { igActionApproval, igCloutFactor } from './decrees';
+import { IGACT, authorityOf, authorityUsed, igActionApproval, igCloutFactor, setIgAction } from './decrees';
 import { warWeariness } from './warSupport';
 import { lawCheckpoint } from './lawEnactment';
 import { lobbyApproval } from './lobbies';
@@ -208,9 +208,32 @@ export function setLaw(st: GameState, c: Country, group: LawGroup, value: string
   log(st, { type: 'law', text: `${c.name}: ${group} changed from ${old} to ${value} (${cause}).`, textVi: `${c.nameVi}: luật ${group} đổi từ ${old} sang ${value} (${cause}).`, actors: [c.id] });
 }
 
+/**
+ * IGACT-02: an AI government debating a law suppresses the interest group that opposes it most and bolsters the one
+ * that supports it most (V3 reference: authority is used to move laws through), as long as one decree's worth of
+ * authority stays free; the actions are lifted when the debate ends.
+ */
+export const IGACT_AI = { minWeight: 0.01 } as const;
+export function aiReformLobbying(st: GameState, c: Country): void {
+  if (c.id === st.player || c.decentralized) return;
+  if (!c.reform) { if (c.igActions) delete c.igActions; return; }
+  if (c.igActions) return; // chosen when the debate opened
+  const next = { ...c.laws, [c.reform.group]: c.reform.value } as Country['laws'];
+  let pro: IG | null = null, con: IG | null = null, pv: number = IGACT_AI.minWeight, cv: number = -IGACT_AI.minWeight;
+  for (const g of IGS) {
+    const v = c.igs[g].clout * (igApproval(c, g, next) - igApproval(c, g));
+    if (v > pv) { pv = v; pro = g; }
+    if (v < cv) { cv = v; con = g; }
+  }
+  const room = () => authorityOf(c) - authorityUsed(c) - IGACT.cost >= DECREE.cost;
+  if (con && room()) setIgAction(c, con, 'suppress');
+  if (pro && room()) setIgAction(c, pro, 'bolster');
+}
+
 export function politicsMonth(st: GameState) {
   for (const c of Object.values(st.countries)) {
     if (!c.alive) continue;
+    aiReformLobbying(st, c); // IGACT-02
     updatePolitics(st, c);
     // reforms progress monthly with support; strong opposition can stall them
     if (c.reform) {
