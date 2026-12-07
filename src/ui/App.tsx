@@ -48,7 +48,7 @@ const SCREENS: Partial<Record<ScreenId, Meta>> = {
   tech: { title: 'Công nghệ', icon: 'tech', tabs: TECH_TABS, tabIcons: { production: 'factory', society: 'literacy', military: 'military' }, hint: 'Cây công nghệ theo niên đại phát minh' },
   diplomacy: { title: 'Ngoại giao', icon: 'diplomacy', tabs: DIPLOMACY_TABS, tabIcons: { relations: 'diplomacy', treaties: 'scroll', subjects: 'crown' }, hint: 'Quan hệ, hiệp ước, chư hầu và đối thủ' },
   military: { title: 'Quân sự', icon: 'military', tabs: MILITARY_TABS, tabIcons: { forces: 'army', wars: 'military' }, hint: 'Lực lượng và các cuộc chiến' },
-  chronicle: { title: 'Biên niên', icon: 'journal', tabs: JOURNAL_TABS, tabIcons: { decisions: 'scroll', log: 'journal', territory: 'map', history: 'gdp' }, hint: 'Quyết định lịch sử, nhật ký, lãnh thổ, so với lịch sử' },
+  chronicle: { title: 'Biên niên', icon: 'journal', tabs: JOURNAL_TABS, tabIcons: { decisions: 'scroll', guide: 'scroll', log: 'journal', territory: 'map', history: 'gdp' }, hint: 'Quyết định lịch sử, nhật ký, lãnh thổ, so với lịch sử' },
   world: { title: 'Thế giới', icon: 'world', hint: 'Bảng xếp hạng các quốc gia' },
   system: { title: 'Hệ thống', icon: 'menu', hint: 'Lưu, tải, ván mới, ghi công' },
   more: { title: 'Thêm', icon: 'menu', hint: '' },

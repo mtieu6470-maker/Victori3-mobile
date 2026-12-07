@@ -1,4 +1,6 @@
 // Journal: historical decision windows (Historical Mode), event log, territorial changes, comparison with real history.
+import { ui } from '../game/ui';
+import { GUIDE, guideProgress } from '../guide/steps';
 import { nationVi } from '../../engine/data/nationsVi';
 import { StoryJournalSection } from './StoryEvents';
 import { useState } from 'preact/hooks';
@@ -35,6 +37,7 @@ const OPTION_VI: Record<string, string> = {
 const effText = (e: any) => e.type === 'set_law' ? `${GROUP_VI[e.group as LawGroup] ?? e.group} → ${lawVi(e.value)}` : e.type === 'relation' ? `Quan hệ ${shortName(null, e.a)}–${shortName(null, e.b)} ${e.delta > 0 ? '+' : ''}${e.delta}` : e.type === 'transfer_region' ? `Chuyển vùng ${data().region.get(e.region)?.name ?? e.region}` : e.type === 'drop_claims' ? 'Từ bỏ yêu sách lãnh thổ' : e.type.replace(/_/g, ' ');
 
 export function JournalScreen({ st, tab }: { st: GameState; tab: string }) {
+  if (tab === 'guide') return <GuideTab st={st} />; // TUTORIAL-01
   if (tab === 'log') return <LogTab st={st} />;
   if (tab === 'territory') return <TerritoryTab st={st} />;
   if (tab === 'history') return <HistoryTab st={st} />;
@@ -277,4 +280,22 @@ export function InboxScreen({ st }: { st: GameState }) {
     </div>
   );
 }
-export const JOURNAL_TABS: [string, string][] = [['decisions', 'Nhiệm vụ & quyết định'], ['log', 'Nhật ký'], ['territory', 'Lãnh thổ'], ['history', 'So với lịch sử']];
+export const JOURNAL_TABS: [string, string][] = [['decisions', 'Nhiệm vụ & quyết định'], ['guide', 'Hướng dẫn'], ['log', 'Nhật ký'], ['territory', 'Lãnh thổ'], ['history', 'So với lịch sử']];
+
+/** TUTORIAL-01: first steps, ticked off from the game state. */
+function GuideTab({ st }: { st: GameState }) {
+  const c = st.player ? st.countries[st.player] : undefined;
+  if (!c) return <div class="pad"><div class="empty">Chế độ quan sát: hướng dẫn dành cho người điều khiển một quốc gia.</div></div>;
+  const { done, next } = guideProgress(st, c);
+  return (
+    <div class="pad">
+      <div class="note" style="margin-top:0">Những bước đầu để điều hành {c.nameVi}. Mỗi bước tự đánh dấu khi đã làm. Đã xong {done.size}/{GUIDE.length}.</div>
+      {GUIDE.map((s) => { const ok = done.has(s.id); return (
+        <div class={`option${next?.id === s.id ? ' on' : ''}`} key={s.id}>
+          <div class="oh"><span class="ot">{ok ? '✓ ' : ''}{s.title}</span>{ok ? <span class="tag up">đã xong</span> : <button class="btn sm" onClick={() => ui.go(s.go[0] as never, s.go[1])}>Đi tới</button>}</div>
+          <div class="s dim">{s.text}</div>
+        </div>
+      ); })}
+    </div>
+  );
+}

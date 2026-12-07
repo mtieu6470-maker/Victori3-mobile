@@ -1,3 +1,22 @@
+## 2026-12-07 — TUTORIAL-01: first-steps guide (Claude)
+
+- **New `src/ui/guide/steps.ts`:**
+  - `GUIDE` holds 7 first steps in Vietnamese:
+    1. choose a technology to research;
+    2. fund the administration (ticked when `adminCoverage` ≥ 1);
+    3. start a state construction project;
+    4. propose a law reform;
+    5. declare a strategic interest;
+    6. sign a treaty;
+    7. set a trade policy or a consumption tax.
+  - `guideProgress(st, c)` ticks each step from the game state; it needs no extra save field.
+- **UI:** a new "Hướng dẫn" tab in the chronicle (`Journal.tsx` `GuideTab`), placed after the missions and decisions tab.
+  - It shows a progress count. Each step has a "Đi tới" button that opens the screen where the action is taken.
+  - Screenshot checked: FRA in 1836 shows 1/7 done (the administration step), with no page errors.
+- **Scope:** UI only. No engine, save or contract change.
+- **Test:** `tests/guide.test.ts` (new) checks that the steps follow from the state.
+- **Not done:** tooltips across all screens, and a guide for wars and diplomatic plays.
+
 ## 2026-12-07 — I18N-NATION-01: Vietnamese names of nations (Claude)
 
 - **New `src/engine/data/nationsVi.ts`:**
