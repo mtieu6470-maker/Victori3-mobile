@@ -13,7 +13,8 @@ import { Icon } from '../components/icons';
 import { lawUnlocked, LAW_TECH } from '../../engine/laws';
 import { LAW_MODS } from '../../engine/lawsExtended';
 import { IDEOLOGIES, type IGLeader } from '../../engine/systems/igLeaders';
-import { coupRisk, partyName, revolutionRisk } from '../../engine/systems/government';
+import { GOV, RESHUFFLE, coupRisk, partyName, reshuffleBlocker, revolutionRisk, voteShareOf } from '../../engine/systems/government';
+import { useState } from 'preact/hooks';
 import { INSTITUTIONS, INSTITUTION_IDS, institutionCap, institutionCostShare, institutionLevel } from '../../engine/systems/institutions';
 import { leaderTitle } from '../../engine/systems/politics';
 import { IG_VI, GROUP_VI, LAW_OPTIONS, techName, titleVi, lawVi, govVi, fmt, pct } from '../i18n/vi';
@@ -145,6 +146,22 @@ function MovementsSec({ st, c }: { st: GameState; c: GameState['countries'][stri
   );
 }
 
+/** GOV-02: the player picks the groups that form the government. */
+function ReshuffleBox({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const g = c.government!; const [sel, setSel] = useState<IG[]>(g.igs);
+  const cand = IGS.filter((ig) => c.igs[ig].clout > RESHUFFLE.minGroupClout);
+  const why = reshuffleBlocker(st, c, sel); const same = sel.length === g.igs.length && sel.every((x) => g.igs.includes(x));
+  const WHY: Record<string, string> = { 'No majority from the last election': `các đảng của nhóm đã chọn chưa đủ ${pct(GOV.majority)} phiếu bầu`, 'Too little clout to rule': `cần ít nhất ${pct(RESHUFFLE.minClout)} ảnh hưởng`, 'The government was reshuffled recently': `chỉ được cải tổ ${RESHUFFLE.cooldown} tháng một lần`, 'Invalid government': `chọn 1–${RESHUFFLE.maxGroups} nhóm` };
+  return (
+    <div style="margin:8px 0">
+      <div class="sub">Cải tổ chính phủ</div>
+      <div class="row" style="gap:4px;flex-wrap:wrap;margin:4px 0">{cand.map((ig) => { const on = sel.includes(ig); return <button key={ig} class={`btn sm${on ? ' on' : ''}`} onClick={() => setSel(on ? sel.filter((x) => x !== ig) : [...sel, ig])}>{IG_VI[ig]} {pct(c.igs[ig].clout)}</button>; })}</div>
+      <div class="s dim">{g.elections ? `Phiếu của các đảng đã chọn: ${pct(voteShareOf(c, sel))} (cần ${pct(GOV.majority)}). Bầu cử kế tiếp sẽ thay chính phủ này.` : `Ảnh hưởng của các nhóm đã chọn: ${pct(sel.reduce((s, x) => s + c.igs[x].clout, 0))} (cần ${pct(RESHUFFLE.minClout)}). Chính phủ giữ nguyên tới khi ta đổi.`} Cải tổ làm giảm {RESHUFFLE.legitimacy} chính danh.</div>
+      <button class="btn sm" style="margin-top:4px" disabled={!!why || same} onClick={() => void send({ type: 'reshuffle_government', igs: sel }, 'Đã cải tổ chính phủ')}>{same ? 'Chính phủ hiện tại' : why ? `Không thể: ${WHY[why] ?? why}` : 'Thành lập chính phủ'}</button>
+    </div>
+  );
+}
+
 /** POL-03: the interest groups in government, parties and elections, and the risks to the regime. */
 function GovernmentSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
   const g = c.government; if (!g) return null;
@@ -156,6 +173,7 @@ function GovernmentSec({ st, c }: { st: GameState; c: GameState['countries'][str
       <div class="kv"><span class="k">Nhóm cầm quyền</span><span class="v">{g.igs.map((ig) => IG_VI[ig]).join(', ')} <span class="dim">({pct(g.igs.reduce((s2, ig) => s2 + c.igs[ig].clout, 0))} ảnh hưởng)</span></span></div>
       {g.party && <div class="kv"><span class="k">Đảng lãnh đạo</span><span class="v">{partyName(st, c, g.party)}</span></div>}
       {votes.length > 0 && <div style="margin:6px 0"><div class="sub">Kết quả bầu cử {yrs(g.since)}</div>{votes.map(([p, v]) => <div class="gauge" key={p}><span>{partyName(st, c, p)}</span><Bar frac={v} /><b class="num">{pct(v)}</b></div>)}</div>}
+      {canCommand(st, c.id) && <ReshuffleBox st={st} c={c} />}
       <div class="kv"><span class="k">Nguy cơ cách mạng</span><span class={`v num ${rev > 0.01 ? 'neg' : ''}`}>{rev > 0 ? `${fmt(rev * 100, 1)}%/tháng` : 'thấp'}</span></div>
       <div class="kv"><span class="k">Nguy cơ đảo chính</span><span class={`v num ${coupP > 0 ? 'neg' : ''}`}>{coupP > 0 ? `${fmt(coupP * 100, 1)}%/tháng` : 'thấp'}</span></div>
       <div class="note">Nhóm trong chính phủ hài lòng hơn (+1,5) và đẩy nhanh cải cách họ ủng hộ; nhóm đối lập kìm lại. {g.elections ? 'Bầu cử 4 năm một lần: phiếu theo ảnh hưởng và thái độ của từng nhóm; đảng của nhóm được tạo từ hệ tư tưởng lãnh đạo.' : 'Không có bầu cử: người cầm quyền dựa vào các nhóm mạnh nhất không chống đối.'} Quân đội bất mãn, mạnh mà bị gạt khỏi chính phủ có thể đảo chính.</div>

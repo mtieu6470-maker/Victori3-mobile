@@ -12,7 +12,9 @@ import { IDEOLOGIES } from './igLeaders';
 import { setLaw } from './politics';
 import { data } from '../data/db';
 
-export interface Government { igs: IG[]; since: number; elections: boolean; nextElection: number; votes?: Record<string, number>; party?: string }
+export interface Government { igs: IG[]; since: number; elections: boolean; nextElection: number; votes?: Record<string, number>; party?: string;
+  /** GOV-02: formed by the player (kept until the next election; without elections, until the player changes it). */
+  manual?: boolean; reshuffledAt?: number }
 
 export const PARTY_OF: Record<string, string> = {
   royalist: 'conservative', traditionalist: 'conservative', conservative: 'conservative',
@@ -61,6 +63,34 @@ export function formGovernment(st: GameState, c: Country): Government {
   return { igs, since: st.tick, elections, nextElection: st.tick + 12 };
 }
 
+/**
+ * GOV-02 (V3 reference: the player chooses which interest groups form the government). Original rules: with elections
+ * the chosen groups' parties must hold a majority of the last vote; without, the chosen groups need RESHUFFLE.minClout
+ * of clout between them. A reshuffle costs RESHUFFLE.legitimacy and cannot be repeated within RESHUFFLE.cooldown months.
+ * The chosen government stays until the next election (or, without elections, until the player changes it).
+ */
+export const RESHUFFLE = { minClout: 0.25, maxGroups: 4, minGroupClout: 0.02, cooldown: 12, legitimacy: 5 } as const;
+/** Share of the last vote won by the parties of these groups. */
+export const voteShareOf = (c: Country, igs: IG[]): number => Object.entries(c.government?.votes ?? {}).filter(([p]) => igs.some((ig) => partyOfIG(c, ig) === p)).reduce((s, [, v]) => s + v, 0);
+export function reshuffleBlocker(st: GameState, c: Country, igs: IG[]): string | null {
+  const g = c.government; if (!g || c.decentralized) return 'No government';
+  const set = [...new Set(igs)];
+  if (!set.length || set.length > RESHUFFLE.maxGroups || set.some((x) => !(IGS as readonly string[]).includes(x))) return 'Invalid government';
+  if (set.some((x) => c.igs[x].clout <= RESHUFFLE.minGroupClout)) return 'A group without clout cannot govern';
+  if (g.reshuffledAt !== undefined && st.tick - g.reshuffledAt < RESHUFFLE.cooldown) return 'The government was reshuffled recently';
+  if (g.elections) { if (voteShareOf(c, set) < GOV.majority) return 'No majority from the last election'; }
+  else if (set.reduce((s, x) => s + c.igs[x].clout, 0) < RESHUFFLE.minClout) return 'Too little clout to rule';
+  return null;
+}
+export function reshuffleGovernment(st: GameState, c: Country, igs: IG[]): string | null {
+  const why = reshuffleBlocker(st, c, igs); if (why) return why;
+  const chosen = IGS.filter((ig) => igs.includes(ig));
+  c.government = { ...c.government!, igs: chosen, manual: true, reshuffledAt: st.tick };
+  c.legitimacy = clamp(c.legitimacy - RESHUFFLE.legitimacy, 0, 100);
+  log(st, { type: 'politics', text: `${c.name} forms a new government.`, textVi: `${c.nameVi} cải tổ chính phủ.`, actors: [c.id] });
+  return null;
+}
+
 /** Approval effect of being in or out of government. */
 export const governmentBonus = (c: Country, ig: IG) => (c.government ? (c.government.igs.includes(ig) ? GOV.approvalIn : GOV.approvalOut) : 0);
 
@@ -93,7 +123,8 @@ export function governmentMonth(st: GameState): void {
       if (elections) c.government.nextElection = st.tick + 1 + (hash(c.id) % GOV.termMonths);
       continue;
     }
-    if (st.tick >= c.government.nextElection) {
+    if (st.tick >= c.government.nextElection && c.government.manual && !elections) { c.government.nextElection = st.tick + 12; } // GOV-02: the player's choice stands
+    else if (st.tick >= c.government.nextElection) {
       const before = c.government.party;
       c.government = formGovernment(st, c);
       if (elections && c.id === st.player) log(st, { type: 'politics', text: `Election in ${c.name}: ${c.government.party} leads the government.`, textVi: `Bầu cử ở ${c.nameVi}: ${partyName(st, c, c.government.party ?? '')} lãnh đạo chính phủ${before && before !== c.government.party ? ` (thay ${partyName(st, c, before)})` : ''}.`, actors: [c.id] });

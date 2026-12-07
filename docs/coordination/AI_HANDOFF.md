@@ -1,3 +1,38 @@
+## 2026-12-07 — GOV-02: the player forms the government (Claude)
+
+V3 reference: the player chooses which interest groups form the government. The rules and numbers here are original.
+
+- **`src/engine/systems/government.ts`:**
+  - `RESHUFFLE`: `minClout 0.25`, `maxGroups 4`, `minGroupClout 0.02`, `cooldown 12`, `legitimacy 5`.
+  - `voteShareOf(c, igs)`: the share of the last vote won by those groups' parties.
+  - `reshuffleBlocker` and `reshuffleGovernment`:
+    - with elections, the chosen groups' parties need a majority of the last vote;
+    - without elections, the chosen groups need 25% clout between them;
+    - every chosen group needs more than 2% clout;
+    - 1 to 4 groups;
+    - a reshuffle costs 5 legitimacy;
+    - once every 12 months at most.
+  - The chosen government stays until the next election. Without elections it stays until the player changes it: `governmentMonth` skips the yearly automatic re-formation when `manual` is set.
+  - The choice matters because the government's groups get +1.5 approval while those outside get −0.5. That feeds legitimacy, which is weighted by clout × approval. The government's groups also push or block reforms through `governmentPush`. So the player trades legitimacy (powerful groups) against reform (groups that want the law).
+- **Optional `Government.manual` and `reshuffledAt`:** validated in `stateContract.ts`; older saves stay valid.
+- **`commands.ts`:** new `reshuffle_government {igs}` command.
+- **`Politics.tsx` `ReshuffleBox`, Government tab:**
+  - group buttons with their clout;
+  - the vote share or clout of the selection against the threshold;
+  - the exact reason when a selection is refused.
+- **`theme.css`: added `.btn.on`.** This fixes a pre-existing UI bug: 25 toggle buttons (consumption taxes, trade policy, subsidies, doctrine, mobilisation options and others) used the `on` class, but no style existed, so a switched-on button looked the same as an off one.
+- **Tests:** `tests/government-reshuffle.test.ts` (2 tests):
+  - without elections: too little clout is refused, a valid reshuffle costs legitimacy, a second one inside the cooldown is refused, the choice survives the yearly re-formation, and save/validate round-trips;
+  - with elections: a minority is refused, a majority is accepted, and the next election replaces the government.
+- **Checks:**
+  - `tsc` clean; `npm run build` passes;
+  - screenshots of the Russia and Britain government tabs after 2 months show no page errors, and the selected groups are highlighted;
+  - full suite: 102 files, 600/600 tests passed.
+- **Not done:**
+  - the AI never reshuffles (it keeps the automatic formation);
+  - no V3-style head of state or ruler ideology choice;
+  - at 1 January 1836 no government exists yet, so the section appears after the first month (pre-existing POL-03 behaviour).
+
 ## 2026-12-07 — ALERTS-01: what needs the player's attention (Claude)
 
 V3 reference: alerts that flag problems needing action. The text here is original.
