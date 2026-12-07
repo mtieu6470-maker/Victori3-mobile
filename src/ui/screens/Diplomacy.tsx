@@ -20,7 +20,7 @@ import { PactList, openPactDialog } from './Pacts';
 import { pactsOf } from '../../engine/systems/pacts';
 import { ATTITUDES, attitude } from '../../engine/systems/attitudes';
 import { OBLIG, giftCost, owes } from '../../engine/systems/obligations';
-import { INFLUENCE, influenceCapacity, influenceUse } from '../../engine/systems/influence';
+import { INFLUENCE, influenceBlocker, influenceCapacity, influenceUse } from '../../engine/systems/influence';
 import { INTEREST, STRATEGIC_BY_ID, STRATEGIC_IDS, hasInterest, homeRegion, interestSlots } from '../../engine/systems/interests';
 import { PLAY, GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 const GOAL_OPTIONS = ['conquer', 'treaty_port', 'reparations', 'force_open_market', 'humiliate', 'subjugate', 'make_protectorate', 'make_tributary', 'regime_change', 'transfer_subject', 'liberate_subject', 'cut_down_to_size', 'ban_slavery', 'contain_threat'];
@@ -169,7 +169,7 @@ function CountryActions({ st, target }: { st: GameState; target: string }) {
         <Sec title="Hành động ngoại giao" icon="diplomacy">
           {action('Cải thiện quan hệ', '+3 mỗi lần', 'Thực hiện', () => send({ type: 'improve_relations', target }, `Quan hệ với ${shortName(st, target)} được cải thiện`))}
           {isAlly ? action('Hủy liên minh', 'Giảm quan hệ và uy tín', 'Hủy', () => send({ type: 'break_alliance', target }, `Đã hủy liên minh với ${shortName(st, target)}`), { danger: true })
-            : action('Đề nghị liên minh', subj ? 'Không thể: có quan hệ chư hầu' : `Đối phương ${acc >= 0 ? 'sẽ chấp nhận' : 'sẽ từ chối'} (${acc >= 0 ? '+' : '−'}${fmt(Math.abs(acc), 1)})`, 'Đề nghị', () => send({ type: 'propose_alliance', target }, `Liên minh với ${shortName(st, target)} được thiết lập`), { disabled: subj })}
+            : action('Đề nghị liên minh', subj ? 'Không thể: có quan hệ chư hầu' : (influenceBlocker(st, me!, 'alliance') ?? influenceBlocker(st, target, 'alliance')) ? `Không thể: ${influenceBlocker(st, me!, 'alliance') ? 'ta' : 'đối phương'} không đủ ảnh hưởng ngoại giao (cần ${INFLUENCE.alliance})` : `Đối phương ${acc >= 0 ? 'sẽ chấp nhận' : 'sẽ từ chối'} (${acc >= 0 ? '+' : '−'}${fmt(Math.abs(acc), 1)})`, 'Đề nghị', () => send({ type: 'propose_alliance', target }, `Liên minh với ${shortName(st, target)} được thiết lập`), { disabled: subj })}
           {!isRiv && action('Tuyên bố đối thủ', 'Quan hệ giảm dần theo thời gian', 'Tuyên bố', () => send({ type: 'declare_rival', target }, `${shortName(st, target)} là đối thủ của ta`))}
           {me && me !== target && ((st.embargoes ?? []).some((e) => e.by === me && e.target === target)
             ? action('Dỡ bỏ cấm vận', 'Thương mại của họ phục hồi', 'Dỡ bỏ', () => send({ type: 'embargo', target, on: false }, `Dỡ cấm vận ${shortName(st, target)}`))

@@ -1,7 +1,8 @@
 // INFLUENCE-01: diplomatic influence (V3 reference: a country's diplomatic capacity is limited; alliances, pacts,
 // guarantees, subjects and declared interests each tie up part of it, and a country without spare capacity cannot
 // take on new commitments). Original rules and numbers.
-// - Capacity: a base, more for a great power, more for a larger economy.
+// - Capacity: a base, more for a great power, more for a larger economy, more with long-distance communication
+//   (INFLUENCE-02: the telegraph and radio telegraphy each add INFLUENCE.tech).
 // - Use: bilateral alliances, guarantees (other than those a treaty already carries), treaties in force, subjects and
 //   declared interests. Historical bloc treaties (source 'bloc:' / 'pbloc:') are not counted: they are recorded
 //   arrangements, and power-bloc membership has its own rules.
@@ -18,6 +19,7 @@ import { hash } from './commanders';
 export const INFLUENCE = {
   base: 10, greatPower: 30, gdpFactor: 2, gdpMax: 20,
   alliance: 6, guarantee: 3, pact: 3, subject: 2, interest: 4,
+  tech: { telegraph: 5, radio_telegraphy: 5 } as Record<string, number>,
 } as const;
 export type InfluenceItem = 'alliance' | 'guarantee' | 'pact' | 'subject' | 'interest';
 
@@ -26,7 +28,8 @@ export interface InfluenceUse { alliance: number; guarantee: number; pact: numbe
 const counted = (source?: string) => !source?.startsWith('bloc:') && !source?.startsWith('pbloc:');
 
 export function influenceCapacity(st: GameState, c: Country): number {
-  return INFLUENCE.base + (greatPowers(st).includes(c.id) ? INFLUENCE.greatPower : 0) + Math.min(INFLUENCE.gdpMax, INFLUENCE.gdpFactor * Math.sqrt(Math.max(0, c.gdp) / 1e9));
+  return INFLUENCE.base + (greatPowers(st).includes(c.id) ? INFLUENCE.greatPower : 0) + Math.min(INFLUENCE.gdpMax, INFLUENCE.gdpFactor * Math.sqrt(Math.max(0, c.gdp) / 1e9))
+    + Object.entries(INFLUENCE.tech).reduce((s, [t, v]) => s + (c.techs.includes(t) ? v : 0), 0);
 }
 
 /** Influence tied up by every alive country, in one pass over treaties, pacts and countries. */

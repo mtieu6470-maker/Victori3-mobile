@@ -55,4 +55,15 @@ describe('INFLUENCE-01 diplomatic influence', () => {
     };
     expect(run()).toEqual(run());
   });
+
+  it('INFLUENCE-02: long-distance communication technology adds capacity', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: null as unknown as string });
+    const c = st.countries.SPA;
+    c.techs = c.techs.filter((t) => t !== 'telegraph' && t !== 'radio_telegraphy');
+    const cap0 = influenceCapacity(st, c);
+    c.techs.push('telegraph');
+    expect(influenceCapacity(st, c)).toBeCloseTo(cap0 + INFLUENCE.tech.telegraph, 12);
+    c.techs.push('radio_telegraphy');
+    expect(influenceCapacity(st, c)).toBeCloseTo(cap0 + INFLUENCE.tech.telegraph + INFLUENCE.tech.radio_telegraphy, 12);
+  });
 });

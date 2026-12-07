@@ -1,3 +1,29 @@
+## 2026-12-07 — INFLUENCE-02, parity matrix refresh, FISC-06 attempt reverted (Claude)
+
+- **INFLUENCE-02:**
+  - Influence capacity +5 each for the `telegraph` and `radio_telegraphy` technologies (`INFLUENCE.tech`; design rationale: long-distance communication). Test added to `influence.test.ts`.
+  - The relations panel's "Đề nghị liên minh" (Propose alliance) row says when we or the other side lacks influence, instead of showing the acceptance score.
+- **Parity matrix** (`docs/audit/GLOBAL_VICTORIA3_FEATURE_PARITY_MATRIX.csv`):
+  - Two columns added: `status_2026_12_07` and `evidence_2026_12_07`.
+  - The 2026-11-21 column was stale; for example, production methods, diplomatic plays, power blocs, movements and parties were marked NOT_STARTED although code and tests exist.
+  - 13 rows updated with code paths and tests, all conservatively marked PARTIAL; depth against V3 was not re-audited.
+  - The other rows carry the old value with the note "not re-audited".
+- **FISC-06 attempt, reverted (not committed):**
+  - **Problem:** AI countries had earmarked construction money that sat unused. In 1846 QNG's earmarked pool was 54% of its treasury, with 3 state projects against a queue cap of 60. The pool was lost to the reserve limit.
+  - **Variant A:** with idle funds, accept any non-negative return and up to 3 projects a month. State projects 287 vs 143, but world GDP −1.8% and GBR −5% (seed 1).
+  - **Variant B:** with idle funds, only railways and the university pass regardless of return. Across seeds 1–3 (variant vs baseline):
+
+    | Seed | World GDP | Countries losing reserves |
+    |---|---|---|
+    | 1 | 841 vs 855 | 69 vs 74 |
+    | 2 | 844 vs 845 | 82 vs 77 |
+    | 3 | 845 vs 852 | 83 vs 79 |
+
+    No consistent gain.
+  - **Decision:** keep the current rule. Excess over the limit is lost, as with V3's gold-reserve limit.
+  - **Note for later:** seed-to-seed variance is large (GBR 72.5–76.1 bn in 1846 with identical code), so economic changes must be judged over several seeds.
+- **Full suite:** 91 files, 576/576 passed, EXIT=0. The build passes.
+
 ## 2026-12-07 — FISC-05: fix the AI tax spiral to the 2% floor (Claude)
 
 - **Cause** (found during BUREAU-01; the fault is in Claude's own FISC-03):
