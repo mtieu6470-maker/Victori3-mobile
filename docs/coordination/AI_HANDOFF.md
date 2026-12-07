@@ -1,3 +1,47 @@
+## 2026-12-07 — CONFED-01: the German Confederation binds its AI members (Claude)
+
+Problem (found while measuring FORM-02): in Historical Mode the AI Prussia annexed Mecklenburg-Schwerin (April 1836), Hanover (August 1838) and Nassau (1846–1848) through diplomatic plays, in both measured seeds. Historically the German states were bound by the Federal Act of 1815 (art. 11) not to make war on one another until the Confederation broke apart in June 1866.
+
+- **Data:**
+  - new organisation `GERMAN_CONFED` (type `confederation`, founded 1815-06-08, dissolved 1866-06-14) in `historical_data/diplomacy/blocs.json`;
+  - curated by Claude, not CG-46. Sources: `sheehan_1989`, `nipperdey_1996` (both already in `sources.json`). The note gives art. 11, the June 1866 break-up and the Peace of Prague;
+  - 37 member capitals (registry English names), all from the 1815 founding except Hesse-Homburg (admitted 1817; the record holds the year only, as `1817-01-01`);
+  - Holstein and Lauenburg (Danish crown) and Luxembourg (Dutch crown) are left out, because their holders in the game are not German states;
+  - membership passes to whoever holds a member capital, as for the other organisations;
+  - `tools/data/build-blocs.ts` keeps curated organisations (`CURATED_ORGS`) when the file is regenerated. Re-running it changes only the description, which now names the curated entry.
+- **Engine (`blocs.ts` `confederationOf(st, a, b)`):**
+  - Historical Mode only;
+  - returns the confederation both countries belong to on the current date;
+  - member sets are cached once per tick.
+- **The rule binds the AI, not the player.** The player's state is protected like a member's.
+  - `startPlay`: an AI member may not open a play against a fellow member ('Confederation members may not make war on each other').
+  - `warAI`: such targets are skipped.
+  - `joinPlay`: an AI member may not back a side whose members include a fellow member. This covers the AI lean-in, the sway offers and the player's own sway requests.
+  - `warSides`: an AI member is not drawn into a war against a fellow member by alliance or guarantee (not counted as a refusal, so there is no relations penalty), by the attacker's power bloc, or by great-power intervention. The player is still asked (`called`).
+  - Story events of the record (`declare_war`) are not affected.
+- **Tests:** `tests/confederation.test.ts` (3 tests):
+  - the data and sources;
+  - Prussia and Hanover, and Austria and Bavaria, are bound; Denmark and France are not;
+  - plays are refused between AI members; the player's Hanover is protected but may attack Oldenburg;
+  - Sandbox, and July 1866, lift the rule;
+  - Hanover (allied) and Austria (guarantor) are not drawn in when Prussia attacks Denmark, and Hanover is not listed as refusing;
+  - Bavaria may back Prussia but not Denmark; Sweden may back Denmark;
+  - the player's Hanover is called and may join.
+
+**Measured** (Historical observer, seeds 1 and 2, 1836–1851, `ger.mts`, same script on the previous commit):
+- **Before:** 3 plays between members in each seed; Prussia annexed Mecklenburg-Schwerin (1836-4) and Hanover (1838-8) in both seeds, and Nassau (1846-12 / 1848-4); 34 of 37 German states alive in 1851.
+- **After:** no plays between members, no transfers between members, 37 of 37 alive.
+- **Speed:** 307–312 ms per month against 322–329 (same machine, runs in parallel; no slowdown).
+
+**Checks:**
+- `tsc` clean; `npm run data` passes;
+- `blocs`, `formation`, `formation-war` and `confederation` tests pass;
+- full suite: 105 files, 608/608 tests passed.
+
+**Not done / observed:**
+- **Mergers in the record are not applied.** The record's peaceful mergers of small German states (Hohenzollern to Prussia in 1850, in `historical_ownership_changes.json`; the Anhalt and Reuss mergers) are only used to measure divergence (`historicalOwner`), not applied by the simulation. All 37 states are therefore still alive in 1851, where history had fewer. This is a candidate for a later slice.
+- **Other confederations:** none are recorded yet. The rule reads any organisation of type `confederation`.
+- **Federal action:** the Confederation does not yet act as a body: no federal execution, and no joint defence of a member attacked from outside.
 ## 2026-12-07 — FORM-02: the unification war goal (Claude)
 
 V3 reference: the leader of a nation's unification may demand that a whole state of the same nation join it. The rules and numbers here are original.

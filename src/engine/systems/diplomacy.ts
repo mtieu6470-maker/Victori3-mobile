@@ -12,6 +12,7 @@ import { sharesBorder } from './politics';
 import { coreNationOf } from './population';
 import { ATTITUDES, attitude } from './attitudes';
 import { nonAggression } from './pacts';
+import { confederationOf } from './blocs';
 
 export const allied = (st: GameState, a: string, b: string) => st.treaties.some((t) => t.type === 'alliance' && t.members.includes(a) && t.members.includes(b));
 export const rivals = (st: GameState, a: string, b: string) => st.rivalries.includes(relKey(a, b));
@@ -163,28 +164,32 @@ export function warSides(st: GameState, attacker: string, defender: string, goal
   const joined: { id: string; reason: 'subject' | 'alliance' | 'guarantee' | 'great_power' }[] = [];
   const refused: string[] = []; // allies of the defender who decline the call to arms
   const called: string[] = []; // CTA-01: the player, if an ally of the defender, decides for itself
+  // CONFED-01: an AI member of a recorded confederation is never drawn into a war against a fellow member
+  const bound = (m: string, foes: string[]) => m !== st.player && foes.some((f) => confederationOf(st, m, f));
   // subjects follow overlords
   for (const c of Object.values(st.countries)) if (c.alive && c.overlord === attacker && c.subjectType !== 'tributary' && c.subjectType !== 'personal_union' && !c.subjectPact?.exempt /* PB-03a: exempt from service */) { attackers.push(c.id); joined.push({ id: c.id, reason: 'subject' }); }
   // defensive alliances and guarantees (a country already fighting for the attacker, e.g. its subject, cannot also defend)
   for (const t of st.treaties) {
     if (t.type === 'alliance' && t.members.includes(defender)) for (const m of t.members) if (m !== defender && !attackers.includes(m) && !defenders.includes(m) && st.countries[m]?.alive && !t.members.includes(attacker)) {
       if (m === st.player) { if (!called.includes(m)) called.push(m); continue; }
+      if (bound(m, attackers)) continue;
       // PB-03b defensive cooperation III: bloc members are obliged to stand by a partner
       const obliged = t.source?.startsWith('pbloc:') && !!st.countries[m].blocMods?.obliged;
       if (obliged || joinWillingness(st, m, attacker, defender) > 0) { defenders.push(m); joined.push({ id: m, reason: 'alliance' }); } else if (!refused.includes(m)) refused.push(m);
     }
-    if (t.type === 'guarantee' && t.members[1] === defender && !attackers.includes(t.members[0]) && !defenders.includes(t.members[0])) { defenders.push(t.members[0]); joined.push({ id: t.members[0], reason: 'guarantee' }); }
+    if (t.type === 'guarantee' && t.members[1] === defender && !attackers.includes(t.members[0]) && !defenders.includes(t.members[0]) && !bound(t.members[0], attackers)) { defenders.push(t.members[0]); joined.push({ id: t.members[0], reason: 'guarantee' }); }
   }
   // PB-02: members of the attacker's power bloc with offensive coordination may join its war (AI only)
   const ab = a.bloc ? st.powerBlocs?.[a.bloc] : undefined;
   if (ab?.leader === attacker) for (const m of ab.members) {
     const mc = st.countries[m];
-    if (m === attacker || m === st.player || !mc?.alive || attackers.includes(m) || defenders.includes(m) || !(mc.blocMods?.attack)) continue;
+    if (m === attacker || m === st.player || !mc?.alive || attackers.includes(m) || defenders.includes(m) || !(mc.blocMods?.attack) || bound(m, defenders)) continue;
     if (joinWillingness(st, m, defender, attacker) + mc.blocMods.attack > 1) { attackers.push(m); joined.push({ id: m, reason: 'alliance' }); }
   }
   // great-power intervention against an aggressive rival
   for (const gp of greatPowers(st)) {
     if (attackers.includes(gp) || defenders.includes(gp) || gp === st.player) continue; // the player is never drafted
+    if (bound(gp, attackers)) continue;
     const conquest = goals.some((g) => g.type !== 'independence');
     if (postwarNorm(st) && conquest && getRel(st, gp, defender) >= 0 && joinWillingness(st, gp, attacker, defender) > POST_1945_NORM.interventionThreshold) { defenders.push(gp); joined.push({ id: gp, reason: 'great_power' }); continue; }
     if ((rivals(st, gp, attacker) && getRel(st, gp, defender) > 10) || (st.countries[gp].ai.planTarget === `support:${defender}`)) {

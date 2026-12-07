@@ -6,6 +6,7 @@
 // sway third parties with promised war goals; uncommitted states lean in by their own interests) → countdown
 // (sides locked) → war. At any point after the opening a leader may back down: the target concedes the PRIMARY
 // demand (enforced without a war; secondary demands are not), or the initiator withdraws (prestige loss).
+import { confederationOf } from './blocs';
 import { unifyBlocker } from './formation';
 import { nationVi } from '../data/nationsVi';
 import { releasableNations } from './independence';
@@ -68,6 +69,8 @@ export function startPlay(st: GameState, initiator: string, target: string, goal
   if (!goals.length) return 'No demand';
   // WARGOAL-LIB: a nation can be liberated only from regions the target holds
   if (goals.some((g) => g.type === 'liberate_nation' && (!g.nation || !releasableNations(st, g.target).some((x) => x.nation === g.nation)))) return 'No such nation to liberate';
+  // CONFED-01: an AI member of a recorded confederation may not make war on a fellow member
+  if (initiator !== st.player && confederationOf(st, initiator, target)) return 'Confederation members may not make war on each other';
   // FORM-02: only the leader of a unification may demand a whole state of its nation
   if (goals.some((g) => g.type === 'unify_state' && unifyBlocker(st, g.by, g.target))) return 'Not a unification target';
   if (inPlay(st, initiator)) return 'Already in a diplomatic play';
@@ -147,6 +150,8 @@ export function joinPlay(st: GameState, playId: string, who: string, side: 'a' |
   if (p.attackers.includes(who) || p.defenders.includes(who)) return 'Already in this crisis';
   if (inPlay(st, who)) return 'Already in another crisis';
   const c = st.countries[who]; if (!c?.alive || c.decentralized) return 'Invalid country';
+  // CONFED-01: an AI member of a recorded confederation may not back a side against a fellow member
+  if (who !== st.player && (side === 'a' ? p.defenders : p.attackers).some((m) => confederationOf(st, who, m))) return 'Confederation members may not make war on each other';
   (side === 'a' ? p.attackers : p.defenders).push(who);
   if (goal) { p.goals.push({ ...goal }); p.sways.push({ to: who, side, goal: { ...goal }, tick: st.tick }); }
   const leader = side === 'a' ? p.initiator : p.target;

@@ -58,6 +58,29 @@ export function blocsMonth(st: GameState): void {
  * the founders join on 1 July 1968, later members on their accession. The player is never enrolled.
  */
 export const EEC_UNION = 'cu_EEC_EU';
+
+/**
+ * CONFED-01 (Historical Mode): a recorded confederation (type 'confederation'; the German Confederation 1815–1866)
+ * bars its members from making war on one another (Federal Act of 1815, art. 11). The AI members are bound. The
+ * player's state is protected like a member but, as with the other recorded obligations, not bound by it.
+ * Returns the confederation's id when a and b both hold member capitals, else null.
+ */
+let confed: { st: GameState | null; tick: number; sets: [string, Set<string>][] } = { st: null, tick: -1, sets: [] };
+export function confederationOf(st: GameState, a: string, b: string): string | null {
+  if (st.mode !== 'historical') return null;
+  if (confed.st !== st || confed.tick !== st.tick) {
+    const today = dateStr(st.date); const sets: [string, Set<string>][] = [];
+    for (const o of data().db.organisations ?? []) {
+      if (o.type !== 'confederation' || o.founded > today || (o.dissolved && today >= o.dissolved)) continue;
+      const set = new Set<string>();
+      for (const m of o.members) { if (m.from > today || (m.to && today >= m.to)) continue; const h = holderOfCapital(st, m.capital); if (h) set.add(h.id); }
+      sets.push([o.id, set]);
+    }
+    confed = { st, tick: st.tick, sets };
+  }
+  for (const [id, set] of confed.sets) if (set.has(a) && set.has(b)) return id;
+  return null;
+}
 function organisationsMonth(st: GameState, today: string): void {
   const orgs = data().db.organisations ?? [];
   if (!orgs.length) return;

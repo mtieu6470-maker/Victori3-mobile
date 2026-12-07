@@ -2,6 +2,7 @@
 // function built from the country's state and personality; in Historical Mode the historical layer adds a bias
 // term (historicalBias) to some utilities. Anti-stagnation safeguards: cooldowns, anti-oscillation of laws,
 // war duration caps (military.ts) and minimum activity guarantees.
+import { confederationOf } from '../systems/blocs';
 import { unifyBlocker } from '../systems/formation';
 import { aiAdminBudget } from '../systems/bureaucracy';
 import { influenceBlocker } from '../systems/influence';
@@ -458,6 +459,7 @@ function warAI(st: GameState, c: Country) {
     const t = st.countries[tid]; if (!t?.alive || tid === c.overlord || t.overlord === c.id || allied(st, c.id, tid)) continue;
     if (c.decentralized && t.decentralized) continue; // placeholder polities do not conquer each other
     if (st.player === tid && st.tick < 24) continue; // grace period for the player
+    if (confederationOf(st, c.id, tid)) continue; // CONFED-01: fellow members of the German Confederation (Historical Mode)
     const tRegions = regionsOf(st, tid);
     const reachable = tRegions.filter((r) => { const i = d.regionIndex.get(r.id)!; return d.landNeighbors[i].some((n) => st.regions[d.regionIndex.get(n)!].owner === c.id) || (navalStrength(c) > 5 && d.seaNeighbors[i].some((s) => st.regions[d.regionIndex.get(s.r)!].owner === c.id)) || c.claims.includes(r.id); });
     if (!reachable.length) continue;
