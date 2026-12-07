@@ -1,7 +1,7 @@
 // Military window: Forces (army and navy status against targets, effective strength, force targets for the
 // player, comparison with the strongest armies, yearly army size) and Wars (each war with sides, war goals, score,
 // exhaustion, battles, occupation and the actions the engine allows).
-import { WS, warSupportParts } from '../../engine/systems/warSupport';
+import { WS, memberSupport, warSupportParts } from '../../engine/systems/warSupport';
 import { useState } from 'preact/hooks';
 import type { GameState, War } from '../../engine/types';
 import { armyStrength, navalStrength, goalPrice, peaceAcceptance } from '../../engine/systems/military';
@@ -127,7 +127,7 @@ function SupportBreakdown({ st, w, side }: { st: GameState; w: War; side: 'a' | 
   const p = warSupportParts(st, w, side);
   const parts: [string, number][] = [['mệt mỏi', p.exhaustion], ['bị chiếm đóng', p.occupation], ['mất thủ đô', p.capital], ['cục diện', p.course], ['thời gian', p.duration], ['bảo vệ quê hương', p.homeland]];
   const sg = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v))}`;
-  return <div class="note">Ủng hộ chiến tranh ({side === 'a' ? 'bên tấn công' : 'bên phòng thủ'}): 100 {parts.filter(([, v]) => Math.abs(v) >= 0.5).map(([k, v]) => `${sg(v)} ${k}`).join(' ')} = <b>{fmt(p.total)}</b>. Dưới 0: dân chúng cấp tiến hơn, sĩ khí giảm; từ {WS.capitulate} trở xuống mà đang thua rõ (điểm chiến tranh quá {WS.losingScore}) thì phải đầu hàng.</div>;
+  return <div class="note">Ủng hộ chiến tranh ({side === 'a' ? 'bên tấn công' : 'bên phòng thủ'}): 100 {parts.filter(([, v]) => Math.abs(v) >= 0.5).map(([k, v]) => `${sg(v)} ${k}`).join(' ')} = <b>{fmt(p.total)}</b>. Dưới 0: dân chúng cấp tiến hơn, sĩ khí giảm; từ {WS.capitulate} trở xuống mà đang thua rõ (điểm chiến tranh quá {WS.losingScore}) thì phải đầu hàng; một thành viên (không phải nước dẫn đầu) có mức ủng hộ riêng tụt tới mức đó sẽ ký hòa ước riêng và rút khỏi chiến tranh.</div>;
 }
 function WarCard({ st, w, ours }: { st: GameState; w: War; ours: boolean }) {
   const id = viewedId(st); const mine = canCommand(st, id);
@@ -136,7 +136,7 @@ function WarCard({ st, w, ours }: { st: GameState; w: War; ours: boolean }) {
   const side = (members: string[], leader: string, ex: number, label: string, sup?: number) => (
     <div class="side">
       <div class="sl">{label}</div>
-      {members.map((m) => <div key={m} class="sm-row"><CountryLink st={st} id={m} />{m === leader && <span class="dim"> · dẫn đầu</span>}</div>)}
+      {members.map((m) => <div key={m} class="sm-row"><CountryLink st={st} id={m} />{m === leader ? <span class="dim"> · dẫn đầu</span> : !w.nominal?.includes(m) && <span class="dim"> · ủng hộ {fmt(memberSupport(st, w, m).total)}</span>}</div>)}
       <div class="gauge"><span>Mệt mỏi</span><Bar frac={ex / 100} color="var(--neg)" /><b class="num">{fmt(ex)}</b></div>
       {sup !== undefined && <div class="gauge"><span>Ủng hộ</span><Bar frac={(sup + 100) / 200} color={sup < 0 ? 'var(--neg)' : 'var(--info)'} /><b class="num">{fmt(sup)}</b></div>}
     </div>

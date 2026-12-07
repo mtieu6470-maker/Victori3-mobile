@@ -62,3 +62,31 @@ describe('WS-01 war support', () => {
     expect(warWeariness(st, d)).toBe(0);
   });
 });
+
+describe('WS-02 separate peace', () => {
+  it('a member whose own support collapsed leaves the war while its side is clearly losing; the leader stays', async () => {
+    const { separatePeaces } = await import('../src/engine/systems/military');
+    const { memberSupport } = await import('../src/engine/systems/warSupport');
+    const { st, w, a, d } = setup();
+    const m = Object.values(st.countries).filter((c) => c.alive && !c.decentralized && !c.overlord && c.id !== a && c.id !== d && !st.wars.some((x) => x.attackers.members.includes(c.id) || x.defenders.members.includes(c.id))).map((c) => c.id).sort()[0];
+    w.defenders.members.push(m);
+    w.goals.push({ by: a, type: 'humiliate', target: m });
+    const mRegs = st.regions.filter((r) => r.owner === m);
+    for (const r of mRegs) r.controller = a;
+    st.countries[m].warExhaustion = 100; delete st.countries[m].truce;
+    const prestige = st.countries[m].prestige;
+    expect(memberSupport(st, w, m).total).toBeLessThanOrEqual(WS.capitulate);
+    w.score = 0; separatePeaces(st, w);
+    expect(w.defenders.members).toContain(m); // not clearly losing: stays
+    st.countries[d].warExhaustion = 100; w.score = WS.losingScore + 5;
+    for (const r of st.regions.filter((x) => x.owner === d)) r.controller = a;
+    separatePeaces(st, w);
+    expect(w.defenders.members).not.toContain(m);
+    expect(w.defenders.members).toContain(d); // the war leader never makes a separate peace
+    expect(w.goals.some((g) => g.target === m)).toBe(false);
+    expect(st.countries[m].prestige).toBeLessThan(prestige - 5); // humiliated and defeated
+    expect(mRegs.every((r) => r.controller === r.owner)).toBe(true);
+    expect(st.countries[m].truce).toEqual({ with: a, until: st.tick + 60 });
+    expect(() => validateNestedState(st)).not.toThrow();
+  });
+});

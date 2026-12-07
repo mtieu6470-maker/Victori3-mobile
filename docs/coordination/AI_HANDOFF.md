@@ -1,3 +1,27 @@
+## 2026-12-07 — WS-02: separate peace (Claude)
+
+V3 reference: a participant whose war support collapses capitulates on its own. The rules here are original.
+
+- **`memberSupport(st, w, id)`** (`warSupport.ts`): one member's own war support. It uses the member's own exhaustion, the occupation of its own population and its own capital, plus the side's course, the war's duration and the homeland bonus for defenders.
+  - `warSupportParts` now goes through the same function with the whole side.
+- **`separatePeaces` / `leaveWar`** (`military.ts`), called each month before the side-collapse rule. A member makes a separate peace when all of these hold:
+  - it is not the war leader;
+  - it is not a nominal belligerent;
+  - its own support is at −50 or below;
+  - its side is clearly losing (score beyond 10).
+- **A separate peace:**
+  - enforces the enemy's goals against the member and drops its own goals;
+  - returns the regions occupied between it and the enemy;
+  - removes it from the war;
+  - gives it a five-year truce with the enemy leader (if it has no truce in force), −5 prestige, and relations −30 with the enemy;
+  - is logged.
+- **UI:** each non-leader member in a war card shows its own support. The explanatory line mentions separate peace.
+- **Test:** `tests/war-support.test.ts` gains 1 test (3 in total). It checks that the member stays while its side is not clearly losing and leaves once it is, that the leader stays, and the goal, prestige, control and truce outcomes.
+- **Measured honestly** (AI only, 1836–1866, seeds 1–3, before and after in separate worktrees):
+  - separate peaces: 2 in seed 2 (Kabul and Khiva in the Russia–Bukhara war) and 0 in seeds 1 and 3;
+  - seeds 1 and 3 are identical to before;
+  - GDP 1.25–1.27 T and 206–207 countries, against 1.25–1.26 T and 206–210 before.
+
 ## 2026-12-07 — IGACT-02: the AI lobbies for the law it debates (Claude)
 
 - **New `aiReformLobbying(st, c)` in `politics.ts`, called at the start of each country's monthly politics step:**

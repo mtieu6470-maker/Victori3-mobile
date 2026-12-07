@@ -1,5 +1,5 @@
 // Military Engine (shared): army/navy strength, recruitment, fronts, battles, occupation, war score, peace.
-import { WS, lowestWarSupport, supportCollapse, updateWarSupport } from './warSupport';
+import { WS, lowestWarSupport, memberSupport, supportCollapse, updateWarSupport } from './warSupport';
 import { liberateNation } from './independence';
 import { mod } from '../mods';
 import { postwarNorm, POST_1945_NORM } from './diplomacy';
@@ -188,10 +188,46 @@ function warMonth(st: GameState, w: War) {
   if (w.score > 55 || (w.score > 25 && exD > 60) || (w.score > 10 && exD > 85)) return endWar(st, w, 'attackers', 'capitulation');
   // exhaustion alone never forces capitulation: an exhausted side gives up only while it is also losing
   if (w.score < -45 || (w.score < -10 && exA > 60) || (w.score < 0 && exA > 92)) return endWar(st, w, 'defenders', 'defeat of the attackers');
+  separatePeaces(st, w); // WS-02
   // WS-01: a side whose war support has collapsed gives up while it is losing
   const collapse = supportCollapse(w); if (collapse) return endWar(st, w, collapse, 'collapse of war support');
   if (months > 72 && Math.abs(w.score) < 20) return endWar(st, w, 'white', 'stalemate');
   if (months > 144) return endWar(st, w, w.score > 0 ? 'attackers' : w.score < 0 ? 'defenders' : 'white', 'exhaustion after twelve years');
+}
+
+/**
+ * WS-02 (V3 reference: a participant whose war support collapses capitulates on its own). A member other than the war
+ * leader (and not a nominal belligerent) whose own support is at WS.capitulate or below, while its side is clearly
+ * losing, leaves the war: the enemy's goals against it are enforced, its own goals are dropped, occupied regions
+ * between it and the enemy return to their owners, and it keeps a five-year truce with the enemy leader.
+ */
+export function separatePeaces(st: GameState, w: War): void {
+  for (const side of ['a', 'd'] as const) {
+    const own = side === 'a' ? w.attackers : w.defenders;
+    const losing = side === 'a' ? w.score < -WS.losingScore : w.score > WS.losingScore;
+    if (!losing) continue;
+    for (const m of [...own.members]) {
+      if (m === own.leader || w.nominal?.includes(m) || memberSupport(st, w, m).total > WS.capitulate) continue;
+      leaveWar(st, w, m, side);
+    }
+  }
+}
+export function leaveWar(st: GameState, w: War, m: string, side: 'a' | 'd'): void {
+  const own = side === 'a' ? w.attackers : w.defenders, enemy = side === 'a' ? w.defenders : w.attackers;
+  const enemySet = new Set(enemy.members);
+  for (const g of w.goals) if (g.target === m && enemySet.has(g.by)) applyGoal(st, w, g, side === 'd');
+  w.goals = w.goals.filter((g) => g.target !== m && g.by !== m);
+  for (const r of st.regions) if (r.controller !== r.owner && ((r.owner === m && enemySet.has(r.controller)) || (r.controller === m && enemySet.has(r.owner)))) r.controller = r.owner;
+  const d = data();
+  w.occupied = w.occupied.filter((id) => { const r = st.regions[d.regionIndex.get(id) ?? -1]; return !!r && r.controller !== r.owner; });
+  own.members = own.members.filter((x) => x !== m);
+  const c = st.countries[m];
+  if (c) {
+    c.lastWarLost = st.tick; c.prestige -= 5;
+    if (!c.truce || c.truce.until <= st.tick) c.truce = { with: enemy.leader, until: st.tick + 60 };
+  }
+  for (const e of enemy.members) setRel(st, m, e, -30);
+  log(st, { type: 'war', text: `${c?.name ?? m} makes a separate peace and leaves ${w.name}.`, textVi: `${c?.nameVi ?? m} ký hòa ước riêng và rút khỏi ${w.name}.`, actors: [m, enemy.leader] });
 }
 
 export function endWar(st: GameState, w: War, winner: 'attackers' | 'defenders' | 'white', how: string) {

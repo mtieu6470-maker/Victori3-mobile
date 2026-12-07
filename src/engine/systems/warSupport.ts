@@ -6,6 +6,8 @@
 // - the war's course: the side's war score (losing costs more than winning gains);
 // - duration: a long war wears support down after two years;
 // - homeland: the defenders rally in defence of their soil.
+// WS-02: each member also has its own support (its own exhaustion, occupation and capital). A member other than the
+// war leader whose own support falls to WS.capitulate while its side is clearly losing makes a separate peace.
 // Effects: a side at or below WS.capitulate while clearly losing (war score beyond WS.losingScore) gives up (in addition to the war-score rules); a member of a
 // side with negative support suffers more radicalism and lower army morale.
 // Deterministic; no draws from the simulation RNG.
@@ -22,8 +24,17 @@ export const WS = {
 export interface WarSupportParts { exhaustion: number; occupation: number; capital: number; course: number; duration: number; homeland: number; total: number }
 
 export function warSupportParts(st: GameState, w: War, side: 'a' | 'd'): WarSupportParts {
+  const own = side === 'a' ? w.attackers : w.defenders;
+  return warSupportFor(st, w, side, own.members, own.leader);
+}
+/** WS-02: one member's own war support (its own exhaustion, occupation and capital; the side's course and duration). */
+export function memberSupport(st: GameState, w: War, id: string): WarSupportParts {
+  return warSupportFor(st, w, w.defenders.members.includes(id) ? 'd' : 'a', [id], id);
+}
+function warSupportFor(st: GameState, w: War, side: 'a' | 'd', members: string[], leader: string): WarSupportParts {
   const d = data();
-  const own = side === 'a' ? w.attackers : w.defenders; const enemy = side === 'a' ? w.defenders : w.attackers;
+  const enemy = side === 'a' ? w.defenders : w.attackers;
+  const own = { members, leader };
   const ownSet = new Set(own.members), enemySet = new Set(enemy.members);
   let pop = 0, occ = 0;
   for (const r of st.regions) if (ownSet.has(r.owner)) { pop += r.pop; if (enemySet.has(r.controller)) occ += r.pop; }
