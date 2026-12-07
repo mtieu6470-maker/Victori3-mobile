@@ -4,7 +4,8 @@
   "sources": {
     "smithsonian": "Smithsonian National Museum of Asian Art, China's Long Nineteenth Century; Qing dynasty and timeline resources: https://asia.si.edu/education/educator-resources/teaching-china-with-the-smithsonian/lesson-plans/chinas-long-nineteenth-century-foreign-influence-and-the-end-of-dynastic-china/ ; https://asia-archive.si.edu/learn/for-educators/teaching-china-with-the-smithsonian/interactives/timelines/timeline-of-chinese-history-art-and-culture/",
     "princeton": "Princeton University Art Museum, China Timeline, Qing dynasty 1644–1912: https://static.artmuseum.princeton.edu/asian-art/china/timeline",
-    "yale": "Yale University, Autocratic Rule and Social Capital: Evidence from Imperial China, historical timeline: https://economics.yale.edu/sites/default/files/autocracy_ada-ns.pdf"
+    "yale": "Yale University, Autocratic Rule and Social Capital: Evidence from Imperial China, historical timeline: https://economics.yale.edu/sites/default/files/autocracy_ada-ns.pdf",
+    "wikipedia_taiping": "Wikipedia (English), articles Jintian Uprising and Taiping Heavenly Kingdom: the uprising at Jintian, Guangxi, and the proclamation of the Taiping Heavenly Kingdom on 11 January 1851 (checked 2026-12-07 through web-search summaries; the full pages could not be fetched from the build environment): https://en.wikipedia.org/wiki/Jintian_Uprising ; https://en.wikipedia.org/wiki/Taiping_Heavenly_Kingdom"
   },
   "events": [
     {
@@ -726,7 +727,7 @@
         "1850-01-01",
         "1851-12-31"
       ],
-      "date_historical": "1850-01-11",
+      "date_historical": "1851-01-11",
       "trigger": {
         "conditions": [
           {
@@ -739,7 +740,7 @@
             "to": 1851
           }
         ],
-        "fire_date": "1850-01-11"
+        "fire_date": "1851-01-11"
       },
       "title_vi": "Khởi nghĩa Thái Bình bùng nổ tại Kim Điền",
       "title_en": "The Taiping Uprising Begins",
@@ -794,7 +795,8 @@
         }
       ],
       "sources": [
-        "smithsonian"
+        "smithsonian",
+        "wikipedia_taiping"
       ]
     },
     {
@@ -805,7 +807,7 @@
         "1851-01-01",
         "1852-12-31"
       ],
-      "date_historical": "1851-01-01",
+      "date_historical": "1851-01-11",
       "trigger": {
         "conditions": [
           {
@@ -818,7 +820,7 @@
             "to": 1852
           }
         ],
-        "fire_date": "1851-01-01"
+        "fire_date": "1851-01-11"
       },
       "title_vi": "Thái Bình Thiên Quốc tuyên bố lập quốc",
       "title_en": "The Taiping Heavenly Kingdom",
@@ -873,7 +875,8 @@
         }
       ],
       "sources": [
-        "smithsonian"
+        "smithsonian",
+        "wikipedia_taiping"
       ]
     },
     {
@@ -895,6 +898,10 @@
             "type": "year_between",
             "from": 1853,
             "to": 1854
+          },
+          {
+            "type": "at_war_with_rebels",
+            "entity": "QNG"
           }
         ],
         "fire_date": "1853-03-19"
@@ -1527,6 +1534,10 @@
             "type": "year_between",
             "from": 1864,
             "to": 1865
+          },
+          {
+            "type": "at_war_with_rebels",
+            "entity": "QNG"
           }
         ],
         "fire_date": "1864-07-19"

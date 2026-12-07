@@ -9,6 +9,7 @@ import { createConditionEvalContext, evalCondition } from '../historical';
 import { setLaw, generatedName } from './politics';
 import { transferRegion, createNation } from '../world';
 import { joinCustomsUnion } from './diplomacy';
+import { risingsMonth } from './risings';
 import { LAW_GROUPS, type LawGroup } from '../data/dbTypes';
 import { IGS } from '../types';
 
@@ -17,6 +18,7 @@ export function eventsMonth(st: GameState, decide: (c: Country, windowId: string
   // ---- exogenous shocks
   if (mode.datedExogenousEvents) {
     for (const x of d.db.exogenous) if (dateToTick(x.date) === st.tick) applyExogenous(st, x.id, x.type, x.regions, x.duration_months ?? 12, x.mortality, x.yield_loss, x.severity_by_region, x.resource);
+    risingsMonth(st); // REVOLT-02: recorded risings and their milestones
   } else {
     // stochastic analogues with the same mechanics (annual probabilities spread monthly)
     if (chance(st, 0.12 / 12)) { const r = pick(st, st.regions); applyExogenous(st, `random_drought_${st.tick}`, 'drought', [r.id, ...d.landNeighbors[d.regionIndex.get(r.id)!].slice(0, 3)], 12, undefined, 0.35 + rand(st) * 0.2); }

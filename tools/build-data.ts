@@ -445,6 +445,26 @@ for (const w of ev.initial_wars) { normRefs(w.sources, `war ${w.id}`); [...w.att
   if ((w.end === undefined) !== (w.winner === undefined)) err(`war ${w.id}: end and winner go together`);
   if (w.end !== undefined && !(/^\d{4}-\d{2}-\d{2}$/.test(w.end) && w.end > w.start)) err(`war ${w.id}: end ${w.end}`);
   if (w.winner !== undefined && w.winner !== 'attackers' && w.winner !== 'defenders') err(`war ${w.id}: winner ${w.winner}`); }
+// REVOLT-02: recorded risings: the government exists, regions exist, dates in order, known laws, a winner
+const isoDate = (s: unknown) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+for (const x of ev.recorded_risings ?? []) {
+  const where = `rising ${x.id}`;
+  normRefs(x.sources, where); checkEnt(x.country, where);
+  if (!x.regions?.length) err(`${where}: no regions`);
+  for (const r of x.regions ?? []) if (!regionById.has(r)) err(`${where}: unknown region ${r}`);
+  if (!isoDate(x.start) || !isoDate(x.end) || !(x.end > x.start)) err(`${where}: start ${x.start} / end ${x.end}`);
+  if (x.winner !== 'attackers' && x.winner !== 'defenders') err(`${where}: winner ${x.winner}`);
+  if (!x.rebel?.name_en || !x.rebel?.name_vi) err(`${where}: rebel names`);
+  for (const [g, v] of Object.entries(x.rebel?.laws ?? {})) if (!lawValues[g]?.includes(v as string)) err(`${where}: invalid law ${g}='${v}'`);
+  if (x.rebel?.leader?.died !== undefined && !isoDate(x.rebel.leader.died)) err(`${where}: leader died ${x.rebel.leader.died}`);
+  let prev = x.start;
+  for (const m of x.milestones ?? []) {
+    if (!isoDate(m.date) || !(m.date > prev) || !(m.date < x.end)) err(`${where}: milestone ${m.type} ${m.date} out of order`);
+    if (m.type !== 'capital_taken' && m.type !== 'capital_lost') err(`${where}: milestone type ${m.type}`);
+    if (!regionById.has(m.region)) err(`${where}: milestone region ${m.region}`);
+    prev = m.date;
+  }
+}
 for (const x of ev.exogenous) { normRefs(x.sources, `exo ${x.id}`); for (const r of x.regions) if (!regionById.has(r)) err(`exo ${x.id}: unknown region ${r}`); }
 for (const d of ev.decision_windows) { normRefs(d.sources, `dw ${d.id}`); checkEnt(d.entity, `dw ${d.id}`); if (!(d.window[0] < d.window[1])) err(`dw ${d.id}: window order`); if (!d.options.some((o: any) => o.historical)) err(`dw ${d.id}: no historical option`); }
 for (const r of ev.structural_rules) normRefs(r.sources, `rule ${r.id}`);
@@ -536,7 +556,7 @@ if (errors.length) {
 const db: HistoricalDB = {
   meta: { start_date: START, built_at: new Date().toISOString(), version: '0.1.0', counts: { entities: entities.length, regions: regions.length, sources: sources.length, alliances: alliances.length } },
   sources, cultures: cultFile.cultures, religions: cultFile.religions, entities, regions, alliances,
-  wars: ev.initial_wars, exogenous: ev.exogenous, decision_windows: ev.decision_windows, story_events: storyEvents, story_journals: storyJournals, structural_rules: ev.structural_rules,
+  wars: ev.initial_wars, risings: ev.recorded_risings ?? [], exogenous: ev.exogenous, decision_windows: ev.decision_windows, story_events: storyEvents, story_journals: storyJournals, structural_rules: ev.structural_rules,
   zollverein: ev.zollverein_accessions, leaders, technologies: techFile.technologies, company_kinds: companyKindsFile.kinds, production_methods: pmFile.methods, settlements: settlementsFile.settlements, blocs: blocsFile.blocs.map(({ id, name_en, name_vi, camp, founded, dissolved, members }: any) => ({ id, name_en, name_vi, camp, founded, ...(dissolved ? { dissolved } : {}), members: members.map(({ capital, from, to, name }: any) => ({ capital, from, ...(to ? { to } : {}), name })) })), organisations: (blocsFile.organisations ?? []).map(({ id, name_en, name_vi, type, founded, dissolved, members }: any) => ({ id, name_en, name_vi, type, founded, ...(dissolved ? { dissolved } : {}), members: members.map(({ capital, from, to, name, customsUnionFrom }: any) => ({ capital, from, ...(to ? { to } : {}), name, ...(customsUnionFrom ? { customsUnionFrom } : {}) })) })), leaders_20c: leaders20File.leaders.map(({ capitalRegion, name, born, died, from, to, role, title_vi, title_en }: any) => ({ capitalRegion, name, born, died, from, to, role, title_vi, title_en })), regime_changes: regimeFile.events.map(({ id, date, capitalRegion, rename, name_en, name_vi, type, laws, independence, independenceRegions, allies }: any) => ({ id, date, capitalRegion, rename, name_en, name_vi, type, laws, independence, ...(independenceRegions ? { independenceRegions } : {}), ...(allies ? { allies } : {}) })), world_wars: wwFile.wars, league_of_nations: wwFile.league, decolonisation: decolFile.records.filter((r: any) => r.regions.length).map(({ id, iso, name, name_vi, power, date, regions }: any) => ({ id, iso, name, name_vi, power, date, regions })), tech_adoption_windows: adoptionWindows.map(({ country, tech, earliest }) => ({ country, tech, earliest })), start_techs,
   historical_changes: hc.changes, equivalence: hc.equivalence.classes, milestones: ms.milestones, territorial_checkpoints: ms.territorial_checkpoints,
   european_powers: ms.european_powers, benchmarks, gdp_pc_1836,

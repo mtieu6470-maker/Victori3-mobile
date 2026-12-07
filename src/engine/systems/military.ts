@@ -240,8 +240,9 @@ function warMonth(st: GameState, w: War) {
       if (st.player && (off.includes(st.player) || dfn.includes(st.player))) log(st, { type: 'war', text: `Naval invasion of ${data().region.get(reg.id)?.name ?? reg.id} ${win ? 'succeeds' : 'is repulsed'}.`, textVi: `Đổ bộ ${data().region.get(reg.id)?.name ?? reg.id} ${win ? 'thành công' : 'bị đẩy lùi'}.`, actors: [off[0], dfn[0]] });
     }
     // REVOLT-01: a rebel stronghold (the rebels' capital) holds out until the rebellion is worn down
+    // (REVOLT-02: in Historical Mode, the capital of a recorded rising until the record says it falls)
     const holder = st.countries[reg.controller];
-    if (win && !(holder?.kind === 'rebel' && reg.id === holder.capital && holder.warExhaustion < REVOLT.stand)) {
+    if (win && !(holder?.kind === 'rebel' && reg.id === holder.capital && (holder.warExhaustion < REVOLT.stand || recordedStand(st, w, holder.id, reg.id)))) {
       reg.controller = off[0];
       reg.devastation = clamp(reg.devastation + 0.08, 0, 0.6);
       if (!w.occupied.includes(reg.id)) w.occupied.push(reg.id);
@@ -271,13 +272,18 @@ function warMonth(st: GameState, w: War) {
   // WW-01b: a historical world war has no AI peace; it ends on its historical date (systems/worldWars.ts)
   if (w.scripted) return;
   // REVOLT-01: in Historical Mode a war present at the start that has a recorded end ends then, with the recorded winner
-  const rec = w.historicalSeed && MODES[st.mode].datedExogenousEvents ? d.db.wars.find((x) => x.id === w.id && x.end && x.winner) : undefined;
-  if (rec) { if (st.tick >= dateToTick(rec.end!)) endWar(st, w, rec.winner!, 'as recorded'); return; }
+  // (REVOLT-02: so does a recorded rising)
+  const rec = w.historicalSeed && MODES[st.mode].datedExogenousEvents ? (d.db.wars.find((x) => x.id === w.id && x.end && x.winner) ?? d.db.risings?.find((x) => x.id === w.id)) : undefined;
   // REVOLT-01: a civil war has no white peace; the rebels are beaten once they control no region
-  if (w.kind === 'civil') {
-    const rebels = w.attackers.members.filter((m) => st.countries[m]?.kind === 'rebel');
-    if (rebels.length && !st.regions.some((r) => rebels.includes(r.controller) || rebels.includes(r.owner))) return endWar(st, w, 'defenders', 'the rebels hold no ground');
+  const rebels = w.kind === 'civil' ? w.attackers.members.filter((m) => st.countries[m]?.kind === 'rebel') : [];
+  const noGround = rebels.length > 0 && !st.regions.some((r) => rebels.includes(r.controller) || rebels.includes(r.owner));
+  if (rec) {
+    if (st.tick >= dateToTick(rec.end!)) endWar(st, w, rec.winner!, 'as recorded');
+    // REVOLT-02: rebels who hold no ground (their capital has fallen as recorded) are beaten, if the government won
+    else if (noGround && rec.winner === 'defenders') endWar(st, w, 'defenders', 'the rebels hold no ground');
+    return;
   }
+  if (noGround) return endWar(st, w, 'defenders', 'the rebels hold no ground');
   // peace logic (AI acceptance thresholds; player wars resolve the same way unless the player negotiates)
   if (w.score > 55 || (w.score > 25 && exD > 60) || (w.score > 10 && exD > 85)) return endWar(st, w, 'attackers', 'capitulation');
   // exhaustion alone never forces capitulation: an exhausted side gives up only while it is also losing
@@ -287,6 +293,23 @@ function warMonth(st: GameState, w: War) {
   const collapse = supportCollapse(w); if (collapse) return endWar(st, w, collapse, 'collapse of war support');
   if (months > 72 && Math.abs(w.score) < 20 && w.kind !== 'civil') return endWar(st, w, 'white', 'stalemate');
   if (months > 144) return endWar(st, w, w.score > 0 ? 'attackers' : w.score < 0 || w.kind === 'civil' ? 'defenders' : 'white', 'exhaustion after twelve years');
+}
+
+/**
+ * REVOLT-02: in Historical Mode the rebels' capital in a recorded civil war holds out until the record says it falls:
+ * for a recorded rising, its recorded loss (a `capital_lost` milestone for that region) or else the recorded end of
+ * the war; for a recorded civil war of 1836, its recorded end. Elsewhere such a war is fought as any civil war.
+ */
+export function recordedStand(st: GameState, w: War, holder: string, region: string): boolean {
+  if (!w.historicalSeed || w.attackers.leader !== holder || !MODES[st.mode].datedExogenousEvents) return false;
+  const d = data();
+  const x = d.db.risings?.find((r) => r.id === w.id);
+  if (x) {
+    const loss = x.milestones?.find((m) => m.type === 'capital_lost' && m.region === region);
+    return st.tick < dateToTick(loss?.date ?? x.end);
+  }
+  const s = d.db.wars.find((r) => r.id === w.id && r.kind === 'civil' && r.end);
+  return !!s && st.tick < dateToTick(s.end!);
 }
 
 /**

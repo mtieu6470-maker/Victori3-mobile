@@ -1,3 +1,147 @@
+## 2026-12-07 — REVOLT-02: the Taiping Rebellion as a recorded civil war (Claude)
+
+Owner request (2026-12-07): "Ừ làm đi, còn về thái bình thiên quốc thì tác tử haiku nó tìm thông tin". After SOL-SHOCK-01, this is the second part: the Taiping Rebellion, with Haiku research agents gathering the sources.
+
+### What happens in Historical Mode
+
+- **January 1851:** the Taiping Heavenly Kingdom (Thái Bình Thiên Quốc) rises in Guangxi and fights a civil war against the Qing.
+  - It is a REVOLT-01 rebel state: Guangxi stays Qing-owned, the rebels control it, part of the Qing army defects, and the rebels recruit where they rule.
+  - Programme: a theocratic monarchy (governance and power: theocracy).
+  - Leader: Hong Xiuquan, Heavenly King (Thiên Vương), born 1814, dies on 1 June 1864. His heir is his son Hong Tianguifu, born 1849.
+  - The generic outbreak event (`rev_outbreak`) asks the Qing government what to do. The Qing story events tell the story.
+- **March 1853:** the rebels take Jiangsu (Nanjing) and make it their capital.
+- **July 1864:** the Qing retake Nanjing.
+- **February 1866:** the recorded end (CoW), the government victorious, unless the war ends earlier (see below).
+- **Fighting:** the war in between is the ordinary war, with battles every month. The rebels' capital holds out until the record says it falls (see the rules).
+
+### The rules
+
+1. **Recorded risings** (`historical_events.json` `recorded_risings`; `src/engine/systems/risings.ts`).
+   - In Historical Mode only, on the recorded date, a rebel state rises in the recorded regions of the government's country, with the recorded name, programme and leader.
+   - Dated milestones:
+     - `capital_taken`: the rebels take a region from the government and make it their capital;
+     - `capital_lost`: the government retakes their capital, and the rebels rule on from the most populous region they still hold.
+   - Sandbox Mode has no recorded risings: its revolutions come from the REVOLT-01 clock.
+   - If the government no longer holds the rising's regions on its date, the rising does not break out (logged).
+2. **The outbreak is shared** with REVOLT-01.
+   - `startRevolution` now calls `raiseRebels`, which a recorded rising also uses with its own names, leader and war.
+   - The random draws are unchanged: Sandbox Mode gives the same state hash after 60 months as before.
+3. **Recorded stand** (`military.ts` `recordedStand`).
+   - In Historical Mode, the rebels' capital in a recorded civil war holds out until the record says it falls:
+     - for a recorded rising: until its `capital_lost` milestone for that region, or else the recorded end;
+     - for the 1836 civil wars (Carlists, Texans, Ragamuffins): until their recorded end.
+   - Before this change, the 1836 rebels' strongholds fell after 17–21 months in Historical Mode too, and their wars then went on with no ground until the recorded date.
+   - Elsewhere, and in Sandbox Mode, the REVOLT-01 stronghold rule applies (until the rebels' war exhaustion reaches 50).
+   - **Why:** without this rule the Qing (4.3 million soldiers when mobilised, against 160,000) crushed the Taiping in eleven months and took Nanjing two months after its capture. The war then went on until 1866 with rebels who held nothing.
+4. **Early end.** A recorded civil war that the government won (as recorded) ends when the rebels hold no ground, after their capital has fallen as recorded. Otherwise it ends on the recorded date with the recorded winner, as in REVOLT-01.
+
+### Data and sources
+
+`recorded_risings[rising_taiping]`, quality `supported`:
+- Jintian uprising, Guangxi, 11 January 1851; proclamation of the kingdom on the same day.
+- Nanjing taken 19 March 1853 and made the capital (Tianjing).
+- Nanjing retaken 19 July 1864.
+- Government form: a theocratic absolute monarchy.
+- Hong Xiuquan: born 1 January 1814, died 1 June 1864, Heavenly King.
+- Hong Tianguifu: born 23 November 1849, succeeded his father in June 1864.
+- Sources: `wikipedia_en` (Jintian Uprising, Taiping Heavenly Kingdom, Hong Xiuquan, Hong Tianguifu) and `cow_intrastate_v41`.
+  - The CoW record is WarNum 567, Taiping Rebellion Phase 2, 1860-10-25 to 1866-02-09, government wins. It was already in the repo (`cow_wars_1816_1914.json`).
+- **How the sources were checked:**
+  - Through web-search summaries of the Wikipedia articles and of Britannica's article. The full pages could not be fetched from this environment: en.wikipedia.org and britannica.com do not resolve here.
+  - The summaries agree on the month of every date; they differ on the day in March 1853.
+  - Some sources date the war from 1850, when the God Worshippers gathered at Jintian.
+  - CoW codes the war only from 1860, when China enters its state system. Phase 1 is not in the repo's CoW extract.
+  - Not used: army sizes and death tolls (only unreliable figures were found).
+- **Story events (`story/QNG.json`):**
+  - `qng_taiping_uprising` was dated 1850-01-11. It is now 1851-01-11, the date of the Jintian uprising.
+  - `qng_taiping_kingdom` was dated 1851-01-01. It is now 1851-01-11, the proclamation date given by Wikipedia.
+  - Both now cite `wikipedia_taiping` alongside the Smithsonian timeline.
+  - With one event per country per month, the uprising event comes first and the kingdom event a month later.
+  - The events for the capture and fall of Nanjing now also need a civil war in progress (`at_war_with_rebels`).
+
+### Save
+
+No new state fields:
+- the rising's war has the rising's id and `historicalSeed`;
+- `firedEvents` records the outbreak;
+- the leader's title is the existing `Leader.title`/`titleVi`.
+
+A game in the middle of the rising passes the state contract (test).
+
+### Tests
+
+`tests/risings.test.ts`, 11 tests:
+- the data;
+- the outbreak: names, programme, leader and heir, regions, war, army, log;
+- once, on its date;
+- not without Guangxi;
+- the Nanjing milestones;
+- the recorded stand: Nanjing holds at war exhaustion 100 through six months of battles, until July 1864;
+- the early end;
+- the recorded end in February 1866;
+- the save contract;
+- Historical Mode only, through the events system;
+- the 1836 strongholds.
+
+### Measured
+
+**The war, Historical seeds 1 and 2, traced month by month 1850–1867:**
+
+| | Seed 1 | Seed 2 |
+|---|---|---|
+| Outbreak, January 1851 | 21,000 men (13,000 soldiers defect) | 20,000 (13,000) |
+| Rebel army in 1856 / 1862 | 727,000 / 742,000 | 728,000 / 771,000 |
+| Qing army (mobilised) | 4.3–4.65 million | 4.3–4.6 million |
+| Regions held | Guangxi 1851–53; Jiangsu from March 1853 (Guangxi lost by April 1853) | the same; Guangxi lost between May and July 1853 |
+| Battles by June 1864 | 427 | 367 |
+| End | July 1864: the rebels hold no ground after Nanjing falls | the same |
+
+- In both seeds Hong Xiuquan dies in June 1864 and Hong Tianguifu succeeds him.
+- The Qing reach war exhaustion 100 in 1859–60 and stay there until 1864.
+- Beyond Guangxi and Jiangsu the rebels took no region in either seed.
+
+**Qing, Historical seed 1, without → with the rising:**
+- Population in 1869: 447.7 → 442.8 M (−1.1%).
+- GDP in 1869: 278 → 269 B.
+- Average living standard in 1860: 0.526 → 0.498.
+
+**The 1836 civil wars, Historical seed 1:**
+- Before: the Carlists lost their stronghold (Basque country) in June 1837 and the Ragamuffins theirs (Rio Grande do Sul) in September 1837. Both wars went on with no rebel ground until the recorded end.
+- After: both strongholds held until the recorded end (July 1840, March 1845).
+
+**Observer runs.** Four runs side by side on four cores. Before = SOL-SHOCK-01 (commit b2aa6f6), run from a separate worktree.
+
+| Run | Similarity 1870 / 1900 / 1910 | World population 1910 | GDP 1910 | Wars ended | ms/month |
+|---|---|---|---|---|---|
+| Historical seed 1, before → after | 96.6 / 94.1 / 94.1 → 97.0 / 94.1 / 94.0 | 1,850 → 1,841 M | 3.03 → 3.03 T | 34 → 33 | 295 → 297 |
+| Historical seed 2, before → after | 96.8 / 94.1 / 94.0 → 96.4 / 93.8 / 93.7 | 1,854 → 1,836 M | 3.04 → 3.02 T | 32 → 34 | 299 → 298 |
+
+- The runs part from 1837, when the 1836 rebel strongholds now hold. Differences elsewhere are mostly that divergence: for example, Qing radicalism in June 1840 is 0.10 against 0.07 (seed 1), a decade before the rising.
+- **Revolutions** (log entries, apart from the Taiping):
+  - seed 1: 10 outbreaks, 0 triumphs, 10 crushed → 11 outbreaks, 4 triumphs, 7 crushed;
+  - seed 2: 11 outbreaks, 4 triumphs, 7 crushed → 9 outbreaks, 4 triumphs, 5 crushed.
+- **Sandbox:** the state hash after 60 months is the same as before. That run has seven revolution outbreaks, all through the shared outbreak code.
+
+### Checks
+
+- `npm run data` (`tools/build-data.ts`): passes, 30 warnings (unchanged). It now checks the recorded risings: the government exists, the regions exist, dates are in order, the laws are known, and there is a winner.
+- `npm run typecheck`: clean.
+- `tests/risings.test.ts`: 11 tests pass. `tests/revolution.test.ts`: 12 tests pass.
+- Full suite: 113 files, 660/660 passed. After two edits made while the suite ran (imports and comments in `risings.ts`, an optional `female` on the recorded heir), `tests/risings.test.ts` and `tests/revolution.test.ts` were run again: 26/26.
+
+### Not done
+
+- **The war kills almost no one.**
+  - The Qing population in 1869 is 1.1% below the run without the rising, and the Taiping regions grow through the war (seed 1, 1850–1867: Jiangsu 41.8 → 43.0 M, Anhui 36.6 → 37.9 M).
+  - Search summaries put the deaths at 20–30 million, mostly from famine and disease.
+  - Causes:
+    - a battle devastates a region only when the region changes hands, so the eleven years of fighting at Nanjing leave none;
+    - devastation does not starve the subsistence farmers.
+  - Next slice: war devastation (V3: battles devastate the region they are fought in).
+- **Territory:** the rebels hold only their capital, while the Taiping held much of the lower Yangtze. The Qing army is 4.3–4.6 million when mobilised (the ARMIES row records that the Qing army is above CoW), and the ordinary war pushes the rebels back to their capital.
+- **End date:** the war ends with the fall of Nanjing in July 1864, not in February 1866 (the CoW end, when the last remnants were destroyed), because the rebels held no other ground.
+- **Player:** a player leading the Qing in Historical Mode cannot take Nanjing before July 1864, a Historical Mode choice like the recorded war ends. Sandbox Mode has no Taiping.
+- **Other risings of the period:** the Nian, Miao, Panthay and Dungan risings are not recorded risings yet. The repo's CoW extract has only the phases from 1860.
 ## 2026-12-07 — SOL-SHOCK-01: failed harvests starve those who live on them; falling living standards radicalise people and anger their interest groups (Claude)
 
 Owner request (2026-12-07): "Ừ làm đi, còn về thái bình thiên quốc thì tác tử haiku nó tìm thông tin". The work continues with the two fixes listed at the end of POL-CAL-01:

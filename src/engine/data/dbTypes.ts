@@ -83,6 +83,22 @@ export interface WarSeed {
   end?: string; winner?: 'attackers' | 'defenders';
 }
 
+/**
+ * REVOLT-02: a rising recorded in history (Historical Mode). On its start date a rebel state rises in the recorded
+ * regions of the government's country and fights a civil war against it; dated milestones give the rebels a new
+ * capital or take it from them; the war ends on the recorded date with the recorded winner.
+ */
+export interface RecordedRising {
+  id: string; name: string; country: string; start: string; regions: string[];
+  rebel: {
+    name_en: string; name_vi: string; laws: Partial<Record<LawGroup, string>>;
+    leader?: { name: string; born: number | null; died?: string; title_en?: string; title_vi?: string };
+    heir?: { name: string; born: number | null; female?: boolean };
+  };
+  milestones?: { date: string; type: 'capital_taken' | 'capital_lost'; region: string }[];
+  end: string; winner: 'attackers' | 'defenders';
+}
+
 export interface AllianceSeed { id: string; type: string; members: string[]; start: string; end: string | null; defense: boolean; entente: boolean }
 
 export interface DecisionWindow {
@@ -116,6 +132,8 @@ export interface HistoricalDB {
   regions: RegionRecord[];
   alliances: AllianceSeed[];
   wars: WarSeed[];
+  /** REVOLT-02: recorded risings (historical_events.json `recorded_risings`). */
+  risings?: RecordedRising[];
   exogenous: ExogenousEvent[];
   decision_windows: DecisionWindow[];
   /** EVT-01: story events (docs/spec/STORY_EVENTS_SCHEMA_VI.md), flattened from historical_data/events/story/*.json. */

@@ -17,7 +17,7 @@
 //   occupation and the capital). A victorious revolution installs its programme; a defeated one is purged.
 import { data } from '../data/db';
 import type { LawGroup } from '../data/dbTypes';
-import type { Country, GameState, IG } from '../types';
+import type { Country, GameState, IG, Region } from '../types';
 import { IGS } from '../types';
 import { clamp, log, rand } from '../core';
 import { regionsOf, bordersOf } from '../cache';
@@ -203,12 +203,22 @@ export function startRevolution(st: GameState, c: Country, backers: IG[] = revol
   const nation = coreNationOf(st, c);
   const laws = programme(st, c, backers, demand);
   if (!regs.length || !nation || !laws.length) return null;
-  const id = createNation(st, nation, [], c.id, 'revolution', c, { en: `${c.name} (revolutionaries)`, vi: `${c.nameVi} (phe cách mạng)` });
+  return raiseRebels(st, c, regs, nation, laws);
+}
+
+/** REVOLT-02: what a recorded rising sets in place of the generated parts of a revolution. */
+export interface RisingRecord { id: string; war: string; names: { en: string; vi: string }; leader?: Country['leader']; heir?: Country['heir'] }
+
+/** The outbreak (REVOLT-01): a rebel state of the nation takes `regs`, the army splits and a civil war begins. A
+ * recorded rising (REVOLT-02) brings its own names, leader and war; the rest is the same. */
+export function raiseRebels(st: GameState, c: Country, regs: Region[], nation: string, laws: [LawGroup, string][], rec?: RisingRecord): string | null {
+  const id = createNation(st, nation, [], c.id, 'revolution', c, rec?.names ?? { en: `${c.name} (revolutionaries)`, vi: `${c.nameVi} (phe cách mạng)` });
   const rebel = st.countries[id];
   rebel.kind = 'rebel'; rebel.rebelOf = c.id; rebel.capital = regs[0].id;
   for (const [g, v] of laws) rebel.laws[g] = v;
   rebel.govLabel = govLabelFor(rebel);
-  rebel.leader = { name: generatedName(st, rebel, leaderTitle({ ...rebel, leader: { ...rebel.leader, title: undefined } })), born: st.date.y - 35 - Math.floor(rand(st) * 15), since: st.date.y, historical: false };
+  if (rec?.leader) { rebel.leader = { ...rec.leader }; rebel.heir = rec.heir ?? null; }
+  else rebel.leader = { name: generatedName(st, rebel, leaderTitle({ ...rebel, leader: { ...rebel.leader, title: undefined } })), born: st.date.y - 35 - Math.floor(rand(st) * 15), since: st.date.y, historical: false };
   // the army splits: soldiers from the rebel regions defect as the army's loyalty allows; radicals take up arms
   const total = homeRegions(st, c).reduce((s, r) => s + r.pop, 0);
   const popShare = regs.reduce((s, r) => s + r.pop, 0) / Math.max(1, total);
@@ -216,8 +226,9 @@ export function startRevolution(st: GameState, c: Country, backers: IG[] = revol
   const levy = Math.round(regs.reduce((s, r) => s + r.pop * r.radical, 0) * REVOLT.levy);
   c.army.manpower -= defectors;
   rebel.army = { ...rebel.army, manpower: defectors + levy, target: defectors + levy, quality: c.army.quality * REVOLT.quality };
-  const w = declareWar(st, id, c.id, [{ by: id, type: 'overthrow', target: c.id }], `${c.name} Revolution`, 'civil');
+  const w = declareWar(st, id, c.id, [{ by: id, type: 'overthrow', target: c.id }], rec?.war ?? `${c.name} Revolution`, 'civil');
   if (!w) { killCountry(st, id, 'the revolution did not take the field'); c.army.manpower += defectors; return null; }
+  if (rec) { w.id = rec.id; w.historicalSeed = true; } // REVOLT-02: found by its record (recorded end, milestones)
   for (const r of regs) r.controller = id;
   const names = regs.slice(0, 3).map((r) => data().db.regions.find((x) => x.id === r.id)?.name ?? r.id).join(', ') + (regs.length > 3 ? '…' : '');
   fireStoryEvent(st, 'rev_outbreak', { self: c.id, rebel: id, instance: id });
@@ -227,7 +238,9 @@ export function startRevolution(st: GameState, c: Country, backers: IG[] = revol
     const o = st.countries[oid];
     if (o?.alive && o.revolution && o.revolution.progress < 0.99) advanceClock(st, o, Math.min(REVOLT.contagion, 0.99 - o.revolution.progress), revolutionCause(o)?.backers[0]);
   }
-  log(st, { type: 'revolution', text: `Revolution in ${c.name}! The revolutionaries take ${names}; ${Math.round((defectors + levy) / 1000)}k men join them (${Math.round(defectors / 1000)}k soldiers defect).`, textVi: `Cách mạng ở ${c.nameVi}! Phe cách mạng chiếm ${names}; ${Math.round((defectors + levy) / 1000)} nghìn người theo họ (${Math.round(defectors / 1000)} nghìn lính đào ngũ).`, actors: [c.id, id] });
+  const men = `${Math.round((defectors + levy) / 1000)}k men join them (${Math.round(defectors / 1000)}k soldiers defect)`, menVi = `${Math.round((defectors + levy) / 1000)} nghìn người theo họ (${Math.round(defectors / 1000)} nghìn lính đào ngũ)`;
+  if (rec) log(st, { type: 'revolution', text: `${rec.war} in ${c.name}! ${rebel.name} takes ${names}; ${men}.`, textVi: `${rebel.nameVi} nổi dậy ở ${c.nameVi}, chiếm ${names}; ${menVi}.`, actors: [c.id, id] });
+  else log(st, { type: 'revolution', text: `Revolution in ${c.name}! The revolutionaries take ${names}; ${men}.`, textVi: `Cách mạng ở ${c.nameVi}! Phe cách mạng chiếm ${names}; ${menVi}.`, actors: [c.id, id] });
   return id;
 }
 
