@@ -2,10 +2,15 @@
 // a revolution clock; when it runs out, a revolutionary state rises in the most radical regions and a civil war
 // decides the regime. Rules and numbers here are original. Same rules in both modes.
 //
-// - Clock: while radicalism is high, legitimacy low and at least one interest group is angry, progress grows each
-//   month by the old monthly revolution chance × `speed` (two to three years in a clear crisis); it falls back when
-//   the pressure eases. The player can stop it with reforms, interest-group actions and anything that raises
-//   legitimacy; halfway, an event asks the government what to do.
+// - Clock: it runs while at least one interest group is angry and one of three causes drives it (the strongest sets
+//   the speed; POL-CAL-01 added the second and third):
+//     popular discontent: radicalism high and legitimacy low (the old monthly revolution chance × `speed`);
+//     a movement (MOVE-01) strong and ignored, whose demand angry interest groups share (V3: a movement turns
+//       revolutionary); the revolution then fights for that law;
+//     the organised anger of the elites (clout × anger of the angry groups other than the army, which stages coups).
+//   It falls back when no cause is left. The player can stop it by enacting or debating the movement's demand, with
+//   interest-group actions and anything that raises legitimacy; halfway, an event asks the government what to do.
+//   An outbreak pushes the running clocks of the neighbours on (the 1848 wave).
 // - Outbreak: a rebel country of the same nation controls the most radical regions (owners unchanged), takes the
 //   soldiers who defect and arms part of the radicals; it fights an 'overthrow' civil war against the government.
 // - End: the government wins once the rebels control no region; the rebels win through the usual war score (their
@@ -17,7 +22,8 @@ import { IGS } from '../types';
 import { clamp, log, rand } from '../core';
 import { regionsOf, bordersOf } from '../cache';
 import { lawUnlocked } from '../laws';
-import { setLaw, govLabelFor, leaderTitle, generatedName } from './politics';
+import { IG_PREFS, setLaw, govLabelFor, leaderTitle, generatedName } from './politics';
+import { MOVEMENTS } from './movements';
 import { coreNationOf } from './population';
 import { createNation, killCountry } from '../world';
 import { declareWar } from './diplomacy';
@@ -44,19 +50,72 @@ export const REVOLT = {
   quality: 0.8,
   /** the rebels' stronghold (their capital) cannot be taken until their war exhaustion reaches this */
   stand: 50,
+  /** POL-CAL-01 movement cause: a movement of at least `moveAt` strength whose demand is not under debate, backed by
+   * angry groups that want that law; speed = `moveRate` × activism (strength above moveAt, 0..1) × their organised
+   * anger × the legitimacy factor */
+  moveAt: 0.6, moveRate: 0.1,
+  /** POL-CAL-01 elite cause: organised anger of the angry groups other than the army above `eliteAt`, × `eliteRate`
+   * × the legitimacy factor */
+  eliteAt: 0.1, eliteRate: 0.04,
+  /** legitimacy factor of these two causes: 1 at `legitLow` or below, 0 at `legitHigh` or above */
+  legitLow: 50, legitHigh: 75,
+  /** an outbreak pushes the running revolution clocks of the neighbours on by this much */
+  contagion: 0.15,
+  /** a cause slower than this (more than 25 years to fill the clock) does not drive it: no clocks that start and
+   * subside at a fraction of a percent */
+  minSpeed: 1 / 300,
 } as const;
 
-/** The monthly pressure towards revolution (the pre-REVOLT-01 monthly revolution chance, `revolutionRisk`). */
+/** The popular pressure towards revolution (the pre-REVOLT-01 monthly revolution chance, `revolutionRisk`). */
 export function revolutionPressure(c: Country): number {
   return c.kind === 'rebel' ? 0 : revolutionRisk(c);
 }
-/** Clock progress per month while an angry interest group backs the movement. */
-export const revolutionSpeed = (c: Country): number => revolutionPressure(c) * REVOLT.speed;
 
 /** Interest groups angry enough to back a revolution, strongest first. */
 export function revolutionBackers(c: Country): IG[] {
   return IGS.filter((g) => c.igs[g].approval <= REVOLT.angry && c.igs[g].clout >= REVOLT.backerClout).sort((a, b) => c.igs[b].clout - c.igs[a].clout);
 }
+
+/** A cause driving the revolution clock (POL-CAL-01). `demand` is the law a movement-led revolution fights for. */
+export interface RevolutionCause { kind: 'popular' | 'movement' | 'elite'; speed: number; backers: IG[]; movement?: string; demand?: [LawGroup, string] }
+
+/** Clout × anger of the given groups (approval −2 counts 1, −10 counts 9). */
+const organisedAnger = (c: Country, gs: IG[]) => gs.reduce((s, g) => s + c.igs[g].clout * (-c.igs[g].approval - 1), 0);
+const legitFactor = (c: Country) => clamp((REVOLT.legitHigh - c.legitimacy) / (REVOLT.legitHigh - REVOLT.legitLow), 0, 1);
+
+/** Every cause driving the revolution clock, strongest first; none without an angry interest group. */
+export function revolutionCauses(c: Country): RevolutionCause[] {
+  if (c.kind === 'rebel' || c.decentralized) return [];
+  const angry = revolutionBackers(c);
+  if (!angry.length) return [];
+  const out: RevolutionCause[] = [];
+  const p = revolutionPressure(c) * REVOLT.speed;
+  if (p > 0) out.push({ kind: 'popular', speed: p, backers: angry });
+  const laws = c.laws as Record<string, string>;
+  for (const m of c.lawMovements ?? []) {
+    if (m.strength <= REVOLT.moveAt || (c.reform?.group === m.group && c.reform.value === m.value)) continue;
+    const bs = angry.filter((g) => (IG_PREFS[g][m.value] ?? 0) > (IG_PREFS[g][laws[m.group]] ?? 0));
+    const v = REVOLT.moveRate * ((m.strength - REVOLT.moveAt) / (1 - REVOLT.moveAt)) * organisedAnger(c, bs) * legitFactor(c);
+    if (v > 0) out.push({ kind: 'movement', speed: v, backers: bs, movement: m.id, demand: [m.group, m.value] });
+  }
+  const elites = angry.filter((g) => g !== 'armed_forces');
+  const org = organisedAnger(c, elites);
+  if (org > REVOLT.eliteAt) { const v = REVOLT.eliteRate * (org - REVOLT.eliteAt) * legitFactor(c); if (v > 0) out.push({ kind: 'elite', speed: v, backers: elites }); }
+  return out.filter((x) => x.speed >= REVOLT.minSpeed).sort((a, b) => b.speed - a.speed);
+}
+/** The strongest cause, which sets the clock's speed and the revolution's programme. */
+export const revolutionCause = (c: Country): RevolutionCause | undefined => revolutionCauses(c)[0];
+/** Clock progress per month (0 when no cause drives it). */
+export const revolutionSpeed = (c: Country): number => revolutionCause(c)?.speed ?? 0;
+
+/** Moves a running clock on; the government is asked what to do when it passes the halfway mark. */
+function advanceClock(st: GameState, c: Country, delta: number, backer: IG | undefined) {
+  const r = c.revolution!; const before = r.progress;
+  r.progress = before + delta;
+  if (backer && before < REVOLT.eventAt && r.progress >= REVOLT.eventAt) fireStoryEvent(st, 'rev_agitation', { self: c.id, backer, instance: `t${r.since}` });
+}
+const causeText = (x: RevolutionCause) => (x.kind === 'movement' ? ` as the ${MOVEMENTS[x.movement!]?.en ?? x.movement} turns revolutionary` : x.kind === 'elite' ? ' as the angry elites turn against the regime' : '');
+const causeTextVi = (x: RevolutionCause) => (x.kind === 'movement' ? ` khi ${MOVEMENTS[x.movement!]?.vi ?? x.movement} chuyển sang cách mạng` : x.kind === 'elite' ? ' khi giới tinh hoa bất mãn quay lưng với chế độ' : '');
 
 /** The civil war this country fights against its own revolutionaries, if any. */
 export function civilWarOf(st: GameState, id: string) {
@@ -66,19 +125,16 @@ export function civilWarOf(st: GameState, id: string) {
 export function revolutionMonth(st: GameState) {
   for (const c of Object.values(st.countries)) {
     if (!c.alive || c.kind === 'rebel') continue;
-    const p = revolutionPressure(c);
-    const backers = p > 0 ? revolutionBackers(c) : [];
-    if (p > 0 && backers.length && !civilWarOf(st, c.id)) {
+    const cause = revolutionCause(c);
+    if (cause && !civilWarOf(st, c.id)) {
       if (!c.revolution) {
         c.revolution = { progress: 0, since: st.tick };
-        log(st, { type: 'revolution', text: `Revolutionary agitation spreads in ${c.name}, backed by ${backers.join(', ')}.`, textVi: `Phong trào cách mạng lan rộng ở ${c.nameVi}, được ${backers.length} nhóm lợi ích ủng hộ.`, actors: [c.id] });
+        log(st, { type: 'revolution', text: `Revolutionary agitation spreads in ${c.name}${causeText(cause)}, backed by ${cause.backers.join(', ')}.`, textVi: `Phong trào cách mạng lan rộng ở ${c.nameVi}${causeTextVi(cause)}, được ${cause.backers.length} nhóm lợi ích ủng hộ.`, actors: [c.id] });
       }
-      const before = c.revolution.progress;
-      c.revolution.progress += p * REVOLT.speed;
-      if (before < REVOLT.eventAt && c.revolution.progress >= REVOLT.eventAt) fireStoryEvent(st, 'rev_agitation', { self: c.id, backer: backers[0], instance: `t${c.revolution.since}` });
+      advanceClock(st, c, cause.speed, cause.backers[0]);
       if (c.revolution.progress >= 1) {
         delete c.revolution;
-        if (!startRevolution(st, c, backers)) log(st, { type: 'revolution', text: `The revolutionary movement in ${c.name} breaks up without a rising.`, textVi: `Phong trào cách mạng ở ${c.nameVi} tan rã trước khi khởi nghĩa.`, actors: [c.id] });
+        if (!startRevolution(st, c, cause.backers, cause.demand)) log(st, { type: 'revolution', text: `The revolutionary movement in ${c.name} breaks up without a rising.`, textVi: `Phong trào cách mạng ở ${c.nameVi} tan rã trước khi khởi nghĩa.`, actors: [c.id] });
       }
     } else if (c.revolution) {
       c.revolution.progress -= REVOLT.decay;
@@ -95,8 +151,10 @@ const POWER_UP: Record<string, string> = { autocracy: 'census_suffrage', oligarc
 /** The revolution's programme: the laws it installs if it wins, set by the interest group that leads it (V3: the
  * movement's ideology). Labour: a socialist one-party state once socialism is known, else wider suffrage; liberals
  * (intelligentsia, petty bourgeoisie, industrialists): wider suffrage, a freer press, perhaps a republic; the
- * peasantry: the end of serfdom and a voice; landowners, clergy and officers: reaction. Empty when nothing would change. */
-export function programme(st: GameState, c: Country, backers: IG[]): [LawGroup, string][] {
+ * peasantry: the end of serfdom and a voice; landowners, clergy and officers: reaction. A movement-led revolution
+ * (POL-CAL-01) fights first of all for the movement's demand, which replaces the group's own step on that law.
+ * Empty when nothing would change. */
+export function programme(st: GameState, c: Country, backers: IG[], demand?: [LawGroup, string]): [LawGroup, string][] {
   const lead = backers[0]; const L = c.laws; const out: [LawGroup, string][] = [];
   const set = (g: LawGroup, v: string) => { if (L[g] !== v) out.push([g, v]); };
   if (lead === 'trade_unions' && lawUnlocked(c, 'one_party_state')) { set('power', 'one_party_state'); set('economy', 'command_economy'); set('press', 'censorship'); set('governance', 'republic'); }
@@ -113,6 +171,11 @@ export function programme(st: GameState, c: Country, backers: IG[]): [LawGroup, 
     set('power', lead === 'clergy' && L.governance === 'theocracy' ? 'theocracy' : 'autocracy');
     set('press', 'censorship');
     if (lead !== 'armed_forces' && L.governance === 'republic') set('governance', 'monarchy');
+  }
+  if (demand && L[demand[0]] !== demand[1] && lawUnlocked(c, demand[1])) {
+    const i = out.findIndex(([g]) => g === demand[0]);
+    if (i >= 0) out.splice(i, 1);
+    out.unshift(demand);
   }
   return out;
 }
@@ -135,10 +198,10 @@ export function revolutionRegions(st: GameState, c: Country) {
 /** Soldiers' loyalty to the government (the pre-REVOLT-01 rule for a revolution being crushed, without radicalism). */
 const loyalty = (c: Country) => clamp(0.45 + c.igs.armed_forces.approval * 0.05 + (c.army.quality - 1) * 0.3, 0.1, 0.95);
 
-export function startRevolution(st: GameState, c: Country, backers: IG[] = revolutionBackers(c)): string | null {
+export function startRevolution(st: GameState, c: Country, backers: IG[] = revolutionBackers(c), demand?: [LawGroup, string]): string | null {
   const regs = revolutionRegions(st, c);
   const nation = coreNationOf(st, c);
-  const laws = programme(st, c, backers);
+  const laws = programme(st, c, backers, demand);
   if (!regs.length || !nation || !laws.length) return null;
   const id = createNation(st, nation, [], c.id, 'revolution', c, { en: `${c.name} (revolutionaries)`, vi: `${c.nameVi} (phe cách mạng)` });
   const rebel = st.countries[id];
@@ -158,6 +221,12 @@ export function startRevolution(st: GameState, c: Country, backers: IG[] = revol
   for (const r of regs) r.controller = id;
   const names = regs.slice(0, 3).map((r) => data().db.regions.find((x) => x.id === r.id)?.name ?? r.id).join(', ') + (regs.length > 3 ? '…' : '');
   fireStoryEvent(st, 'rev_outbreak', { self: c.id, rebel: id, instance: id });
+  // POL-CAL-01 contagion (the 1848 wave): the news pushes the neighbours' running clocks on (kept short of the
+  // outbreak, which comes from the neighbour's own causes)
+  for (const oid of bordersOf(st, c.id)) {
+    const o = st.countries[oid];
+    if (o?.alive && o.revolution && o.revolution.progress < 0.99) advanceClock(st, o, Math.min(REVOLT.contagion, 0.99 - o.revolution.progress), revolutionCause(o)?.backers[0]);
+  }
   log(st, { type: 'revolution', text: `Revolution in ${c.name}! The revolutionaries take ${names}; ${Math.round((defectors + levy) / 1000)}k men join them (${Math.round(defectors / 1000)}k soldiers defect).`, textVi: `Cách mạng ở ${c.nameVi}! Phe cách mạng chiếm ${names}; ${Math.round((defectors + levy) / 1000)} nghìn người theo họ (${Math.round(defectors / 1000)} nghìn lính đào ngũ).`, actors: [c.id, id] });
   return id;
 }

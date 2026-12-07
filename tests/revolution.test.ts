@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
 import { stepMonth } from '../src/engine/simulation';
-import { REVOLT, civilWarOf, programme, revolutionMonth, revolutionPressure, revolutionRegions, startRevolution, revolutionTriumphs } from '../src/engine/systems/revolution';
+import { REVOLT, civilWarOf, programme, revolutionCause, revolutionMonth, revolutionPressure, revolutionRegions, startRevolution, revolutionTriumphs } from '../src/engine/systems/revolution';
+import { bordersOf } from '../src/engine/cache';
 import { isColonialRegion } from '../src/engine/systems/growth';
 import { regionsOf } from '../src/engine/cache';
 import { landless, militaryMonth, supplyKm } from '../src/engine/systems/military';
@@ -160,6 +161,86 @@ describe('REVOLT-01 the 1836 civil wars', () => {
     expect(w).toBeDefined();
     expect(w!.battles).toBeGreaterThan(0);
     expect(st.regions[idx('SPA_BAS')].controller).toBe('CAR');
+  });
+});
+
+describe('POL-CAL-01 causes of revolution', () => {
+  /** A calm France (no popular pressure) with a strong liberal movement demanding a free press. */
+  function liberalFrance(st: GameState) {
+    const c = st.countries.FRA;
+    c.radicalism = 0.05; c.legitimacy = 55; c.reform = null;
+    for (const g of Object.keys(c.igs) as (keyof typeof c.igs)[]) c.igs[g].approval = 3;
+    c.laws.press = 'limited_press';
+    c.lawMovements = [{ id: 'liberal', group: 'press', value: 'free_press', support: 0.25, strength: 1 }];
+    return c;
+  }
+
+  it('a strong ignored movement turns revolutionary when an angry group wants its demand; debating it stops that', () => {
+    const st = game(); const c = liberalFrance(st);
+    expect(revolutionCause(c)).toBeUndefined(); // nobody angry
+    c.igs.intelligentsia = { clout: 0.1, approval: -5 };
+    const x = revolutionCause(c)!;
+    expect(x.kind).toBe('movement');
+    expect(x.demand).toEqual(['press', 'free_press']);
+    expect(x.backers).toEqual(['intelligentsia']);
+    // moveRate × activism 1 × anger 0.1·4 × legitimacy factor (75−55)/25
+    expect(x.speed).toBeCloseTo(REVOLT.moveRate * 0.4 * 0.8, 9);
+    // a weaker movement drives it more slowly; one at the threshold not at all
+    c.lawMovements![0].strength = 0.8;
+    expect(revolutionCause(c)!.speed).toBeCloseTo(REVOLT.moveRate * 0.5 * 0.4 * 0.8, 9);
+    // the demand under debate: the movement waits (only the elites' anger is left)
+    c.lawMovements![0].strength = 1;
+    c.reform = { group: 'press', value: 'free_press', progress: 0.1, startedTick: 0 };
+    expect(revolutionCause(c)?.kind).toBe('elite');
+    // an angry group that does not want the demand does not back the movement
+    c.reform = null; c.igs.intelligentsia.approval = 3; c.igs.clergy = { clout: 0.3, approval: -5 };
+    expect(revolutionCause(c)?.kind).toBe('elite');
+    expect(revolutionCause(c)?.backers).toEqual(['clergy']);
+  });
+
+  it('a movement-led revolution fights for the movement\'s demand', () => {
+    const st = game(); const c = liberalFrance(st);
+    c.igs.intelligentsia = { clout: 0.1, approval: -5 };
+    expect(programme(st, c, ['intelligentsia'], ['press', 'free_press']).filter(([g]) => g === 'press')).toEqual([['press', 'free_press']]);
+    expect(programme(st, c, ['intelligentsia'], ['press', 'free_press'])[0]).toEqual(['press', 'free_press']);
+    revolutionMonth(st);
+    expect(c.revolution?.progress).toBeCloseTo(revolutionCause(c)!.speed, 9);
+    expect(st.log.some((e) => e.type === 'revolution' && /Liberal movement turns revolutionary/.test(e.text ?? ''))).toBe(true);
+    c.revolution!.progress = 0.999;
+    revolutionMonth(st);
+    const w = civilWarOf(st, 'FRA')!;
+    expect(w).toBeDefined();
+    expect(st.countries[w.attackers.leader].laws.press).toBe('free_press');
+  });
+
+  it('the organised anger of the elites drives a reaction even without popular radicalism; the army\'s does not', () => {
+    const st = game(); const c = liberalFrance(st);
+    c.lawMovements = []; c.legitimacy = 45;
+    c.igs.landowners = { clout: 0.4, approval: -6 };
+    const x = revolutionCause(c)!;
+    expect(x.kind).toBe('elite');
+    expect(x.speed).toBeCloseTo(REVOLT.eliteRate * (0.4 * 5 - REVOLT.eliteAt) * 1, 9);
+    expect(Object.fromEntries(programme(st, c, x.backers))).toMatchObject({ power: 'autocracy', press: 'censorship' });
+    // little anger: no elite cause; anger just above the threshold drives no clock either (slower than minSpeed)
+    c.igs.landowners = { clout: 0.04, approval: -2 };
+    expect(revolutionCause(c)).toBeUndefined();
+    c.igs.landowners = { clout: 0.12, approval: -2 };
+    expect(REVOLT.eliteRate * (0.12 - REVOLT.eliteAt)).toBeLessThan(REVOLT.minSpeed);
+    expect(revolutionCause(c)).toBeUndefined();
+    // an angry army stages coups, not revolutions
+    c.igs.landowners.approval = 3; c.igs.armed_forces = { clout: 0.6, approval: -8 };
+    expect(revolutionCause(c)).toBeUndefined();
+  });
+
+  it('an outbreak pushes the running clocks of the neighbours on, short of their own outbreak', () => {
+    const st = game(); const c = st.countries.FRA;
+    ripe(c);
+    const [a, b] = [...bordersOf(st, 'FRA')].filter((id) => st.countries[id]?.alive && st.countries[id].kind !== 'rebel');
+    st.countries[a].revolution = { progress: 0.3, since: 0 };
+    st.countries[b].revolution = { progress: 0.95, since: 0 };
+    expect(startRevolution(st, c, ['intelligentsia'])).toBeTruthy();
+    expect(st.countries[a].revolution!.progress).toBeCloseTo(0.3 + REVOLT.contagion, 9);
+    expect(st.countries[b].revolution!.progress).toBeCloseTo(0.99, 9);
   });
 });
 

@@ -1,3 +1,123 @@
+## 2026-12-07 — POL-CAL-01: why large countries never revolt; revolutions led by movements and angry elites (Claude)
+
+REVOLT-01 found that large countries never reach the revolution conditions. This slice measured why, then added two V3-like causes of revolution: a strong movement that is ignored, and the anger of the elites. It also added a wave effect when a revolution breaks out next door.
+
+### Why large countries never revolted (measured on the REVOLT-01 code, seed 1, both modes)
+
+**Living standards almost never fall.**
+- Share of the world population living in regions whose living standard was more than 0.03 below its 3-year average: at most 1% in most years, 3.9% at the peak (Historical 1838).
+- The potato blight (1845–49) left no mark on the national living standard of Britain, the Netherlands or Prussia.
+- So a V3-style rule "falling living standards make radicals" would change almost nothing here: harvest and price shocks do not reach living standards. Not changed in this slice.
+
+**The large interest groups are content.**
+- France, Prussia, Austria, Britain, Russia, Spain, the USA and Mexico, in 1840, 1848, 1860 and 1874, both modes: 96–97% of the groups with more than 10% clout (among each country's four largest) had approval above +3.
+- None was angry. The lowest was −1.3: the US landowners in 1840 (Sandbox) and the British landowners in 1848 (Historical Mode).
+- The only angry group in the great powers was the intelligentsia under autocracy.
+- Organised anger (clout × (−approval − 1) over the angry groups): Russia 0.01–0.03, the Ottoman Empire 0.02–0.05, the Qing 0.03–0.07, Austria 0.03–0.10; zero in France, Britain, Spain, the USA, Mexico and Prussia after 1842.
+
+**Legitimacy and radicalism.**
+- Legitimacy 52–69 in the great powers (world median 55–58 after 1840), above the gate of 50.
+- Radicalism 0.06–0.17 in the great powers (0.20–0.22 in Austria in Historical Mode, which keeps serfdom).
+
+**Strong movements are common.**
+- Liberal: Prussia and France, strength 0.6–1.0.
+- Land reform: Russia and Austria, 1.0 while serfdom lasts.
+- Abolition: the USA and Brazil, 0.8–1.0.
+- Labour: Britain, 1.0 after 1848.
+- In Sandbox the AI abolishes serfdom in Russia and Austria by 1840–44.
+
+**Formulas tried first (`counterfactual` clocks).** Each candidate clock rule was computed on one unmodified run, with no feedback.
+- Raising the legitimacy gate to 60 adds revolutions, almost all in small states (in Historical Mode also Austria in 1841).
+- Letting radicalism count from 0.10 adds a revolution in the United States in 1838. Rejected.
+
+### The rule (`src/engine/systems/revolution.ts`, `REVOLT`)
+
+The clock still needs at least one angry interest group. It runs at the speed of its strongest cause.
+1. **Popular discontent:** unchanged from REVOLT-01 (radicalism ≥ 0.16, legitimacy ≤ 50).
+2. **A movement turned revolutionary** (new):
+   - The movement has strength above 0.6, and its demand is not being debated.
+   - The backers are the angry groups that prefer the demanded law to the current one.
+   - Speed = 0.1 × activism (strength above 0.6, scaled 0–1) × the backers' organised anger × the legitimacy factor (1 at legitimacy 50 or below, 0 at 75).
+   - Such a revolution fights first of all for the movement's demand, which replaces the leading group's own step on that law.
+   - Example: an ignored liberal movement at full strength, with an angry intelligentsia of 10% clout at −5 and legitimacy 55, fills the clock in about 2½ years.
+3. **The elites' anger** (new):
+   - Organised anger of the angry groups other than the army, above 0.1, × 0.04 × the legitimacy factor.
+   - The army is left out because it stages coups. The programme is that of the leading group (reaction for landowners or clergy).
+   - Example: landowners with 40% clout at −6 and legitimacy 45 fill it in about 13 months.
+
+Other rules:
+- **Minimum speed:** a cause that would need more than 25 years to fill the clock (speed below 1/300 a month) does not drive it.
+  - The first version had no minimum. Historical seed 1 then started 124 clocks (31 before the change), and 93 of them subsided.
+  - In the first 12 years, 54 of 80 ended clocks came from the elite cause, at 0.0–0.3‰ a month, with a median peak of 2.7%.
+  - With the minimum, those first 12 years end 42 clocks; none peaks below 2%.
+- **Wave:** an outbreak adds 0.15 to the running clocks of the neighbours, but never to 1; the rising itself comes from the neighbour's own causes.
+- **Defusing:** debating or enacting the movement's demand stops cause 2, as do anything that soothes the angry groups and anything that raises legitimacy.
+- **Log:** the opening entry names the cause ("…as the Liberal movement turns revolutionary").
+- **Politics screen:** shows the cause driving the clock (the movement and its demand, the angry elites, or popular discontent) and its backers.
+
+These are design parameters, not historical data. Same rules in both modes.
+
+### Save
+
+No change. The cause is derived each month; the clock is the REVOLT-01 `Country.revolution`.
+
+### Tests
+
+`tests/revolution.test.ts`, 4 new tests (15 in all):
+- the movement cause (speed, backers, waiting while debated, groups that do not want the demand);
+- the programme and the rising of a movement-led revolution;
+- the elite cause (not for the army, not for small anger);
+- the wave (+0.15, capped short of an outbreak).
+
+### Measured
+
+Observer runs, six side by side on four cores. Before = REVOLT-01 (commit 6b6ed74), run from a separate worktree with its own data build.
+
+| Run | Similarity 1870 / 1900 / 1910 | Wars ended | Owner of Tomsk | ms/month |
+|---|---|---|---|---|
+| Historical seed 1, before → after | 96.9 / 94.2 / 94.1 → 96.8 / 94.2 / 94.1 | 33 → 32 | Russia → Russia | 438 → 440 |
+| Historical seed 2, before → after | 97.2 / 94.2 / 94.2 → 97.1 / 94.3 / 94.2 | 32 → 33 | Russia → Russia | 441 → 452 |
+| Sandbox seed 1 (1836–1886), before → after | — | 21 → 21 | Russia → Russia | 497 → 488 |
+
+Sandbox world GDP in 1880: 1.57 → 1.55 trillion. The speed differences are within run-to-run noise; not measured on a phone.
+
+Revolutions (log entries, deduplicated):
+
+| Run | Before | After |
+|---|---|---|
+| Historical seed 1 (to 1911) | 31 clocks: 15 subsided, 9 without a rising; 6 civil wars (Nejd 1837, 1840, 1845, 1853; Bukhara 1838; Tibet 1838): 1 won, 5 crushed | 54 clocks: 38 subsided, 9 without a rising; 7 civil wars (Nejd 1837, 1840, 1846; Bukhara 1838; Tibet 1838; **Austria 1849**; **Brazil 1875**): 1 won, 6 crushed |
+| Historical seed 2 (to 1911) | 40 clocks: 19 subsided, 16 without a rising; 5 civil wars (Nejd 1837, 1840, 1846; Tibet 1838, 1843): 1 won, 4 crushed | 61 clocks: 40 subsided, 17 without a rising; 4 civil wars (Nejd 1837, 1840, 1846; Tibet 1838): 1 won, 3 crushed |
+| Sandbox seed 1 (1836–1886) | 35 clocks: 19 subsided, 8 without a rising; 8 civil wars (Bukhara 1836, 1849; Nejd 1837, 1840, 1846; Tibet 1839, 1843; Egypt 1855): 2 won, 6 crushed | 59 clocks: 42 subsided, 9 without a rising; 8 civil wars (Bukhara 1836; Nejd 1837, 1841, 1844, 1853; **Swiss Confederation 1837**; Tibet 1839, 1843): 5 won, 3 crushed |
+
+**The new risings:**
+- **Austria** (Historical seed 1): the measurement script did not record which cause drove its clock. It rose in September 1849, taking Bohemia, Central Hungary (Pest-Buda) and East Galicia (Lemberg), with 38,000 men (16,000 defecting soldiers). It was crushed in June 1850. For comparison: the revolutions of 1848 in Vienna, Prague, Hungary and Galicia, and the Hungarian war of 1848–49.
+- **Brazil** (Historical seed 1): rose in Pernambuco, Paraíba and Alagoas in February 1875; crushed in December 1875.
+- **Swiss Confederation** (Sandbox seed 1): the revolutionaries took Northern Switzerland (Zürich, Basel) in November 1837 and won in June 1838 (the government's war support collapsed). For comparison: the Sonderbund War of November 1847.
+
+**Calibration during the measurements.** The first version used a movement rate of 0.15 and had no minimum speed. With it:
+- Austria rose in 1842 in both Historical seeds, and again in 1850 in seed 1; Prussia rose in 1853 (seed 1).
+- The clock count exploded (see Minimum speed above).
+
+The rate of 0.1 moves the Austrian rising in seed 1 to 1849. In seed 2 the Austrian clock is defused before it fills.
+
+### Checks
+
+- `npm run data` (`tools/build-data.ts`): passes, 30 warnings (unchanged).
+- `npm run typecheck`: clean.
+- `tests/revolution.test.ts` (15 tests) and the story-event tests pass.
+- Full suite: 111 files, 643/643 passed.
+
+### Not done
+
+The owner paused the work on 2026-12-07 to test the APK; this slice was finished and committed first.
+
+- **Large countries in an AI world still rarely revolt.** Their groups are content and the AI enacts strong movements' demands quickly.
+  - Changing this needs two recalibrations, each with wide knock-on effects (law adoption timing, coups, elections, governments), so each needs its own slice:
+    - interest-group approval: the law part is positive for almost every group of every 1836 regime;
+    - living standards: they would have to respond to harvest and price shocks.
+  - France in 1848 cannot come from these rules: no French group is angry.
+- Revolutions still take the most radical regions, not the regions where the movement or the leading group is strongest.
+- The Taiping Rebellion is still only story events (REVOLT-02).
 ## 2026-12-07 — REVOLT-01: revolutions are fought: a revolution clock, a revolutionary state and a civil war (Claude)
 
 Owner request (2026-12-07): "Làm giống victori 3 nhé, victori 3 nổi dậy có event với cả đánh nhau ấy": risings should come with events and real fighting, as in V3.
