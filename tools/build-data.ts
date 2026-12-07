@@ -389,6 +389,14 @@ for (const s of settlementsFile.settlements) {
   for (const x of s.steps) if (!STEP_TYPES.has(x.type)) err(`settlement ${s.id}: unknown step ${x.type}`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date)) err(`settlement ${s.id}: bad date`);
 }
+// MIL-SUPPLY-02: sea links closed to supply and landings before a year (curated, sourced)
+const seaClosuresFile = readJson('military/sea_route_closures.json');
+for (const c of seaClosuresFile.closures) {
+  for (const id of [c.a, c.b]) if (!regions.some((r: any) => r.id === id)) err(`sea closure ${c.id}: unknown region ${id}`);
+  if (!Number.isInteger(c.until) || c.until < 1836 || c.until > 2027) err(`sea closure ${c.id}: bad year`);
+  if (!c.sources?.length) err(`sea closure ${c.id}: no sources`);
+  normRefs(c.sources, `sea closure ${c.id}`);
+}
 // LEAD-01: 20th-century leaders (generated from CG-43 by tools/data/build-leaders20.ts)
 const leaders20File = readJson('leaders/leaders_20c.json');
 for (const l of leaders20File.leaders) {
@@ -534,6 +542,8 @@ const db: HistoricalDB = {
   political: fs.existsSync(path.join(HD, 'politics/figures_parties_cg75.json')) ? (({ figures, parties }) => ({ figures, parties }))(readJson('politics/figures_parties_cg75.json')) : undefined,
   // MIL-02b (CG-73): historical commanders
   historical_generals: fs.existsSync(path.join(HD, 'military/generals_cg73.json')) ? readJson('military/generals_cg73.json').generals : undefined,
+  // MIL-SUPPLY-02: sea links closed before a year
+  sea_closures: seaClosuresFile.closures.map(({ id, a, b, until }: any) => ({ id, a, b, until })),
   coverage: { entities_total: regEntities.length, by_tier, by_model, facts_by_quality: factsByQuality, needs_source: [...new Set(needsSource)], gaps },
 };
 fs.mkdirSync(OUT, { recursive: true });

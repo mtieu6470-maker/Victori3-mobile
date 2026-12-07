@@ -974,6 +974,15 @@
         "India and Pakistan constitutional development"
       ],
       "period": "1947-1956"
+    },
+    {
+      "id": "armstrong_1952",
+      "type": "book",
+      "access": "reference_work",
+      "citation": "Armstrong, Terence (1952). The Northern Sea Route: Soviet Exploitation of the North East Passage. Cambridge: Scott Polar Research Institute (Special Publication No. 1).",
+      "covers": [
+        "Northern Sea Route: history and use to 1949"
+      ]
     }
   ]
 }

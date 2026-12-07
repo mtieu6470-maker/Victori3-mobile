@@ -3,7 +3,7 @@ import { WS, lowestWarSupport, memberSupport, supportCollapse, updateWarSupport 
 import { liberateNation } from './independence';
 import { mod } from '../mods';
 import { postwarNorm, POST_1945_NORM } from './diplomacy';
-import { data } from '../data/db';
+import { data, seaOpen } from '../data/db';
 import type { Country, GameState, War, WarGoal } from '../types';
 import { clamp, log, rand, addRel, setRel, dateStr } from '../core';
 import { techEffect } from './economy';
@@ -73,7 +73,7 @@ let reachCache: { st: GameState | null; tick: number; m: Map<string, number> } =
 /** Distance in km from region `start` to the nearest region `member` owns (Infinity beyond SUPPLY.maxKm). */
 export function supplyKm(st: GameState, member: string, start: number, sea: boolean): number {
   if (st.regions[start].owner === member) return 0;
-  const d = data();
+  const d = data(), y = st.date.y;
   const best = new Map<number, number>([[start, 0]]);
   const heap: [number, number][] = [[0, start]];
   const push = (km: number, i: number) => {
@@ -101,7 +101,7 @@ export function supplyKm(st: GameState, member: string, start: number, sea: bool
     if (km > SUPPLY.maxKm) break;
     const ns = d.landNeighbors[i], ks = d.landKm[i];
     for (let k = 0; k < ns.length; k++) { const j = d.regionIndex.get(ns[k])!; const nk = km + ks[k]; if (nk < (best.get(j) ?? Infinity)) { best.set(j, nk); push(nk, j); } }
-    if (sea) for (const s of d.seaNeighbors[i]) { const j = d.regionIndex.get(s.r)!; const nk = km + s.km * SUPPLY.seaWeight; if (nk < (best.get(j) ?? Infinity)) { best.set(j, nk); push(nk, j); } }
+    if (sea) for (const s of d.seaNeighbors[i]) { if (!seaOpen(s, y)) continue; const j = d.regionIndex.get(s.r)!; const nk = km + s.km * SUPPLY.seaWeight; if (nk < (best.get(j) ?? Infinity)) { best.set(j, nk); push(nk, j); } }
   }
   return Infinity;
 }
@@ -115,6 +115,15 @@ export function supplyReach(st: GameState, member: string, at: number, sea: bool
   const v = Math.max(SUPPLY.floor, Math.min(1, Math.exp(-Math.max(0, km - SUPPLY.freeKm) / SUPPLY.scaleKm)));
   reachCache.m.set(key, v);
   return v;
+}
+/** MIL-SUPPLY-02: a navy has the upper hand at sea against another (and some navy to speak of). */
+export function seaUpperHand(mine: number, theirs: number): boolean { return mine > 0.5 && mine > theirs; }
+/** MIL-SUPPLY-02: a side supplies its armies over sea lanes only while it has the upper hand in this war at sea: the
+ * sea control of the war at sea (NAVY-01, from the previous month) or, before the first naval month, the larger navy. */
+export function seaHeld(w: War, side: 'a' | 'd', mine: number, theirs: number): boolean {
+  const c = w.naval?.control;
+  if (c !== undefined) return side === 'a' ? c > 0 : c < 0;
+  return seaUpperHand(mine, theirs);
 }
 /** A side's strength that can fight at region index `at` (each member by its own supply reach). */
 export function sideStrengthAt(st: GameState, members: string[], enemyCount: (id: string) => number, at: number, sea: boolean): number {
@@ -138,7 +147,7 @@ export function frontTargets(st: GameState, attackers: string[], defenders: stri
   for (let i = 0; i < st.regions.length; i++) {
     const r = st.regions[i]; if (!def.has(r.controller)) continue;
     const touch = d.landNeighbors[i].some((n) => att.has(st.regions[d.regionIndex.get(n)!].controller)) ||
-      (navalOk && r.coastal && d.seaNeighbors[i].some((s) => att.has(st.regions[d.regionIndex.get(s.r)!].controller)));
+      (navalOk && r.coastal && d.seaNeighbors[i].some((s) => seaOpen(s, st.date.y) && att.has(st.regions[d.regionIndex.get(s.r)!].controller)));
     if (touch) out.push(i);
   }
   return out;
@@ -193,8 +202,9 @@ function warMonth(st: GameState, w: War) {
     const ti = targets[Math.floor(rand(st) * Math.min(3, targets.length))];
     const reg = st.regions[ti];
     // MIL-SUPPLY-01: only the part of each side's armies that can be supplied at this region fights here
-    const navalOkD = (attackerTurn ? navD : navA) >= 0.6 * (attackerTurn ? navA : navD) && (attackerTurn ? navD : navA) > 0.5;
-    const soAt = sideStrengthAt(st, off, enemyCount, ti, navalOk), sdAt = sideStrengthAt(st, dfn, enemyCount, ti, navalOkD);
+    // (MIL-SUPPLY-02: over sea lanes only for the side with the upper hand at sea)
+    const seaO = seaHeld(w, sideK, attackerTurn ? navA : navD, attackerTurn ? navD : navA), seaD = seaHeld(w, attackerTurn ? 'd' : 'a', attackerTurn ? navD : navA, attackerTurn ? navA : navD);
+    const soAt = sideStrengthAt(st, off, enemyCount, ti, seaO), sdAt = sideStrengthAt(st, dfn, enemyCount, ti, seaD);
     const terrainDef = { mo: 1.5, hi: 1.25, fo: 1.2, ju: 1.3, ma: 1.2, de: 1.1, tu: 1.2, pl: 1, st: 1, sa: 1.05 }[reg.terrain] ?? 1;
     const offC = st.countries[off[0]];
     const tropical = (reg.terrain === 'ju' || reg.terrain === 'sa') && !offC.techs.includes('quinine_prophylaxis') && !st.countries[reg.controller].decentralized ? 1 : (reg.terrain === 'ju' || reg.terrain === 'sa') && !offC.techs.includes('quinine_prophylaxis') ? 0.6 : 1;
@@ -212,8 +222,8 @@ function warMonth(st: GameState, w: War) {
     // MIL-SUPPLY-01: losses fall on the armies that fought here, in proportion to the part of each that is supplied here
     const fought = (id: string, sea: boolean) => st.countries[id].army.manpower * supplyReach(st, id, ti, sea);
     const cas = (ids: string[], sea: boolean, f: number) => { lossTotal = 0; const all = Math.max(1, ids.reduce((s, x) => s + fought(x, sea), 0)); for (const id of ids) { const c = st.countries[id]; const loss = (fought(id, sea) / all) * engaged * f * mobCasualties(c); /* MOB-02 */ c.army.manpower = Math.max(0, c.army.manpower - loss); lossTotal += loss; const normX = postwarNorm(st) && (w.kind === 'conquest' || w.kind === 'colonial') && w.attackers.members.includes(id) ? POST_1945_NORM.exhaustion : 1; c.warExhaustion = clamp(c.warExhaustion + ((loss / Math.max(1, c.stats.pop)) * 4000 + 0.3) * normX, 0, 100); } };
-    cas(off, navalOk, (win ? 0.6 : 1.2) * casualtyFactor(ga?.g) * oOff.casualties); const offLoss = lossTotal;
-    cas(dfn, navalOkD, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g) * oDef.casualties); const defLoss = lossTotal;
+    cas(off, seaO, (win ? 0.6 : 1.2) * casualtyFactor(ga?.g) * oOff.casualties); const offLoss = lossTotal;
+    cas(dfn, seaD, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g) * oDef.casualties); const defLoss = lossTotal;
     w.battles++;
     recordBattle(st, w, { tick: st.tick, region: reg.id, att: off[0], def: dfn[0], attGen: ga?.g.name, defGen: gd?.g.name, attLoss: Math.round(offLoss), defLoss: Math.round(defLoss), winner: win ? 'a' : 'd' }, ga?.g, gd?.g);
     if (landing) {

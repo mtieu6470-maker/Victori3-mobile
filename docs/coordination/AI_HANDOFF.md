@@ -1,3 +1,47 @@
+## 2026-12-07 — MIL-SUPPLY-02: sea lanes only for the side that holds the sea; the Arctic route closed before 1933 (Claude)
+
+Problem (found while checking MIL-SUPPLY-01's trace, Historical seed 1): in the Russian–Bukharan war of 1843–1845 the Qing army was still supplied at St Petersburg and Moscow at 0.44 of its strength. The generated map links the Russian North to Eastern Siberia across the Arctic seas (`RUS_NOR`–`RUS_IRK`, a 1,110 km water gap), so a supply path ran from Mongolia through Eastern Siberia and the Arctic to Arkhangelsk. Both sides also counted as having the sea, since each side's navies were at least 0.6 of the other's (the landing rule).
+
+- **Ice-bound routes (data):** new `historical_data/military/sea_route_closures.json`, curated by Claude:
+  - the Northern Sea Route link carries no supply and no landings before 1933 (first sailed through in 1878–79 with a wintering, first in one season in 1932, run as a regular seasonal route from 1933 under the Chief Administration of the Northern Sea Route, set up at the end of 1932); seasonal ice after 1933 is not modelled;
+  - source `armstrong_1952` (new in `sources.json`, reference work): Terence Armstrong, *The Northern Sea Route: Soviet Exploitation of the North East Passage*, Scott Polar Research Institute, 1952; its existence and scope (the route's history to 1949) were checked against the SPRI library catalogue and the Cambridge reissue, not page by page;
+  - `build-data` checks the regions, the year and the sources and writes `db.sea_closures`; `db.ts` marks the link in both directions (`until`), and `seaOpen(link, year)` says whether it is usable.
+- **Where a closed link is skipped:** supply paths (`supplyKm`), landing targets (`frontTargets`), and the AI's reach by sea (`ai.ts`: neighbours within 600 km by sea, and target regions it can reach by sea).
+- **Sea control for supply (`military.ts`):**
+  - `seaHeld(war, side, …)`: a side supplies over sea lanes only while it has the upper hand in this war at sea, by the war at sea's control (NAVY-01, from the previous month); before the first month at sea, by the larger navy (`seaUpperHand`: larger than the other side's and above 0.5);
+  - an even contest gives the sea to neither side;
+  - the landing rule (`navalOk`, 0.6 of the enemy's navies) is unchanged;
+  - the AI's war odds use `seaUpperHand` for each member against the enemy.
+- **No new state, no save change.** The new data field is optional.
+- **Tests:** `tests/supply.test.ts`, 2 new tests:
+  - the closure is on the map's link in both directions; before 1933 the Qing reach at St Petersburg by sea stays below 0.2 and the Russian North is no landing target from a Siberia they hold; in 1940 both are open;
+  - sea control decides once the war at sea has begun, the larger navy before that, and a draw gives neither side the sea.
+
+**Measured** (observer runs; baseline = MIL-SUPPLY-01, commit 9e6b20c, run from a separate worktree with the same data):
+
+| Run | Similarity 1870 | 1900 | 1910 | Wars ended | Tomsk in 1914 |
+|---|---|---|---|---|---|
+| Historical seed 1, before → after | 96.7% → 96.5% | 94.1% → 94.2% | 94.0% → 94.1% | 32 → 33 | Qing → Russia |
+| Historical seed 2, before → after | 96.2% → 96.1% | 93.9% → 93.8% | 93.8% → 93.7% | 32 → 34 | Qing → Qing |
+
+- **Sandbox seed 1 (1836–1886):** unchanged (wars ended 19, living states in 1880 133, world GDP 1.73 trillion).
+- **Speed:** 361 → 368, 379 → 369 and 409 → 416 ms/month (six runs in parallel on four cores; within noise).
+- **The traced war, seed 1, before → after:**
+  - the outcome: the defenders won in April 1845 and took Tomsk → Russia won (the defenders capitulated in April 1845) and Tomsk stays Russian;
+  - the defending side occupied ten Russian regions, among them Moscow, St Petersburg and Kiev → eight, all in Asia: Shirvan, the Urals, Western Siberia, Tomsk, Eastern Siberia, Yakutsk, Okhotsk and Chukotka;
+  - the war at sea favoured the Qing side (control −0.15 to −0.04), so the Russian side used no sea lanes;
+  - Prussia's exhaustion four months in: 45 → 23 (92 by March 1845).
+- **Seed 2 is not fixed.** There the war came earlier (1841–1843): the defending side still occupied the Lower Volga, the Don, the Central Black Earth, Left-Bank Ukraine, Kiev and Belarus as well as Tomsk, and won; Tomsk went to the Qing in January 1843. The cause is the army size: the Qing had 9.5–9.9 million men, so even at the 0.1 floor they brought about a million to Kiev or Minsk, while Russia's exhaustion reached 98 within six months. This is MIL-CAL-01.
+
+**Checks:**
+- `npm run data` passes (30 warnings, unchanged); `tsc` clean;
+- `supply`, `naval-war`, `military-access` and `mob-options` tests pass;
+- full suite: 108 files, 621/621 tests passed.
+
+**Not done:**
+- other routes that ice or politics closed are not reviewed (the Northwest Passage, the Turkish Straits in wartime, the Suez isthmus before 1869: Lower Egypt has sea links on both the Mediterranean and the Red Sea side, so it acts as a canal);
+- big coastal regions still act as ports at their centre: a sea link's length is the water gap between coasts, not the voyage between centres;
+- there are no convoys, ports or per-sea control.
 ## 2026-12-07 — MIL-SUPPLY-01: armies fight at full strength only near their own land (Claude)
 
 Problem (traced while auditing Historical Mode, seed 1): in the Russian–Bukharan war of 1843–1844 the defending side, Bukhara backed by the Qing, occupied Tomsk, the Lower Volga, the Don, the Central Black Earth, Moscow, Left-Bank Ukraine and Belarus (occupations are recorded under the side's first member, Bukhara; the Qing army, 2.9–3.4 million in strength, was nearly all of the side's). A side's whole army fought in every battle wherever it was, and losses were shared by every member in proportion to its army, so Prussia's war exhaustion rose from 30 to 99 between September and December 1843 in a war fought in Central Asia. V3 reference: armies need supply and fight on fronts; the rules and numbers here are original.

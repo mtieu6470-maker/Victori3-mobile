@@ -12,7 +12,7 @@ import { MOVE, movementPush } from '../systems/movements';
 import { journalPull, journalGoalValues, regimeLawInertia } from '../systems/regimes';
 import { lawUnlocked } from '../laws';
 import { warInfamy } from '../systems/diplomacy';
-import { data } from '../data/db';
+import { data, seaOpen } from '../data/db';
 import { LAW_GROUPS, type LawGroup } from '../data/dbTypes';
 import { BUILDINGS, type Building, type Country, type GameState, type Good, type WarGoal } from '../types';
 import { clamp, count, getRel, rand, chance, relKey } from '../core';
@@ -23,7 +23,7 @@ import { reformSupport, startReform, sharesBorder, suffrageMovement, SUFFRAGE_MO
 import { techCost } from '../systems/technology';
 import { joinProbability } from '../systems/diplomacy';
 import { allied, allianceAcceptance, declareRivalry, declareWar, formAlliance, greatPowers, guarantee, improveRelations, joinCustomsUnion, powerScore, rivals } from '../systems/diplomacy';
-import { armyStrength, atWar, enemiesOf, navalStrength, supplyReach } from '../systems/military';
+import { armyStrength, atWar, enemiesOf, navalStrength, seaUpperHand, supplyReach } from '../systems/military';
 import { coreNationOf } from '../systems/population';
 import { INDEP, releasableNations } from '../systems/independence';
 import { regionsOf, bordersOf } from '../cache';
@@ -410,7 +410,7 @@ function diplomacyAI(st: GameState, c: Country) {
 // ---------------------------------------------------------------- war (targets, expected value, restraint)
 function neighboursOf(st: GameState, c: Country): Set<string> {
   const d = data(); const out = new Set<string>(bordersOf(st, c.id));
-  if (navalStrength(c) > 5) for (const r of regionsOf(st, c.id)) { const i = d.regionIndex.get(r.id)!; for (const s of d.seaNeighbors[i]) if (s.km < 600) { const o = st.regions[d.regionIndex.get(s.r)!].owner; if (o !== c.id) out.add(o); } }
+  if (navalStrength(c) > 5) for (const r of regionsOf(st, c.id)) { const i = d.regionIndex.get(r.id)!; for (const s of d.seaNeighbors[i]) if (s.km < 600 && seaOpen(s, st.date.y)) { const o = st.regions[d.regionIndex.get(s.r)!].owner; if (o !== c.id) out.add(o); } }
   return out;
 }
 
@@ -462,7 +462,7 @@ function warAI(st: GameState, c: Country) {
     if (st.player === tid && st.tick < 24) continue; // grace period for the player
     if (confederationOf(st, c.id, tid)) continue; // CONFED-01: fellow members of the German Confederation (Historical Mode)
     const tRegions = regionsOf(st, tid);
-    const reachable = tRegions.filter((r) => { const i = d.regionIndex.get(r.id)!; return d.landNeighbors[i].some((n) => st.regions[d.regionIndex.get(n)!].owner === c.id) || (navalStrength(c) > 5 && d.seaNeighbors[i].some((s) => st.regions[d.regionIndex.get(s.r)!].owner === c.id)) || c.claims.includes(r.id); });
+    const reachable = tRegions.filter((r) => { const i = d.regionIndex.get(r.id)!; return d.landNeighbors[i].some((n) => st.regions[d.regionIndex.get(n)!].owner === c.id) || (navalStrength(c) > 5 && d.seaNeighbors[i].some((s) => seaOpen(s, st.date.y) && st.regions[d.regionIndex.get(s.r)!].owner === c.id)) || c.claims.includes(r.id); });
     if (!reachable.length) continue;
     // goal regions: claimed, same nation, historically prioritised, or (vs decentralized) adjacent land
     const myNation = coreNationOf(st, c);
@@ -485,7 +485,7 @@ function warAI(st: GameState, c: Country) {
     // expected strength including likely defenders, each army by how much of it can be supplied at the land at stake
     // (MIL-SUPPLY-01: a distant power or ally brings little of its army)
     const atIdx = d.regionIndex.get((goalRegs[0] ?? reachable[0]).id)!;
-    const at = (id: string, foe: Country) => { const x = st.countries[id]; return supplyReach(st, id, atIdx, navalStrength(x) > 0.5 && navalStrength(x) >= 0.6 * navalStrength(foe)); };
+    const at = (id: string, foe: Country) => { const x = st.countries[id]; return supplyReach(st, id, atIdx, seaUpperHand(navalStrength(x), navalStrength(foe))); };
     let enemy = armyStrength(st, t) * at(tid, c) + (t.overlord ? armyStrength(st, st.countries[t.overlord]) * 0.7 * at(t.overlord, c) : 0);
     // AI-INT-01: weigh each ally of the target by the chance it really comes (its own interests), not a flat half
     const helpers = new Set<string>();

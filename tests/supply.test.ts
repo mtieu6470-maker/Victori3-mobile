@@ -1,12 +1,13 @@
 // MIL-SUPPLY-01: an army fights at full strength only near its own country's land; its strength falls with the
-// distance it must be supplied over (sea lanes count at a quarter when its side commands the sea).
+// distance it must be supplied over (sea lanes count at a quarter when its side has the sea).
+// MIL-SUPPLY-02: only the side with the upper hand at sea uses sea lanes; ice-bound routes are closed before their year.
 import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
-import { SUPPLY, armyStrength, militaryMonth, sideStrengthAt, supplyKm, supplyReach } from '../src/engine/systems/military';
+import { SUPPLY, armyStrength, frontTargets, militaryMonth, seaHeld, seaUpperHand, sideStrengthAt, supplyKm, supplyReach } from '../src/engine/systems/military';
 import { declareWar } from '../src/engine/systems/diplomacy';
 import { data } from '../src/engine/data/db';
-import type { GameState } from '../src/engine/types';
+import type { GameState, War } from '../src/engine/types';
 
 loadNodeData();
 const fresh = (): GameState => {
@@ -72,5 +73,42 @@ describe('MIL-SUPPLY-01 supply reach', () => {
     expect(supplied).toBeLessThan(2500); // Siberia, not European Russia
     // without the supply limit (the previous model) the same army reaches Moscow and beyond
     expect(deepest(1)).toBeGreaterThan(3500);
+  });
+});
+
+describe('MIL-SUPPLY-02 sea lanes', () => {
+  it('the Northern Sea Route carries no supply and no landings before 1933', () => {
+    const d = data();
+    expect(d.seaNeighbors[idx('RUS_NOR')].find((s) => s.r === 'RUS_IRK')?.until).toBe(1933);
+    expect(d.seaNeighbors[idx('RUS_IRK')].find((s) => s.r === 'RUS_NOR')?.until).toBe(1933);
+    // every closure names a link of the map
+    expect(d.db.sea_closures?.length).toBeGreaterThan(0);
+    for (const c of d.db.sea_closures ?? []) expect(d.seaNeighbors[idx(c.a)].some((s) => s.r === c.b), c.id).toBe(true);
+    const st = fresh();
+    // the Qing cannot supply an army at St Petersburg through the Arctic seas
+    expect(supplyReach(st, 'QNG', idx('RUS_STP'), true)).toBeLessThan(0.2);
+    // nor land in the Russian North from a Siberia they hold
+    st.regions[idx('RUS_IRK')].controller = 'QNG';
+    expect(frontTargets(st, ['QNG'], ['RUS'], true)).not.toContain(idx('RUS_NOR'));
+    // from 1933 the route is open (the supply cache is per month)
+    st.date = { y: 1940, m: 1 }; st.tick += 1;
+    expect(supplyReach(st, 'QNG', idx('RUS_STP'), true)).toBeGreaterThan(0.3);
+    expect(frontTargets(st, ['QNG'], ['RUS'], true)).toContain(idx('RUS_NOR'));
+  });
+
+  it('only the side with the upper hand at sea supplies over sea lanes', () => {
+    // once the war at sea has begun, its sea control decides
+    const w = { naval: { control: 0.2, battles: 0 } } as unknown as War;
+    expect(seaHeld(w, 'a', 1, 100)).toBe(true);
+    expect(seaHeld(w, 'd', 100, 1)).toBe(false);
+    w.naval!.control = -0.1;
+    expect([seaHeld(w, 'a', 2, 1), seaHeld(w, 'd', 1, 2)]).toEqual([false, true]);
+    w.naval!.control = 0;
+    expect([seaHeld(w, 'a', 5, 1), seaHeld(w, 'd', 5, 1)]).toEqual([false, false]);
+    // before the first month at sea: the larger navy, if it is a navy at all
+    const w0 = {} as War;
+    expect([seaHeld(w0, 'a', 10, 6), seaHeld(w0, 'd', 6, 10)]).toEqual([true, false]);
+    expect(seaHeld(w0, 'a', 0.4, 0)).toBe(false);
+    expect(seaUpperHand(5, 5)).toBe(false); // an even contest gives the sea to neither side
   });
 });

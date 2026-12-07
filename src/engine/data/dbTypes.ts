@@ -123,6 +123,8 @@ export interface HistoricalDB {
   /** POL-02b (CG-75): historical political figures (interest-group leaders) and parties. */
   political?: { figures: { country: string; name: string; born: number; died: number | null; ideology: string; ig: string; role?: string; source?: string }[]; parties: { country: string; name: string; from: number; to: number | null; family: string; source?: string }[] };
   /** MIL-02b (CG-73): historical commanders 1836–1914. */
+  /** MIL-SUPPLY-02: sea links of the map that carry no supply and no landings before a year (ice-bound routes). */
+  sea_closures?: { id: string; a: string; b: string; until: number }[];
   historical_generals?: { country: string; name: string; born: number; died: number | null; rank: number; traits: string[]; naval: boolean; source?: string }[];
   ext_laws?: { start_1836: Record<string, Record<string, { value: string; source?: string; confidence?: string }>>; changes: { country: string; group: string; value: string; year: number; source?: string; confidence?: string; note?: string }[] };
   structural_rules: Record<string, unknown>[];

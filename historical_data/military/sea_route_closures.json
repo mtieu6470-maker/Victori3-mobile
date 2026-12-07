@@ -1,0 +1,16 @@
+{
+ "description": "MIL-SUPPLY-02: sea links of the generated map (tools/build-map.ts) that carry no supply and no landings before a year. Curated by Claude; each entry cites its sources. The engine reads only id, a, b and until.",
+ "closures": [
+  {
+   "id": "NORTHERN_SEA_ROUTE",
+   "a": "RUS_NOR",
+   "b": "RUS_IRK",
+   "until": 1933,
+   "name": "Northern Sea Route (Kara, Laptev and East Siberian seas)",
+   "note": "The map links the Russian North to Eastern Siberia across the Arctic seas. The route was first sailed through in 1878-79, with a wintering on the way, and first in a single season in 1932; it was run as a regular seasonal route only from 1933, under the Chief Administration of the Northern Sea Route (Glavsevmorput) set up at the end of 1932. Before 1933 the link carries no supply and no landings. Seasonal ice after 1933 is not modelled.",
+   "sources": [
+    "armstrong_1952"
+   ]
+  }
+ ]
+}

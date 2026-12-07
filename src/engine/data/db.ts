@@ -9,6 +9,9 @@ export function greatCircleKm(a: { lat: number; lon: number }, b: { lat: number;
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(x)));
 }
 
+/** MIL-SUPPLY-02: a sea link is usable in a year unless it is closed until a later year (an ice-bound route). */
+export function seaOpen(s: { until?: number }, year: number): boolean { return s.until === undefined || year >= s.until; }
+
 export interface MapTopology {
   width: number; height: number; cpd: number; lat0: number; regionIds: string[];
   regions: { id: string; area_km2: number; coastal: boolean; cells: number; label: [number, number] }[];
@@ -23,7 +26,8 @@ export class HistoricalData {
   readonly regionIndex = new Map<string, number>();
   readonly tech = new Map<string, TechRecord>();
   readonly landNeighbors: string[][] = [];
-  readonly seaNeighbors: { r: string; km: number }[][] = [];
+  /** Sea links; `until`: closed to supply and landings before that year (MIL-SUPPLY-02, `db.sea_closures`). */
+  readonly seaNeighbors: { r: string; km: number; until?: number }[][] = [];
   /** MIL-SUPPLY-01: great-circle distance (km) between the centres of each region and its land neighbours (same order as landNeighbors). */
   readonly landKm: number[][] = [];
   readonly cultureNation = new Map<string, string>();
@@ -40,6 +44,7 @@ export class HistoricalData {
     for (const [a, b] of map.adjacency) { this.landNeighbors[this.regionIndex.get(a)!].push(b); this.landNeighbors[this.regionIndex.get(b)!].push(a); }
     for (let i = 0; i < db.regions.length; i++) this.landKm.push(this.landNeighbors[i].map((n) => greatCircleKm(db.regions[i], this.region.get(n)!)));
     for (const [a, b, km] of map.seaLinks) { this.seaNeighbors[this.regionIndex.get(a)!].push({ r: b, km }); this.seaNeighbors[this.regionIndex.get(b)!].push({ r: a, km }); }
+    for (const c of db.sea_closures ?? []) for (const [x, y] of [[c.a, c.b], [c.b, c.a]]) { const i = this.regionIndex.get(x); if (i !== undefined) for (const s of this.seaNeighbors[i]) if (s.r === y) s.until = c.until; }
     for (const c of db.cultures) this.cultureNation.set(c.id, c.nation);
     for (const r of db.religions) this.religionFamily.set(r.id, r.family);
     for (const cls of db.equivalence) for (const id of cls) { const s = this.equivalence.get(id) ?? new Set<string>(); cls.forEach((x) => s.add(x)); this.equivalence.set(id, s); }
