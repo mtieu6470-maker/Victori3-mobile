@@ -16,6 +16,19 @@ export const WAVE_NATIONALISM = 0.6;
 export const MORTALITY_TECH_SCALE = 0.04;
 export const DEATH_RATE_FLOOR = 0.008;
 export const FERTILITY_TRANSITION_DROP = 0.022;
+/** DEMO-02 design parameters: medical knowledge lowers mortality only as far as it reaches people. The share
+ * reached rises with the region's literacy (hygiene, maternal schooling, trained staff): full at `reachFullAt`,
+ * never below `reachFloor`. `scale` multiplies MORTALITY_TECH_SCALE. Calibrated on Maddison world population
+ * 1870-1913 and CoW country totals (not historical data). Mass medicine (tech effect `mortality_mass`: antibiotics,
+ * vaccines, insecticide campaigns) reaches at least `massFloor` of people whatever their schooling.
+ * `solDeath`: fall in the death rate per unit of standard of living (DEMO-01 had 0.02). */
+export const DEMO2 = { reachFullAt: 0.9, reachFloor: 0.05, scale: 0.5, solDeath: 0.01, massFloor: 0.8 };
+export const healthReach = (literacy: number) => clamp(literacy / DEMO2.reachFullAt, DEMO2.reachFloor, 1);
+/** DEMO-02: the fall in a region's yearly death rate from the medical technologies its owner holds. */
+export function medicalMortality(c: Country, literacy: number): number {
+  const reach = healthReach(literacy);
+  return (techEffect(c, 'mortality') * reach + techEffect(c, 'mortality_mass') * Math.max(DEMO2.massFloor, reach)) * MORTALITY_TECH_SCALE * DEMO2.scale;
+}
 
 export function populationMonth(st: GameState) {
   const d = data();
@@ -29,7 +42,7 @@ export function populationMonth(st: GameState) {
     const epi = r.epidemic && r.epidemic.until > st.tick ? r.epidemic.rate * 12 : 0;
     // DEMO-01: medical technology lowers mortality gradually (scale 0.04, was 0.1, which pushed death
     // rates to the floor by the 1880s); the floor is a modern crude death rate.
-    let death = 0.033 - 0.02 * (r.sol - 0.5) + techEffect(c, 'mortality') * MORTALITY_TECH_SCALE - c.budget.health * 0.02 + famine * 0.16 + epi + r.devastation * 0.02;
+    let death = 0.033 - DEMO2.solDeath * (r.sol - 0.5) + medicalMortality(c, r.literacy) - c.budget.health * 0.02 + famine * 0.16 + epi + r.devastation * 0.02;
     if (r.terrain === 'ju' || r.terrain === 'ma') death += 0.002;
     death = Math.max(DEATH_RATE_FLOOR, death);
     // DEMO-01 demographic transition: fertility falls once mortality has fallen and literacy is high,

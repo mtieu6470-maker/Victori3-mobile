@@ -9,6 +9,7 @@ import { computeEconomy } from './systems/economy';
 import { updatePolitics } from './systems/politics';
 import { sampleYear } from './metrics';
 import { createPopulationState } from './systems/populationCohorts';
+import { DEMO2 } from './systems/population';
 import { EXT_LAW_GROUPS, defaultExtLaws } from './lawsExtended';
 
 export interface NewGameOptions { mode: GameMode; seed: number; player: string | null }
@@ -264,7 +265,7 @@ function calibrateDemography(st: GameState) {
       const urban = x.strata[S.workers] + x.strata[S.middle] + x.strata[S.capitalists] * 0.5;
       const frontier = clamp(1 - x.pop / Math.max(50, x.area) / 30, 0, 1);
       const b = 0.037 - 0.008 * x.literacy - 0.006 * urban + 0.012 * frontier;
-      const dd = Math.max(0.011, 0.033 - 0.02 * (x.sol - 0.5));
+      const dd = Math.max(0.011, 0.033 - DEMO2.solDeath * (x.sol - 0.5));
       model += (b - dd) * x.pop; pop += x.pop;
     }
     (c as any).fertilityAdj = clamp(r - model / Math.max(1, pop), -0.012, 0.012);

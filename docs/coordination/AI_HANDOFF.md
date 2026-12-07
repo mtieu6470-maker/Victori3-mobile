@@ -1,3 +1,64 @@
+## 2026-12-07 — DEMO-02: medical progress reaches people by schooling; world population back on the historical path (Claude)
+
+Problem (found while checking MIL-CAL-01's Qing outlier): the world grew far too fast. Historical seed 1 at the previous commit (64c8a44):
+- world population 1910: 2.42 billion; 1940: 4.2 billion; 1980: 10.2 billion; 2010: 19.9 billion (Maddison 1913: 1.79 billion; UN figures recorded in DEMO-01: 1985 4.85 billion, 2010 6.95 billion);
+- the Qing grew 1.5–1.6% a year after 1880 (412 million in 1836 → 788 million in 1910; CoW 1910: 450 million).
+
+Causes (home-region birth and death rates, traced per decade):
+- every holder of a medical technology got its full effect on mortality, whatever its people's schooling: the Qing, the Ottomans and Spain had the same fall in the death rate from medical techs as Britain by 1880 (−11‰);
+- the death rate also fell by 20‰ per unit of standard of living, so as living standards rose across Europe to the cap, the death rate fell by up to 10‰ more, while birth rates stayed high (each country's fertility had been calibrated on 1820–1836 growth).
+
+**The rule (`population.ts`, `DEMO2`; design parameters, not historical data):**
+- `healthReach(literacy)`: the share of medical knowledge that reaches people: literacy / 0.9, at least 0.05, at most 1;
+- `medicalMortality(country, literacy)`: the fall in the death rate from the techs held, at half the DEMO-01 scale:
+  - for `mortality` techs, scaled by the reach;
+  - for `mortality_mass` techs, by at least 0.8 of it (mass medicine reaches the unschooled);
+- the death rate falls by 10‰ per unit of standard of living (was 20‰); the 1836 fertility calibration (`init.ts`) uses the same figure.
+
+**Data (`technologies.json`, design weights):** antibiotics, synthetic pesticides and the polio vaccine now carry `mortality_mass` (−0.45, −0.15, −0.1; they had `mortality` −0.15, −0.02, −0.03). The tech screen labels it "Tử vong (y tế đại trà)".
+
+**No new state, no save change.**
+
+**Tests:** `tests/demography.test.ts` (3 tests):
+- the reach rises with literacy from the floor to 1;
+- in a Qing region, the 19th-century medical techs add more than three times as much growth at literacy 0.5 as at 0.05;
+- antibiotics reach 0.8 of their full effect at literacy 0; germ theory reaches only the floor there.
+
+**Measured** (Historical seed 1, observer runs to 2011; before = the old rule, reproduced with reach 1, scale 1 and 20‰; to 1910 it matches a run of 64c8a44 itself, 2,423 M in 1910):
+
+| Year | World population, before | After | Reference |
+|---|---|---|---|
+| 1870 | 1,374 M | 1,350 M | Maddison 1,276 M |
+| 1900 | 2,064 M | 1,721 M | Maddison 1,563 M |
+| 1910 | 2,423 M | 1,882 M | Maddison 1913: 1,793 M |
+| 1940 | 4,213 M | 2,513 M | — |
+| 1980 | 10,172 M | 4,262 M | — |
+| 1990 | 12,714 M | 4,986 M | — |
+| 2010 | 19,885 M | 6,916 M | UN 6,950 M (DEMO-01) |
+
+- **Countries against CoW population totals:** 1910 median ratio 1.44 → 1.15, mean absolute log ratio 0.52 → 0.41 (these include colonies; Britain and France still run high).
+- **Qing:** 788 → 537 million in 1910 (CoW 450 million); its army 5.2 → 3.7 million (CoW 1.0 million).
+- **Still too many:**
+  - the Qing has no Taiping Rebellion losses: it is already about 100 million above CoW in 1870;
+  - France's home regions keep birth rates near 30‰ to 1910 (historically about 19‰): its early fertility decline is not modelled.
+- **Too few:** the USA has 65 million in 1910 (CoW 92 million); immigration is too low (not changed here).
+- **Growth scorecard** (`tools/growth-report.ts`, seed 1, to 1913; GDP per head): mean abs log error 0.274 → 0.271.
+- **Historical seeds, 1836–1911:**
+  - similarity 1910: seed 1 94.3% → 94.1%; seed 2 94.4% → 94.1%;
+  - world GDP 1910: 3.72 → 3.04 trillion and 3.73 → 3.05 trillion (fewer people, about the same GDP per head);
+  - wars ended: 30 → 31 and 32 → 34;
+  - Tomsk in 1914: seed 1 Russia → Qing; seed 2 Russia → Russia.
+- **Sandbox seed 1 (1836–1886):** world GDP 1880 1.64 → 1.53 trillion; wars ended 20 → 25.
+- **Speed:** not compared; the runs were made while the full suite ran.
+
+**Checks:**
+- `npm run data` passes (30 warnings, unchanged); `tsc` clean; `demography` test passes;
+- full suite: 110 files, 628/628 tests passed (world population growth 1836–1876: 0.58%/year in both modes).
+
+**Not done:**
+- no Taiping, Dungan or other civil-war mortality in Historical Mode;
+- no country-specific fertility decline (France), no age structure in the death rate;
+- the Tomsk outcome remains seed-sensitive.
 ## 2026-12-07 — MIL-CAL-01: armies sized from GDP at a realistic soldier's price (Claude)
 
 Problem (found in MIL-SUPPLY-01): the AI's armies were 2–4× the Correlates of War (CoW NMC v7) military personnel (`historical_data/military/cow_nmc_military.json`), the Qing up to 9.9 million men. Causes:
