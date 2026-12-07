@@ -1,4 +1,5 @@
 // Journal: historical decision windows (Historical Mode), event log, territorial changes, comparison with real history.
+import { nationVi } from '../../engine/data/nationsVi';
 import { StoryJournalSection } from './StoryEvents';
 import { useState } from 'preact/hooks';
 import type { GameState } from '../../engine/types';
@@ -82,10 +83,10 @@ function Missions({ st, id, mine }: { st: GameState; id: string; mine: boolean }
           return (
             <section class="journal news" key={j.id}>
               <div class="masthead"><span>Thuộc địa</span><span>{monthYear(j.started)}</span></div>
-              <header><Icon name="scroll" /><h4>Phong trào độc lập của người {m.nation}</h4><span class="ctx">hạn {monthYear(j.expires)}</span></header>
+              <header><Icon name="scroll" /><h4>Phong trào độc lập của {nationVi(m.nation)}</h4><span class="ctx">hạn {monthYear(j.expires)}</span></header>
               <MovementDetail st={st} k={j.event} />
               {mine && <div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px">
-                {MOVEMENT_ACTIONS.map(([a, label, sub]) => <button key={a} class={`btn sm${a === 'repress' || a === 'refuse' ? ' danger' : ''}`} style="text-align:left;white-space:normal" onClick={() => send(a === 'refuse' ? { type: 'journal', entry: j.id, action: 'abandon' } : { type: 'movement', key: j.event, action: a }, `${label}: người ${m.nation}`)}><b>{label}</b><br /><span class="s">{sub}</span></button>)}
+                {MOVEMENT_ACTIONS.map(([a, label, sub]) => <button key={a} class={`btn sm${a === 'repress' || a === 'refuse' ? ' danger' : ''}`} style="text-align:left;white-space:normal" onClick={() => send(a === 'refuse' ? { type: 'journal', entry: j.id, action: 'abandon' } : { type: 'movement', key: j.event, action: a }, `${label}: ${nationVi(m.nation)}`)}><b>{label}</b><br /><span class="s">{sub}</span></button>)}
               </div>}
             </section>
           );

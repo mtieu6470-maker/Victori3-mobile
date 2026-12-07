@@ -10,6 +10,8 @@ import { SUBJECT_VI, fmt, money } from '../i18n/vi';
 const d2 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2).replace('.', ',')}`;
 import { shortName } from '../game/names';
 import { CountryLink, canCommand, regionName, send } from './common';
+import { nationVi } from '../../engine/data/nationsVi';
+const capVi = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 const TYPE_VI: Record<string, string> = { ...SUBJECT_VI, princely_state: 'Phiên vương', autonomous_vassal: 'Chư hầu tự trị' };
 const AUTONOMY_VI = ['thấp', 'vừa', 'cao'];
@@ -130,15 +132,15 @@ export function ColonialMovements({ st, id }: { st: GameState; id: string }) {
       <div class="note" style="margin-top:0">Làn sóng độc lập của thời đại hiện ở mức {fmt(eraWave(st.date.y) * 100)}%. Giữ thuộc địa càng tốn kém khi phong trào mạnh, khi bị cấm vận, khi nước ngoài hỗ trợ phong trào và khi đồng minh gây sức ép.</div>
       {!own.length && <div class="empty sm">Không có phong trào đáng kể.</div>}
       {own.map(([k, m]) => <div class="option" key={k}>
-        <div class="oh" style="cursor:pointer" onClick={() => setOpen(open === k ? null : k)}><span class="ot">Người {m.nation}</span><span class={`tag ${m.strength >= INDEP.demand ? 'down' : 'flat'}`}>sức mạnh {fmt(m.strength)}</span></div>
+        <div class="oh" style="cursor:pointer" onClick={() => setOpen(open === k ? null : k)}><span class="ot">{capVi(nationVi(m.nation))}</span><span class={`tag ${m.strength >= INDEP.demand ? 'down' : 'flat'}`}>sức mạnh {fmt(m.strength)}</span></div>
         {open === k && <><MovementDetail st={st} k={k} />
-          {mine && <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:6px">{MOVEMENT_ACTIONS.filter(([a]) => a !== 'refuse').map(([a, label, sub]) => <button key={a} class={`btn sm${a === 'repress' ? ' danger' : ''}`} style="text-align:left;white-space:normal" onClick={() => send({ type: 'movement', key: k, action: a }, `${label}: người ${m.nation}`)}><b>{label}</b><br /><span class="s">{sub}</span></button>)}</div>}
+          {mine && <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:6px">{MOVEMENT_ACTIONS.filter(([a]) => a !== 'refuse').map(([a, label, sub]) => <button key={a} class={`btn sm${a === 'repress' ? ' danger' : ''}`} style="text-align:left;white-space:normal" onClick={() => send({ type: 'movement', key: k, action: a }, `${label}: ${nationVi(m.nation)}`)}><b>{label}</b><br /><span class="s">{sub}</span></button>)}</div>}
         </>}
       </div>)}
     </Sec>
     <Sec title="Phong trào độc lập ở nơi khác" x={`${abroad.length}`}>
       <div class="note" style="margin-top:0">Hỗ trợ một phong trào làm nó mạnh hơn và kéo nước mới về phía bạn (quan hệ +{INDEP.supporterRelation} khi độc lập), nhưng chính quốc sẽ thù bạn.</div>
-      {abroad.map(([k, m]) => { const on = m.supporters.includes(id); return <div class="kv" key={k}><span class="k">Người {m.nation} · <CountryLink st={st} id={m.owner} /></span><span class="v">sức mạnh {fmt(m.strength)}{mine && <button class="btn sm" style="margin-left:8px" onClick={() => send({ type: 'support_movement', key: k, on: !on }, on ? `Ngừng hỗ trợ người ${m.nation}` : `Hỗ trợ người ${m.nation}`)}>{on ? 'Ngừng hỗ trợ' : 'Hỗ trợ'}</button>}</span></div>; })}
+      {abroad.map(([k, m]) => { const on = m.supporters.includes(id); return <div class="kv" key={k}><span class="k">{capVi(nationVi(m.nation))} · <CountryLink st={st} id={m.owner} /></span><span class="v">sức mạnh {fmt(m.strength)}{mine && <button class="btn sm" style="margin-left:8px" onClick={() => send({ type: 'support_movement', key: k, on: !on }, on ? `Ngừng hỗ trợ người ${m.nation}` : `Hỗ trợ người ${m.nation}`)}>{on ? 'Ngừng hỗ trợ' : 'Hỗ trợ'}</button>}</span></div>; })}
     </Sec>
     {embargoes.length > 0 && <Sec title="Cấm vận" x={`${embargoes.length}`}>
       {embargoes.map((e, i) => <div class="kv" key={i}><span class="k"><CountryLink st={st} id={e.by} /> → <CountryLink st={st} id={e.target} /></span><span class="v">{e.target === id ? `thương mại của bạn −${Math.round((st.countries[id].embargoed ?? 0) * 100)}%` : 'do bạn áp đặt'}{mine && e.by === id && <button class="btn sm" style="margin-left:8px" onClick={() => send({ type: 'embargo', target: e.target, on: false }, `Dỡ cấm vận ${shortName(st, e.target)}`)}>Dỡ bỏ</button>}</span></div>)}
@@ -155,11 +157,11 @@ export function ReleasableNations({ st, id }: { st: GameState; id: string }) {
       <div class="note" style="margin-top:0">Trả độc lập làm mất các vùng của dân tộc đó; nước mới thân thiện với ta. Trả dưới dạng chư hầu thì nước mới thành lãnh thổ tự trị của ta. Không thể làm khi đang có chiến tranh.</div>
       {list.slice(0, 12).map((g) => (
         <div class="option" key={g.nation}>
-          <div class="oh"><span class="ot">Người {g.nation}</span><span class="tag flat">{g.regions.length} vùng · {fmt(g.pop / 1e6, 1)} triệu dân</span></div>
+          <div class="oh"><span class="ot">{capVi(nationVi(g.nation))}</span><span class="tag flat">{g.regions.length} vùng · {fmt(g.pop / 1e6, 1)} triệu dân</span></div>
           <div class="s dim">{g.regions.slice(0, 6).map(regionName).join(', ')}{g.regions.length > 6 ? '…' : ''}</div>
           {mine && <div class="btns" style="margin-top:6px">
-            <button class="btn sm" onClick={() => send({ type: 'release_nation', nation: g.nation, subject: true }, `Đã trả độc lập cho người ${g.nation} (chư hầu)`)}>Trả làm chư hầu</button>
-            <button class="btn sm danger" onClick={() => send({ type: 'release_nation', nation: g.nation, subject: false }, `Đã trả độc lập hoàn toàn cho người ${g.nation}`)}>Trả độc lập hoàn toàn</button>
+            <button class="btn sm" onClick={() => send({ type: 'release_nation', nation: g.nation, subject: true }, `Đã trả độc lập cho ${nationVi(g.nation)} (chư hầu)`)}>Trả làm chư hầu</button>
+            <button class="btn sm danger" onClick={() => send({ type: 'release_nation', nation: g.nation, subject: false }, `Đã trả độc lập hoàn toàn cho ${nationVi(g.nation)}`)}>Trả độc lập hoàn toàn</button>
           </div>}
         </div>
       ))}

@@ -1,4 +1,5 @@
 // World mutations shared by all systems: territory transfers, new states, subjects, annexation.
+import { nationVi } from './data/nationsVi';
 import { data } from './data/db';
 import type { Country, GameState } from './types';
 import { IGS } from './types';
@@ -67,7 +68,7 @@ export function createNation(st: GameState, nation: string, regionIds: string[],
   const name = names?.en ?? reg?.en ?? `${nation[0].toUpperCase()}${nation.slice(1).replace(/_/g, ' ')} state`;
   const c: Country = {
     ...(JSON.parse(JSON.stringify(base ?? Object.values(st.countries)[0])) as Country),
-    id, name, nameVi: names?.vi ?? reg?.vi ?? `Nhà nước ${nation}`, color: reg?.color ?? colorFor(id), kind: 'sovereign', tier: 'C', alive: true, formedAt: st.tick,
+    id, name, nameVi: names?.vi ?? reg?.vi ?? `Nhà nước của ${nationVi(nation)}`, color: reg?.color ?? colorFor(id), kind: 'sovereign', tier: 'C', alive: true, formedAt: st.tick,
     decentralized: false, overlord: null, subjectType: null, capital: regionIds[0], reform: null, regimeChangedAt: st.tick, govLabel: 'new state',
     leader: { name: `Founding leader of ${name} (generated)`, born: st.date.y - 45, since: st.date.y, historical: false }, heir: null,
     legitimacy: 55, radicalism: 0.1, treasury: 0, debt: 0, igs: Object.fromEntries(IGS.map((g) => [g, { clout: 0, approval: 0 }])) as Country['igs'],

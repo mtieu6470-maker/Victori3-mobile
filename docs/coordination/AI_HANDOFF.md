@@ -1,3 +1,16 @@
+## 2026-12-07 — I18N-NATION-01: Vietnamese names of nations (Claude)
+
+- **New `src/engine/data/nationsVi.ts`:**
+  - `NATION_VI` gives a Vietnamese name for all 199 nations in `db.cultures`, either "người …" (the … people) or "các dân tộc …" (the … peoples). It is the project's own translation.
+  - `nationVi(id)` returns the name, falling back to the id.
+- **Used in:**
+  - the independence-movement and releasable-nation panels (`SubjectsPanel.tsx`) and the journal (`Journal.tsx`), which previously showed the internal id, e.g. "Người hungarian";
+  - the Vietnamese log text of movements (`independence.ts`);
+  - `createNation`: a new state with no name in the registry is now called "Nhà nước của …" (State of the …) instead of "Nhà nước <id>".
+- **Tests:** `tests/nations-vi.test.ts` (2): the table covers every nation exactly; a released nation takes its name from the table.
+  - The first `npm run build` failed on a type error in this new test, a `string | undefined` passed where a `string` was expected. Fixed with `owner!` after the assertion; the build now passes.
+- **Full suite:** 95 files, 586/586 passed, EXIT=0. `nations-vi.test.ts` was re-run on its own after the type-only fix: 2/2.
+
 ## 2026-12-07 — RELEASE-01: release a nation (Claude)
 
 - **`independence.ts`** (V3 reference: release a nation living in one's territory, as a subject or outright; original rules).

@@ -13,6 +13,7 @@
 //
 // Historical Mode: colonies covered by the decolonisation register (CG-37) follow their dates when an AI owns them;
 // the player's colonies, and colonies outside the register, follow these rules.
+import { nationVi } from '../data/nationsVi';
 import { clamp, getRel, addRel, log, rand } from '../core';
 import { data } from '../data/db';
 import { allied, declareWar, greatPowers, joinWillingness, rivals } from './diplomacy';
@@ -173,7 +174,7 @@ export function independenceMonth(st: GameState): void {
         if (!(st.journal ?? []).some((j) => j.kind === 'independence_movement' && j.event === k && j.status === 'active')) {
           const j: JournalEntry = { id: `jm_${k.replace('|', '_')}_${st.tick}`, kind: 'independence_movement', event: k, country: m.owner, started: st.tick, expires: st.tick + INDEP.journalMonths, status: 'active' };
           (st.journal ??= []).push(j);
-          log(st, { type: 'decision', text: `An independence movement demands statehood for the ${m.nation} people.`, textVi: `Phong trào độc lập của người ${m.nation} đòi lập quốc. Bạn quyết định.`, actors: [m.owner, ...m.supporters] });
+          log(st, { type: 'decision', text: `An independence movement demands statehood for the ${m.nation} people.`, textVi: `Phong trào độc lập của ${nationVi(m.nation)} đòi lập quốc. Bạn quyết định.`, actors: [m.owner, ...m.supporters] });
         }
       } else if (st.date.m === 1) movementAction(st, k, aiChoice(st, m));
     }
@@ -224,7 +225,7 @@ export function movementAction(st: GameState, key: string, a: MovementAction): s
       o.treasury -= cost; o.warExhaustion = clamp(o.warExhaustion + INDEP.repressExhaustion, 0, 100);
       m.repressedUntil = st.tick + INDEP.repressMonths;
       for (const id of m.regions) { const r = st.regions[data().regionIndex.get(id) ?? -1]; if (r) r.radical = Math.min(0.9, r.radical + INDEP.repressRadical); }
-      log(st, { type: 'politics', text: `${o.name} represses the ${m.nation} independence movement.`, textVi: `${o.nameVi} đàn áp phong trào độc lập của người ${m.nation}.`, actors: [o.id] });
+      log(st, { type: 'politics', text: `${o.name} represses the ${m.nation} independence movement.`, textVi: `${o.nameVi} đàn áp phong trào độc lập của ${nationVi(m.nation)}.`, actors: [o.id] });
       return null;
     }
     case 'refuse': for (const id of m.regions) { const r = st.regions[data().regionIndex.get(id) ?? -1]; if (r) r.radical = Math.min(0.9, r.radical + 0.1); } return null;
@@ -311,7 +312,7 @@ function rise(st: GameState, key: string): void {
   for (const r of regs) r.controller = id;
   if (w) for (const s of m.supporters) if (!w.attackers.members.includes(s) && !w.defenders.members.includes(s) && s !== st.player && joinWillingness(st, s, o.id, id) > 0) w.attackers.members.push(s);
   for (const s of m.supporters) addRel(st, id, s, INDEP.supporterRelation);
-  log(st, { type: 'war', text: `The ${m.nation} independence movement rises against ${o.name}.`, textVi: `Phong trào độc lập của người ${m.nation} nổi dậy chống ${o.nameVi}.`, actors: [id, o.id, ...m.supporters] });
+  log(st, { type: 'war', text: `The ${m.nation} independence movement rises against ${o.name}.`, textVi: `Phong trào độc lập của ${nationVi(m.nation)} nổi dậy chống ${o.nameVi}.`, actors: [id, o.id, ...m.supporters] });
   delete st.movements![key];
 }
 
