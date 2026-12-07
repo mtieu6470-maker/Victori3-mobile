@@ -1,3 +1,31 @@
+## 2026-12-07 — WARGOAL-LIB: liberate a nation as a war goal (Claude)
+
+V3 reference: a war goal can liberate a nation living in the enemy's territory. The rules and numbers here are original.
+
+- **New goal type `liberate_nation`:**
+  - It carries a `nation` field: `WarGoal.nation?`, an optional field checked in `stateContract`.
+  - `startPlay` refuses the goal unless the nation is in `releasableNations(target)`.
+  - On victory, or when the target backs down, `liberateNation` (`independence.ts`) turns the nation's regions held by the loser (not its capital) into a fully independent state:
+    - relations with the liberator +40;
+    - the nation's independence movements in the loser end.
+  - Infamy 1, the same as `liberate_subject`. Concede ratio 2.6.
+- **AI:** `liberationGoal(st, by, target)` adds the goal only as an extra goal in a war against a rival. It requires an independence movement in the target that is either:
+  - at `INDEP.supportMinStrength` (40) or stronger, or
+  - already supported by the attacker.
+- **UI:** "Giải phóng dân tộc" appears in the war declaration sheet, with a dropdown of nations in Vietnamese. Goal texts show the Vietnamese nation name.
+- **Test:** `tests/liberate-nation.test.ts` (2 tests) covers:
+  - refusing a wrong nation;
+  - liberation on success, and no liberation on defeat;
+  - infamy;
+  - saving the goal;
+  - the AI threshold.
+- **Measured honestly:** in a 30-year AI-only run (1836–1866, seed 1), the AI used this goal 0 times.
+  - In the 19th century the movements are mostly colonial and weak; the strongest was RUS turkmen at 44 in 1846.
+  - The goal is therefore mainly a player tool, and an AI tool in the decolonisation era.
+- **Not done:**
+  - national movements of European peoples in multinational empires (e.g. Hungarians in Austria) are not modelled as movements;
+  - no screenshot of the war sheet (it is opened from the country panel; the build passed).
+
 ## 2026-12-07 — TUTORIAL-01: first-steps guide (Claude)
 
 - **New `src/ui/guide/steps.ts`:**

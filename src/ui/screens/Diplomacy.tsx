@@ -23,7 +23,9 @@ import { OBLIG, giftCost, owes } from '../../engine/systems/obligations';
 import { INFLUENCE, influenceBlocker, influenceCapacity, influenceUse } from '../../engine/systems/influence';
 import { INTEREST, STRATEGIC_BY_ID, STRATEGIC_IDS, hasInterest, homeRegion, interestSlots } from '../../engine/systems/interests';
 import { PLAY, GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
-const GOAL_OPTIONS = ['conquer', 'treaty_port', 'reparations', 'force_open_market', 'humiliate', 'subjugate', 'make_protectorate', 'make_tributary', 'regime_change', 'transfer_subject', 'liberate_subject', 'cut_down_to_size', 'ban_slavery', 'contain_threat'];
+import { releasableNations } from '../../engine/systems/independence';
+import { nationVi } from '../../engine/data/nationsVi';
+const GOAL_OPTIONS = ['conquer', 'treaty_port', 'reparations', 'force_open_market', 'humiliate', 'subjugate', 'make_protectorate', 'make_tributary', 'regime_change', 'transfer_subject', 'liberate_subject', 'liberate_nation', 'cut_down_to_size', 'ban_slavery', 'contain_threat'];
 
 const TREATY_VI: Record<string, string> = { alliance: 'Liên minh', guarantee: 'Bảo đảm độc lập', customs_union: 'Liên minh thuế quan' };
 
@@ -192,13 +194,15 @@ function WarDialog({ st, target }: { st: GameState; target: string }) {
   // WARGOAL-02: primary demand plus an optional secondary one (only the primary is enforced if the target backs down)
   const subs = Object.values(st.countries).filter((x) => x.alive && x.overlord === target).map((x) => x.id);
   const ports = regs.filter((r) => r.coastal && st.countries[target].capital !== r.id);
-  const avail = t.decentralized ? ['conquer'] : GOAL_OPTIONS.filter((k) => (k !== 'treaty_port' || ports.length) && ((k !== 'transfer_subject' && k !== 'liberate_subject') || subs.length) && (k !== 'ban_slavery' || t.laws.labor === 'slavery') && (k !== 'conquer' || regs.length > 1 || !t.decentralized));
+  const libs = releasableNations(st, target).map((x) => x.nation);
+  const avail = t.decentralized ? ['conquer'] : GOAL_OPTIONS.filter((k) => (k !== 'treaty_port' || ports.length) && ((k !== 'transfer_subject' && k !== 'liberate_subject') || subs.length) && (k !== 'liberate_nation' || libs.length) && (k !== 'ban_slavery' || t.laws.labor === 'slavery') && (k !== 'conquer' || regs.length > 1 || !t.decentralized));
   const [goal, setGoal] = useState<string>(avail[0] ?? 'conquer');
   const [goal2, setGoal2] = useState<string>('');
   const [region, setRegion] = useState(regs[0]?.id ?? '');
   const [port, setPort] = useState(ports[0]?.id ?? '');
   const [subj, setSubj] = useState(subs[0] ?? '');
-  const mk = (k: string) => k === 'conquer' ? { by: me, type: k, target, regions: [region] } : k === 'treaty_port' ? { by: me, type: k, target, regions: [port] } : k === 'transfer_subject' || k === 'liberate_subject' ? { by: me, type: k, target, subject: subj } : { by: me, type: k, target };
+  const [nat, setNat] = useState(libs[0] ?? '');
+  const mk = (k: string) => k === 'conquer' ? { by: me, type: k, target, regions: [region] } : k === 'treaty_port' ? { by: me, type: k, target, regions: [port] } : k === 'transfer_subject' || k === 'liberate_subject' ? { by: me, type: k, target, subject: subj } : k === 'liberate_nation' ? { by: me, type: k, target, nation: nat } : { by: me, type: k, target };
   const goals = [mk(goal), ...(goal2 && goal2 !== goal ? [mk(goal2)] : [])];
   const ws = warSides(st, me, target, goals);
   const str = (ids: string[]) => ids.reduce((s, x) => s + armyStrength(st, st.countries[x]), 0);
@@ -214,6 +218,7 @@ function WarDialog({ st, target }: { st: GameState; target: string }) {
       {(goal === 'conquer' || goal2 === 'conquer') && <select class="field" style="margin-top:6px" value={region} onChange={(e) => setRegion((e.target as HTMLSelectElement).value)}>{regs.map((r) => <option value={r.id} key={r.id}>{regionName(r.id)}</option>)}</select>}
       {(goal === 'treaty_port' || goal2 === 'treaty_port') && <select class="field" style="margin-top:6px" value={port} onChange={(e) => setPort((e.target as HTMLSelectElement).value)}>{ports.map((r) => <option value={r.id} key={r.id}>{regionName(r.id)} (cảng)</option>)}</select>}
       {['transfer_subject', 'liberate_subject'].some((k) => k === goal || k === goal2) && <select class="field" style="margin-top:6px" value={subj} onChange={(e) => setSubj((e.target as HTMLSelectElement).value)}>{subs.map((x) => <option value={x} key={x}>{shortName(st, x)}</option>)}</select>}
+      {(goal === 'liberate_nation' || goal2 === 'liberate_nation') && <select class="field" style="margin-top:6px" value={nat} onChange={(e) => setNat((e.target as HTMLSelectElement).value)}>{libs.map((x) => <option value={x} key={x}>{nationVi(x)}</option>)}</select>}
       {!t.decentralized && <><div class="sub" style="margin-top:8px">Yêu cầu phụ (chỉ khi thắng chiến tranh)</div>
       <select class="field" value={goal2} onChange={(e) => setGoal2((e.target as HTMLSelectElement).value)}><option value="">— Không —</option>{avail.filter((k) => k !== goal).map((k) => <option value={k} key={k}>{GOAL_NAMES[k]?.[0] ?? k}</option>)}</select></>}
       <Sec title="Phe dự kiến" x="theo hiệp ước hiện tại">

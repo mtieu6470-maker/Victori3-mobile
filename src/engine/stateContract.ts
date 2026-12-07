@@ -161,6 +161,7 @@ export function validateWarsAndTreaties(st: Obj): void {
       const gp = `${p}.goals[${j}]`; const g = obj(gx, gp);
       str(g.by, `${gp}.by`); str(g.type, `${gp}.type`); str(g.target, `${gp}.target`);
       if (g.regions !== undefined) strings(g.regions, `${gp}.regions`);
+      if (g.nation !== undefined) str(g.nation, `${gp}.nation`);
     });
     num(w.start, `${p}.start`); // wars seeded from history may start before 1836 (negative tick)
     if (!fin(w.score) || Math.abs(w.score) > 100) fail(`${p}.score`, 'must be within -100..100');

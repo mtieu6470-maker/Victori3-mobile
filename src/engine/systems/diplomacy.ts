@@ -89,7 +89,7 @@ export function infamyTier(c: Pick<Country, 'infamy'>): InfamyTier {
 export function warInfamy(st: GameState, goals: WarGoal[], defender?: string): number {
   const containing = defender !== undefined && isAggressor(st, defender);
   const norm = containing ? CONTAIN_AGGRESSOR.factor : postwarNorm(st) ? POST_1945_NORM.infamy : 1;
-  return goals.reduce((s, g) => s + (g.type === 'independence' || g.type === 'liberate_subject' || g.type === 'ban_slavery' || g.type === 'contain_threat' ? (g.type === 'independence' ? 0 : 1) : (g.regions?.length ?? 1) * (GOAL_INFAMY[g.type] ?? 3) * norm), 0);
+  return goals.reduce((s, g) => s + (g.type === 'independence' || g.type === 'liberate_subject' || g.type === 'liberate_nation' || g.type === 'ban_slavery' || g.type === 'contain_threat' ? (g.type === 'independence' ? 0 : 1) : (g.regions?.length ?? 1) * (GOAL_INFAMY[g.type] ?? 3) * norm), 0);
 }
 /** WARGOAL-02: infamy per goal (per region for territorial goals). Original values; V3 is the mechanics reference. */
 export const GOAL_INFAMY: Record<string, number> = { colonize: 1, conquer: 3, annex_region: 3, treaty_port: 2, reparations: 2, humiliate: 3, force_open_market: 3, regime_change: 4, subjugate: 3, make_protectorate: 4, make_dominion: 4, make_tributary: 2, transfer_subject: 3, cut_down_to_size: 2, overthrow: 3 };

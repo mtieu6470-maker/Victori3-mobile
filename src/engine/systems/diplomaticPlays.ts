@@ -6,6 +6,8 @@
 // sway third parties with promised war goals; uncommitted states lean in by their own interests) → countdown
 // (sides locked) → war. At any point after the opening a leader may back down: the target concedes the PRIMARY
 // demand (enforced without a war; secondary demands are not), or the initiator withdraws (prestige loss).
+import { nationVi } from '../data/nationsVi';
+import { releasableNations } from './independence';
 import { hasInterest, strategicRegionOf } from './interests';
 import { OBLIG, giftCost, giftMoney, grantObligation, owes, spendObligation } from './obligations';
 import { clamp, addRel, count, getRel, log, newId, relKey } from '../core';
@@ -39,7 +41,7 @@ export interface DiplomaticPlay {
 export const PLAY = {
   openingMonths: 1, maneuveringMonths: 2, countdownMonths: 1,
   /** Target concedes when the other side is this many times stronger (scaled by the demand's severity). */
-  concedeRatio: { conquer: 2.2, annex_region: 2.2, subjugate: 3.2, force_open_market: 1.6, humiliate: 1.3, treaty_port: 1.8, reparations: 1.7, regime_change: 3.5, make_protectorate: 3, make_dominion: 3, make_tributary: 2.2, transfer_subject: 2.4, liberate_subject: 2.4, cut_down_to_size: 2.5, ban_slavery: 2, contain_threat: 2 } as Record<string, number>,
+  concedeRatio: { conquer: 2.2, annex_region: 2.2, subjugate: 3.2, force_open_market: 1.6, humiliate: 1.3, treaty_port: 1.8, reparations: 1.7, regime_change: 3.5, make_protectorate: 3, make_dominion: 3, make_tributary: 2.2, transfer_subject: 2.4, liberate_subject: 2.4, liberate_nation: 2.6, cut_down_to_size: 2.5, ban_slavery: 2, contain_threat: 2 } as Record<string, number>,
   /** Initiator withdraws when its side has less than this share of the other side's strength. */
   withdrawRatio: 0.8,
   /** A third party commits when its interest plus the offer's value passes this threshold. */
@@ -63,6 +65,8 @@ export function startPlay(st: GameState, initiator: string, target: string, goal
   const a = st.countries[initiator], t = st.countries[target];
   if (!a?.alive || !t?.alive || initiator === target) return 'Invalid countries';
   if (!goals.length) return 'No demand';
+  // WARGOAL-LIB: a nation can be liberated only from regions the target holds
+  if (goals.some((g) => g.type === 'liberate_nation' && (!g.nation || !releasableNations(st, g.target).some((x) => x.nation === g.nation)))) return 'No such nation to liberate';
   if (inPlay(st, initiator)) return 'Already in a diplomatic play';
   if (inPlay(st, target)) return 'The target is already in a diplomatic play';
   if (st.wars.some((w) => (w.attackers.members.includes(initiator) && w.defenders.members.includes(target)) || (w.attackers.members.includes(target) && w.defenders.members.includes(initiator)))) return 'Already at war';
@@ -88,19 +92,21 @@ export const GOAL_NAMES: Record<string, [string, string]> = {
   conquer: ['Chiếm vùng', 'Conquer state'], annex_region: ['Sáp nhập vùng', 'Annex state'], colonize: ['Thuộc địa hóa', 'Colonize'],
   subjugate: ['Biến thành chư hầu', 'Make vassal'], make_protectorate: ['Biến thành xứ bảo hộ', 'Make protectorate'], make_dominion: ['Biến thành tự trị lĩnh', 'Make dominion'], make_tributary: ['Bắt triều cống', 'Make tributary'],
   force_open_market: ['Mở cửa thị trường', 'Open market'], treaty_port: ['Cảng hiệp ước', 'Treaty port'], reparations: ['Bồi thường chiến tranh', 'War reparations'],
-  regime_change: ['Thay đổi chế độ', 'Regime change'], transfer_subject: ['Chuyển chư hầu', 'Transfer subject'], liberate_subject: ['Giải phóng chư hầu', 'Liberate subject'],
+  regime_change: ['Thay đổi chế độ', 'Regime change'], transfer_subject: ['Chuyển chư hầu', 'Transfer subject'], liberate_subject: ['Giải phóng chư hầu', 'Liberate subject'], liberate_nation: ['Giải phóng dân tộc', 'Liberate nation'],
   cut_down_to_size: ['Hạn chế quân bị', 'Cut down to size'], ban_slavery: ['Cấm chế độ nô lệ', 'Ban slavery'], contain_threat: ['Kiềm chế mối đe dọa', 'Contain threat'],
   humiliate: ['Làm nhục', 'Humiliate'], independence: ['Độc lập', 'Independence'], overthrow: ['Lật đổ', 'Overthrow'],
 };
 export function goalText(st: GameState, g: WarGoal): string {
   const tn = st.countries[g.target]?.name ?? g.target; const sn = g.subject ? st.countries[g.subject]?.name ?? g.subject : '';
   const n = GOAL_NAMES[g.type]?.[1] ?? g.type;
+  if (g.nation) return `${n}: ${g.nation} (${tn})`;
   return g.regions?.length ? `${n}: ${g.regions.join(', ')}` : sn ? `${n}: ${sn}` : `${n} (${tn})`;
 }
 export function goalTextVi(st: GameState, g: WarGoal): string {
   const tn = st.countries[g.target]?.nameVi ?? g.target; const sn = g.subject ? st.countries[g.subject]?.nameVi ?? g.subject : '';
   const rn = (id: string) => data().region.get(id)?.name ?? id;
   const n = GOAL_NAMES[g.type]?.[0] ?? g.type;
+  if (g.nation) return `${n}: ${nationVi(g.nation)} (${tn})`;
   return g.regions?.length ? `${n}: ${g.regions.map(rn).join(', ')}` : sn ? `${n}: ${sn}` : `${n} (${tn})`;
 }
 

@@ -1,4 +1,5 @@
 // Military Engine (shared): army/navy strength, recruitment, fronts, battles, occupation, war score, peace.
+import { liberateNation } from './independence';
 import { mod } from '../mods';
 import { postwarNorm, POST_1945_NORM } from './diplomacy';
 import { data } from '../data/db';
@@ -306,6 +307,9 @@ function applyGoal(st: GameState, w: War, g: WarGoal, attackersWon: boolean) {
       break;
     case 'liberate_subject':
       if (success && g.subject) { const s = st.countries[g.subject]; if (s?.alive && s.overlord === g.target) { s.overlord = null; s.subjectType = null; delete s.subjectPact; addRel(st, s.id, g.by, 40); log(st, { type: 'state', text: `${s.name} is freed from ${target?.name ?? g.target}.`, textVi: `${s.nameVi} được giải phóng khỏi ${target?.nameVi ?? g.target}.`, actors: [s.id, g.by] }); } }
+      break;
+    case 'liberate_nation':
+      if (success && target && g.nation) liberateNation(st, target.id, g.nation, g.by);
       break;
     case 'cut_down_to_size':
       // armed forces capped for ten years (army and navy targets halved)

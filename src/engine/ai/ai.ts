@@ -22,6 +22,7 @@ import { joinProbability } from '../systems/diplomacy';
 import { allied, allianceAcceptance, declareRivalry, declareWar, formAlliance, greatPowers, guarantee, improveRelations, joinCustomsUnion, powerScore, rivals } from '../systems/diplomacy';
 import { armyStrength, atWar, enemiesOf, navalStrength } from '../systems/military';
 import { coreNationOf } from '../systems/population';
+import { INDEP, releasableNations } from '../systems/independence';
 import { regionsOf, bordersOf } from '../cache';
 import { inPlay, startPlay } from '../systems/diplomaticPlays';
 import { EXT_LAW_GROUPS, EXT_LAWS, isExtGroup } from '../lawsExtended';
@@ -433,6 +434,16 @@ export function colonialTargetAllowed(st: GameState, c: Country, regionId: strin
   return false;
 }
 
+/** WARGOAL-LIB: the strongest independence movement in `target` strong enough for foreign support (or one the attacker supports) (not of the attacker's own nation) as a goal. */
+export function liberationGoal(st: GameState, by: string, target: string): WarGoal | null {
+  const own = coreNationOf(st, st.countries[by]); let best: { nation: string; s: number } | null = null;
+  for (const m of Object.values(st.movements ?? {})) {
+    if (m.owner !== target || m.nation === own || (m.strength < INDEP.supportMinStrength && !m.supporters.includes(by))) continue;
+    if (!best || m.strength > best.s || (m.strength === best.s && m.nation < best.nation)) best = { nation: m.nation, s: m.strength };
+  }
+  return best && releasableNations(st, target).some((x) => x.nation === best!.nation) ? { by, type: 'liberate_nation', target, nation: best.nation } : null;
+}
+
 function warAI(st: GameState, c: Country) {
   if (atWar(st, c.id) || inPlay(st, c.id) || c.warExhaustion > 20 || (c.ai.cooldowns.war ?? 0) > st.tick) return;
   if (c.overlord && c.subjectType !== 'tributary' && c.subjectType !== 'autonomous_vassal') return;
@@ -458,6 +469,8 @@ function warAI(st: GameState, c: Country) {
     if (om > 0 && t.laws.trade === 'isolationism') { goals.push({ by: c.id, type: 'force_open_market', target: tid }); value += om * 2.2; }
     const sj = historicalBias(st, c, 'war_subjugate', tid);
     if (sj > 0) { goals.push({ by: c.id, type: 'subjugate', target: tid }); value += sj * 1.6; }
+    // WARGOAL-LIB: against a rival, also demand freedom for a nation whose independence movement is strong enough to draw foreign support
+    if (goals.length && rivals(st, c.id, tid)) { const lib = liberationGoal(st, c.id, tid); if (lib) { goals.push(lib); value += 0.4; } }
     if (!goals.length) continue;
     // expected strength including likely defenders
     let enemy = armyStrength(st, t) + (t.overlord ? armyStrength(st, st.countries[t.overlord]) * 0.7 : 0);

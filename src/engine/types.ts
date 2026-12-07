@@ -260,7 +260,8 @@ export interface MarketGoodStats {
 }
 
 export interface WarSide { leader: string; members: string[] }
-export interface WarGoal { by: string; type: string; target: string; regions?: string[]; /** WARGOAL-02: the subject a transfer_subject / liberate_subject goal is about. */ subject?: string }
+export interface WarGoal { by: string; type: string; target: string; regions?: string[]; /** WARGOAL-02: the subject a transfer_subject / liberate_subject goal is about. */ subject?: string;
+  /** WARGOAL-LIB: the nation a liberate_nation goal frees from the target. */ nation?: string }
 export interface War {
   id: string; name: string; kind: 'conquest' | 'civil' | 'colonial' | 'independence' | 'great';
   /** WW-01b: id of a historical world war driven by data (no AI peace; ends on its historical date). */

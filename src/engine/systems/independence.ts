@@ -287,6 +287,20 @@ export function releasableNations(st: GameState, owner: string): Releasable[] {
   return [...out.values()].sort((a, b) => b.pop - a.pop || a.nation.localeCompare(b.nation));
 }
 export const RELEASE = { relation: 40 } as const;
+/**
+ * WARGOAL-LIB (V3 reference: a war goal may liberate a nation living in the enemy's territory). The nation's regions
+ * in the loser's hands (not its capital) become an independent state, well disposed to the liberator; the nation's
+ * independence movements in the loser end. Original rules and numbers.
+ */
+export function liberateNation(st: GameState, owner: string, nation: string, by: string): string | null {
+  const g = releasableNations(st, owner).find((x) => x.nation === nation); if (!g) return null;
+  const id = createIndependentState(st, owner, g.regions, nation, 'full'); if (!id) return null;
+  addRel(st, id, by, RELEASE.relation);
+  for (const k of Object.keys(st.movements ?? {})) if (st.movements![k].owner === owner && st.movements![k].nation === nation) delete st.movements![k];
+  const o = st.countries[owner], nc = st.countries[id], b = st.countries[by];
+  log(st, { type: 'state', text: `${nc.name} is liberated from ${o.name} by ${b?.name ?? by}.`, textVi: `${nc.nameVi} được ${b?.nameVi ?? by} giải phóng khỏi ${o.nameVi}.`, actors: [id, owner, by] });
+  return id;
+}
 export function releaseNation(st: GameState, owner: string, nation: string, asSubject: boolean): string | null {
   if (st.wars.some((w) => w.attackers.members.includes(owner) || w.defenders.members.includes(owner))) return 'Cannot release a nation while at war';
   const g = releasableNations(st, owner).find((x) => x.nation === nation); if (!g) return 'Nothing to release';
