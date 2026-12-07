@@ -1,3 +1,35 @@
+## 2026-12-07 — CONFED-02: the North German Confederation binds Prussia and the northern states (Claude)
+
+Problem (found by HIST-FIX-01's audit): in Historical Mode the AI Prussia annexed Mecklenburg-Schwerin in both measured seeds (crisis in February 1867 and annexation in April 1867 in seed 1; October and December 1866 in seed 2). CONFED-01's rule ended with the German Confederation in June 1866, but historically the northern states were bound to Prussia from the August Alliance of 18 August 1866, in the North German Confederation from 1 July 1867, and in the German Empire from 1871.
+
+- **Data:** new organisation `NORTH_GERMAN_CONFED` (type `confederation`) in `historical_data/diplomacy/blocs.json`, curated by Claude (not CG-46):
+  - from 1866-08-18 (August Alliance) to 1871-01-18 (the record's unification settlement; the Confederation became the German Empire on 1 January 1871);
+  - sources `clark_2006` and `taylor_1954` (both already in `sources.json`); the note gives the dates and simplifications;
+  - 25 member capitals: Prussia, Saxony (from its peace of 21 October 1866), Hesse-Darmstadt (from its peace of 3 September 1866; historically only its province north of the Main, the record lists the whole region), the two Mecklenburgs, Oldenburg, Brunswick, Saxe-Weimar, Saxe-Coburg-Gotha, Saxe-Meiningen, Saxe-Altenburg, the three Anhalt and three Reuss capitals (membership passes to whoever holds them), the two Schwarzburgs, Lippe, Schaumburg-Lippe, Waldeck, Hamburg, Bremen and Lübeck;
+  - members whose accession date is not recorded (the Mecklenburgs, Saxe-Meiningen, the Reuss Elder Line) are listed from the alliance date;
+  - Bavaria, Württemberg and Baden are not members: they were bound by separate alliances;
+  - `tools/data/build-blocs.ts` keeps the entry when the file is regenerated (re-running it reproduces the file byte for byte).
+- **No engine change:** CONFED-01's rule (`confederationOf`) reads any organisation of type `confederation`, so the AI members may not open crises against each other, back a side against a fellow member, or be drawn into a war against one; the player is protected but not bound.
+- **Tests:** `tests/confederation.test.ts`, new test:
+  - the entry's dates and known sources;
+  - no binding in July 1866, between the two confederations;
+  - Prussia, Mecklenburg and Hamburg bound from September 1866; Hesse-Darmstadt from October and Saxony from November 1866; Bavaria and Austria never;
+  - Prussia may not open a crisis against Mecklenburg but may against Bavaria;
+  - no binding after January 1871 or in Sandbox.
+
+**Measured** (Historical observer to 1871; baseline = the same code with the new entry removed in memory):
+- **Seed 1:** crises between members after June 1866: 1 → 0; Mecklenburg-Schwerin annexed in April 1867 → joins only with the 1871 unification; territorial similarity in January 1870: 96.4% → 96.5%.
+- **Seed 2:** crises between members: 1 → 0; Mecklenburg-Schwerin annexed in December 1866 → joins in 1871; similarity in January 1870: 96.1% → 96.2%.
+- In both seeds the only transfers of member capitals after June 1866 are the 1871 unification.
+
+**Checks:**
+- `npm run data` passes (30 warnings, unchanged); `tsc` clean;
+- `blocs`, `confederation` and `formation` tests pass;
+- full suite: 107 files, 616/616 tests passed.
+
+**Not done:**
+- the southern alliances of 1866 (Bavaria, Württemberg, Baden with Prussia) are not recorded as alliances;
+- the Confederation still does not act as a body (no federal army or joint defence).
 ## 2026-12-07 — HIST-FIX-01: recorded treaties the engine was missing (Claude)
 
 Problem (found by a territorial audit of a Historical Mode observer run, seed 1, 1836–1914, comparing each region's owner with `historical_ownership_changes.json`): several sourced border changes that the measurement record holds were never applied by the simulation, because no settlement drove them. Savoy and Nice stayed Sardinian, Alsace stayed French, Hanover, Hesse-Kassel, Nassau and Frankfurt survived until 1871, Nagpur and Awadh were never annexed, Kashmir went to British India with the Punjab instead of becoming a princely state, Lucca stayed independent until 1861, Schleswig stayed Danish, and Madagascar never became French.

@@ -1,4 +1,6 @@
-// CONFED-01: in Historical Mode the German Confederation (1815–1866) bars its AI members from making war on one another.
+// CONFED-01/02: in Historical Mode the German Confederation (1815–1866) and the North German Confederation (1866–1871)
+// bar their AI members from making war on one another.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
@@ -68,5 +70,39 @@ describe('CONFED-01 German Confederation', () => {
     const pp = startPlay(ps, 'PRU', 'DEN', conquer('PRU', 'DEN', ps));
     if (typeof pp === 'string') throw new Error(pp);
     expect(joinPlay(ps, pp.id, 'HAN', 'd')).toBeNull();
+  });
+});
+
+describe('CONFED-02 North German Confederation', () => {
+  const at = (st: GameState, y: number, m: number) => { st.date = { y, m }; st.tick = (y - 1836) * 12 + m - 1; };
+  it('binds Prussia and the northern states from the August Alliance to the Empire; the south and the weeks after June 1866 are free', () => {
+    const o = data().db.organisations!.find((x) => x.id === 'NORTH_GERMAN_CONFED')!;
+    expect([o.type, o.founded, o.dissolved]).toEqual(['confederation', '1866-08-18', '1871-01-18']);
+    // the record's sources are known references (the built database keeps no sources for organisations)
+    const raw = JSON.parse(readFileSync('historical_data/diplomacy/blocs.json', 'utf8')).organisations.find((x: { id: string }) => x.id === 'NORTH_GERMAN_CONFED');
+    const known = new Set(data().db.sources.map((s: { id: string }) => s.id));
+    expect(raw.sources.length).toBeGreaterThan(0);
+    for (const s of raw.sources) expect(known.has(s), s).toBe(true);
+    const st = fresh('historical', null);
+    at(st, 1866, 7); // the German Confederation has broken up; the August Alliance is not yet signed
+    expect(confederationOf(st, 'PRU', 'MSC')).toBeNull();
+    at(st, 1866, 9);
+    expect(confederationOf(st, 'PRU', 'MSC')).toBe('NORTH_GERMAN_CONFED');
+    expect(confederationOf(st, 'MSC', 'HAM')).toBe('NORTH_GERMAN_CONFED');
+    expect(confederationOf(st, 'PRU', 'HDA')).toBeNull(); // Hesse-Darmstadt joins with its peace of 3 September 1866
+    expect(confederationOf(st, 'PRU', 'BAV')).toBeNull(); // the southern states were bound by separate alliances, not the Confederation
+    expect(confederationOf(st, 'PRU', 'AUS')).toBeNull();
+    at(st, 1866, 10);
+    expect(confederationOf(st, 'PRU', 'HDA')).toBe('NORTH_GERMAN_CONFED');
+    expect(confederationOf(st, 'PRU', 'SAX')).toBeNull(); // Saxony joins with its peace of 21 October 1866
+    at(st, 1866, 11);
+    expect(confederationOf(st, 'PRU', 'SAX')).toBe('NORTH_GERMAN_CONFED');
+    expect(startPlay(st, 'PRU', 'MSC', conquer('PRU', 'MSC', st))).toBe('Confederation members may not make war on each other');
+    expect(typeof startPlay(st, 'PRU', 'BAV', conquer('PRU', 'BAV', st))).toBe('object');
+    at(st, 1871, 2);
+    expect(confederationOf(st, 'PRU', 'MSC')).toBeNull();
+    const sb = fresh('sandbox', null);
+    at(sb, 1867, 1);
+    expect(confederationOf(sb, 'PRU', 'MSC')).toBeNull();
   });
 });
