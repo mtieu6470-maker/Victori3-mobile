@@ -1,3 +1,21 @@
+## 2026-12-07 — RELEASE-01: release a nation (Claude)
+
+- **`independence.ts`** (V3 reference: release a nation living in one's territory, as a subject or outright; original rules).
+  - `releasableNations(st, owner)` lists the owner's regions, never the capital, whose culture belongs to another nation that can form a state (`statehoodCandidate`), grouped by nation.
+  - `releaseNation(st, owner, nation, asSubject)`:
+    - creates the state through the same path as a granted independence (`createIndependentState`), as a dominion or outright;
+    - adds +40 relations with the former owner;
+    - removes the matching independence movement;
+    - is refused while the owner is at war.
+- **Command and UI:** new command `release_nation {nation, subject}`. Diplomacy → "Chư hầu & đối thủ" (Subjects & rivals) shows "Dân tộc có thể trả độc lập" (Releasable nations) with the region count, population and two buttons. Screenshot taken at 915×412 with AUS: 9 nations listed, Hungarian first (3 regions, 6.6 million); no page errors.
+- **Not done:**
+  - Nations are shown by their internal id (for example "Người hungarian"), the same as the existing movements panel; there is no Vietnamese nation name.
+  - The AI does not release nations.
+- **Tests:** `tests/release-nation.test.ts` (2):
+  - as a subject: the region count drops, the new state has the owner as overlord, relations are positive, it cannot be released twice, saved and validated;
+  - outright: no overlord; refused while at war.
+- **Full suite:** 94 files, 584/584 passed, EXIT=0. The build passes.
+
 ## 2026-12-07 — TARIFF-02: the AI uses per-good trade policy (Claude)
 
 - **`aiTradePolicy` / `aiTradePolicyMonth`** (`tradePolicy.ts`; yearly, staggered by hash; no RNG draws). A market leader:

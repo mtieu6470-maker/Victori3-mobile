@@ -1,7 +1,7 @@
 // Diplomacy window: Relations (searchable, sortable ledger; a row opens the country's diplomatic detail window
 // with the actions the engine allows), Treaties (grouped by type) and Subjects & rivals. The declare-war sheet
 // previews sides with the engine's own warSides() rule and requires a press-and-hold.
-import { ColonialMovements, MySubjectStatus, OverlordSubjects, SubjectTypesTable } from './SubjectsPanel';
+import { ColonialMovements, MySubjectStatus, OverlordSubjects, ReleasableNations, SubjectTypesTable } from './SubjectsPanel';
 import { useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../engine/types';
 import { getRel } from '../../engine/core';
@@ -122,6 +122,7 @@ function Subjects({ st }: { st: GameState }) {
       {me.overlord && <MySubjectStatus st={st} id={id} />}
       <OverlordSubjects st={st} id={id} />
       <ColonialMovements st={st} id={id} />
+      <ReleasableNations st={st} id={id} />
       <div class="cols c2">
         <Sec title="Các loại chư hầu" x={subs.length ? '' : ''}><SubjectTypesTable /></Sec>
         <Sec title="Đối thủ" x={riv.length}>

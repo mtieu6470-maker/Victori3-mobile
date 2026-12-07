@@ -5,11 +5,11 @@ import { useState } from 'preact/hooks';
 import type { Country, GameState } from '../../engine/types';
 import { SUBJECT, SUBJECT_TYPES, libertyParts, pactOf, paymentRate, subjectActionBlocker, type SubjectAction } from '../../engine/systems/subjects';
 import { Sec } from '../components/ui';
-import { INDEP, eraWave, movementParts, ownerCalculus, type MovementAction } from '../../engine/systems/independence';
+import { INDEP, eraWave, movementParts, ownerCalculus, releasableNations, type MovementAction } from '../../engine/systems/independence';
 import { SUBJECT_VI, fmt, money } from '../i18n/vi';
 const d2 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2).replace('.', ',')}`;
 import { shortName } from '../game/names';
-import { CountryLink, canCommand, send } from './common';
+import { CountryLink, canCommand, regionName, send } from './common';
 
 const TYPE_VI: Record<string, string> = { ...SUBJECT_VI, princely_state: 'Phiên vương', autonomous_vassal: 'Chư hầu tự trị' };
 const AUTONOMY_VI = ['thấp', 'vừa', 'cao'];
@@ -144,4 +144,25 @@ export function ColonialMovements({ st, id }: { st: GameState; id: string }) {
       {embargoes.map((e, i) => <div class="kv" key={i}><span class="k"><CountryLink st={st} id={e.by} /> → <CountryLink st={st} id={e.target} /></span><span class="v">{e.target === id ? `thương mại của bạn −${Math.round((st.countries[id].embargoed ?? 0) * 100)}%` : 'do bạn áp đặt'}{mine && e.by === id && <button class="btn sm" style="margin-left:8px" onClick={() => send({ type: 'embargo', target: e.target, on: false }, `Dỡ cấm vận ${shortName(st, e.target)}`)}>Dỡ bỏ</button>}</span></div>)}
     </Sec>}
   </>;
+}
+
+/** RELEASE-01: nations living in the country's territory that it may release (as a subject or outright). */
+export function ReleasableNations({ st, id }: { st: GameState; id: string }) {
+  const mine = canCommand(st, id); const list = releasableNations(st, id);
+  if (!list.length) return null;
+  return (
+    <Sec title="Dân tộc có thể trả độc lập" x={`${list.length}`}>
+      <div class="note" style="margin-top:0">Trả độc lập làm mất các vùng của dân tộc đó; nước mới thân thiện với ta. Trả dưới dạng chư hầu thì nước mới thành lãnh thổ tự trị của ta. Không thể làm khi đang có chiến tranh.</div>
+      {list.slice(0, 12).map((g) => (
+        <div class="option" key={g.nation}>
+          <div class="oh"><span class="ot">Người {g.nation}</span><span class="tag flat">{g.regions.length} vùng · {fmt(g.pop / 1e6, 1)} triệu dân</span></div>
+          <div class="s dim">{g.regions.slice(0, 6).map(regionName).join(', ')}{g.regions.length > 6 ? '…' : ''}</div>
+          {mine && <div class="btns" style="margin-top:6px">
+            <button class="btn sm" onClick={() => send({ type: 'release_nation', nation: g.nation, subject: true }, `Đã trả độc lập cho người ${g.nation} (chư hầu)`)}>Trả làm chư hầu</button>
+            <button class="btn sm danger" onClick={() => send({ type: 'release_nation', nation: g.nation, subject: false }, `Đã trả độc lập hoàn toàn cho người ${g.nation}`)}>Trả độc lập hoàn toàn</button>
+          </div>}
+        </div>
+      ))}
+    </Sec>
+  );
 }

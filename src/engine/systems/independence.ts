@@ -269,6 +269,34 @@ function grant(st: GameState, key: string, a: 'grant_ties' | 'grant_dominion' | 
   return null;
 }
 
+/**
+ * RELEASE-01 (V3 reference: a state may release a nation living in its territory, as a subject or outright).
+ * Releasable: the owner's regions (not its capital) whose culture belongs to another nation that can form a state.
+ * Releasing creates the state through the same path as a granted independence; as a subject it becomes a dominion.
+ */
+export interface Releasable { nation: string; regions: string[]; pop: number }
+export function releasableNations(st: GameState, owner: string): Releasable[] {
+  const d = data(); const c = st.countries[owner]; if (!c?.alive || c.decentralized) return [];
+  const core = coreNationOf(st, c); const out = new Map<string, Releasable>();
+  for (const r of st.regions) {
+    if (r.owner !== owner || r.id === c.capital) continue;
+    const nation = d.cultureNation.get(r.culture); if (!nation || nation === core || !statehoodCandidate(r.culture)) continue;
+    const e = out.get(nation) ?? { nation, regions: [], pop: 0 }; e.regions.push(r.id); e.pop += r.pop; out.set(nation, e);
+  }
+  return [...out.values()].sort((a, b) => b.pop - a.pop || a.nation.localeCompare(b.nation));
+}
+export const RELEASE = { relation: 40 } as const;
+export function releaseNation(st: GameState, owner: string, nation: string, asSubject: boolean): string | null {
+  if (st.wars.some((w) => w.attackers.members.includes(owner) || w.defenders.members.includes(owner))) return 'Cannot release a nation while at war';
+  const g = releasableNations(st, owner).find((x) => x.nation === nation); if (!g) return 'Nothing to release';
+  const id = createIndependentState(st, owner, g.regions, nation, asSubject ? 'dominion' : 'full'); if (!id) return 'Nothing to release';
+  addRel(st, id, owner, RELEASE.relation);
+  for (const k of Object.keys(st.movements ?? {})) if (st.movements![k].owner === owner && st.movements![k].nation === nation) delete st.movements![k];
+  const o = st.countries[owner], nc = st.countries[id];
+  log(st, { type: 'state', text: `${o.name} releases ${nc.name}${asSubject ? ' as a subject' : ''}.`, textVi: `${o.nameVi} trả độc lập cho ${nc.nameVi}${asSubject ? ' dưới dạng chư hầu' : ''}.`, actors: [owner, id] });
+  return null;
+}
+
 /** A rising: a rebel state takes the field in the movement's regions; its supporters may join it. */
 function rise(st: GameState, key: string): void {
   const m = st.movements?.[key]; if (!m) return; const o = st.countries[m.owner];
