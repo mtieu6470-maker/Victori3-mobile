@@ -2,6 +2,7 @@
 // function built from the country's state and personality; in Historical Mode the historical layer adds a bias
 // term (historicalBias) to some utilities. Anti-stagnation safeguards: cooldowns, anti-oscillation of laws,
 // war duration caps (military.ts) and minimum activity guarantees.
+import { unifyBlocker } from '../systems/formation';
 import { aiAdminBudget } from '../systems/bureaucracy';
 import { influenceBlocker } from '../systems/influence';
 import { rulerAggression } from '../systems/rulers';
@@ -465,6 +466,12 @@ function warAI(st: GameState, c: Country) {
     const goalRegs = reachable.filter((r) => c.claims.includes(r.id) || d.cultureNation.get(r.culture) === myNation || historicalBias(st, c, 'war_region', r.id) > 0 || (t.decentralized && colonialTargetAllowed(st, c, r.id))).slice(0, 3);
     let goals: WarGoal[] = goalRegs.length ? [{ by: c.id, type: t.decentralized ? 'colonize' : 'conquer', target: tid, regions: goalRegs.map((r) => r.id) }] : [];
     let value = goalRegs.reduce((s, r) => s + Math.sqrt(r.pop / 1e5) * 0.3 + (c.claims.includes(r.id) ? 0.6 : 0) + (d.cultureNation.get(r.culture) === myNation ? 0.8 : 0) + historicalBias(st, c, 'war_region', r.id) * 1.5 + (r.res.length * 0.05), 0);
+    // FORM-02 (Sandbox; the record drives AI unifications in Historical Mode): the leader of its nation's unification
+    // demands the whole of a state of the nation (never the player's: there is no game over to annex it into)
+    if (st.mode === 'sandbox' && tid !== st.player && !unifyBlocker(st, c.id, tid)) {
+      goals = [{ by: c.id, type: 'unify_state', target: tid }];
+      value = tRegions.reduce((s, r) => s + (d.cultureNation.get(r.culture) === myNation ? Math.sqrt(r.pop / 1e5) * 0.3 + 0.8 : 0), 0);
+    }
     const om = historicalBias(st, c, 'war_open_market', tid);
     if (om > 0 && t.laws.trade === 'isolationism') { goals.push({ by: c.id, type: 'force_open_market', target: tid }); value += om * 2.2; }
     const sj = historicalBias(st, c, 'war_subjugate', tid);

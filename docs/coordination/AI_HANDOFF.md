@@ -1,3 +1,52 @@
+## 2026-12-07 — FORM-02: the unification war goal (Claude)
+
+V3 reference: the leader of a nation's unification may demand that a whole state of the same nation join it. The rules and numbers here are original.
+
+- **`formation.ts`:**
+  - `unificationOf(st, c)`: a country leads its nation's unification when it is sovereign, not decentralised and not a subject, and either holds ≥ 15% of the homeland (`FORM.leadShare`) or formed the nation itself. In 1836 this means Prussia for Germany, and both the Two Sicilies and Sardinia for Italy.
+  - `unifyBlocker(st, by, target)`: the target must be a state of the same nation whose own people are mostly of that nation (`FORM.targetShare` 50%, via `nationShareOf`). Austria, with a German capital but mostly non-German people, cannot be annexed this way.
+- **New war goal `unify_state`:**
+  - on a won war the whole target state is annexed (`military.ts` `applyGoal`, using `annexCountry`); a lost war changes nothing;
+  - war-score price 40, concede ratio 3, infamy 2 flat (against 3 per region for conquest);
+  - `startPlay` refuses an invalid one with 'Not a unification target', for the player and the AI alike;
+  - the player's war dialog offers it only when valid.
+- **AI (`ai.ts` `warAI`), Sandbox only:**
+  - a unification leader replaces its conquest demand on a state of its nation with `unify_state`;
+  - the value is that state's same-nation regions, using the same per-region formula as conquest;
+  - Historical Mode keeps the record, so the AI does not use the goal there;
+  - the AI never aims it at the player, because there is no game-over flow for an annexed player.
+- **Map colour:** a formed nation takes its own colour from the registry entity (GER, ITA, ROM). This covers formation by decision and the unification regime changes of the record, so the German Empire of 1871 gets the GER colour.
+- **Journal hint:** says whether the country leads the unification, or from what share it would.
+- **Tests:** `tests/formation-war.test.ts` (2 tests):
+  - Prussia may demand Hanover; Bavaria (12.6%) may not demand Württemberg; nobody may demand France or Austria;
+  - Italy has two leaders, and a subject leads nothing;
+  - infamy is 2; the play is refused or opened as expected, and the goal survives a save;
+  - a won war annexes Hanover whole and a lost one does not;
+  - the player (Two Sicilies) can demand Tuscany but not France.
+- `tests/formation.test.ts` also checks the new map colour.
+
+**Measured** (Sandbox observer, seeds 1 and 2, 1836–1886; `fm2.mts`; FORM-01 alone first, then with FORM-02):
+- **Germany:** formed by Prussia in 1861 and 1860 with FORM-01 alone, and in 1859 in both seeds with FORM-02.
+  - Prussia opened 12 and 7 unification plays, all against German minors: Mecklenburg, Brunswick, Lippe, Hanover, Hamburg, Oldenburg, Nassau, Anhalt, the Thuringian states and Reuss.
+  - After forming, Germany kept gathering the rest.
+- **Italy:** not formed in either seed.
+  - The Two Sicilies demanded the Papal States once, in 1836, and did not try again.
+  - Sardinia demanded Lucca once, in 1863.
+  - The Italian shares stayed at 33–34% for the Two Sicilies.
+  - The cause of the single attempt was not isolated. A likely factor is the Papal States' protectors (France and Austria) in the AI's odds, but this was not verified.
+- **States ceased:** 19 and 15, against 12 and 12 with FORM-01 alone; living states 126 and 130, against 133.
+- **World GDP:** 1.94 and 1.90 trillion, against 1.93 and 1.91 (no change).
+
+**Checks:**
+- `tsc` clean; `npm run build` passes;
+- a screenshot of the Two Sicilies journal in Sandbox shows the leader hint with no page errors;
+- full suite: 104 files, 605/605 tests passed.
+
+**Not done:**
+- Italy did not form in the measured Sandbox runs;
+- no great-power sponsorship of a unifier;
+- no leadership contest;
+- the player is never the target of an AI unification.
 ## 2026-12-07 — FORM-01: forming Germany, Italy and Romania (Claude)
 
 V3 reference: a country of a divided nation proclaims the united nation once it holds enough of the nation's homeland. The rules and numbers here are original.

@@ -25,8 +25,9 @@ import { INFLUENCE, influenceBlocker, influenceCapacity, influenceUse } from '..
 import { INTEREST, STRATEGIC_BY_ID, STRATEGIC_IDS, hasInterest, homeRegion, interestSlots } from '../../engine/systems/interests';
 import { PLAY, GOAL_NAMES } from '../../engine/systems/diplomaticPlays';
 import { releasableNations } from '../../engine/systems/independence';
+import { unifyBlocker } from '../../engine/systems/formation';
 import { nationVi } from '../../engine/data/nationsVi';
-const GOAL_OPTIONS = ['conquer', 'treaty_port', 'reparations', 'force_open_market', 'humiliate', 'subjugate', 'make_protectorate', 'make_tributary', 'regime_change', 'transfer_subject', 'liberate_subject', 'liberate_nation', 'cut_down_to_size', 'ban_slavery', 'contain_threat'];
+const GOAL_OPTIONS = ['conquer', 'treaty_port', 'reparations', 'force_open_market', 'humiliate', 'subjugate', 'make_protectorate', 'make_tributary', 'regime_change', 'transfer_subject', 'liberate_subject', 'liberate_nation', 'unify_state', 'cut_down_to_size', 'ban_slavery', 'contain_threat'];
 
 const TREATY_VI: Record<string, string> = { alliance: 'Liên minh', guarantee: 'Bảo đảm độc lập', customs_union: 'Liên minh thuế quan' };
 
@@ -198,7 +199,7 @@ function WarDialog({ st, target }: { st: GameState; target: string }) {
   const subs = Object.values(st.countries).filter((x) => x.alive && x.overlord === target).map((x) => x.id);
   const ports = regs.filter((r) => r.coastal && st.countries[target].capital !== r.id);
   const libs = releasableNations(st, target).map((x) => x.nation);
-  const avail = t.decentralized ? ['conquer'] : GOAL_OPTIONS.filter((k) => (k !== 'treaty_port' || ports.length) && ((k !== 'transfer_subject' && k !== 'liberate_subject') || subs.length) && (k !== 'liberate_nation' || libs.length) && (k !== 'ban_slavery' || t.laws.labor === 'slavery') && (k !== 'conquer' || regs.length > 1 || !t.decentralized));
+  const avail = t.decentralized ? ['conquer'] : GOAL_OPTIONS.filter((k) => (k !== 'treaty_port' || ports.length) && ((k !== 'transfer_subject' && k !== 'liberate_subject') || subs.length) && (k !== 'liberate_nation' || libs.length) && (k !== 'unify_state' || !unifyBlocker(st, me, target)) && (k !== 'ban_slavery' || t.laws.labor === 'slavery') && (k !== 'conquer' || regs.length > 1 || !t.decentralized));
   const [goal, setGoal] = useState<string>(avail[0] ?? 'conquer');
   const [goal2, setGoal2] = useState<string>('');
   const [region, setRegion] = useState(regs[0]?.id ?? '');

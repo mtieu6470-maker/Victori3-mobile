@@ -39,6 +39,7 @@ describe('FORM-01 forming a nation-state', () => {
     expect(pru.name).toBe('Germany');
     expect(pru.nameVi).toBe('Đức');
     expect(shortName(st, 'PRU')).toBe('Đức');
+    expect(pru.color).toBe(data().entity.get('GER')!.color);
     for (const s of merged) expect(st.countries[s].alive).toBe(false);
     expect(st.regions.filter((r) => r.owner === 'PRU').length).toBe(regs);
     expect(pru.prestige).toBe(prestige + FORM.prestige);

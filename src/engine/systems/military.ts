@@ -8,7 +8,7 @@ import type { Country, GameState, War, WarGoal } from '../types';
 import { clamp, log, rand, addRel, setRel, dateStr } from '../core';
 import { techEffect } from './economy';
 import { setLaw } from './politics';
-import { transferRegion, createNation, makeSubject, killCountry } from '../world';
+import { transferRegion, createNation, makeSubject, killCountry, annexCountry } from '../world';
 import { casualtyFactor, generalFactor, leadGeneral, recordBattle } from './commanders';
 import { MOB, MOBILIZE, aiMobOptions, armyFactors, mobActive, mobCasualties } from './armyComposition';
 import { ORDER, orderOf } from './fronts';
@@ -255,7 +255,7 @@ export function endWar(st: GameState, w: War, winner: 'attackers' | 'defenders' 
  * price; the other side accepts when the score (or its exhaustion) covers the price of the goals asked or offered.
  * Original prices.
  */
-export const GOAL_PRICE: Record<string, number> = { conquer: 20, annex_region: 20, colonize: 15, treaty_port: 15, reparations: 15, humiliate: 10, force_open_market: 15, regime_change: 40, subjugate: 40, make_protectorate: 35, make_dominion: 35, make_tributary: 20, transfer_subject: 25, liberate_subject: 25, cut_down_to_size: 25, ban_slavery: 20, contain_threat: 20, independence: 50, overthrow: 50, unify: 30, liberate: 25 };
+export const GOAL_PRICE: Record<string, number> = { conquer: 20, annex_region: 20, colonize: 15, treaty_port: 15, reparations: 15, humiliate: 10, force_open_market: 15, regime_change: 40, subjugate: 40, unify_state: 40, make_protectorate: 35, make_dominion: 35, make_tributary: 20, transfer_subject: 25, liberate_subject: 25, cut_down_to_size: 25, ban_slavery: 20, contain_threat: 20, independence: 50, overthrow: 50, unify: 30, liberate: 25 };
 export const goalPrice = (g: WarGoal) => (GOAL_PRICE[g.type] ?? 25) * Math.max(1, g.regions?.length ?? 1);
 /** The other side's answer to a peace that enforces `goals` (indices into w.goals). */
 export function peaceAcceptance(st: GameState, w: War, who: string, goals: number[]): { accept: boolean; price: number; score: number } {
@@ -312,6 +312,9 @@ function applyGoal(st: GameState, w: War, g: WarGoal, attackersWon: boolean) {
         target.leader = { ...by.leader }; target.regimeChangedAt = st.tick;
       }
       if (by.kind === 'rebel' || st.regions.every((r) => r.owner !== by.id)) killCountry(st, by.id, success ? 'took power' : 'defeated');
+      break;
+    case 'unify_state': // FORM-02: the whole state joins the unifier
+      if (success && target?.alive) annexCountry(st, target.id, g.by, w.name);
       break;
     case 'subjugate':
       if (success && target) makeSubject(st, target.id, g.by, 'vassal');

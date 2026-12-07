@@ -92,7 +92,7 @@ export function warInfamy(st: GameState, goals: WarGoal[], defender?: string): n
   return goals.reduce((s, g) => s + (g.type === 'independence' || g.type === 'liberate_subject' || g.type === 'liberate_nation' || g.type === 'ban_slavery' || g.type === 'contain_threat' ? (g.type === 'independence' ? 0 : 1) : (g.regions?.length ?? 1) * (GOAL_INFAMY[g.type] ?? 3) * norm), 0);
 }
 /** WARGOAL-02: infamy per goal (per region for territorial goals). Original values; V3 is the mechanics reference. */
-export const GOAL_INFAMY: Record<string, number> = { colonize: 1, conquer: 3, annex_region: 3, treaty_port: 2, reparations: 2, humiliate: 3, force_open_market: 3, regime_change: 4, subjugate: 3, make_protectorate: 4, make_dominion: 4, make_tributary: 2, transfer_subject: 3, cut_down_to_size: 2, overthrow: 3 };
+export const GOAL_INFAMY: Record<string, number> = { colonize: 1, conquer: 3, annex_region: 3, treaty_port: 2, reparations: 2, humiliate: 3, force_open_market: 3, regime_change: 4, subjugate: 3, make_protectorate: 4, make_dominion: 4, make_tributary: 2, transfer_subject: 3, cut_down_to_size: 2, overthrow: 3, unify_state: 2 };
 /** Infamy decays only in months a country is not waging an offensive war (Victoria 3-like). */
 export const INFAMY_DECAY_PER_MONTH = 0.25;
 
