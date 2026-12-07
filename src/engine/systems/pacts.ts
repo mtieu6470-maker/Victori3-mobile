@@ -2,13 +2,15 @@
 // input). Original article set, values and rules. A pact holds articles between two countries for a number of
 // years; articles take effect through modifiers (mods.ts via Country.pactMods), payments or existing treaty records.
 // Breaking a pact before its term costs relations and infamy. AI countries weigh each proposal by its value to them.
+import { frontTargets } from './military';
+import { sharesBorder } from './politics';
 import { chargeInfluence, influenceBlocker, influenceTable } from './influence';
 import { OBLIG, callInIfNeeded, owes } from './obligations';
 import { addRel, clamp, getRel, log, newId } from '../core';
 import type { Country, GameState } from '../types';
 import { allied, guarantee, rivals } from './diplomacy';
 
-export type ArticleType = 'trade_privilege' | 'most_favoured_nation' | 'technology_sharing' | 'investment_rights' | 'money_transfer' | 'guarantee_independence' | 'defensive_pact' | 'non_aggression';
+export type ArticleType = 'trade_privilege' | 'most_favoured_nation' | 'technology_sharing' | 'investment_rights' | 'money_transfer' | 'guarantee_independence' | 'defensive_pact' | 'non_aggression' | 'military_access';
 /** `from` grants or pays; `to` benefits. Mutual articles have from = a, to = b and apply both ways. */
 export interface Article { type: ArticleType; from: string; to: string; amount?: number }
 export interface Pact { id: string; a: string; b: string; articles: Article[]; start: number; until: number; source?: string }
@@ -21,6 +23,7 @@ export const ARTICLES: Record<ArticleType, { vi: string; mutual: boolean; desc: 
   money_transfer: { vi: 'Chuyển tiền', mutual: false, desc: 'Bên trả chuyển một phần thu nhập mỗi tháng cho bên nhận.' },
   guarantee_independence: { vi: 'Bảo đảm độc lập', mutual: false, desc: 'Bên cấp cam kết bảo vệ bên nhận nếu bị tấn công.' },
   defensive_pact: { vi: 'Hiệp ước phòng thủ', mutual: true, desc: 'Hai bên bảo vệ nhau nếu bị tấn công.' },
+  military_access: { vi: 'Quyền đi qua lãnh thổ', mutual: false, desc: 'Quân của bên nhận được đi qua lãnh thổ bên cấp: trong chiến tranh, bên nhận đánh được kẻ thù giáp với bên cấp.' }, // MILACC-01
   non_aggression: { vi: 'Không xâm lược', mutual: true, desc: 'Hai bên không được tuyên chiến hay mở khủng hoảng với nhau trong thời hạn.' },
 };
 export const PACT = { minYears: 5, maxYears: 25, transferShareMax: 0.2, breakRelation: 40, breakInfamy: 5, aiProposalChance: 0.04 } as const;
@@ -44,6 +47,8 @@ export function articleValue(st: GameState, ar: Article, who: string): number {
     case 'guarantee_independence': return gets ? 3 : -1.5 + (getRel(st, who, other.id) > 50 ? 1 : 0);
     case 'defensive_pact': return mutual ? 1 + (getRel(st, who, other.id) - 30) / 30 : 0;
     case 'non_aggression': return 1 + (st.countries[other.id] && other.army.manpower > me.army.manpower ? 1 : 0);
+    // MILACC-01: the receiver gains a route; the grantor risks being drawn in, unless the two are close
+    case 'military_access': return gets ? 1.5 : -1.5 + (getRel(st, who, other.id) > 60 ? 1 : 0) + (allied(st, who, other.id) ? 1 : 0);
   }
 }
 /** The AI's acceptance score for a whole proposal (≥ 0 accepts). */
@@ -133,6 +138,7 @@ export function pactsMonth(st: GameState): void {
   if (st.tick % 6 !== 0) return;
   // AI: friendly neighbours and partners conclude simple treaties (deterministic choice; no RNG)
   const inf = influenceTable(st); // INFLUENCE-01: both parties need room
+  accessRequests(st, inf); // MILACC-01
   for (const c of Object.values(st.countries)) {
     if (!c.alive || c.decentralized || c.id === st.player || pactsOf(st, c.id).length >= 3 || influenceBlocker(st, c.id, 'pact', inf)) continue;
     let best: { o: Country; arts: Article[]; v: number } | null = null;
@@ -141,12 +147,35 @@ export function pactsMonth(st: GameState): void {
       const arts: Article[] = [{ type: 'most_favoured_nation', from: c.id, to: o.id }];
       if (c.techs.length + 5 < o.techs.length) arts.push({ type: 'technology_sharing', from: o.id, to: c.id });
       // FDI-01: a markedly richer partner's investors ask for access to the poorer economy
+      // MILACC-01: access through a partner that borders a rival which c itself does not border
+      if (st.rivalries.some((k) => { const [x, y] = k.split('|'); const riv = x === c.id ? y : y === c.id ? x : null; return !!riv && st.countries[riv]?.alive && sharesBorder(st, o.id, riv) && !sharesBorder(st, c.id, riv); })) arts.push({ type: 'military_access', from: o.id, to: c.id });
       if (c.productivity > 1.3 * o.productivity) arts.push({ type: 'investment_rights', from: o.id, to: c.id });
       else if (o.productivity > 1.3 * c.productivity) arts.push({ type: 'investment_rights', from: c.id, to: o.id });
-      const v = Math.min(acceptance(st, c.id, o.id, arts, 10), acceptance(st, o.id, c.id, arts, 10));
+      let v = Math.min(acceptance(st, c.id, o.id, arts, 10), acceptance(st, o.id, c.id, arts, 10));
+      // MILACC-01: if the partner will not grant access, the treaty is proposed without that article
+      if (v < 0 && arts.some((a) => a.type === 'military_access')) { arts.splice(arts.findIndex((a) => a.type === 'military_access'), 1); v = Math.min(acceptance(st, c.id, o.id, arts, 10), acceptance(st, o.id, c.id, arts, 10)); }
       if (v >= 0 && (!best || v > best.v || (v === best.v && o.id < best.o.id))) best = { o, arts, v };
     }
     if (best) { signPact(st, c.id, best.o.id, best.arts, 10, 'ai'); chargeInfluence(inf, c.id, 'pact'); chargeInfluence(inf, best.o.id, 'pact'); }
+  }
+}
+/** MILACC-01: an AI war leader whose side has no land front asks a neutral neighbour of the enemy for military
+ *  access (5 years), choosing the most willing; the neighbour accepts on the usual article values. */
+function accessRequests(st: GameState, inf: ReturnType<typeof influenceTable>): void {
+  for (const w of st.wars) for (const side of ['a', 'd'] as const) {
+    const leader = side === 'a' ? w.attackers.leader : w.defenders.leader;
+    const ours = side === 'a' ? w.attackers.members : w.defenders.members, foes = side === 'a' ? w.defenders.members : w.attackers.members;
+    const c = st.countries[leader];
+    if (!c?.alive || c.decentralized || c.id === st.player || influenceBlocker(st, c.id, 'pact', inf) || frontTargets(st, ours, foes, false).length) continue;
+    let best: { o: string; v: number } | null = null;
+    for (const o of Object.values(st.countries)) {
+      if (!o.alive || o.decentralized || o.id === st.player || ours.includes(o.id) || foes.includes(o.id) || (o.overlord && o.subjectType !== 'tributary')) continue;
+      if (pactsOf(st, o.id).some((p) => (p.a === c.id || p.b === c.id) && p.until > st.tick) || influenceBlocker(st, o.id, 'pact', inf)) continue;
+      if (!frontTargets(st, [o.id], foes, false).length) continue; // must border the enemy
+      const v = acceptance(st, c.id, o.id, [{ type: 'military_access', from: o.id, to: c.id }], 5);
+      if (v >= 0 && (!best || v > best.v || (v === best.v && o.id < best.o))) best = { o: o.id, v };
+    }
+    if (best) { signPact(st, best.o, c.id, [{ type: 'military_access', from: best.o, to: c.id }], 5, 'ai'); chargeInfluence(inf, c.id, 'pact'); chargeInfluence(inf, best.o, 'pact'); }
   }
 }
 export const clampYears = (y: number) => clamp(Math.round(y), PACT.minYears, PACT.maxYears);

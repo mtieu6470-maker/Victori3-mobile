@@ -23,7 +23,7 @@ export function PactList({ st }: { st: GameState }) {
   );
 }
 
-const ORDER: ArticleType[] = ['most_favoured_nation', 'trade_privilege', 'technology_sharing', 'investment_rights', 'money_transfer', 'guarantee_independence', 'defensive_pact', 'non_aggression'];
+const ORDER: ArticleType[] = ['most_favoured_nation', 'trade_privilege', 'technology_sharing', 'investment_rights', 'money_transfer', 'guarantee_independence', 'defensive_pact', 'non_aggression', 'military_access'];
 
 export function openPactDialog(st: GameState, target: string) { modals.open(`Hiệp ước với ${shortName(st, target)}`, () => <PactDialog st={st} target={target} />); }
 

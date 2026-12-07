@@ -60,10 +60,18 @@ function sideStrength(st: GameState, members: string[], enemyCount: (id: string)
   return s;
 }
 
+/** MILACC-01: countries that granted military access (a treaty article in force) to any of `side`. */
+export function accessGrantors(st: GameState, side: string[]): string[] {
+  const s = new Set(side), out = new Set<string>();
+  for (const p of st.pacts ?? []) if (p.until > st.tick) for (const ar of p.articles) if (ar.type === 'military_access' && s.has(ar.to) && !s.has(ar.from) && st.countries[ar.from]?.alive) out.add(ar.from);
+  return [...out];
+}
 /** Regions controlled by `side` that touch regions controlled by the other side (land or reachable sea). */
-function frontTargets(st: GameState, attackers: string[], defenders: string[], navalOk: boolean): number[] {
+export function frontTargets(st: GameState, attackers: string[], defenders: string[], navalOk: boolean): number[] {
   const d = data(); const out: number[] = [];
   const att = new Set(attackers), def = new Set(defenders);
+  // MILACC-01: territory of a third country that granted the attacking side military access serves as a staging area
+  for (const g of accessGrantors(st, attackers)) if (!def.has(g)) att.add(g);
   for (let i = 0; i < st.regions.length; i++) {
     const r = st.regions[i]; if (!def.has(r.controller)) continue;
     const touch = d.landNeighbors[i].some((n) => att.has(st.regions[d.regionIndex.get(n)!].controller)) ||

@@ -1,3 +1,27 @@
+## 2026-12-07 — MILACC-01: military access treaty article (Claude)
+
+- **New article `military_access`** (`pacts.ts`, not mutual; V3 reference: military access lets troops pass through another country; original rules).
+  - **Effect** (`military.ts`): `accessGrantors(st, side)` lists the third countries that granted access to a member of that side, by an article in force. `frontTargets` (now exported) treats the territory of those countries as a staging area, so enemy regions that border them become land targets. Access is one-way: the enemy gains nothing.
+  - **Values** (`articleValue`): the receiver values it at +1.5. The grantor values it at −1.5, with +1 if relations are above 60 and +1 if the two are allied.
+- **AI:**
+  - In peacetime, an AI country asks for access from a partner that borders a rival which the AI country itself does not border. If the partner refuses, the treaty goes ahead without that article.
+  - `accessRequests`, every 6 months: an AI war leader whose side has no land front asks a neutral neighbour of the enemy for 5 years of access, choosing the most willing country. Influence (INFLUENCE-01) is required on both sides.
+  - Deterministic; no RNG draws.
+- **UI:** the article is available in the treaty dialog (`Pacts.tsx` ORDER).
+- **Measured (historical, 1836–56):**
+
+  | Seed | Access treaties signed | Wars | World GDP | ms/month |
+  |---|---|---|---|---|
+  | 1, before → after | 0 → 3 | 27 → 26 | 1024 → 1020 | 304 → 311 |
+  | 2, before → after | 0 → 3 | 25 → 26 | 1023 → 1017 | 301 → 319 |
+
+  The effect is small, inside the seed-to-seed variance.
+- **Tests:** `tests/military-access.test.ts` (3):
+  - a front opens only through the grantor, one-way, and not after the treaty expires;
+  - article values;
+  - an AI war leader with no front obtains access from a willing neighbour; deterministic; no RNG draws.
+- **Full suite:** 92 files, 579/579 passed, EXIT=0. The build passes.
+
 ## 2026-12-07 — INFLUENCE-02, parity matrix refresh, FISC-06 attempt reverted (Claude)
 
 - **INFLUENCE-02:**
