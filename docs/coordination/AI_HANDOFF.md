@@ -1,3 +1,60 @@
+## 2026-12-07 — HIST-FIX-01: recorded treaties the engine was missing (Claude)
+
+Problem (found by a territorial audit of a Historical Mode observer run, seed 1, 1836–1914, comparing each region's owner with `historical_ownership_changes.json`): several sourced border changes that the measurement record holds were never applied by the simulation, because no settlement drove them. Savoy and Nice stayed Sardinian, Alsace stayed French, Hanover, Hesse-Kassel, Nassau and Frankfurt survived until 1871, Nagpur and Awadh were never annexed, Kashmir went to British India with the Punjab instead of becoming a princely state, Lucca stayed independent until 1861, Schleswig stayed Danish, and Madagascar never became French.
+
+- **Data (`historical_data/wars/settlements.json`):** 9 new settlements and 1 corrected, all Historical Mode only and `noPlayerActor`. Dates and regions follow the measurement record:
+
+  | Settlement | Date | Actor | Steps | Sources |
+  |---|---|---|---|---|
+  | `SIK_KASHMIR_1846` | 1846-03-16 | British India | Kashmir and Jammu from the Sikh state to the princely states | `grewal_1990`; Treaties of Lahore and Amritsar |
+  | `TUS_LUCCA_1847` | 1847-10-05 | Tuscany | annexes Lucca | `cow_terrchange_v6`; reversion under the Vienna settlement |
+  | `PRU_HOHENZOLLERN_1850` | 1850-03-12 | Prussia | annexes Hohenzollern-Hechingen and Hohenzollern-Sigmaringen | `cow_terrchange_v6` |
+  | `EIC_NAGPUR_1853` | 1853-12-11 | British India | annexes Nagpur | `bayly_1988` |
+  | `EIC_AWADH_1856` | 1856-02-11 | British India | annexes Awadh | `bayly_1988` |
+  | `FRA_SAVOY_NICE_1860` | 1860-06-14 | France | Savoy and Nice from Sardinia | `riall_2009`; Treaty of Turin |
+  | `GER_SCHLESWIG_1864` (corrected) | 1864-10-30 | Prussia | Schleswig to Prussia and Holstein to Austria (before: Holstein to Prussia, Schleswig left Danish) | `cow_interstate_v40`, `taylor_1954`; Treaty of Vienna, Gastein |
+  | `PRU_ANNEXATIONS_1866` | 1866-09-20 | Prussia | Holstein from Austria; annexes Hanover, Hesse-Kassel, Nassau, Frankfurt and Hesse-Homburg | `cow_interstate_v40`; Peace of Prague; registry end dates |
+  | `GER_ALSACE_1871` | 1871-05-10 | Prussia/Germany | Alsace from France | `cow_interstate_v40`; Treaty of Frankfurt |
+  | `FRA_MADAGASCAR_1896` | 1896-08-06 | France | annexes Madagascar, with the Sakalava lands | `campbell_2005`; annexation law of 6 August 1896 |
+
+- **Rules (unchanged engine, `settlements.ts`):**
+  - a step's actor is whoever holds the actor's capital region;
+  - the player is not made to act (`noPlayerActor`), and peacetime steps never take the player's land; a player Denmark keeps Schleswig and Holstein, a player Hanover survives 1866, a player Merina keeps Madagascar;
+  - Sandbox follows no record.
+- **No code change:** the slice is data and tests only.
+- **Tests:** `tests/historical-settlements.test.ts` (3 tests):
+  - the record holds each treaty with sources and stays in date order;
+  - each treaty applies on its month and not the month before; Kashmir is left out of the Punjab annexation; Holstein passes from Austria to Prussia; France renounces Alsace; the state passes the contract;
+  - the player (France, Hanover, Prussia, Denmark, Merina) keeps its land or decides its own course; Sandbox is unchanged.
+
+**Measured** (Historical observer, seed 1, 1836–1914, `terr.mts`; similarity = share of regions whose owner matches the record, before → after):
+
+| Year | 1840 | 1850 | 1860 | 1870 | 1880 | 1890 | 1900 | 1910 |
+|---|---|---|---|---|---|---|---|---|
+| Before | 98.3% | 97.1% | 95.7% | 94.5% | 93.8% | 93.0% | 92.2% | 92.1% |
+| After | 98.3% | 97.5% | 97.1% | 96.4% | 95.4% | 94.6% | 94.2% | 94.1% |
+| Living states (before → after) | 237 → 237 | 225 → 224 | 220 → 216 | 209 → 199 | 173 → 171 | 168 → 166 | 167 → 164 | 166 → 164 |
+
+- The treaties above no longer appear among the largest mismatches.
+- The run is one seed; AI wars differ between runs, so figures move by a few tenths from run to run (an earlier run of the same data without Lucca gave 96.6% in 1870).
+- New in the 1870 list: Prussia holds Mecklenburg-Schwerin. The AI Prussia opened a crisis against it in February 1867 and annexed it in April 1867, after the German Confederation ended in June 1866; historically it joined the North German Confederation. Not fixed here.
+
+**Checks:**
+- `npm run data` passes (30 warnings, unchanged); `tsc` clean;
+- `settlements` and `historical-settlements` tests pass;
+- full suite: 107 files, 615/615 tests passed.
+
+**Not done / found:**
+- **The measurement record stops in 1900.** Its later mismatches (Korea 1910, Macedonia 1913, Albania 1913) are changes the engine applies but the record does not hold yet.
+- **Gaps in the record before 1900:** Taiwan (1895) and Cuba (1898) are missing from it, and the engine's Bulgaria (`N_BULGARIA`) is not counted as the record's `BUL`. These lower the measured similarity although the engine follows history. The record also guides the AI's colonial targets in Historical Mode (`colonialTargetAllowed`), so it should be corrected in its own slice.
+- **Region granularity:** "Sofia and Upper Thrace" (Bulgarian in 1878 in the engine, Ottoman until 1885 in the record) and "Erzurum and Kars" (Ottoman in the engine, Russian from 1878 in the record) differ by how the region is drawn, not by a missing treaty.
+- **AI divergences, not treaties** (traced in the same run):
+  - the Qing took Tomsk from Russia in April 1844: Bukhara won Qing support in a Russian–Bukharan crisis by promising it Tomsk, and the defenders won the war (Russia was joined by Austria, Prussia, Persia and Kokand);
+  - Sokoto took Bornu (April 1836), Persia took Herat (June 1836), Egypt took Najd (December 1840, when it historically withdrew) and Kokand took Bukhara (December 1849), each through a crisis.
+  These need AI or war work, not data.
+- **Darfur (Egypt 1874):** not added. Egyptian rule ended with the Mahdist rising (1883–1885) and the sultanate was restored in 1898, which the record does not model.
+- **North Schleswig (1920 plebiscite)** is not modelled; the region stays German, as its larger part did.
+- `INDIAN_INTEGRATION_1948_49` still lists Nagpur and Awadh; with the annexations above these steps do nothing.
 ## 2026-12-07 — FORM-03: great-power backing for a unification (Claude)
 
 V3 reference: a unifier needs a great power's backing against the powers that hold or guard its nation's lands (Italy and France in 1859). The rules and numbers here are original.

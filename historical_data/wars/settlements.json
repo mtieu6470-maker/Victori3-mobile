@@ -66,6 +66,28 @@
    ]
   },
   {
+   "id": "SIK_KASHMIR_1846",
+   "date": "1846-03-16",
+   "actor": "EIC_BEN",
+   "noPlayerActor": true,
+   "sources": [
+    "grewal_1990",
+    "Treaty of Lahore and Treaty of Amritsar 1846: Kashmir and Jammu ceded by the Sikh state and transferred to Gulab Singh as a princely state",
+    "HIST-FIX-01: date and regions as in historical_ownership_changes.json"
+   ],
+   "steps": [
+    {
+     "type": "cede",
+     "regions": [
+      "SIK_KAS",
+      "SIK_JAM"
+     ],
+     "from": "SIK_LAH",
+     "to": "PRI_RAJE"
+    }
+   ]
+  },
+  {
    "id": "USA_OREGON_1846",
    "date": "1846-06-15",
    "actor": "USA_MAR",
@@ -78,6 +100,25 @@
      "type": "cede",
      "regions": [
       "DZ_OREGON"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TUS_LUCCA_1847",
+   "date": "1847-10-05",
+   "actor": "TUS_FLO",
+   "noPlayerActor": true,
+   "sources": [
+    "cow_terrchange_v6 (1847-10 Lucca)",
+    "Reversion of the Duchy of Lucca to Tuscany under the Vienna settlement (registry end date 1847-10-05)",
+    "HIST-FIX-01: date and regions as in historical_ownership_changes.json"
+   ],
+   "steps": [
+    {
+     "type": "annex_states",
+     "capitals": [
+      "LUC_LUC"
      ]
     }
    ]
@@ -119,6 +160,25 @@
    ]
   },
   {
+   "id": "PRU_HOHENZOLLERN_1850",
+   "date": "1850-03-12",
+   "actor": "PRU_BRA",
+   "noPlayerActor": true,
+   "sources": [
+    "cow_terrchange_v6 (1849-12 Hohenzollern)",
+    "HIST-FIX-01: date and regions as in historical_ownership_changes.json"
+   ],
+   "steps": [
+    {
+     "type": "annex_states",
+     "capitals": [
+      "HHE_HEC",
+      "HSI_SIG"
+     ]
+    }
+   ]
+  },
+  {
    "id": "GBR_PEGU_1852",
    "date": "1853-01-20",
    "actor": "EIC_BEN",
@@ -137,6 +197,42 @@
    ]
   },
   {
+   "id": "EIC_NAGPUR_1853",
+   "date": "1853-12-11",
+   "actor": "EIC_BEN",
+   "noPlayerActor": true,
+   "sources": [
+    "bayly_1988 (Nagpur annexed by lapse)",
+    "HIST-FIX-01: date and regions as in historical_ownership_changes.json"
+   ],
+   "steps": [
+    {
+     "type": "annex_states",
+     "capitals": [
+      "NAG_NAG"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EIC_AWADH_1856",
+   "date": "1856-02-11",
+   "actor": "EIC_BEN",
+   "noPlayerActor": true,
+   "sources": [
+    "bayly_1988 (annexation of Awadh)",
+    "HIST-FIX-01: date and regions as in historical_ownership_changes.json"
+   ],
+   "steps": [
+    {
+     "type": "annex_states",
+     "capitals": [
+      "AWA_LKO"
+     ]
+    }
+   ]
+  },
+  {
    "id": "BRITISH_RAJ_1858",
    "date": "1858-08-02",
    "actor": "EIC_BEN",
@@ -148,6 +244,26 @@
      "type": "rename",
      "name_en": "British India",
      "name_vi": "Ấn Độ thuộc Anh"
+    }
+   ]
+  },
+  {
+   "id": "FRA_SAVOY_NICE_1860",
+   "date": "1860-06-14",
+   "actor": "FRA_IDF",
+   "noPlayerActor": true,
+   "sources": [
+    "riall_2009 (Treaty of Turin 1860: Savoy and Nice to France)",
+    "HIST-FIX-01: date and regions as in historical_ownership_changes.json"
+   ],
+   "steps": [
+    {
+     "type": "cede",
+     "regions": [
+      "SAR_SAV",
+      "SAR_NIC"
+     ],
+     "from": "SAR_PIE"
     }
    ]
   },
@@ -248,15 +364,26 @@
    "actor": "PRU_BRA",
    "noPlayerActor": true,
    "sources": [
-    "Treaty of Vienna 1864"
+    "Treaty of Vienna 1864",
+    "cow_interstate_v40 (Second Schleswig-Holstein)",
+    "taylor_1954",
+    "HIST-FIX-01: Schleswig to Prussia and Holstein to Austria as in historical_ownership_changes.json (Gastein 1865: Prussia administers Schleswig, Austria Holstein)"
    ],
    "steps": [
     {
      "type": "cede",
      "regions": [
-      "DEN_HOL"
+      "DEN_SCH"
      ],
      "from": "DEN_ZEA"
+    },
+    {
+     "type": "cede",
+     "regions": [
+      "DEN_HOL"
+     ],
+     "from": "DEN_ZEA",
+     "to": "AUS_VIE"
     }
    ]
   },
@@ -276,6 +403,37 @@
       "KOK_TAS"
      ],
      "from": "KOK_FER"
+    }
+   ]
+  },
+  {
+   "id": "PRU_ANNEXATIONS_1866",
+   "date": "1866-09-20",
+   "actor": "PRU_BRA",
+   "noPlayerActor": true,
+   "sources": [
+    "cow_interstate_v40 (Seven Weeks War)",
+    "Peace of Prague 1866; Prussian annexation of Hanover, the Electorate of Hesse, Nassau and Frankfurt (registry end dates 1866-09-20)",
+    "HIST-FIX-01: regions as in historical_ownership_changes.json (Hesse-Homburg included)",
+    "Holstein: taken from Austria (Peace of Prague), as in historical_ownership_changes.json"
+   ],
+   "steps": [
+    {
+     "type": "cede",
+     "regions": [
+      "DEN_HOL"
+     ],
+     "from": "AUS_VIE"
+    },
+    {
+     "type": "annex_states",
+     "capitals": [
+      "HAN_HAN",
+      "HKA_KAS",
+      "NAS_WIE",
+      "FRK_FRA",
+      "HHO_HOM"
+     ]
     }
    ]
   },
@@ -443,6 +601,26 @@
       "LUB_LUB",
       "FRK_FRA"
      ]
+    }
+   ]
+  },
+  {
+   "id": "GER_ALSACE_1871",
+   "date": "1871-05-10",
+   "actor": "PRU_BRA",
+   "noPlayerActor": true,
+   "sources": [
+    "cow_interstate_v40 (Franco-Prussian War)",
+    "Treaty of Frankfurt 1871",
+    "HIST-FIX-01: region as in historical_ownership_changes.json"
+   ],
+   "steps": [
+    {
+     "type": "cede",
+     "regions": [
+      "FRA_ALS"
+     ],
+     "from": "FRA_IDF"
     }
    ]
   },
@@ -700,6 +878,33 @@
       "QNG_TAI"
      ],
      "from": "QNG_ZHI"
+    }
+   ]
+  },
+  {
+   "id": "FRA_MADAGASCAR_1896",
+   "date": "1896-08-06",
+   "actor": "FRA_IDF",
+   "noPlayerActor": true,
+   "sources": [
+    "campbell_2005",
+    "Annexation law of 6 August 1896 (protectorate 1895)",
+    "HIST-FIX-01: date and regions as in historical_ownership_changes.json"
+   ],
+   "steps": [
+    {
+     "type": "annex_states",
+     "capitals": [
+      "MER_CEN"
+     ]
+    },
+    {
+     "type": "cede",
+     "regions": [
+      "MER_CEN",
+      "MER_EAS",
+      "DZ_SAKALAVA"
+     ]
     }
    ]
   },
