@@ -1,5 +1,6 @@
 // Player command API. Every command calls the SAME functions the AI uses, so the player plays by the AI's rules.
 // The UI layer must only issue these commands (no rule logic in the UI).
+import { setTradePolicy, tradePolicyBlocker } from './systems/tradePolicy';
 import { influenceBlocker } from './systems/influence';
 import { MOB_OPTIONS, mobOptionAvailable, type MobOption } from './systems/armyComposition';
 import { declareInterest, revokeInterest } from './systems/interests';
@@ -69,6 +70,7 @@ export type Command =
   | { type: 'front_order'; war: string; order: string }
   | { type: 'naval_invasion'; war: string; region: string | null }
   | { type: 'consumption_tax'; good: string; on: boolean }
+  | { type: 'trade_policy'; good: string; stance: 'protect' | 'open' | null }
   | { type: 'subsidize'; building: string; on: boolean }
   | { type: 'queue_research'; tech: string | null }
   | { type: 'colonize'; region: string; on: boolean }
@@ -134,6 +136,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'queue_research': return cmd.tech === null || typeof cmd.tech === 'string' ? null : 'Invalid research queue';
     case 'subsidize': return (BUILDINGS as readonly string[]).includes(cmd.building) && typeof cmd.on === 'boolean' ? null : 'Invalid subsidy';
     case 'consumption_tax': return (HOUSEHOLD_GOODS as readonly string[]).includes(cmd.good) && typeof cmd.on === 'boolean' ? null : 'Invalid consumption tax';
+    case 'trade_policy': return typeof cmd.good === 'string' && (cmd.stance === null || cmd.stance === 'protect' || cmd.stance === 'open') ? null : 'Invalid trade policy';
     case 'naval_invasion': return typeof cmd.war === 'string' && (cmd.region === null || typeof cmd.region === 'string') ? null : 'Invalid invasion';
     case 'front_order': return typeof cmd.war === 'string' && ['advance', 'balanced', 'defend'].includes(cmd.order) ? null : 'Invalid order';
     case 'set_institution': return typeof cmd.institution === 'string' && Number.isInteger(cmd.level) ? null : 'Invalid institution';
@@ -231,6 +234,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
       if (!me.subsidies.length) delete me.subsidies;
       return { ok: true };
     }
+    case 'trade_policy': { const why = tradePolicyBlocker(me, cmd.good, cmd.stance); if (why) return { ok: false, reason: why }; setTradePolicy(me, cmd.good as Good, cmd.stance); return { ok: true }; } // TARIFF-01
     case 'consumption_tax': {
       const cur = me.consumptionTaxes ?? []; const g = cmd.good as Good;
       if (!cmd.on) { me.consumptionTaxes = cur.filter((x) => x !== g); if (!me.consumptionTaxes.length) delete me.consumptionTaxes; return { ok: true }; }

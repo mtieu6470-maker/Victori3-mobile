@@ -1,3 +1,23 @@
+## 2026-12-07 — TARIFF-01: per-good trade policy (Claude)
+
+- **New `src/engine/systems/tradePolicy.ts`** (V3 reference: tariffs and duty waivers on individual goods; original numbers).
+  - **Stances:**
+    - 'protect': the import openness of that good × 0.5;
+    - 'open': × 1.5, still capped at 0.92.
+  - **Scope:** the market leader's policy applies to its market. At most 4 goods.
+  - **Law limits:** free trade forbids protection; isolationism forbids opening. `tradePolicyMonth` drops a stance that a law change has made illegal.
+- **Wiring:**
+  - `goodOpenness` multiplies by `tradeStanceFactor`.
+  - New command `trade_policy {good, stance}`.
+  - New optional field `Country.tradePolicy`, checked by `stateContract`.
+  - New system `tradePolicy` in `SYSTEMS`.
+- **UI:** a "Chính sách thương mại theo mặt hàng" (per-good trade policy) section in the budget tab. Each good is a button that cycles bảo hộ (protect) → mở cửa (open) → none, and shows any shortage. Screenshot taken at 915×412, FRA: "Vải · bảo hộ" (textiles · protected) and 1/4 slots used; no page errors.
+- **Not done:** the AI does not set trade policies yet, so the historical calibration is unchanged.
+- **Tests:** `tests/trade-policy.test.ts` (2):
+  - openness changes only for that good; law and slot limits; saved and validated;
+  - protecting GBR's largest import lowers that import the next month; deterministic.
+- **Full suite:** 93 files, 581/581 passed, EXIT=0. The build passes.
+
 ## 2026-12-07 — MILACC-01: military access treaty article (Claude)
 
 - **New article `military_access`** (`pacts.ts`, not mutual; V3 reference: military access lets troops pass through another country; original rules).

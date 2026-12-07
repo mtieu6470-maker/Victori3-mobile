@@ -1,5 +1,6 @@
 // Economy Engine (shared by both modes): production by sector, national/customs-union markets blended with a
 // world market, prices, food security, standard of living, state finance and private investment.
+import { tradeStanceFactor } from './tradePolicy';
 import { adminShortfall } from './bureaucracy';
 import { addForeignLevel } from './fdi';
 import { DECREE, suppressed } from './decrees';
@@ -132,7 +133,7 @@ export function goodOpenness(_st: GameState, marketId: string, leader: Country, 
   const startLaw = data().entity.get(leader.id)?.laws?.value.trade;
   const ev = startLaw !== undefined && leader.laws.trade === startLaw ? TARIFF_EVIDENCE_1836[marketId]?.[good] : undefined;
   if (ev) base = opennessFromTariff(ev.tariff);
-  let o = base * (1 + 0.3 * techEffect(leader, 'trade_capacity') + 0.2 * (hasTech(leader, 'railways') ? 1 : 0) + mod(leader, 'trade')) * (1 - (leader.embargoed ?? 0));
+  let o = base * (1 + 0.3 * techEffect(leader, 'trade_capacity') + 0.2 * (hasTech(leader, 'railways') ? 1 : 0) + mod(leader, 'trade')) * (1 - (leader.embargoed ?? 0)) * tradeStanceFactor(leader, good); // TARIFF-01
   if (!coastal) o *= 0.6;
   return clamp(o, 0.01, 0.92);
 }

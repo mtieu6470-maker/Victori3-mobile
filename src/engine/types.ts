@@ -185,6 +185,8 @@ export interface Country {
   subsidyCost?: number;
   /** TAX-CONS-01: household goods under a consumption tax. */
   consumptionTaxes?: Good[];
+  /** TARIFF-01: per-good trade stance set by the state (market leader's applies to its market). */
+  tradePolicy?: Partial<Record<Good, 'protect' | 'open'>>;
   /** POP-NEEDS-01: household basket: good → [yearly quantity per person, price in the country's market] (derived monthly). */
   basket?: Partial<Record<Good, [number, number]>>;
   /** NAVY-01: modifier contributions of an enemy blockade (derived monthly). */

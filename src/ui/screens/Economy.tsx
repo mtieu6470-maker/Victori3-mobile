@@ -1,6 +1,7 @@
 // Economy window: Overview (output, finance, employment, key goods), Market (goods grouped by category with the
 // persisted market statistics; detail window per good), Buildings (grouped by sector; detail lists regions),
 // Construction (opportunities ranked by the engine's own return estimate) and Budget (the engine's monthly lines).
+import { TRADE_POLICY, type TradeStance } from '../../engine/systems/tradePolicy';
 import { adminCoverage, adminNeed, adminShortfall } from '../../engine/systems/bureaucracy';
 import { useState } from 'preact/hooks';
 import type { GameState, Good, Building, Region } from '../../engine/types';
@@ -350,6 +351,7 @@ export function BudgetTab({ st }: { st: GameState }) {
       </div>
       <CreditBlock c={c} />
       <ConsumptionTaxes st={st} c={c} />
+      <TradePolicySec st={st} c={c} />
       <Subsidies st={st} c={c} />
       <div class="cols c2">
         <Sec title="Thu tháng" icon="treasury" x={`¤ ${compact(c.income)}`}>{inc.map(([k, v]) => line(k, v, 1))}</Sec>
@@ -412,6 +414,24 @@ function ConsumptionTaxes({ st, c }: { st: GameState; c: GameState['countries'][
           <button key={g} class={`btn sm${on ? ' on' : ''}`} disabled={!mine || (!on && taxed.length >= slots)} onClick={() => send({ type: 'consumption_tax', good: g, on: !on }, `${on ? 'Bỏ' : 'Đánh'} thuế tiêu dùng: ${GOOD_VI[g]}`)}>{GOOD_VI[g]} · ¤{compact(yr / 12)}/th</button>); })}
       </div>
       <div class="note">Mỗi mặt hàng chịu thuế {pct(CONS_TAX.rate, 0)} chi tiêu hộ gia đình: tăng thu ngân sách nhưng giỏ hàng đắt hơn, kéo mức sống xuống. Số mặt hàng được đánh thuế theo luật thuế: thuế đất 1, thuế tiêu dùng 4, thuế tỷ lệ hoặc lũy tiến 2.</div>
+    </Sec>
+  );
+}
+
+/** TARIFF-01: per-good trade policy (protect / open); the market leader's policy applies to its market. */
+function TradePolicySec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
+  const mine = canCommand(st, c.id); const pol = c.tradePolicy ?? {}; const used = Object.keys(pol).length;
+  const ms = st.marketStats?.[marketOf(st, c)]; if (!ms) return null;
+  const goods = (Object.keys(ms) as Good[]).filter((g) => ms[g].demand > 0 || ms[g].supply > 0);
+  const leads = marketOf(st, c) === c.id;
+  const next = (g: Good): TradeStance | null => (pol[g] === undefined ? (c.laws.trade === 'free_trade' ? 'open' : 'protect') : pol[g] === 'protect' && c.laws.trade !== 'isolationism' ? 'open' : null);
+  return (
+    <Sec title="Chính sách thương mại theo mặt hàng" icon="trade" x={`${used}/${TRADE_POLICY.slots} mặt hàng`}>
+      <div class="btns" style="flex-wrap:wrap">
+        {goods.map((g) => { const s = pol[g]; const n = next(g); return (
+          <button key={g} class={`btn sm${s ? ' on' : ''}`} disabled={!mine || (!s && used >= TRADE_POLICY.slots)} onClick={() => send({ type: 'trade_policy', good: g, stance: n }, `${GOOD_VI[g]}: ${n === 'protect' ? 'bảo hộ' : n === 'open' ? 'mở cửa nhập khẩu' : 'bỏ chính sách riêng'}`)}>{GOOD_VI[g]}{s ? ` · ${s === 'protect' ? 'bảo hộ' : 'mở cửa'}` : ''}{ms[g].short > 0.05 ? ` · thiếu ${pct(ms[g].short, 0)}` : ''}</button>); })}
+      </div>
+      <div class="note">Bảo hộ: độ mở nhập khẩu của mặt hàng ×{TRADE_POLICY.protect} (che chắn sản xuất trong nước, giá nội địa cao hơn). Mở cửa: ×{TRADE_POLICY.open} (hàng nhập rẻ hơn). Tự do thương mại không cho bảo hộ; bế quan không cho mở cửa.{leads ? '' : ' Ta không dẫn đầu thị trường này: chính sách của nước dẫn đầu mới có hiệu lực.'}</div>
     </Sec>
   );
 }
