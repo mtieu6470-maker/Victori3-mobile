@@ -3,6 +3,7 @@
 // map-mode dock, zoom, legend and outliner in the corners of the free map area, a context card where the player
 // taps a region, and framed windows that can be collapsed to their title strip, widened or closed. Windows never
 // take the full height of the screen in landscape and are bottom sheets with three heights in portrait.
+import { alertsFor } from './guide/alerts';
 import { StoryEventCard } from './screens/StoryEvents';
 import { journalDef } from '../engine/systems/storyEvents';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -426,6 +427,8 @@ function Outliner({ x, y }: { x: number; y: number }) {
   if (storyN) items.push(<button class="oi warn" key="se" onClick={() => ui.go('chronicle', 'decisions')}><Mdl icon="scroll" color="var(--warn)" /><span class="grow"><span class="ot">{storyN} sự kiện đang chờ</span></span></button>);
   for (const j of (st.storyJournals ?? []).filter((x) => x.country === id).slice(0, 3)) { const def = journalDef(j.id); if (def) items.push(<button class="oi" key={`sj${j.id}`} onClick={() => ui.go('chronicle', 'decisions')}><Mdl icon="scroll" color="#c9a24a" /><span class="grow"><span class="ot">{def.title_vi}</span>{def.progress && <span class="pbar"><i style={`width:${Math.min(100, j.progress / (def.progress.max ?? 100) * 100)}%`} /></span>}</span></button>); }
   if (st.pendingPlayerDecisions.length && st.player === id) items.push(<button class="oi warn" key="d" onClick={() => ui.go('chronicle', 'decisions')}><Mdl icon="scroll" color="var(--warn)" /><span class="grow"><span class="ot">{st.pendingPlayerDecisions.length} quyết định đang chờ</span></span></button>);
+  // ALERTS-01: what needs the player's attention (details in the notifications window)
+  for (const a of alertsFor(st, st.player === id ? c : undefined)) items.push(<button class={`oi${a.level === 'info' ? '' : ' warn'}`} key={`al${a.id}`} onClick={() => ui.go(a.go[0] as never, a.go[1])}><Mdl icon={a.icon} color={a.level === 'danger' ? 'var(--neg)' : a.level === 'warn' ? 'var(--warn)' : undefined} /><span class="grow"><span class="ot">{a.title}</span></span></button>);
   const stats = st.marketStats?.[marketOf(st, c)]; const short = stats ? Object.entries(stats).filter(([, v]) => v.short >= 0.1).sort((a, b) => b[1].short - a[1].short).slice(0, 2) : [];
   for (const [gd, v] of short) items.push(<button class="oi" key={`s${gd}`} onClick={() => ui.go('economy', 'market')}><Mdl icon={gd} color="#e9c46a" /><span class="grow"><span class="ot">Thiếu {GOOD_VI[gd].toLowerCase()}</span></span><span class="num neg">{pct(v.short)}</span></button>);
   return (

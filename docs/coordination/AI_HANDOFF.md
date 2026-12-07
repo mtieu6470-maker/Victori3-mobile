@@ -1,3 +1,33 @@
+## 2026-12-07 — ALERTS-01: what needs the player's attention (Claude)
+
+V3 reference: alerts that flag problems needing action. The text here is original.
+
+- **New `src/ui/guide/alerts.ts`:** `alertsFor(st, c)` derives alerts from the state; it needs no saved state and changes nothing in the engine. Each alert has a level, an icon, a title, an explanation and the screen where it is handled.
+  - **Danger:**
+    - revolution risk: radicalism ≥ 0.16 and legitimacy ≤ 50, the same thresholds as the engine's revolution check;
+    - negative war support;
+    - borrowing to pay running costs: an operating deficit (construction excluded) with an empty treasury;
+    - famine above 5%.
+  - **Warning:**
+    - operating deficit with less than 12 months of reserves;
+    - an angry interest group (approval ≤ −5) with clout ≥ 10%;
+    - administration coverage below 1;
+    - diplomatic influence over capacity.
+  - **Hint:** construction budget set but no state project queued.
+  - It does not repeat what the outliner already shows: idle research, crises and decisions waiting for an answer.
+- **UI:**
+  - the alerts appear in the outliner ("Theo dõi") for the player's own country, coloured by level, each linking to its screen;
+  - the notifications window (the bell) has a "Cần chú ý" (needs attention) section with each alert's explanation and a "Đi tới" (go to) button.
+  - Screenshot: FRA 1836, no page errors.
+- **Test:** `tests/alerts.test.ts` (1 test) covers:
+  - deficit and borrowing (construction is not counted as a deficit);
+  - an angry interest group;
+  - revolution risk listed first;
+  - idle construction;
+  - no duplicates of the outliner;
+  - valid screens;
+  - observer mode (no alerts).
+
 ## 2026-12-07 — DIPACT-01: relations actions over time (Claude)
 
 - **Bug fixed (an exploit):** "Cải thiện quan hệ" (improve relations) gave +3 per click at no cost, so a player could push relations to the maximum instantly. V3 reference: such diplomatic actions run over time and tie up diplomatic capacity.

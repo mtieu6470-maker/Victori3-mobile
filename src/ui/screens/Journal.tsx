@@ -1,4 +1,5 @@
 // Journal: historical decision windows (Historical Mode), event log, territorial changes, comparison with real history.
+import { alertsFor, type AlertLevel } from '../guide/alerts';
 import { ui } from '../game/ui';
 import { GUIDE, guideProgress } from '../guide/steps';
 import { nationVi } from '../../engine/data/nationsVi';
@@ -273,13 +274,21 @@ function HistoryTab({ st }: { st: GameState }) {
 export function InboxScreen({ st }: { st: GameState }) {
   const id = viewedId(st); const since = game.readLogCount;
   const items = st.log.slice(since).filter((l) => l.actors.includes(id) || ['war', 'revolution', 'state'].includes(l.type)).reverse();
+  const alerts = alertsFor(st, st.player ? st.countries[st.player] : undefined); // ALERTS-01
   return (
     <div>
+      {alerts.length > 0 && <Sec title="Cần chú ý" x="tự hết khi đã xử lý">
+        {alerts.map((a) => <div class="option" key={a.id}>
+          <div class="oh"><span class="ot"><span class={`tag ${a.level === 'danger' ? 'down' : a.level === 'warn' ? 'warn' : 'flat'}`}>{ALERT_LEVEL_VI[a.level]}</span> {a.title}</span><button class="btn sm" onClick={() => { modals.close(); ui.go(a.go[0] as never, a.go[1]); }}>Đi tới</button></div>
+          <div class="s dim">{a.text}</div>
+        </div>)}
+      </Sec>}
       {items.length ? items.map((l, i) => <div class="logline" key={i}><span class="dt">{l.date.slice(0, 7)}</span><span title={LOG_TYPE_VI[l.type] ?? l.type}><Icon name={LOG_ICON[l.type] ?? 'scroll'} /></span><span>{l.textVi ?? l.text}</span></div>) : <div class="empty">Không có thông báo mới.</div>}
       <div class="btns" style="margin-top:10px"><button class="btn" onClick={() => { game.readLogCount = st.log.length; game.emit(); modals.close(); }}>Đánh dấu đã đọc</button></div>
     </div>
   );
 }
+const ALERT_LEVEL_VI: Record<AlertLevel, string> = { danger: 'Nguy', warn: 'Chú ý', info: 'Gợi ý' };
 export const JOURNAL_TABS: [string, string][] = [['decisions', 'Nhiệm vụ & quyết định'], ['guide', 'Hướng dẫn'], ['log', 'Nhật ký'], ['territory', 'Lãnh thổ'], ['history', 'So với lịch sử']];
 
 /** TUTORIAL-01: first steps, ticked off from the game state. */
