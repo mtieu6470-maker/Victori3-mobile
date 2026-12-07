@@ -1,6 +1,7 @@
 // Diplomacy window: Relations (searchable, sortable ledger; a row opens the country's diplomatic detail window
 // with the actions the engine allows), Treaties (grouped by type) and Subjects & rivals. The declare-war sheet
 // previews sides with the engine's own warSides() rule and requires a press-and-hold.
+import { RELACT } from '../../engine/systems/relationsActions';
 import { ColonialMovements, MySubjectStatus, OverlordSubjects, ReleasableNations, SubjectTypesTable } from './SubjectsPanel';
 import { useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../engine/types';
@@ -46,7 +47,7 @@ function InterestsTab({ st }: { st: GameState }) {
   const u = influenceUse(st, c), cap = influenceCapacity(st, c); const noRoom = u.total + INFLUENCE.interest > cap; // INFLUENCE-01
   return (
     <div class="pad">
-      <div class="metrics"><Metric label="Ảnh hưởng ngoại giao" value={<span class={u.total > cap ? 'neg' : ''}>{fmt(u.total)}/{fmt(cap)}</span>} d={<span class="dim">liên minh {fmt(u.alliance)} · hiệp ước {fmt(u.pact)} · bảo đảm {fmt(u.guarantee)} · chư hầu {fmt(u.subject)} · lợi ích {fmt(u.interest)}</span>} /></div>
+      <div class="metrics"><Metric label="Ảnh hưởng ngoại giao" value={<span class={u.total > cap ? 'neg' : ''}>{fmt(u.total)}/{fmt(cap)}</span>} d={<span class="dim">liên minh {fmt(u.alliance)} · hiệp ước {fmt(u.pact)} · bảo đảm {fmt(u.guarantee)} · chư hầu {fmt(u.subject)} · lợi ích {fmt(u.interest)} · quan hệ {fmt(u.relations)}</span>} /></div>
       <div class="s dim" style="margin-bottom:8px">Mỗi cam kết chiếm ảnh hưởng (liên minh {INFLUENCE.alliance}, hiệp ước {INFLUENCE.pact}, bảo đảm {INFLUENCE.guarantee}, chư hầu {INFLUENCE.subject}, lợi ích {INFLUENCE.interest}); hết chỗ thì không nhận thêm cam kết mới.</div>
       <div class="s dim" style="margin-bottom:8px">Vùng nhà ({STRATEGIC_BY_ID[home]?.vi}) luôn là lợi ích. Đã khai báo {used}/{slots} (cường quốc được {INTEREST.greatPowerSlots}). Cường quốc có lợi ích ở vùng đang tranh chấp sẽ nhập cuộc khủng hoảng như nước láng giềng; chiến tranh với nước ngoài vùng lợi ích và không giáp biên tăng tai tiếng thêm {Math.round(INTEREST.infamy * 100)}%.</div>
       <table class="dt"><thead><tr><th>Vùng chiến lược · cường quốc có lợi ích</th><th /></tr></thead><tbody>
@@ -170,7 +171,9 @@ function CountryActions({ st, target }: { st: GameState; target: string }) {
       <div class="btns" style="margin:10px 0 4px"><button class="btn sm" onClick={() => openCountry(target)}>Hồ sơ quốc gia</button></div>
       {mine && me !== target && (
         <Sec title="Hành động ngoại giao" icon="diplomacy">
-          {action('Cải thiện quan hệ', '+3 mỗi lần', 'Thực hiện', () => send({ type: 'improve_relations', target }, `Quan hệ với ${shortName(st, target)} được cải thiện`))}
+          {(() => { const relAct = (a: 'improve' | 'damage') => { const on = st.countries[me!]?.relActions?.[target] === a; const other = !!st.countries[me!]?.relActions?.[target]; const block = on || other ? null : influenceBlocker(st, me!, 'relations');
+            return action(a === 'improve' ? 'Cải thiện quan hệ' : 'Làm xấu quan hệ', on ? `Đang thực hiện: ${a === 'improve' ? `+${RELACT.step}/tháng tới +${RELACT.cap}` : `−${RELACT.step}/tháng tới ${RELACT.floor}`}; giữ ${INFLUENCE.relations} ảnh hưởng` : block ? 'Không thể: thiếu ảnh hưởng ngoại giao' : `${a === 'improve' ? `+${RELACT.step}` : `−${RELACT.step}`} mỗi tháng (tới ${a === 'improve' ? `+${RELACT.cap}` : RELACT.floor}); giữ ${INFLUENCE.relations} ảnh hưởng`, on ? 'Dừng' : 'Bắt đầu', () => send({ type: a === 'improve' ? 'improve_relations' : 'damage_relations', target }, `${on ? 'Dừng' : 'Bắt đầu'} ${a === 'improve' ? 'cải thiện' : 'làm xấu'} quan hệ với ${shortName(st, target)}`), { danger: a === 'damage' && !on, disabled: !!block }); };
+            return <>{relAct('improve')}{relAct('damage')}</>; })()}
           {isAlly ? action('Hủy liên minh', 'Giảm quan hệ và uy tín', 'Hủy', () => send({ type: 'break_alliance', target }, `Đã hủy liên minh với ${shortName(st, target)}`), { danger: true })
             : action('Đề nghị liên minh', subj ? 'Không thể: có quan hệ chư hầu' : (influenceBlocker(st, me!, 'alliance') ?? influenceBlocker(st, target, 'alliance')) ? `Không thể: ${influenceBlocker(st, me!, 'alliance') ? 'ta' : 'đối phương'} không đủ ảnh hưởng ngoại giao (cần ${INFLUENCE.alliance})` : `Đối phương ${acc >= 0 ? 'sẽ chấp nhận' : 'sẽ từ chối'} (${acc >= 0 ? '+' : '−'}${fmt(Math.abs(acc), 1)})`, 'Đề nghị', () => send({ type: 'propose_alliance', target }, `Liên minh với ${shortName(st, target)} được thiết lập`), { disabled: subj })}
           {!isRiv && action('Tuyên bố đối thủ', 'Quan hệ giảm dần theo thời gian', 'Tuyên bố', () => send({ type: 'declare_rival', target }, `${shortName(st, target)} là đối thủ của ta`))}

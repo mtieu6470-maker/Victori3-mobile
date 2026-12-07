@@ -21,7 +21,8 @@ import { setProductionMethod } from './systems/productionMethods';
 import { foundCompany, foundCompanyBlocker, charterBlocker, grantCharter, revokeCharter } from './systems/companies';
 import { startReform, reformSupport } from './systems/politics';
 import { availableTechs } from './systems/technology';
-import { declareWar, formAlliance, breakAlliance, declareRivalry, guarantee, improveRelations, joinCustomsUnion, allianceAcceptance, boundSubject } from './systems/diplomacy';
+import { declareWar, formAlliance, breakAlliance, declareRivalry, guarantee, joinCustomsUnion, allianceAcceptance, boundSubject } from './systems/diplomacy';
+import { RELACT, setRelAction } from './systems/relationsActions';
 import { resolvePlayerDecision } from './systems/events';
 import { endWar, negotiatePeace } from './systems/military';
 import { backDown, joinPlay, startPlay, sway } from './systems/diplomaticPlays';
@@ -52,6 +53,7 @@ export type Command =
   | { type: 'revoke_charter'; company: string }
   | { type: 'set_research'; tech: string }
   | { type: 'improve_relations'; target: string }
+  | { type: 'damage_relations'; target: string }
   | { type: 'propose_alliance'; target: string }
   | { type: 'break_alliance'; target: string }
   | { type: 'declare_rival'; target: string }
@@ -102,7 +104,7 @@ export type Command =
 export interface CommandResult { ok: boolean; reason?: string }
 
 const BUDGET_KEYS = ['military', 'navy', 'admin', 'education', 'health', 'construction'] as const;
-const TARGETED = new Set(['improve_relations', 'propose_alliance', 'break_alliance', 'declare_rival', 'guarantee', 'declare_war']);
+const TARGETED = new Set(['improve_relations', 'damage_relations', 'propose_alliance', 'break_alliance', 'declare_rival', 'guarantee', 'declare_war']);
 const fin = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 
 /**
@@ -202,7 +204,12 @@ export function execute(st: GameState, cmd: Command): CommandResult {
       return blocker ? { ok: false, reason: blocker } : grantCharter(st, co) ? { ok: true } : { ok: false, reason: 'The charter could not be granted' };
     }
     case 'set_research': if (!availableTechs(me).includes(cmd.tech)) return { ok: false, reason: 'Prerequisites missing or already known' }; me.research = { current: cmd.tech, progress: 0 }; return { ok: true };
-    case 'improve_relations': improveRelations(st, me.id, cmd.target); return { ok: true };
+    // DIPACT-01: a toggle that starts or stops an ongoing action (the AI keeps its quarterly improvement in ai.ts)
+    case 'improve_relations': case 'damage_relations': {
+      const a = cmd.type === 'improve_relations' ? 'improve' : 'damage';
+      const why = setRelAction(st, me, cmd.target, a, me.relActions?.[cmd.target] !== a);
+      return why ? { ok: false, reason: why } : { ok: true };
+    }
     case 'propose_alliance': if (boundSubject(me) || boundSubject(st.countries[cmd.target])) return { ok: false, reason: 'Subjects (other than tributaries) cannot form alliances' };
       { const inf = influenceBlocker(st, me.id, 'alliance') ?? influenceBlocker(st, cmd.target, 'alliance'); if (inf) return { ok: false, reason: inf }; } // INFLUENCE-01
       return formAlliance(st, me.id, cmd.target) ? { ok: true } : { ok: false, reason: `Refused (acceptance ${allianceAcceptance(st, me.id, cmd.target).toFixed(1)} < 0)` };

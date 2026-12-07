@@ -117,6 +117,7 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
   if (c.embargoed !== undefined) num(c.embargoed, `${path}.embargoed`);
   if (c.eventMods !== undefined) numRecord(c.eventMods, `${path}.eventMods`);
   if (c.modifiers !== undefined) arr(c.modifiers, `${path}.modifiers`).forEach((m, i) => { const x = obj(m, `${path}.modifiers[${i}]`); str(x.id, `${path}.modifiers[${i}].id`); num(x.start, `${path}.modifiers[${i}].start`); num(x.until, `${path}.modifiers[${i}].until`); numRecord(x.effects, `${path}.modifiers[${i}].effects`); });
+  if (c.relActions !== undefined) for (const [t, a] of Object.entries(obj(c.relActions, `${path}.relActions`))) if (a !== 'improve' && a !== 'damage') fail(`${path}.relActions.${t}`, 'must be improve or damage');
   if (c.igActions !== undefined) for (const [g, a] of Object.entries(obj(c.igActions, `${path}.igActions`))) { if (!(IGS as readonly string[]).includes(g)) fail(`${path}.igActions.${g}`, 'unknown interest group'); if (a !== 'bolster' && a !== 'suppress') fail(`${path}.igActions.${g}`, 'must be bolster or suppress'); }
   if (c.subjectPact !== undefined) {
     const sp = obj(c.subjectPact, `${path}.subjectPact`);

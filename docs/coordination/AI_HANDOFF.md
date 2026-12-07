@@ -1,3 +1,29 @@
+## 2026-12-07 — DIPACT-01: relations actions over time (Claude)
+
+- **Bug fixed (an exploit):** "Cải thiện quan hệ" (improve relations) gave +3 per click at no cost, so a player could push relations to the maximum instantly. V3 reference: such diplomatic actions run over time and tie up diplomatic capacity.
+- **New `src/engine/systems/relationsActions.ts`:**
+  - `setRelAction` and `relationsActionsMonth`; the latter is a new monthly system, `relationsActions`, placed after `diplomacy`.
+  - While an action runs, relations move 1 per month: up to +60 for improve, down to −60 for damage.
+  - Each action holds `INFLUENCE.relations` (2) diplomatic influence; `influence.ts` now counts `relations` as an influence use.
+  - Switching between improve and damage toward the same country keeps the slot.
+  - Actions toward a country that no longer exists end.
+- **Commands:**
+  - `improve_relations` is now a toggle: the first click starts the action, the next stops it.
+  - New command `damage_relations`.
+  - Both are in `TARGETED`, so invalid or self targets are refused as before.
+- **Data:** `Country.relActions?` is an optional field, checked in `stateContract`.
+- **AI:** unchanged. It still uses `improveRelations` +3 every three months, the same pace as the new action, so AI-only runs are unaffected.
+- **UI (country diplomacy panel):**
+  - "Cải thiện quan hệ" (improve) and "Làm xấu quan hệ" (damage), each with a "Bắt đầu"/"Dừng" (start/stop) button, a description, and an influence blocker;
+  - the influence metric shows "quan hệ" (relations).
+  - Screenshot: FRA → Đại Thanh; no page errors.
+- **Test:** `tests/relations-actions.test.ts` (2 tests) covers:
+  - no instant change, the monthly step and its cap, and the toggle;
+  - switching to damage;
+  - influence use and the influence blocker;
+  - save and load;
+  - the action ending when its target no longer exists.
+
 ## 2026-12-07 — WS-02: separate peace (Claude)
 
 V3 reference: a participant whose war support collapses capitulates on its own. The rules here are original.

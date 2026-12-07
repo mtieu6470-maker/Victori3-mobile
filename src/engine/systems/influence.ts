@@ -3,8 +3,8 @@
 // take on new commitments). Original rules and numbers.
 // - Capacity: a base, more for a great power, more for a larger economy, more with long-distance communication
 //   (INFLUENCE-02: the telegraph and radio telegraphy each add INFLUENCE.tech).
-// - Use: bilateral alliances, guarantees (other than those a treaty already carries), treaties in force, subjects and
-//   declared interests. Historical bloc treaties (source 'bloc:' / 'pbloc:') are not counted: they are recorded
+// - Use: bilateral alliances, guarantees (other than those a treaty already carries), treaties in force, subjects,
+//   declared interests and ongoing relations actions (DIPACT-01). Historical bloc treaties (source 'bloc:' / 'pbloc:') are not counted: they are recorded
 //   arrangements, and power-bloc membership has its own rules.
 // - Effects: a new alliance, treaty, guarantee or interest that would exceed the capacity is refused (both parties
 //   must have room for an alliance or a treaty). An AI country over its capacity (its capacity fell, or it was
@@ -18,12 +18,12 @@ import { hash } from './commanders';
 
 export const INFLUENCE = {
   base: 10, greatPower: 30, gdpFactor: 2, gdpMax: 20,
-  alliance: 6, guarantee: 3, pact: 3, subject: 2, interest: 4,
+  alliance: 6, guarantee: 3, pact: 3, subject: 2, interest: 4, relations: 2,
   tech: { telegraph: 5, radio_telegraphy: 5 } as Record<string, number>,
 } as const;
-export type InfluenceItem = 'alliance' | 'guarantee' | 'pact' | 'subject' | 'interest';
+export type InfluenceItem = 'alliance' | 'guarantee' | 'pact' | 'subject' | 'interest' | 'relations';
 
-export interface InfluenceUse { alliance: number; guarantee: number; pact: number; subject: number; interest: number; total: number }
+export interface InfluenceUse { alliance: number; guarantee: number; pact: number; subject: number; interest: number; relations: number; total: number }
 
 const counted = (source?: string) => !source?.startsWith('bloc:') && !source?.startsWith('pbloc:');
 
@@ -35,7 +35,7 @@ export function influenceCapacity(st: GameState, c: Country): number {
 /** Influence tied up by every alive country, in one pass over treaties, pacts and countries. */
 export function influenceTable(st: GameState): Map<string, InfluenceUse> {
   const m = new Map<string, InfluenceUse>();
-  const get = (id: string) => { let u = m.get(id); if (!u) m.set(id, (u = { alliance: 0, guarantee: 0, pact: 0, subject: 0, interest: 0, total: 0 })); return u; };
+  const get = (id: string) => { let u = m.get(id); if (!u) m.set(id, (u = { alliance: 0, guarantee: 0, pact: 0, subject: 0, interest: 0, relations: 0, total: 0 })); return u; };
   const add = (id: string, k: InfluenceItem) => { const u = get(id); u[k] += INFLUENCE[k]; u.total += INFLUENCE[k]; };
   const pactPairs = new Set<string>();
   for (const p of st.pacts ?? []) if (p.until > st.tick) { add(p.a, 'pact'); add(p.b, 'pact'); pactPairs.add(`${p.a}|${p.b}`); pactPairs.add(`${p.b}|${p.a}`); }
@@ -49,10 +49,11 @@ export function influenceTable(st: GameState): Map<string, InfluenceUse> {
     get(c.id);
     if (c.overlord) add(c.overlord, 'subject');
     for (let i = 0; i < (c.interests?.length ?? 0); i++) add(c.id, 'interest');
+    for (let i = 0; i < Object.keys(c.relActions ?? {}).length; i++) add(c.id, 'relations'); // DIPACT-01
   }
   return m;
 }
-export const influenceUse = (st: GameState, c: Country): InfluenceUse => influenceTable(st).get(c.id) ?? { alliance: 0, guarantee: 0, pact: 0, subject: 0, interest: 0, total: 0 };
+export const influenceUse = (st: GameState, c: Country): InfluenceUse => influenceTable(st).get(c.id) ?? { alliance: 0, guarantee: 0, pact: 0, subject: 0, interest: 0, relations: 0, total: 0 };
 
 /** Why `who` cannot take on a commitment of this kind now (null when it has room). */
 export function influenceBlocker(st: GameState, who: string, item: InfluenceItem, table?: Map<string, InfluenceUse>): string | null {
