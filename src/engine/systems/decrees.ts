@@ -5,7 +5,7 @@
 import { rulerAuthority } from './rulers';
 import { data } from '../data/db';
 import { log } from '../core';
-import type { Country, GameState, Region } from '../types';
+import { IGS, type Country, type GameState, type IG, type Region } from '../types';
 import { hash } from './commanders';
 import { assimilationRate } from './assimilation';
 
@@ -30,7 +30,30 @@ export function authorityOf(c: Country): number {
   for (const v of Object.values(c.laws as Record<string, string>)) a += AUTH_LAW[v] ?? 0;
   return a + 10 * (c.institutions?.home_affairs ?? 0) + rulerAuthority(c); // RULER-01
 }
-export const authorityUsed = (c: Country) => (c.decrees?.length ?? 0) * DECREE.cost;
+/**
+ * IGACT-01 (V3 reference: authority is also spent to bolster or suppress interest groups). Original numbers: a bolstered
+ * group gains clout and is a little happier; a suppressed group loses clout and resents it. Each action holds IGACT.cost
+ * authority while in force.
+ */
+export const IGACT = { cost: 50, bolster: 1.3, suppress: 0.7, bolsterApproval: 1, suppressApproval: -3 } as const;
+export type IgAction = 'bolster' | 'suppress';
+export const IGACT_VI: Record<IgAction, string> = { bolster: 'Củng cố', suppress: 'Đàn áp' };
+const igActionCount = (c: Country) => Object.keys(c.igActions ?? {}).length;
+export const authorityUsed = (c: Country) => (c.decrees?.length ?? 0) * DECREE.cost + igActionCount(c) * IGACT.cost;
+export const igCloutFactor = (c: Country, g: IG): number => c.igActions?.[g] === 'bolster' ? IGACT.bolster : c.igActions?.[g] === 'suppress' ? IGACT.suppress : 1;
+export const igActionApproval = (c: Country, g: IG): number => c.igActions?.[g] === 'bolster' ? IGACT.bolsterApproval : c.igActions?.[g] === 'suppress' ? IGACT.suppressApproval : 0;
+/** Set or lift (action null) an interest-group action; returns why it cannot be done, or null. */
+export function setIgAction(c: Country, g: IG, action: IgAction | null): string | null {
+  if (!(IGS as readonly string[]).includes(g)) return 'Unknown interest group';
+  if (action === null) { if (c.igActions) { delete c.igActions[g]; if (!Object.keys(c.igActions).length) delete c.igActions; } return null; }
+  if (action !== 'bolster' && action !== 'suppress') return 'Unknown action';
+  if (c.decentralized) return 'A decentralized nation has no authority';
+  if (c.igActions?.[g] === action) return 'Already in force';
+  const extra = c.igActions?.[g] ? 0 : IGACT.cost;
+  if (authorityUsed(c) + extra > authorityOf(c)) return 'Not enough authority';
+  (c.igActions ??= {})[g] = action;
+  return null;
+}
 export const hasDecree = (c: Country | undefined, region: string, type: DecreeType) => !!c?.decrees?.some((d) => d.region === region && d.type === type);
 
 /** Why `c` cannot issue `type` in `region` now (null if it can). */
@@ -59,7 +82,7 @@ export function revokeDecree(c: Country, region: string, type: DecreeType): void
 /** Monthly: drop decrees in lost regions and beyond capacity; AI issues and revokes decrees once a year (staggered by country). */
 export function decreesMonth(st: GameState): void {
   for (const c of Object.values(st.countries)) {
-    if (!c.alive) { delete c.decrees; continue; }
+    if (!c.alive) { delete c.decrees; delete c.igActions; continue; }
     if (c.decrees) {
       c.decrees = c.decrees.filter((d) => { const i = data().regionIndex.get(d.region); return i !== undefined && st.regions[i].owner === c.id; });
       while (c.decrees.length && authorityUsed(c) > authorityOf(c)) {
@@ -67,6 +90,11 @@ export function decreesMonth(st: GameState): void {
         if (c.id === st.player) log(st, { type: 'politics', text: `${c.name}: the decree ${DECREES[d.type].en} lapses for lack of authority.`, textVi: `${c.nameVi}: sắc lệnh ${DECREES[d.type].vi} hết hiệu lực vì thiếu quyền lực.`, actors: [c.id] });
       }
       if (!c.decrees.length) delete c.decrees;
+    }
+    // IGACT-01: interest-group actions lapse after the decrees when authority falls short
+    while (c.igActions && authorityUsed(c) > authorityOf(c)) {
+      const g = Object.keys(c.igActions).sort().pop() as IG; const a = c.igActions[g]!; setIgAction(c, g, null);
+      if (c.id === st.player) log(st, { type: 'politics', text: `${c.name}: the ${a} action on an interest group lapses for lack of authority.`, textVi: `${c.nameVi}: lệnh ${IGACT_VI[a].toLowerCase()} nhóm lợi ích hết hiệu lực vì thiếu quyền lực.`, actors: [c.id] });
     }
     if (c.id !== st.player && !c.decentralized && (st.tick + hash(`${c.id}|decree`)) % 12 === 0) aiDecrees(st, c);
   }

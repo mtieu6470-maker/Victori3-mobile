@@ -1,3 +1,28 @@
+## 2026-12-07 — IGACT-01: bolster and suppress interest groups (Claude)
+
+V3 reference: authority is spent to bolster or suppress interest groups. The numbers here are original.
+
+- **Engine (`decrees.ts`):**
+  - Constants: `IGACT {cost 50, bolster ×1.3 clout and +1 approval, suppress ×0.7 clout and −3 approval}`.
+  - New functions: `setIgAction(c, ig, action|null)`, `igCloutFactor`, `igActionApproval`.
+  - `authorityUsed` now counts both decrees and interest-group actions.
+  - When authority falls short, decrees lapse first (as before), then interest-group actions, in a fixed order.
+- **Data and commands:**
+  - `Country.igActions?` is an optional field, checked in `stateContract`.
+  - The factors are applied in `politics.ts` `updatePolitics`: clout before normalisation, approval added to the target.
+  - New command `ig_action {ig, action}`, which is validated.
+- **UI:**
+  - Politics → Interest groups: each group has "Củng cố" (bolster) and "Đàn áp" (suppress) buttons, plus a note on the effects and the free authority.
+  - The authority metric shows the number of interest-group actions.
+  - Screenshot: FRA 1836, no page errors.
+- **Test:** `tests/ig-actions.test.ts` (2 tests) covers:
+  - the effects on clout and approval;
+  - the authority cost;
+  - refusals;
+  - save and load;
+  - lapsing for lack of authority.
+- **Not done:** the AI does not bolster or suppress yet. The feature is player-only, so AI-only runs are unaffected.
+
 ## 2026-12-07 — WS-01: war support (Claude)
 
 V3 reference: each side of a war has a war support, and a side whose support collapses gives up. The rules and numbers here are original.

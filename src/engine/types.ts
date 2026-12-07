@@ -131,6 +131,8 @@ export interface Country {
   /** HIST-JAP-01: sustained legitimacy crisis (target shift `delta` until tick `until`); absent when none. */
   crisis?: { until: number; delta: number; source: string };
   igs: Record<IG, { clout: number; approval: number }>;
+  /** IGACT-01: interest groups the government bolsters or suppresses (each holds authority). */
+  igActions?: Partial<Record<IG, 'bolster' | 'suppress'>>;
   treasury: number; debt: number; taxRate: number; budget: Budget;
   /** Separate construction investment balances. */
   statePool: number; privatePool: number;

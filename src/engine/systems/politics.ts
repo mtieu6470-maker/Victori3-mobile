@@ -1,4 +1,5 @@
 // Political Engine (shared): interest groups, legitimacy, radicalism, law reforms, revolutions and secession.
+import { igActionApproval, igCloutFactor } from './decrees';
 import { warWeariness } from './warSupport';
 import { lawCheckpoint } from './lawEnactment';
 import { lobbyApproval } from './lobbies';
@@ -149,11 +150,11 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
     trade_unions: c.techs.includes('socialist_thought') ? st_(S.workers) * 1.2 + st_(S.laborers) * 0.3 : 0,
   };
   const w = POWER_WEIGHTS[c.laws.power] ?? POWER_WEIGHTS.autocracy;
-  let tot = 0; for (const g of IGS) { raw[g] *= w[g]; tot += raw[g]; }
+  let tot = 0; for (const g of IGS) { raw[g] *= w[g] * igCloutFactor(c, g); tot += raw[g]; } // IGACT-01
   let legitTarget = 0;
   for (const g of IGS) {
     const clout = tot > 0 ? raw[g] / tot : 0;
-    const appr = clamp(igApproval(c, g) + (sol - 0.5) * 6 + (c.warExhaustion > 50 ? -2 : 0) + (g === 'clergy' ? mod(c, 'clergy') : 0) + mod(c, `ig_${g}`) + governmentBonus(c, g) + lobbyApproval(st, c, g), -10, 10); // LOBBY-01
+    const appr = clamp(igApproval(c, g) + (sol - 0.5) * 6 + (c.warExhaustion > 50 ? -2 : 0) + (g === 'clergy' ? mod(c, 'clergy') : 0) + mod(c, `ig_${g}`) + governmentBonus(c, g) + lobbyApproval(st, c, g) + igActionApproval(c, g), -10, 10); // LOBBY-01, IGACT-01
     c.igs[g] = { clout, approval: init ? appr : c.igs[g].approval * 0.8 + appr * 0.2 };
     legitTarget += clout * c.igs[g].approval;
   }

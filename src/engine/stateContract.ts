@@ -3,7 +3,7 @@
 // migration) and every simulation-worker snapshot. Only required fields of each interface in
 // types.ts are checked; optional/legacy fields are checked only when present. Numeric domains follow
 // each field's meaning (finite, non-negative, 0..1, safe integer for ticks). Never repairs.
-import { GOODS } from './types';
+import { GOODS, IGS } from './types';
 import { MOB_OPTIONS } from './systems/armyComposition';
 import { STRATA, type GameState } from './types';
 
@@ -117,6 +117,7 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
   if (c.embargoed !== undefined) num(c.embargoed, `${path}.embargoed`);
   if (c.eventMods !== undefined) numRecord(c.eventMods, `${path}.eventMods`);
   if (c.modifiers !== undefined) arr(c.modifiers, `${path}.modifiers`).forEach((m, i) => { const x = obj(m, `${path}.modifiers[${i}]`); str(x.id, `${path}.modifiers[${i}].id`); num(x.start, `${path}.modifiers[${i}].start`); num(x.until, `${path}.modifiers[${i}].until`); numRecord(x.effects, `${path}.modifiers[${i}].effects`); });
+  if (c.igActions !== undefined) for (const [g, a] of Object.entries(obj(c.igActions, `${path}.igActions`))) { if (!(IGS as readonly string[]).includes(g)) fail(`${path}.igActions.${g}`, 'unknown interest group'); if (a !== 'bolster' && a !== 'suppress') fail(`${path}.igActions.${g}`, 'must be bolster or suppress'); }
   if (c.subjectPact !== undefined) {
     const sp = obj(c.subjectPact, `${path}.subjectPact`);
     for (const [k, v] of Object.entries(sp)) if (typeof v === 'boolean') continue; else num(v, `${path}.subjectPact.${k}`);
