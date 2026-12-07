@@ -15,7 +15,7 @@ import { BUILDINGS, type Building, type Country, type GameState, type Good, type
 import { clamp, count, getRel, rand, chance, relKey } from '../core';
 import { historicalBias } from '../historical';
 import { CATCHUP_FLAGS } from '../systems/technology';
-import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment, SHIP_COST, creditLimit, consumptionTaxSlots, reserveCap } from '../systems/economy';
+import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment, SHIP_COST, creditLimit, consumptionTaxSlots, reserveCap, FISC } from '../systems/economy';
 import { reformSupport, startReform, sharesBorder, suffrageMovement, SUFFRAGE_MOVEMENT } from '../systems/politics';
 import { techCost } from '../systems/technology';
 import { joinProbability } from '../systems/diplomacy';
@@ -111,7 +111,7 @@ export function budgetAI(st: GameState, c: Country) {
     if (want.length) c.subsidies = want; else if (c.subsidies) delete c.subsidies;
   }
   // FISC-02: a state at its gold-reserve limit spends more on schools and health rather than lose the surplus
-  const atCap = c.treasury >= 0.9 * reserveCap(c.income) && c.income > 0 ? 1 : 0;
+  const atCap = c.treasury >= 0.9 * reserveCap(c.income, c.gdp) && c.income > 0 ? 1 : 0;
   c.budget.education = clamp(0.02 + c.personality.reformism * 0.08 + (c.laws.education === 'public_schools' ? 0.04 : 0) + atCap * FISC2.education, 0, 0.15 + atCap * FISC2.education);
   c.budget.health = clamp(0.02 + (c.famine > 0.05 ? 0.08 : 0) + atCap * FISC2.health, 0, 0.12 + atCap * FISC2.health);
   c.budget.admin = aiAdminBudget(st, c); // BUREAU-01: larger states need a larger administration
@@ -119,7 +119,10 @@ export function budgetAI(st: GameState, c: Country) {
   c.budget.construction = constructionBudgetShare(c, war, historicalBias(st, c, 'industrialize'));
   if (balance < -0.05 * c.income) c.taxRate = clamp(c.taxRate + 0.002, 0.02, 0.25);
   // FISC-03: a state already at its reserve limit and still in surplus also lowers taxes (the money stays with households)
-  else if (balance > 0.15 * c.income && (c.radicalism > 0.15 || atCap)) c.taxRate = clamp(c.taxRate - 0.002, 0.02, 0.25);
+  // FISC-05: a cut made only because of the reserve limit stops at FISC.atCapFloor (expenses are shares of income, so
+  // lower taxes never close the surplus; without the floor every calm state ended at the 2% minimum)
+  else if (balance > 0.15 * c.income && c.radicalism > 0.15) c.taxRate = clamp(c.taxRate - 0.002, 0.02, 0.25);
+  else if (balance > 0.15 * c.income && atCap && c.taxRate > FISC.atCapFloor) c.taxRate = clamp(c.taxRate - 0.002, FISC.atCapFloor, 0.25);
   count(st, 'budget', c.id);
 }
 

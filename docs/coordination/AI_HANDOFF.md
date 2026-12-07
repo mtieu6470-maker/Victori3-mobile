@@ -1,3 +1,24 @@
+## 2026-12-07 — FISC-05: fix the AI tax spiral to the 2% floor (Claude)
+
+- **Cause** (found during BUREAU-01; the fault is in Claude's own FISC-03):
+  - The reserve limit was 36 × income. At the limit the AI cut taxes; income fell, so the limit fell too, and the state was again over the limit and cut again.
+  - Expenses are shares of income, so tax cuts never close the surplus, and every calm state ended at 2%.
+- **Fix (`economy.ts` / `ai.ts`):**
+  - `reserveCap(income, gdp)` = max(36 × income, 0.1 × smoothed annual GDP). With the GDP floor, a tax cut no longer shrinks the limit.
+  - A tax cut made only because of the limit stops at `FISC.atCapFloor` = 5%.
+  - Under unrest (radicalism > 0.15) the AI may still cut down to 2%, as before.
+  - The UI cap readout and the FISC-02 `atCap` check use the same formula.
+- **Measured (historical, seed 1, 1836–46, AI countries not decentralised):**
+
+  | | Before | After |
+  |---|---|---|
+  | Tax rate p10 / median / p90 | median 0.02 | 0.02 / 0.05 / 0.06 (start median 0.06) |
+  | Yearly reserve loss / income | 0.36–0.65 | 0.23–0.36 |
+
+  74 of 139 countries still lose reserves, about a quarter of income: budget shares add up to only about 0.75–0.85 of income. Losing the excess over the limit is the intended rule; the remaining question is whether the AI should invest more of it (construction). Not done.
+- **Tests:** `fisc.test.ts` has a 4th test (GDP floor, no calm cut below 5%, deeper cuts still allowed under unrest). The old tests now call `reserveCap(c.income, c.gdp)`; their assertions are unchanged.
+- **Full suite:** 91 files, 575/575 passed, EXIT=0. The build (tsc) passes.
+
 ## 2026-12-06 — BUREAU-01: administrative capacity (Claude)
 
 - **New `src/engine/systems/bureaucracy.ts`** (V3 reference: a larger state needs a larger bureaucracy; original numbers). Computed each month; nothing is saved.

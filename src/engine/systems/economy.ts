@@ -633,8 +633,10 @@ const SOLDIER_COST = (gdpPc: number) => 0.35 * gdpPc + 20;
 /** NAVY-03: yearly cost of one ship (scaled ×10 with the AI navy share, so fleet sizes stay near the 1836 scale). */
 export const SHIP_COST = 1500000;
 /** FISC-01 design parameter: the gold-reserve limit in months of income. */
-export const FISC = { reserveMonths: 36, drain: 0.1 } as const;
-export const reserveCap = (income: number) => Math.max(0, income) * FISC.reserveMonths;
+export const FISC = { reserveMonths: 36, drain: 0.1, gdpShare: 0.1, atCapFloor: 0.05 } as const;
+/** FISC-05: the limit is FISC.reserveMonths of income, but never below FISC.gdpShare of the (smoothed) annual GDP,
+ *  so a tax cut does not shrink the limit and push the state over it again (the FISC-03 spiral to the 2% floor). */
+export const reserveCap = (income: number, gdp = 0) => Math.max(Math.max(0, income) * FISC.reserveMonths, Math.max(0, gdp) * FISC.gdpShare);
 
 function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, importsValue: number) {
   const gdpPc = pop > 0 ? gdpYear / pop : 0;
@@ -675,7 +677,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   const expense = operatingExpense + construction;
   // FISC-01: gold-reserve limit (V3 reference): reserves beyond FISC.reserveMonths of income are lost, so a state in
   // surplus cannot hoard without end (earmarked construction funds included; they are part of the treasury)
-  const cap = reserveCap(income);
+  const cap = reserveCap(income, c.gdp);
   // FISC-04: the excess drains gradually: per month at most one month's income or FISC.drain of the excess, whichever
   // is larger. The limit moves with income, and a dip in income would otherwise wipe out 36 times the dip at once
   // (seen in the 1836–1936 long run: single-month losses of twice a month's income in the largest economies).
