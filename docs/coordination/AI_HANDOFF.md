@@ -1,3 +1,45 @@
+## 2026-12-07 — MIL-CAL-01: armies sized from GDP at a realistic soldier's price (Claude)
+
+Problem (found in MIL-SUPPLY-01): the AI's armies were 2–4× the Correlates of War (CoW NMC v7) military personnel (`historical_data/military/cow_nmc_military.json`), the Qing up to 9.9 million men. Causes:
+- a soldier cost 0.35 × GDP per head + 20 a year (`SOLDIER_COST`);
+- the target was a share of current income, and the tax AI raises taxes by 0.002 a month while in deficit, so a bigger army raised the income that paid for an even bigger one; the population caps never bound;
+- a colony's neighbour counted as a threat at home (Britain was at the threat cap of 3 in 1836).
+
+- **Soldier cost (`economy.ts`):** `SOLDIER = {costGdp 2, costBase 100, levyShare 0.2}`; `SOLDIER_COST(gdpPc, levy)` = 2 × GDP per head + 100 a year, used by the finances and by the AI. The unpaid levies of decentralized polities cost a fifth (without this, several of them defaulted).
+- **Army target (`ai.ts` `budgetAI`, `ARMY_AI`):**
+  - the military share of the budget (unchanged formula) applies to a reference revenue of 5% of GDP (`revenueGdp`), not to current income;
+  - in peacetime the target does not grow while running costs (without construction) exceed income (`deficitHold`); measured effect small (below);
+  - the threat counts only countries bordering home regions (`threatLevel(st, c, homeOnly)`); settler regions count as home (DIV-01 `isColonialRegion`), so the USA still threatens Britain through Upper Canada, Mexico through British Honduras does not.
+- **No new state, no save change, no data change.**
+- **Tests:** `tests/army-size.test.ts` (4 tests): the soldier's cost and the levy share; doubling income leaves the target unchanged, doubling GDP raises it; Mexico's hostility adds to Britain's all-border threat but not its home threat, the USA's adds to both; the 1836 targets of GBR, FRA, PRU, AUS, RUS, TUR and SPA are within 0.5–2.5× of CoW 1836.
+
+**Measured** (observer runs; baseline = MIL-SUPPLY-02, commit 92e0601, run from a separate worktree with the same data). Army ratio = men under arms / CoW personnel over the 31–43 entities with a CoW figure that year:
+
+| Run | Median ratio 1840 / 1870 / 1880 / 1890 / 1910 | Mean abs log ratio 1910 | Within 2× in 1910 | Similarity 1910 | World GDP 1910 | Wars ended | Tomsk |
+|---|---|---|---|---|---|---|---|
+| Historical seed 1, before | 3.03 / 2.50 / 4.00 / 3.80 / 3.17 | 1.37 | 9/35 | 94.1% | 3.81T | 33 | Russia |
+| Historical seed 1, after | 0.83 / 1.24 / 1.56 / 1.87 / 1.69 | 0.87 | 17/35 | 94.3% | 3.72T | 30 | Russia |
+| Historical seed 2, before | 2.89 / 2.52 / 3.95 / 3.77 / 3.27 | 1.34 | 10/35 | 93.7% | 3.77T | 34 | Qing |
+| Historical seed 2, after | 0.83 / 1.29 / 1.57 / 1.89 / 1.61 | 0.87 | 18/35 | 94.4% | 3.73T | 32 | Russia |
+
+- **Sandbox seed 1 (1836–1886):** median ratio 1880 4.41 → 1.95; world GDP 1880 1.73 → 1.64 trillion (−5%, cause not investigated; taxes are higher, see below); wars ended 19 → 20.
+- **Seed 2's Tomsk case is fixed** (MIL-SUPPLY-02 left it open). The Qing army, seed 2: 1840 5.47 → 2.85 million, 1910 9.57 → 5.26 million (CoW 1.0 million).
+- **1910, seed 1 (men / CoW):** GBR 483k/372k, FRA 717k/652k, PRU 882k/673k, AUS 538k/315k, RUS 2,568k/1,380k, USA 426k/139k, JAP 245k/283k, QNG 5,191k/1,000k.
+- **Deficit hold:** HOLD off vs on, seed 1: median 1910 1.67 vs 1.69, defaults 2 vs 1 (Canada both times; the baseline also has one Canadian default). Kept, but its effect is small.
+- **Revenue:** central revenue is now 4–9.5% of GDP for the great powers in 1910 (before 1.5–5.5%), since armies cost more per man.
+- **Speed:** 345 → 283 and 350 → 281 ms/month (runs were in parallel on four cores; not a controlled comparison).
+
+**Still wrong (honest outliers):**
+- the Qing 5.2 million against 1.0 million: the game's Qing population reaches about 809 million by 1910 (historically about 430 million); a population problem, not army sizing;
+- the USA 3–6× CoW: the AI gives a large country with no hostile neighbours a normal military share;
+- Russia 1.6–1.9× after 1880: a 1.2% professional-army cap binds;
+- Austria about 1.7× in 1910.
+
+**Checks:**
+- `tsc` clean; `army-size` test passes;
+- full suite: 109 files, 625/625 tests passed.
+
+**Not done:** the AI's military share formula itself is unchanged; no per-country historical military shares; the Qing population growth is the next candidate.
 ## 2026-12-07 — MIL-SUPPLY-02: sea lanes only for the side that holds the sea; the Arctic route closed before 1933 (Claude)
 
 Problem (found while checking MIL-SUPPLY-01's trace, Historical seed 1): in the Russian–Bukharan war of 1843–1845 the Qing army was still supplied at St Petersburg and Moscow at 0.44 of its strength. The generated map links the Russian North to Eastern Siberia across the Arctic seas (`RUS_NOR`–`RUS_IRK`, a 1,110 km water gap), so a supply path ran from Mongolia through Eastern Siberia and the Arctic to Arkhangelsk. Both sides also counted as having the sea, since each side's navies were at least 0.6 of the other's (the landing rule).

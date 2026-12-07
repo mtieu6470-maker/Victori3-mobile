@@ -18,7 +18,7 @@ import { BUILDINGS, type Building, type Country, type GameState, type Good, type
 import { clamp, count, getRel, rand, chance, relKey } from '../core';
 import { historicalBias } from '../historical';
 import { CATCHUP_FLAGS } from '../systems/technology';
-import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment, SHIP_COST, creditLimit, consumptionTaxSlots, reserveCap, FISC } from '../systems/economy';
+import { enqueueConstruction, constructionQueueLength, constructionQueueCap, withInvestmentCache, buildingReturn, canBuild, hasTech, marketOf, queuedFactorySupply, privateInvestment, SHIP_COST, SOLDIER_COST, creditLimit, consumptionTaxSlots, reserveCap, FISC } from '../systems/economy';
 import { reformSupport, startReform, sharesBorder, suffrageMovement, SUFFRAGE_MOVEMENT } from '../systems/politics';
 import { techCost } from '../systems/technology';
 import { joinProbability } from '../systems/diplomacy';
@@ -27,6 +27,7 @@ import { armyStrength, atWar, enemiesOf, navalStrength, seaUpperHand, supplyReac
 import { coreNationOf } from '../systems/population';
 import { INDEP, releasableNations } from '../systems/independence';
 import { regionsOf, bordersOf } from '../cache';
+import { isColonialRegion } from '../systems/growth';
 import { inPlay, startPlay } from '../systems/diplomaticPlays';
 import { EXT_LAW_GROUPS, EXT_LAWS, isExtGroup } from '../lawsExtended';
 
@@ -63,10 +64,10 @@ function aiMonthInner(st: GameState) {
 }
 
 // ---------------------------------------------------------------- budget
-function threatLevel(st: GameState, c: Country): number {
+export function threatLevel(st: GameState, c: Country, homeOnly = false): number {
   let t = 0; const mine = armyStrength(st, c) + 1;
   const enemies = enemiesOf(st, c.id);
-  for (const oid of bordersOf(st, c.id)) {
+  for (const oid of homeOnly ? homeBorders(st, c) : bordersOf(st, c.id)) {
     const o = st.countries[oid]; if (!o?.alive || o.decentralized) continue;
     const hostile = rivals(st, c.id, o.id) || getRel(st, c.id, o.id) < -40 || enemies.includes(o.id);
     if (hostile) t += armyStrength(st, o) / mine;
@@ -91,12 +92,28 @@ export function constructionBudgetShare(c: Country, war: boolean, industrializat
 /** FISC-02 design parameters: extra budget shares of a state at its reserve limit. */
 export const FISC2 = { education: 0.08, health: 0.05 } as const;
 
+/** MIL-CAL-01: the countries bordering a country's home regions, settler regions included (not its other colonies; DIV-01 `isColonialRegion`). */
+function homeBorders(st: GameState, c: Country): Set<string> {
+  const d = data(), out = new Set<string>();
+  for (const r of regionsOf(st, c.id)) {
+    if (isColonialRegion(st, r)) continue;
+    for (const n of d.landNeighbors[d.regionIndex.get(r.id)!]) { const o = st.regions[d.regionIndex.get(n)!].owner; if (o !== c.id) out.add(o); }
+  }
+  return out;
+}
+/** MIL-CAL-01 design parameters of the AI's army sizing: the military share of the budget applies to a reference
+ * revenue of `revenueGdp` of GDP (not to the current income, which the tax AI raises to pay for whatever is spent). */
+export const ARMY_AI = { deficitHold: true, revenueGdp: 0.05, homeThreat: true };
+
 export function budgetAI(st: GameState, c: Country) {
   const war = atWar(st, c.id);
-  const threat = c.decentralized ? 0 : threatLevel(st, c);
+  const threat = c.decentralized ? 0 : threatLevel(st, c, ARMY_AI.homeThreat);
   const milShare = clamp(0.18 + c.personality.aggression * 0.2 + threat * 0.12 + (war ? 0.2 : 0), 0.1, 0.75);
   const gdpPc = c.gdp / Math.max(1, c.stats.pop);
-  c.army.target = (c.income * 12 * milShare) / (0.35 * gdpPc + 20);
+  c.army.target = ((ARMY_AI.revenueGdp > 0 ? ARMY_AI.revenueGdp * c.gdp : c.income * 12) * milShare) / SOLDIER_COST(gdpPc);
+  // MIL-CAL-01: in peacetime the army grows only while running costs leave a surplus, so a growing army does not
+  // drive the tax rate up to pay for itself (wars may still be fought on credit)
+  if (ARMY_AI.deficitHold && !war && c.army.target > c.army.manpower && c.expense - (c.finance?.construction ?? 0) > c.income) c.army.target = c.army.manpower;
   if (c.decentralized) c.army.target = c.stats.pop * 0.015;
   const navalBias = c.personality.naval + historicalBias(st, c, 'naval') * 0.3;
   // NAVY-03: at most 12% of income on the navy (it was up to 40% at a tenth of the ship cost: ~100× the 1836 fleets)

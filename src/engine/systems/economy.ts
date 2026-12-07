@@ -630,7 +630,10 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
   constructionMonth(st);
 }
 
-const SOLDIER_COST = (gdpPc: number) => 0.35 * gdpPc + 20;
+/** MIL-CAL-01: yearly cost of one soldier as a share of GDP per head plus a base (also the AI's price when sizing its army). */
+export const SOLDIER = { costGdp: 2, costBase: 100, levyShare: 0.2 };
+/** `levy`: the warriors of a decentralized polity serve unpaid and cost `levyShare` of a soldier. */
+export const SOLDIER_COST = (gdpPc: number, levy = false) => (SOLDIER.costGdp * gdpPc + SOLDIER.costBase) * (levy ? SOLDIER.levyShare : 1);
 /** NAVY-03: yearly cost of one ship (scaled ×10 with the AI navy share, so fleet sizes stay near the 1836 scale). */
 export const SHIP_COST = 1500000;
 /** FISC-01 design parameter: the gold-reserve limit in months of income. */
@@ -647,7 +650,7 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   c.tariffIncome = tariff;
   const consumption = consumptionTaxIncome(c, pop); // TAX-CONS-01
   const income = tax + tariff + consumption;
-  const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1) * (1 + mobCostShare(c)); // MIL-03, MOB-02
+  const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc, !!c.decentralized)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1) * (1 + mobCostShare(c)); // MIL-03, MOB-02
   const navyCost = (c.navy.strength * SHIP_COST) / 12;
   const instCost = income * institutionCostShare(c); // INST-01
   const civil = income * (c.budget.admin + c.budget.education + c.budget.health) + instCost;
