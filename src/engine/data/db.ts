@@ -2,6 +2,13 @@
 // The engine never hard-codes history: everything period-specific is read from here, by date.
 import type { HistoricalDB, EntityRecord, RegionRecord, LeaderRecord, TechRecord } from './dbTypes';
 
+/** Great-circle distance in km between two points given in degrees (the centres of map regions). */
+export function greatCircleKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const t = Math.PI / 180, dLat = (b.lat - a.lat) * t, dLon = (b.lon - a.lon) * t;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(x)));
+}
+
 export interface MapTopology {
   width: number; height: number; cpd: number; lat0: number; regionIds: string[];
   regions: { id: string; area_km2: number; coastal: boolean; cells: number; label: [number, number] }[];
@@ -17,6 +24,8 @@ export class HistoricalData {
   readonly tech = new Map<string, TechRecord>();
   readonly landNeighbors: string[][] = [];
   readonly seaNeighbors: { r: string; km: number }[][] = [];
+  /** MIL-SUPPLY-01: great-circle distance (km) between the centres of each region and its land neighbours (same order as landNeighbors). */
+  readonly landKm: number[][] = [];
   readonly cultureNation = new Map<string, string>();
   readonly religionFamily = new Map<string, string>();
   readonly sourceIds: Set<string>;
@@ -29,6 +38,7 @@ export class HistoricalData {
     db.regions.forEach((r, i) => { this.region.set(r.id, r); this.regionIndex.set(r.id, i); this.landNeighbors.push([]); this.seaNeighbors.push([]); });
     for (const t of db.technologies) this.tech.set(t.id, t);
     for (const [a, b] of map.adjacency) { this.landNeighbors[this.regionIndex.get(a)!].push(b); this.landNeighbors[this.regionIndex.get(b)!].push(a); }
+    for (let i = 0; i < db.regions.length; i++) this.landKm.push(this.landNeighbors[i].map((n) => greatCircleKm(db.regions[i], this.region.get(n)!)));
     for (const [a, b, km] of map.seaLinks) { this.seaNeighbors[this.regionIndex.get(a)!].push({ r: b, km }); this.seaNeighbors[this.regionIndex.get(b)!].push({ r: a, km }); }
     for (const c of db.cultures) this.cultureNation.set(c.id, c.nation);
     for (const r of db.religions) this.religionFamily.set(r.id, r.family);

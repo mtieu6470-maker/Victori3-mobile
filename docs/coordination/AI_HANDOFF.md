@@ -1,3 +1,55 @@
+## 2026-12-07 — MIL-SUPPLY-01: armies fight at full strength only near their own land (Claude)
+
+Problem (traced while auditing Historical Mode, seed 1): in the Russian–Bukharan war of 1843–1844 the defending side, Bukhara backed by the Qing, occupied Tomsk, the Lower Volga, the Don, the Central Black Earth, Moscow, Left-Bank Ukraine and Belarus (occupations are recorded under the side's first member, Bukhara; the Qing army, 2.9–3.4 million in strength, was nearly all of the side's). A side's whole army fought in every battle wherever it was, and losses were shared by every member in proportion to its army, so Prussia's war exhaustion rose from 30 to 99 between September and December 1843 in a war fought in Central Asia. V3 reference: armies need supply and fight on fronts; the rules and numbers here are original.
+
+- **Supply reach (`military.ts`):**
+  - `supplyKm(st, member, region, sea)`: distance from the region to the nearest region the member owns, centre to centre along land links (`landKm`, new in `db.ts`), and along sea links at a quarter of their length when the member's side has the sea in that battle (its navies at least 0.6 of the other side's, the existing `navalOk` rule);
+  - `supplyReach`: share of the member's army that can fight there, 1 within 500 km, then e^-(km-500)/1500, never below 0.1 (beyond 4,000 km it is 0.1); cached for the month;
+  - examples (1836 map, overland unless stated): the Qing at Tomsk 0.69, at Moscow 0.13; Russia at Bukhara 0.53, Prussia there 0.12; Britain at the Crimea by sea 0.97, overland 0.1;
+  - `sideStrengthAt`: a side's strength at a region, each member by its own reach.
+- **Battles (`warMonth`):**
+  - the attacking and defending strengths of each battle are the supplied strengths at the contested region, not the side totals; the initiative and the number of battles still use the side totals;
+  - losses are shared among the members by the part of each army supplied there, so an ally takes losses in proportion to the army it can bring to that region.
+- **AI odds (`ai.ts` `warAI`):** the AI weighs its own army, its backers, the target, the target's overlord, allies and great-power helpers by their reach at the region at stake (sea for those with a navy at least 0.6 of the other side's).
+- **No new state, no save change.** Setting `SUPPLY.floor = 1` turns the limit off (used for the measurements below).
+- **Tests:** `tests/supply.test.ts` (3 tests):
+  - reach: own land 1; near and far; the floor; Prussia and Russia at Bukhara; Britain at the Crimea by sea and overland;
+  - side strength at a region: a distant ally adds little; an army split between two wars brings half;
+  - the Qing against a Russia at half strength, without allies: with supply the Qing hold nothing deeper than 2,500 km from their land in 36 months; without it (the previous model) they pass 3,500 km (Moscow).
+
+**Measured** (observer runs; baseline = the same code with `SUPPLY.floor = 1`):
+
+| Run | Similarity 1870 | 1900 | 1910 | Wars ended | ms/month |
+|---|---|---|---|---|---|
+| Historical seed 1, before → after | 96.6% → 96.7% | 94.2% → 94.1% | 94.1% → 94.0% | 33 → 32 | 274 → 259 |
+| Historical seed 2, before → after | 96.2% → 96.2% | 93.9% → 93.9% | 93.8% → 93.8% | 32 → 32 | 279 → 260 |
+
+- **Sandbox seed 1 (1836–1886):** wars ended 21 → 19; living states in 1880 132 → 133; world GDP 1.71 → 1.73 trillion; 243 → 249 ms/month.
+- Runs were made in parallel on the same machine; the speed difference is within run-to-run noise.
+- **The traced war, before → after (Historical seed 1):**
+  - Prussia's exhaustion four months into the war: 99 → 45; it still reaches 99–100, in June 1844 instead of December 1843;
+  - the war ends in April 1845 instead of April 1844, again with the defenders victorious, and Tomsk still passes to the Qing;
+  - by the end the defending side occupies ten Russian regions, among them Moscow, St Petersburg and Kiev (before: seven, among them Moscow).
+- **So the Tomsk case is not fixed.** Two causes found:
+  - **Army size:** the Qing had 9.9 million men under arms at the peak (see below).
+  - **Sea lanes are too generous:** under the existing `navalOk` rule both sides "have the sea" at once, since each side's navies are at least 0.6 of the other's (Qing 21 against Russia, Austria and Prussia together 14–17, in navy strength units, 1843–1845). With sea lanes at a quarter of their length, the Qing reach St Petersburg and Moscow at 0.44 and Prussia reaches Shirvan at 0.51. Prussia also fights next to its own border once the fighting reaches Belarus and the Baltic provinces, so its exhaustion still rises.
+
+**Found: army sizes are far above history** (Historical seed 1, men under arms against CoW NMC v7 military personnel, `historical_data/military/cow_nmc_military.json`):
+- Qing: 9.7 million in 1844 (war), 5.3 million in 1860, 7.3 million in 1900, against 1.0 million;
+- the German state 3.5 million in 1900 against 0.62 million; the USA 0.68 million against 0.13 million; Japan 1.06 million against 0.18 million; British India 2.9 million;
+- Prussia: 134,000 in 1836 (CoW 1836: 134,000), but 637,000 by September 1843;
+- cause: the AI sizes its army from its budget with a soldier costing 0.35 × GDP per head + 20 a year (`SOLDIER_COST`), and the population caps (2–3.5% in peace, doubled in war) never bind. This is the next slice (MIL-CAL-01).
+
+**Checks:**
+- `tsc` clean;
+- `supply` test passes;
+- full suite: 108 files, 619/619 tests passed.
+
+**Not done:**
+- no fronts or supply network of the V3 kind: reach is a distance rule, and armies are not placed;
+- the initiative and the war score still use the side totals;
+- land supply passes through any country's territory; neutral land does not block it;
+- sea lanes: the side that has the sea should be the one that controls it in the war at sea (`navalWar.ts`), not any side with 0.6 of the other's navies; long voyages should count more (next slice, MIL-SUPPLY-02).
 ## 2026-12-07 — CONFED-02: the North German Confederation binds Prussia and the northern states (Claude)
 
 Problem (found by HIST-FIX-01's audit): in Historical Mode the AI Prussia annexed Mecklenburg-Schwerin in both measured seeds (crisis in February 1867 and annexation in April 1867 in seed 1; October and December 1866 in seed 2). CONFED-01's rule ended with the German Confederation in June 1866, but historically the northern states were bound to Prussia from the August Alliance of 18 August 1866, in the North German Confederation from 1 July 1867, and in the German Empire from 1871.

@@ -23,7 +23,7 @@ import { reformSupport, startReform, sharesBorder, suffrageMovement, SUFFRAGE_MO
 import { techCost } from '../systems/technology';
 import { joinProbability } from '../systems/diplomacy';
 import { allied, allianceAcceptance, declareRivalry, declareWar, formAlliance, greatPowers, guarantee, improveRelations, joinCustomsUnion, powerScore, rivals } from '../systems/diplomacy';
-import { armyStrength, atWar, enemiesOf, navalStrength } from '../systems/military';
+import { armyStrength, atWar, enemiesOf, navalStrength, supplyReach } from '../systems/military';
 import { coreNationOf } from '../systems/population';
 import { INDEP, releasableNations } from '../systems/independence';
 import { regionsOf, bordersOf } from '../cache';
@@ -482,16 +482,19 @@ function warAI(st: GameState, c: Country) {
     // WARGOAL-LIB: against a rival, also demand freedom for a nation whose independence movement is strong enough to draw foreign support
     if (goals.length && rivals(st, c.id, tid)) { const lib = liberationGoal(st, c.id, tid); if (lib) { goals.push(lib); value += 0.4; } }
     if (!goals.length) continue;
-    // expected strength including likely defenders
-    let enemy = armyStrength(st, t) + (t.overlord ? armyStrength(st, st.countries[t.overlord]) * 0.7 : 0);
+    // expected strength including likely defenders, each army by how much of it can be supplied at the land at stake
+    // (MIL-SUPPLY-01: a distant power or ally brings little of its army)
+    const atIdx = d.regionIndex.get((goalRegs[0] ?? reachable[0]).id)!;
+    const at = (id: string, foe: Country) => { const x = st.countries[id]; return supplyReach(st, id, atIdx, navalStrength(x) > 0.5 && navalStrength(x) >= 0.6 * navalStrength(foe)); };
+    let enemy = armyStrength(st, t) * at(tid, c) + (t.overlord ? armyStrength(st, st.countries[t.overlord]) * 0.7 * at(t.overlord, c) : 0);
     // AI-INT-01: weigh each ally of the target by the chance it really comes (its own interests), not a flat half
     const helpers = new Set<string>();
     for (const tr of st.treaties) if (tr.type === 'alliance' && tr.members.includes(tid)) for (const m of tr.members) if (m !== tid && m !== c.id) helpers.add(m);
-    for (const m of helpers) if (st.countries[m]?.alive) enemy += armyStrength(st, st.countries[m]) * joinProbability(st, m, c.id, tid);
-    for (const gp of greatPowers(st)) if (gp !== c.id && !helpers.has(gp) && rivals(st, gp, c.id) && getRel(st, gp, tid) > 10) enemy += armyStrength(st, st.countries[gp]) * 0.7 * joinProbability(st, gp, c.id, tid);
+    for (const m of helpers) if (st.countries[m]?.alive) enemy += armyStrength(st, st.countries[m]) * joinProbability(st, m, c.id, tid) * at(m, c);
+    for (const gp of greatPowers(st)) if (gp !== c.id && !helpers.has(gp) && rivals(st, gp, c.id) && getRel(st, gp, tid) > 10) enemy += armyStrength(st, st.countries[gp]) * 0.7 * joinProbability(st, gp, c.id, tid) * at(gp, c);
     // FORM-03: the backers of a unification come with it
-    const backers = unificationDemand(st, c.id, goals) ? unificationSupporters(st, c.id).filter((s) => s !== st.player && !atWar(st, s) && !inPlay(st, s)).reduce((sum, s) => sum + armyStrength(st, st.countries[s]), 0) : 0;
-    const ratio = (mine + backers) / Math.max(1, enemy);
+    const backers = unificationDemand(st, c.id, goals) ? unificationSupporters(st, c.id).filter((s) => s !== st.player && !atWar(st, s) && !inPlay(st, s)).reduce((sum, s) => sum + armyStrength(st, st.countries[s]) * at(s, t), 0) : 0;
+    const ratio = (mine * at(c.id, t) + backers) / Math.max(1, enemy);
     let pWin = clamp((ratio - 0.6) / 1.4, 0, 0.95);
     // NAV-01: a seaborne invasion (no goal region on a land border) needs command of the sea against the
     // defender's navy and its likely helpers' navies; even then the crossing is risky (e.g. the PRC and Taiwan 1950).
