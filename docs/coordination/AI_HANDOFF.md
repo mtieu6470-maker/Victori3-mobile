@@ -1,3 +1,36 @@
+## 2026-12-07 — WS-01: war support (Claude)
+
+V3 reference: each side of a war has a war support, and a side whose support collapses gives up. The rules and numbers here are original.
+
+- **New `src/engine/systems/warSupport.ts`.** `warSupportParts(st, w, side)` gives the support (−100..100) and its causes:
+  - 100 minus the most exhausted member's war exhaustion;
+  - −150 × the share of the side's population under enemy occupation;
+  - −30 if the side leader's capital is occupied;
+  - the course of the war: war score × 0.6 when losing, × 0.2 when winning;
+  - −0.5 per month after two years (at most −40);
+  - +15 for the defenders, who are defending their homeland.
+- **Stored state:** `War.support {a, d}` is recomputed every month in `warMonth`. It is an optional field, checked in `stateContract`; old saves load without it.
+- **Effects:**
+  1. `supportCollapse`: a side at −50 or below while clearly losing (war score beyond 10) gives up. The log reads "collapse of war support". This adds to the old score and exhaustion rules and does not remove them.
+  2. Negative support raises the radicalism target of the side's members by up to 0.1, through `warWeariness` in `politics.ts`.
+  3. Negative support lowers army morale by up to 0.1.
+- **UI:** each side's war card has a "Ủng hộ" (support) bar. Below it a line breaks down the support of the player's side: the causes, the total, and when the side would have to give up.
+  - Screenshot: MEX 1836, Texas Revolution; no page errors.
+- **Test:** `tests/war-support.test.ts` (2 tests) covers:
+  - the parts and their sum;
+  - capital, occupation, exhaustion, course and duration;
+  - save and load;
+  - collapse only while clearly losing;
+  - war weariness.
+- **Measured honestly** with AI only, 1836–1866, seeds 1–3, comparing the old and new code in separate worktrees:
+  - **Peace terms:** most wars now end by "collapse of war support" (38–40 per seed) instead of "capitulation" (39–43). Support collapses before the war score reaches 55, so the old capitulation rule rarely fires.
+  - **Fewer wars:** wars started and ended after 1836 fell from 30–32 to 23–24 per seed. Seed 1: 24 wars started against 32.
+  - **Longer wars:** the average war length rose from 17.4–18.3 months to 19.3–19.5.
+  - **No change:** GDP (1.24–1.26 T) and the number of countries (209–210) stayed the same.
+  - **Cause of the fall in wars not isolated.** It mainly shows in the colonial wars (seed 1: 22 colonial wars against 25).
+  - **Threshold check:** tightening the collapse rule from "score > 0" to "score > 10" changed nothing in these runs.
+- **Not done:** support by individual country (V3 has it per country), and support moved by war goals or by the economy.
+
 ## 2026-12-07 — WARGOAL-LIB: liberate a nation as a war goal (Claude)
 
 V3 reference: a war goal can liberate a nation living in the enemy's territory. The rules and numbers here are original.

@@ -167,6 +167,7 @@ export function validateWarsAndTreaties(st: Obj): void {
     if (!fin(w.score) || Math.abs(w.score) > 100) fail(`${p}.score`, 'must be within -100..100');
     strings(w.occupied, `${p}.occupied`); tick(w.battles, `${p}.battles`);
     const ex = obj(w.exhaustion, `${p}.exhaustion`); num(ex.a, `${p}.exhaustion.a`); num(ex.d, `${p}.exhaustion.d`);
+    if (w.support !== undefined) { const su = obj(w.support, `${p}.support`); for (const k of ['a', 'd'] as const) if (!fin(su[k]) || Math.abs(su[k] as number) > 100) fail(`${p}.support.${k}`, 'must be within -100..100'); }
     if (w.naval !== undefined) {
       const n = obj(w.naval, `${p}.naval`);
       if (!fin(n.control) || Math.abs(n.control as number) > 1) fail(`${p}.naval.control`, 'must be within -1..1');

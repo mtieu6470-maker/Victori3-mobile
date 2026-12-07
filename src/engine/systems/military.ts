@@ -1,4 +1,5 @@
 // Military Engine (shared): army/navy strength, recruitment, fronts, battles, occupation, war score, peace.
+import { WS, lowestWarSupport, supportCollapse, updateWarSupport } from './warSupport';
 import { liberateNation } from './independence';
 import { mod } from '../mods';
 import { postwarNorm, POST_1945_NORM } from './diplomacy';
@@ -43,7 +44,7 @@ export function militaryMonth(st: GameState) {
     c.army.quality = (ARMY_LAW[c.laws.army] ?? 1) * (1 + techEffect(c, 'army_quality') + mod(c, 'army')) * (c.decentralized ? 0.55 : 1);
     const p = st.marketPrices[c.customsUnion ?? c.id] ?? st.worldPrices;
     c.army.supply = clamp(1.4 - p.arms * 0.35, 0.35, 1) + (mobActive(c, 'rail_transport') ? MOB.supply : 0); // MOB-02
-    c.army.morale = clamp(0.45 + c.legitimacy / 200 - c.warExhaustion / 250 + (mobActive(c, 'rations') ? MOB.morale : 0), 0.2, 1);
+    c.army.morale = clamp(0.45 + c.legitimacy / 200 - c.warExhaustion / 250 - WS.morale * Math.max(0, -lowestWarSupport(st, c.id)) / 100 + (mobActive(c, 'rations') ? MOB.morale : 0), 0.2, 1); // WS-01
     const cap = c.stats.pop * (MOBILIZATION[c.laws.army] ?? 0.015) * (war ? 2 : c.army.mobilized ? MOBILIZE.manpowerCap : 1);
     const target = Math.min(c.army.target, cap);
     c.army.manpower += clamp(target - c.army.manpower, -c.army.manpower * 0.04, Math.max(500, c.stats.pop * 0.002 * (war ? 2 : 1)));
@@ -179,6 +180,7 @@ function warMonth(st: GameState, w: War) {
   const exA = Math.max(...w.attackers.members.map((m) => st.countries[m].warExhaustion));
   const exD = Math.max(...w.defenders.members.map((m) => st.countries[m].warExhaustion));
   w.exhaustion = { a: exA, d: exD };
+  updateWarSupport(st, w); // WS-01
   const months = st.tick - w.start;
   // WW-01b: a historical world war has no AI peace; it ends on its historical date (systems/worldWars.ts)
   if (w.scripted) return;
@@ -186,6 +188,8 @@ function warMonth(st: GameState, w: War) {
   if (w.score > 55 || (w.score > 25 && exD > 60) || (w.score > 10 && exD > 85)) return endWar(st, w, 'attackers', 'capitulation');
   // exhaustion alone never forces capitulation: an exhausted side gives up only while it is also losing
   if (w.score < -45 || (w.score < -10 && exA > 60) || (w.score < 0 && exA > 92)) return endWar(st, w, 'defenders', 'defeat of the attackers');
+  // WS-01: a side whose war support has collapsed gives up while it is losing
+  const collapse = supportCollapse(w); if (collapse) return endWar(st, w, collapse, 'collapse of war support');
   if (months > 72 && Math.abs(w.score) < 20) return endWar(st, w, 'white', 'stalemate');
   if (months > 144) return endWar(st, w, w.score > 0 ? 'attackers' : w.score < 0 ? 'defenders' : 'white', 'exhaustion after twelve years');
 }

@@ -271,6 +271,8 @@ export interface War {
   attackers: WarSide; defenders: WarSide; goals: WarGoal[];
   start: number; score: number; // +100 attackers win, -100 defenders win
   occupied: string[]; battles: number; exhaustion: { a: number; d: number }; historicalSeed?: boolean;
+  /** WS-01: each side's war support (-100..100), recomputed monthly. */
+  support?: { a: number; d: number };
   /** MIL-02: latest battle reports. */
   reports?: import('./systems/commanders').BattleReport[];
   /** FRONT-01: each side's front order (absent = balanced). */
