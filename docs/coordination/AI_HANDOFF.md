@@ -1,3 +1,23 @@
+## 2026-12-07 — TARIFF-02: the AI uses per-good trade policy (Claude)
+
+- **`aiTradePolicy` / `aiTradePolicyMonth`** (`tradePolicy.ts`; yearly, staggered by hash; no RNG draws). A market leader:
+  - protects goods that its own factories make when imports cover more than 25% of demand (not under free trade);
+  - opens goods it does not make when its market is short of them by more than 25% (not under isolationism);
+  - takes the strongest cases first, at most 4.
+- **Measured (historical, 1836–56):**
+  - About 100 market leaders hold a policy, mostly 'open' (for example furniture, clothes and coal for ION, SPA and POR); protection is rare.
+  - World GDP in 1856:
+
+    | Seed | Before | After |
+    |---|---|---|
+    | 1 | 1020 | 1024 |
+    | 2 | 1017 | 1024 |
+
+    Large countries are within the seed-to-seed variance.
+  - 291–293 ms/month, the same as before.
+- **Test:** `trade-policy.test.ts` has a 3rd test: protect, open and the law limit, the yearly AI review, no RNG draws, contract valid.
+- **Full suite:** 93 files, 582/582 passed, EXIT=0.
+
 ## 2026-12-07 — TARIFF-01: per-good trade policy (Claude)
 
 - **New `src/engine/systems/tradePolicy.ts`** (V3 reference: tariffs and duty waivers on individual goods; original numbers).

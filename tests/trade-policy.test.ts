@@ -4,7 +4,7 @@ import { loadNodeData } from '../src/engine/node';
 import { createGame } from '../src/engine/init';
 import { execute } from '../src/engine/commands';
 import { goodOpenness } from '../src/engine/systems/economy';
-import { TRADE_POLICY, tradePolicyMonth } from '../src/engine/systems/tradePolicy';
+import { TRADE_POLICY, aiTradePolicy, aiTradePolicyMonth, tradePolicyMonth } from '../src/engine/systems/tradePolicy';
 import { stepMonth } from '../src/engine/simulation';
 import { validateNestedState } from '../src/engine/stateContract';
 import { serialize, deserialize } from '../src/engine/save';
@@ -52,5 +52,28 @@ describe('TARIFF-01 per-good trade policy', () => {
     expect(b.g).toBe(a.g);
     expect(b.imports).toBeLessThan(a.imports);
     expect(run('protect')).toEqual(b);
+  });
+
+  it('TARIFF-02: the AI protects goods its factories make against heavy imports and opens goods it lacks', () => {
+    const st = createGame({ mode: 'historical', seed: 1, player: null as unknown as string });
+    stepMonth(st);
+    const c = st.countries.FRA; c.laws.trade = 'protectionism';
+    const ms = st.marketStats.FRA;
+    const reg = st.regions.find((r) => r.owner === 'FRA')!;
+    reg.buildings.textile_mill = Math.max(1, reg.buildings.textile_mill);
+    for (const g of Object.keys(ms) as (keyof typeof ms)[]) { ms[g].imports = 0; ms[g].short = 0; }
+    ms.textiles.demand = 100; ms.textiles.imports = 60; // made at home, 60% imported: protect
+    const made = new Set(st.regions.filter((r) => r.owner === 'FRA').flatMap((r) => Object.entries(r.buildings).filter(([, v]) => v > 0).map(([b]) => b)));
+    expect(made.has('textile_mill')).toBe(true);
+    const lacking = (['engines', 'chemicals', 'electricity', 'paper'] as const).find((g) => !st.regions.some((r) => r.owner === 'FRA' && ((g === 'engines' && r.buildings.motor_industry) || (g === 'chemicals' && r.buildings.chemical_plant) || (g === 'electricity' && r.buildings.power_plant) || (g === 'paper' && r.buildings.paper_mill))))!;
+    ms[lacking].demand = 100; ms[lacking].short = 0.5; // not made at home and short: open
+    expect(aiTradePolicy(st, c)).toEqual({ [lacking]: 'open', textiles: 'protect' });
+    c.laws.trade = 'free_trade';
+    expect(aiTradePolicy(st, c)).toEqual({ [lacking]: 'open' });
+    const rng0 = JSON.stringify(st.rng);
+    for (let m = 0; m < 12; m++) { st.tick++; aiTradePolicyMonth(st); }
+    expect(JSON.stringify(st.rng)).toBe(rng0);
+    expect(c.tradePolicy).toEqual({ [lacking]: 'open' });
+    expect(() => validateNestedState(st)).not.toThrow();
   });
 });
