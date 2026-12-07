@@ -7,7 +7,7 @@
 // (sides locked) → war. At any point after the opening a leader may back down: the target concedes the PRIMARY
 // demand (enforced without a war; secondary demands are not), or the initiator withdraws (prestige loss).
 import { confederationOf } from './blocs';
-import { unifyBlocker } from './formation';
+import { unificationDemand, unifyBlocker } from './formation';
 import { nationVi } from '../data/nationsVi';
 import { releasableNations } from './independence';
 import { hasInterest, strategicRegionOf } from './interests';
@@ -19,7 +19,7 @@ import { armyStrength, atWar, enforceGoal } from './military';
 import { allied, declareWar, greatPowers, powerScore, rivals, warInfamy, warSides } from './diplomacy';
 import { sharesBorder } from './politics';
 import { ATTITUDES, attitude } from './attitudes';
-import { nonAggression } from './pacts';
+import { nonAggression, unificationSupporters } from './pacts';
 
 export type PlayPhase = 'opening' | 'maneuvering' | 'countdown';
 export interface SwayOffer { to: string; side: 'a' | 'd'; goal: WarGoal; tick: number }
@@ -307,6 +307,8 @@ export function diplomaticPlaysMonth(st: GameState): void {
       const sides = warSides(st, p.initiator, p.goals[0].target, p.goals);
       for (const m of sides.attackers) if (!p.attackers.includes(m) && !p.defenders.includes(m) && !inPlay(st, m)) p.attackers.push(m);
       for (const m of sides.defenders) if (!p.defenders.includes(m) && !p.attackers.includes(m) && !inPlay(st, m)) p.defenders.push(m);
+      // FORM-03: the player promised to back this unification
+      if (st.player && unificationDemand(st, p.initiator, p.goals) && !p.attackers.includes(st.player) && !p.defenders.includes(st.player) && unificationSupporters(st, p.initiator).includes(st.player)) log(st, { type: 'decision', text: `${a.name}, whose unification you promised to back, opens a crisis against ${t.name}. Back it (Diplomacy › Crises)?`, textVi: `${a.nameVi}, nước bạn hứa ủng hộ thống nhất, mở khủng hoảng với ${t.nameVi}. Đứng về phía họ (Ngoại giao › Khủng hoảng)?`, actors: [st.player, p.initiator, p.target] });
       for (const m of sides.called) log(st, { type: 'decision', text: `${t.name}, your ally, is threatened by ${a.name}. Back it in the crisis (Diplomacy › Crises)?`, textVi: `${t.nameVi}, đồng minh của bạn, bị ${a.nameVi} đe dọa. Đứng về phía họ trong khủng hoảng (Ngoại giao › Khủng hoảng)?`, actors: [m, p.target, p.initiator] });
       p.phase = 'maneuvering'; p.phaseEnd = st.tick + PLAY.maneuveringMonths;
       continue;

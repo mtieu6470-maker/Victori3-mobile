@@ -8,9 +8,12 @@ import { chargeInfluence, influenceBlocker, influenceTable } from './influence';
 import { OBLIG, callInIfNeeded, owes } from './obligations';
 import { addRel, clamp, getRel, log, newId } from '../core';
 import type { Country, GameState } from '../types';
-import { allied, guarantee, rivals } from './diplomacy';
+import { allied, greatPowers, guarantee, rivals } from './diplomacy';
+import { FORM, formedBy, homelandOf, unificationOf } from './formation';
+import { coreNationOf } from './population';
+import { interestedIn } from './interests';
 
-export type ArticleType = 'trade_privilege' | 'most_favoured_nation' | 'technology_sharing' | 'investment_rights' | 'money_transfer' | 'guarantee_independence' | 'defensive_pact' | 'non_aggression' | 'military_access';
+export type ArticleType = 'trade_privilege' | 'most_favoured_nation' | 'technology_sharing' | 'investment_rights' | 'money_transfer' | 'guarantee_independence' | 'defensive_pact' | 'non_aggression' | 'military_access' | 'unification_support';
 /** `from` grants or pays; `to` benefits. Mutual articles have from = a, to = b and apply both ways. */
 export interface Article { type: ArticleType; from: string; to: string; amount?: number }
 export interface Pact { id: string; a: string; b: string; articles: Article[]; start: number; until: number; source?: string }
@@ -25,6 +28,7 @@ export const ARTICLES: Record<ArticleType, { vi: string; mutual: boolean; desc: 
   defensive_pact: { vi: 'Hiệp ước phòng thủ', mutual: true, desc: 'Hai bên bảo vệ nhau nếu bị tấn công.' },
   military_access: { vi: 'Quyền đi qua lãnh thổ', mutual: false, desc: 'Quân của bên nhận được đi qua lãnh thổ bên cấp: trong chiến tranh, bên nhận đánh được kẻ thù giáp với bên cấp.' }, // MILACC-01
   non_aggression: { vi: 'Không xâm lược', mutual: true, desc: 'Hai bên không được tuyên chiến hay mở khủng hoảng với nhau trong thời hạn.' },
+  unification_support: { vi: 'Ủng hộ thống nhất', mutual: false, desc: 'Bên cấp đứng về phía bên nhận (nước dẫn dắt thống nhất dân tộc) khi bên nhận đòi một nước cùng dân tộc hoặc đất của dân tộc do nước khác nắm, và được chia uy tín khi nước thống nhất ra đời.' },
 };
 export const PACT = { minYears: 5, maxYears: 25, transferShareMax: 0.2, breakRelation: 40, breakInfamy: 5, aiProposalChance: 0.04 } as const;
 
@@ -49,7 +53,41 @@ export function articleValue(st: GameState, ar: Article, who: string): number {
     case 'non_aggression': return 1 + (st.countries[other.id] && other.army.manpower > me.army.manpower ? 1 : 0);
     // MILACC-01: the receiver gains a route; the grantor risks being drawn in, unless the two are close
     case 'military_access': return gets ? 1.5 : -1.5 + (getRel(st, who, other.id) > 60 ? 1 : 0) + (allied(st, who, other.id) ? 1 : 0);
+    case 'unification_support': return gets ? 3 : supportValue(st, who, ar.to);
   }
+}
+
+/**
+ * FORM-03 (V3 reference: a unifier seeks a great power's backing against the powers that hold or guard its nation's
+ * lands). Original rule for the giver: backing costs 1 (risk of war); it is worth 3 if a rival of the giver holds part
+ * of the homeland; it costs 3 if the united nation would rival the giver in size (homeland above FORM.backerThreat of
+ * the giver's population). A power without an interest in the leader's strategic region (INTEREST-01), a state of the
+ * nation, a holder of the homeland, or a power already backing another leader of the nation will not back it.
+ */
+export function supportValue(st: GameState, giver: string, leader: string): number {
+  const g = st.countries[giver], l = st.countries[leader]; if (!g || !l) return -99;
+  const f = unificationOf(st, l); if (!f) return -99;
+  if (supportBlocker(st, giver, leader)) return -5;
+  const h = homelandOf(st, leader, f.nation);
+  const rivalHolds = h.holders.some((x) => rivals(st, giver, x.id));
+  const threat = h.total > FORM.backerThreat * Math.max(1, g.stats.pop);
+  return -1 + (rivalHolds ? 3 : 0) - (threat ? 3 : 0);
+}
+/** FORM-03: why `giver` will not back `leader`'s unification at any price (null when it may). */
+export function supportBlocker(st: GameState, giver: string, leader: string): 'Not leading a unification' | 'A state of the nation' | 'No interest in the region' | 'Holds lands of the nation' | 'Backs another leader' | null {
+  const g = st.countries[giver], l = st.countries[leader]; const f = l ? unificationOf(st, l) : null;
+  if (!g || !f) return 'Not leading a unification';
+  if (coreNationOf(st, g) === f.nation) return 'A state of the nation';
+  if (homelandOf(st, leader, f.nation).holders.some((x) => x.id === giver)) return 'Holds lands of the nation';
+  if (backsOtherLeader(st, giver, leader, f.nation)) return 'Backs another leader';
+  if (!interestedIn(st, giver, leader)) return 'No interest in the region'; // the one a power can change (INTEREST-01)
+  return null;
+}
+/** FORM-03: the countries backing `leader`'s unification (pacts in force). */
+export const unificationSupporters = (st: GameState, leader: string): string[] =>
+  (st.pacts ?? []).filter((p) => p.until > st.tick).flatMap((p) => p.articles.filter((ar) => ar.type === 'unification_support' && ar.to === leader).map((ar) => ar.from)).filter((id) => st.countries[id]?.alive).sort();
+function backsOtherLeader(st: GameState, giver: string, leader: string, nation: string): boolean {
+  return (st.pacts ?? []).some((p) => p.until > st.tick && p.articles.some((ar) => ar.type === 'unification_support' && ar.from === giver && ar.to !== leader && !!st.countries[ar.to]?.alive && coreNationOf(st, st.countries[ar.to]) === nation));
 }
 /** The AI's acceptance score for a whole proposal (≥ 0 accepts). */
 export function acceptance(st: GameState, from: string, to: string, articles: Article[], years: number): number {
@@ -67,6 +105,7 @@ function validate(st: GameState, from: string, to: string, articles: Article[], 
   for (const ar of articles) {
     if (!(ar.type in ARTICLES)) return 'Unknown article';
     if (![from, to].includes(ar.from) || ![from, to].includes(ar.to) || ar.from === ar.to) return 'Article parties must be the two signatories';
+    if (ar.type === 'unification_support' && st.countries[ar.to] && !unificationOf(st, st.countries[ar.to])) return 'Not leading a unification'; // FORM-03
     const k = `${ar.type}|${ARTICLES[ar.type].mutual ? '' : ar.from}`; if (seen.has(k)) return 'Duplicate article'; seen.add(k);
     if (ar.type === 'money_transfer' && !(Number.isFinite(ar.amount) && (ar.amount ?? 0) > 0 && (ar.amount ?? 0) <= Math.max(0, st.countries[ar.from].income) * PACT.transferShareMax)) return `Transfer must be at most ${PACT.transferShareMax * 100}% of the payer's income`;
   }
@@ -139,6 +178,7 @@ export function pactsMonth(st: GameState): void {
   // AI: friendly neighbours and partners conclude simple treaties (deterministic choice; no RNG)
   const inf = influenceTable(st); // INFLUENCE-01: both parties need room
   accessRequests(st, inf); // MILACC-01
+  supportRequests(st, inf); // FORM-03
   for (const c of Object.values(st.countries)) {
     if (!c.alive || c.decentralized || c.id === st.player || pactsOf(st, c.id).length >= 3 || influenceBlocker(st, c.id, 'pact', inf)) continue;
     let best: { o: Country; arts: Article[]; v: number } | null = null;
@@ -176,6 +216,30 @@ function accessRequests(st: GameState, inf: ReturnType<typeof influenceTable>): 
       if (v >= 0 && (!best || v > best.v || (v === best.v && o.id < best.o))) best = { o: o.id, v };
     }
     if (best) { signPact(st, best.o, c.id, [{ type: 'military_access', from: best.o, to: c.id }], 5, 'ai'); chargeInfluence(inf, c.id, 'pact'); chargeInfluence(inf, best.o, 'pact'); }
+  }
+}
+/** FORM-03 (Sandbox; the record drives AI unifications in Historical Mode): an AI leader of a unification not yet
+ *  achieved, without a backer, asks a great power to back it for 10 years. Offers are settled from the most willing
+ *  pair down, so a power picks the leader it favours most and backs only one leader of a nation. */
+function supportRequests(st: GameState, inf: ReturnType<typeof influenceTable>): void {
+  if (st.mode !== 'sandbox') return;
+  const gps = greatPowers(st); const offers: { c: string; o: string; v: number }[] = [];
+  const ask = (c: string, o: string): Article[] => [{ type: 'unification_support', from: o, to: c }];
+  for (const c of Object.values(st.countries)) {
+    if (!c.alive || c.decentralized || c.id === st.player || unificationSupporters(st, c.id).length || influenceBlocker(st, c.id, 'pact', inf)) continue;
+    const f = unificationOf(st, c); if (!f || formedBy(st, f)) continue;
+    for (const o of gps) {
+      if (o === c.id || o === st.player || !st.countries[o]?.alive || influenceBlocker(st, o, 'pact', inf)) continue;
+      if (pactsOf(st, o).some((p) => (p.a === c.id || p.b === c.id) && p.until > st.tick)) continue;
+      const v = acceptance(st, c.id, o, ask(c.id, o), 10);
+      if (v >= 0) offers.push({ c: c.id, o, v });
+    }
+  }
+  offers.sort((x, y) => y.v - x.v || x.c.localeCompare(y.c) || x.o.localeCompare(y.o));
+  const done = new Set<string>();
+  for (const x of offers) {
+    if (done.has(x.c) || influenceBlocker(st, x.c, 'pact', inf) || influenceBlocker(st, x.o, 'pact', inf) || acceptance(st, x.c, x.o, ask(x.c, x.o), 10) < 0) continue;
+    signPact(st, x.o, x.c, ask(x.c, x.o), 10, 'ai'); chargeInfluence(inf, x.c, 'pact'); chargeInfluence(inf, x.o, 'pact'); done.add(x.c);
   }
 }
 export const clampYears = (y: number) => clamp(Math.round(y), PACT.minYears, PACT.maxYears);

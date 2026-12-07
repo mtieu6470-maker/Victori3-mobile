@@ -1,3 +1,67 @@
+## 2026-12-07 — FORM-03: great-power backing for a unification (Claude)
+
+V3 reference: a unifier needs a great power's backing against the powers that hold or guard its nation's lands (Italy and France in 1859). The rules and numbers here are original.
+
+- **New treaty article `unification_support` (`pacts.ts`):**
+  - one direction: the giver backs the receiver;
+  - the receiver must lead a unification (`unificationOf`); otherwise 'Not leading a unification';
+  - **value to the giver** (`supportValue`):
+    - −1 for the risk of war;
+    - +3 if a rival of the giver holds part of the homeland;
+    - −3 if the united nation would rival the giver in size (homeland population above 0.8 of the giver's);
+  - **refused (−5)** by a power with no interest in the leader's strategic region (INTEREST-01), a state of the nation, a holder of the homeland, or a power already backing another leader of the same nation;
+  - **value to the receiver:** 3.
+- **Effects:**
+  - **Unification demand (`formation.ts` `unificationDemand`):** the leader demands either a whole state of its nation (`unify_state`), or lands of its nation held by another state, that is a conquest whose regions all belong to the nation (Lombardy for Sardinia, as in 1859).
+  - **War sides (`diplomacy.ts` `warSides`):** in a crisis with a unification demand, the leader's backers join its side, unless one is bound by the German Confederation against a defender (CONFED-01). A backer that is the player is not drafted; it gets a journal prompt to back the crisis.
+  - **AI odds (`ai.ts` `warAI`):** counts the armies of free backers for a unification demand.
+  - **Formation (`formNation`):** each backer gains +10 prestige and +20 relations with the new nation.
+- **AI, Sandbox only** (the record drives AI unifications in Historical Mode), every 6 months in `pactsMonth`:
+  - an AI leader of a nation not yet formed, without a backer and with diplomatic influence to spare, asks the great powers;
+  - offers are settled from the most willing pair down, so a power backs one leader per nation;
+  - the treaty lasts 10 years and is asked for again when it expires.
+- **UI:**
+  - the treaty dialog offers the article only when one side leads a unification, by default as "they grant";
+  - when the giver will never back it, the dialog says why (`supportBlocker`: no interest in the region, a state of the nation, holds lands of the nation, or backs another leader);
+  - the diplomacy action lists the article;
+  - the journal's unification entry names the backers, or says how to get one.
+- **Tests:** `tests/formation-support.test.ts` (4 tests):
+  - **validation:** only a leader can be backed; each refusal reason is reported;
+  - **who backs whom:**
+    - France backs Sardinia (its home region) but backs the Two Sicilies only with an interest in southern Europe;
+    - Britain does not back either; Austria, Tuscany, and France (for Prussia) never do;
+  - **influence:** Sardinia has no influence left for a treaty;
+  - **the player's request:** the player's Two Sicilies obtains France's backing, after which France will not back Sardinia; the treaty passes the state contract and a save;
+  - **war sides:**
+    - the backer joins a demand for a state of the nation, or for Austria's Italian region, but not a humiliation or a demand that includes a non-Italian region;
+    - a player backer is not drafted;
+  - **AI requests:** with interests set, the AI gives the Two Sicilies France and Prussia Russia; nothing happens in Historical Mode;
+  - **formation:** the backer gains prestige and relations.
+
+**Measured** (Sandbox observer, 1836–1886, `fm3.mts`; baseline FORM-02 for seeds 1 and 2 and the previous commit for seed 3):
+- **Germany:** formed in 1854, 1848 and 1850, against 1859, 1859 and 1853. Russia backs Prussia from 1837 (renewed in 1847).
+- **Italy:** not formed in any seed; the best Italian share in 1886 is 39%, 34% and 34%, against 33%, 34% and 34%.
+  - France backs Sardinia only from 1871, 1864 and 1868 (by seed), because Sardinia's influence is taken up by its alliances with Austria and the Two Sicilies until then.
+  - In seed 1, Sardinia annexed Lucca in 1863, before any backing (as in the baseline), then the Papal States (1872) and Tuscany (1874) with France's backing. In seeds 2 and 3 it opened no unification crisis.
+  - Austria's alliances, and the great powers allied to Austria, still outweigh Sardinia and France in the AI's odds.
+- **Earlier variants:**
+  - Without the interest rule, France backed the Two Sicilies from 1836 and Italy formed in 1851 in seed 1, but China backed Prussia in seed 2. The interest rule (INTEREST-01) was added for this reason.
+  - Before the homeland-conquest extension, Sardinia made no unification gains in any seed.
+- **States ceased:** 16, 13 and 12, against 19, 15 and 14. Living states: 129, 132 and 133.
+- **World GDP:** 1.94, 1.99 and 1.94 trillion, against 1.94, 1.90 and 1.90.
+- **Historical Mode** (`ger.mts`, seed 1, 1836–1851): unchanged from CONFED-01 (no plays between members, 37/37 alive). AI requests are Sandbox only.
+
+**Checks:**
+- `tsc` clean;
+- `formation`, `formation-war`, `formation-support` and `confederation` tests pass;
+- UI check: `npm run build` and screenshots (Sandbox, player Two Sicilies). The treaty dialog with France shows the article as "they grant", the reason France would refuse (no interest in Southern Europe & the Balkans) and "will refuse (−6.5)". The journal's unification entry shows the backer hint. No page errors;
+- full suite: 106 files, 612/612 tests passed.
+
+**Not done:**
+- Italy still does not form in the measured Sandbox runs;
+- no leadership contest between two leaders of the same nation, beyond the existing unification war goal between them;
+- a backer asks no price, such as a region; promises can still be made through the crisis sway offers;
+- AI requests are Sandbox only.
 ## 2026-12-07 — CONFED-01: the German Confederation binds its AI members (Claude)
 
 Problem (found while measuring FORM-02): in Historical Mode the AI Prussia annexed Mecklenburg-Schwerin (April 1836), Hanover (August 1838) and Nassau (1846–1848) through diplomatic plays, in both measured seeds. Historically the German states were bound by the Federal Act of 1815 (art. 11) not to make war on one another until the Confederation broke apart in June 1866.

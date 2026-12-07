@@ -3,7 +3,8 @@
 // term (historicalBias) to some utilities. Anti-stagnation safeguards: cooldowns, anti-oscillation of laws,
 // war duration caps (military.ts) and minimum activity guarantees.
 import { confederationOf } from '../systems/blocs';
-import { unifyBlocker } from '../systems/formation';
+import { unificationDemand, unifyBlocker } from '../systems/formation';
+import { unificationSupporters } from '../systems/pacts';
 import { aiAdminBudget } from '../systems/bureaucracy';
 import { influenceBlocker } from '../systems/influence';
 import { rulerAggression } from '../systems/rulers';
@@ -488,7 +489,9 @@ function warAI(st: GameState, c: Country) {
     for (const tr of st.treaties) if (tr.type === 'alliance' && tr.members.includes(tid)) for (const m of tr.members) if (m !== tid && m !== c.id) helpers.add(m);
     for (const m of helpers) if (st.countries[m]?.alive) enemy += armyStrength(st, st.countries[m]) * joinProbability(st, m, c.id, tid);
     for (const gp of greatPowers(st)) if (gp !== c.id && !helpers.has(gp) && rivals(st, gp, c.id) && getRel(st, gp, tid) > 10) enemy += armyStrength(st, st.countries[gp]) * 0.7 * joinProbability(st, gp, c.id, tid);
-    const ratio = mine / Math.max(1, enemy);
+    // FORM-03: the backers of a unification come with it
+    const backers = unificationDemand(st, c.id, goals) ? unificationSupporters(st, c.id).filter((s) => s !== st.player && !atWar(st, s) && !inPlay(st, s)).reduce((sum, s) => sum + armyStrength(st, st.countries[s]), 0) : 0;
+    const ratio = (mine + backers) / Math.max(1, enemy);
     let pWin = clamp((ratio - 0.6) / 1.4, 0, 0.95);
     // NAV-01: a seaborne invasion (no goal region on a land border) needs command of the sea against the
     // defender's navy and its likely helpers' navies; even then the crossing is risky (e.g. the PRC and Taiwan 1950).

@@ -17,6 +17,7 @@ import type { LawGroup } from '../../engine/data/dbTypes';
 import { journalGoals, regimeEvent, regimeEntryKind } from '../../engine/systems/regimes';
 import { decolRecord } from '../../engine/systems/decolonisation';
 import { FORM, formablesOf, formationBlocker, formedBy, homelandOf, unificationOf } from '../../engine/systems/formation';
+import { unificationSupporters } from '../../engine/systems/pacts';
 import { PRINCIPLE_VI, JoinPreview } from './PowerBlocs';
 import { MOVEMENT_ACTIONS, MovementDetail } from './SubjectsPanel';
 import { lawUnlocked, LAW_TECH } from '../../engine/laws';
@@ -192,6 +193,7 @@ function FormationSection({ st, id, mine }: { st: GameState; id: string; mine: b
         {by ? <div class="s">{by === id ? `${c.nameVi} đã thống nhất ${nationVi(f.nation)} thành nước ${f.name_vi}.` : `${shortName(st, by)} đã thống nhất nước ${f.name_vi}.`}</div> : <>
           <div class="s">Nắm {pct(h.share)} dân số vùng đất của {nationVi(f.nation)} (trực tiếp {pct(h.own / Math.max(1, h.total))}, qua chư hầu {pct(h.subjects / Math.max(1, h.total))}); cần {pct(FORM.minShare)}. Chinh phục, bắt làm chư hầu hoặc thu phục các nước cùng dân tộc để đạt ngưỡng{unificationOf(st, c) === f ? '; đang dẫn dắt thống nhất nên có thể đòi sáp nhập cả một nước cùng dân tộc (mục tiêu chiến tranh “Thống nhất dân tộc”)' : `; khi nắm từ ${pct(FORM.leadShare)} có thể đòi sáp nhập cả một nước cùng dân tộc bằng chiến tranh`}.</div>
           <div class="s dim">Phần còn lại: {h.holders.slice(0, 6).map((x) => `${shortName(st, x.id)} ${pct(x.pop / Math.max(1, h.total))}`).join(' · ')}</div>
+          {unificationOf(st, c) === f && <div class="s dim">Cường quốc ủng hộ: {unificationSupporters(st, id).map((x) => shortName(st, x)).join(', ') || 'chưa có — đề nghị hiệp ước “Ủng hộ thống nhất” (Ngoại giao) với một cường quốc có lợi ích ở vùng này và là đối thủ của một nước đang giữ đất của dân tộc'}.</div>}
           <div class="s dim">Khi thống nhất: đổi tên thành {f.name_vi}, sáp nhập các chư hầu cùng dân tộc, +{FORM.prestige} uy tín, +{FORM.legitimacy} chính danh, tuyên bố chủ quyền phần đất còn lại (trừ thủ đô nước khác).</div>
           {mine && <div style="margin-top:6px"><button class="btn sm primary" disabled={!!why} onClick={() => send({ type: 'form_nation', formable: f.id }, `Đã tuyên bố thống nhất nước ${f.name_vi}`)}>{why ? `Chưa thể: ${FORM_WHY[why] ?? why}` : `Tuyên bố thống nhất nước ${f.name_vi}`}</button></div>}
         </>}

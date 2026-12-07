@@ -182,7 +182,7 @@ function CountryActions({ st, target }: { st: GameState; target: string }) {
             ? action('Dỡ bỏ cấm vận', 'Thương mại của họ phục hồi', 'Dỡ bỏ', () => send({ type: 'embargo', target, on: false }, `Dỡ cấm vận ${shortName(st, target)}`))
             : action('Cấm vận', 'Cắt thương mại của họ (cường quốc −8%, nước khác −3%); quan hệ −30', 'Cấm vận', () => send({ type: 'embargo', target, on: true }, `Cấm vận ${shortName(st, target)}`), { danger: true }))}
           {action('Bảo đảm độc lập', 'Ta sẽ tham chiến nếu nước này bị tấn công', 'Bảo đảm', () => send({ type: 'guarantee', target }, `Đã bảo đảm độc lập cho ${shortName(st, target)}`))}
-          {action('Đề xuất hiệp ước…', 'Thương mại, công nghệ, đầu tư, chuyển tiền, phòng thủ, không xâm lược', 'Soạn', () => openPactDialog(st, target))}
+          {action('Đề xuất hiệp ước…', 'Thương mại, công nghệ, đầu tư, chuyển tiền, phòng thủ, không xâm lược, đi qua lãnh thổ, ủng hộ thống nhất', 'Soạn', () => openPactDialog(st, target))}
           {!atWarWith && action('Tuyên chiến…', 'Xem trước phe tham chiến và mục tiêu', 'Xem xét', () => modals.open(`Tuyên chiến với ${shortName(st, target)}`, () => <WarDialog st={st} target={target} />), { danger: true })}
           {atWarWith && <div class="note">Đang có chiến tranh với nước này — xem Quân sự › Chiến tranh.</div>}
         </Sec>

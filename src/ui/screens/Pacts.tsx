@@ -2,7 +2,9 @@
 // which previews the other side's acceptance with the engine's own acceptance() rule.
 import { useState } from 'preact/hooks';
 import type { GameState } from '../../engine/types';
-import { ARTICLES, PACT, acceptance, pactsOf, type Article, type ArticleType } from '../../engine/systems/pacts';
+import { ARTICLES, PACT, acceptance, pactsOf, supportBlocker, type Article, type ArticleType } from '../../engine/systems/pacts';
+import { STRATEGIC_BY_ID, homeRegion } from '../../engine/systems/interests';
+import { unificationOf } from '../../engine/systems/formation';
 import { Sec, modals } from '../components/ui';
 import { compact, fmt } from '../i18n/vi';
 import { shortName } from '../game/names';
@@ -23,25 +25,38 @@ export function PactList({ st }: { st: GameState }) {
   );
 }
 
-const ORDER: ArticleType[] = ['most_favoured_nation', 'trade_privilege', 'technology_sharing', 'investment_rights', 'money_transfer', 'guarantee_independence', 'defensive_pact', 'non_aggression', 'military_access'];
+const ORDER: ArticleType[] = ['most_favoured_nation', 'trade_privilege', 'technology_sharing', 'investment_rights', 'money_transfer', 'guarantee_independence', 'defensive_pact', 'non_aggression', 'military_access', 'unification_support'];
+
+const SUPPORT_WHY: Record<string, (st: GameState, leader: string) => string> = {
+  'Not leading a unification': (st, l) => `${shortName(st, l)} không dẫn dắt thống nhất dân tộc nào`,
+  'A state of the nation': () => 'họ cũng là một nước của dân tộc này',
+  'No interest in the region': (st, l) => `họ không có lợi ích ở vùng ${STRATEGIC_BY_ID[homeRegion(st.countries[l])]?.vi ?? ''}`,
+  'Holds lands of the nation': () => 'họ đang giữ đất của dân tộc này',
+  'Backs another leader': () => 'họ đang ủng hộ một nước khác dẫn dắt dân tộc này',
+};
 
 export function openPactDialog(st: GameState, target: string) { modals.open(`Hiệp ước với ${shortName(st, target)}`, () => <PactDialog st={st} target={target} />); }
 
 function PactDialog({ st, target }: { st: GameState; target: string }) {
-  const me = st.player!; const [sel, setSel] = useState<Record<string, boolean>>({}); const [dir, setDir] = useState<Record<string, 'me' | 'them'>>({});
+  const me = st.player!; const [sel, setSel] = useState<Record<string, boolean>>({});
+  // FORM-03: unification support is offered only to the leader of a unification (by default: the player asks for it)
+  const meLeads = !!unificationOf(st, st.countries[me]), themLead = !!unificationOf(st, st.countries[target]);
+  const [dir, setDir] = useState<Record<string, 'me' | 'them'>>(meLeads && !themLead ? { unification_support: 'them' } : {});
+  const order = ORDER.filter((t) => t !== 'unification_support' || meLeads || themLead);
   const [years, setYears] = useState(10); const [share, setShare] = useState(5);
-  const arts: Article[] = ORDER.filter((t) => sel[t]).map((t) => {
+  const arts: Article[] = order.filter((t) => sel[t]).map((t) => {
     const mutual = ARTICLES[t].mutual; const giver = mutual ? me : (dir[t] ?? 'me') === 'me' ? me : target; const to = giver === me ? target : me;
     return { type: t, from: giver, to, ...(t === 'money_transfer' ? { amount: Math.max(0, st.countries[giver].income) * share / 100 } : {}) };
   });
   const acc = arts.length ? acceptance(st, me, target, arts, years) : 0;
   return (
     <div>
-      {ORDER.map((t) => (
+      {order.map((t) => (
         <div class="row" key={t}>
           <label class="grow"><input type="checkbox" checked={!!sel[t]} onChange={() => setSel({ ...sel, [t]: !sel[t] })} /> <b>{ARTICLES[t].vi}</b><div class="s">{ARTICLES[t].desc}</div></label>
           {!ARTICLES[t].mutual && sel[t] && <select class="field" style="width:auto" value={dir[t] ?? 'me'} onChange={(e) => setDir({ ...dir, [t]: (e.target as HTMLSelectElement).value as 'me' | 'them' })}><option value="me">Ta cấp</option><option value="them">Họ cấp</option></select>}
         </div>))}
+      {(() => { const a = arts.find((x) => x.type === 'unification_support'); const why = a && supportBlocker(st, a.from, a.to); return why ? <div class="s neg" style="margin:4px 0">{shortName(st, a!.from)} sẽ không ủng hộ: {SUPPORT_WHY[why](st, a!.to)}.</div> : null; })()}
       {sel.money_transfer && <div class="slider-row"><div class="lab"><span>Chuyển tiền (% thu nhập bên trả)</span><b class="num">{share}%</b></div><input type="range" min={1} max={PACT.transferShareMax * 100} value={share} onInput={(e) => setShare(Number((e.target as HTMLInputElement).value))} /></div>}
       <div class="slider-row"><div class="lab"><span>Thời hạn ràng buộc</span><b class="num">{years} năm</b></div><input type="range" min={PACT.minYears} max={PACT.maxYears} value={years} onInput={(e) => setYears(Number((e.target as HTMLInputElement).value))} /></div>
       <div class="kv"><span class="k">Đối phương đánh giá</span><span class={`v num ${acc >= 0 ? 'pos' : 'neg'}`}>{arts.length ? `${acc >= 0 ? 'sẽ chấp nhận' : 'sẽ từ chối'} (${acc >= 0 ? '+' : '−'}${fmt(Math.abs(acc), 1)})` : '—'}</span></div>

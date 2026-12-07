@@ -13,12 +13,12 @@
 //   player, who is exempt from the recorded unification of its own country, forms the nation by this rule.
 // Deterministic; no draws from the simulation RNG.
 import { data } from '../data/db';
-import { clamp, log } from '../core';
+import { addRel, clamp, log } from '../core';
 import { annexCountry } from '../world';
 import { coreNationOf } from './population';
-import type { Country, GameState } from '../types';
+import type { Country, GameState, WarGoal } from '../types';
 
-export const FORM = { minShare: 0.5, prestige: 20, legitimacy: 10, leadShare: 0.15, targetShare: 0.5 } as const;
+export const FORM = { minShare: 0.5, prestige: 20, legitimacy: 10, leadShare: 0.15, targetShare: 0.5, backerPrestige: 10, backerRelation: 20, backerThreat: 0.8 } as const;
 export interface Formable { id: string; nation: string; name_en: string; name_vi: string; regime: string | null }
 export const FORMABLES: readonly Formable[] = [
   { id: 'GER', nation: 'german', name_en: 'Germany', name_vi: 'Đức', regime: 'GER-1871-01' },
@@ -76,6 +76,8 @@ export function formNation(st: GameState, c: Country, f: Formable): string | nul
   const d = data(); const caps = new Set(Object.values(st.countries).filter((o) => o.alive).map((o) => o.capital));
   for (const r of st.regions) if (r.owner !== c.id && !caps.has(r.id) && d.cultureNation.get(r.culture) === f.nation && !c.claims.includes(r.id)) c.claims.push(r.id);
   (st.formedNations ??= {})[f.id] = c.id;
+  // FORM-03: the powers that backed the unification share in its prestige
+  for (const p of st.pacts ?? []) if (p.until > st.tick) for (const ar of p.articles) if (ar.type === 'unification_support' && ar.to === c.id && st.countries[ar.from]?.alive) { st.countries[ar.from].prestige += FORM.backerPrestige; addRel(st, ar.from, c.id, FORM.backerRelation); }
   log(st, { type: 'state', text: `${old} proclaims the unified ${f.name_en}.`, textVi: `${oldVi} tuyên bố thống nhất, lập nên nước ${f.name_vi}.`, actors: [c.id] });
   return null;
 }
@@ -95,6 +97,13 @@ export function unificationOf(st: GameState, c: Country): Formable | null {
     if (by === c.id || (!by && homelandOf(st, c.id, f.nation).share >= FORM.leadShare)) return f;
   }
   return null;
+}
+/** FORM-03: a unification demand of `by`: a whole state of its nation (unify_state), or lands of its nation held by
+ *  another state (a conquest whose regions all belong to the nation, e.g. Lombardy for Sardinia in 1859). */
+export function unificationDemand(st: GameState, by: string, goals: WarGoal[]): boolean {
+  const c = st.countries[by]; const f = c ? unificationOf(st, c) : null; if (!f) return false;
+  const d = data();
+  return goals.some((g) => g.by === by && (g.type === 'unify_state' || (g.type === 'conquer' && !!g.regions?.length && g.regions.every((rid) => { const r = st.regions[d.regionIndex.get(rid) ?? -1]; return !!r && d.cultureNation.get(r.culture) === f.nation; }))));
 }
 /** Share of a country's own population that belongs to the nation. */
 export function nationShareOf(st: GameState, id: string, nation: string): number {

@@ -11,7 +11,8 @@ import { armyStrength, atWar, navalStrength } from './military';
 import { sharesBorder } from './politics';
 import { coreNationOf } from './population';
 import { ATTITUDES, attitude } from './attitudes';
-import { nonAggression } from './pacts';
+import { nonAggression, unificationSupporters } from './pacts';
+import { unificationDemand } from './formation';
 import { confederationOf } from './blocs';
 
 export const allied = (st: GameState, a: string, b: string) => st.treaties.some((t) => t.type === 'alliance' && t.members.includes(a) && t.members.includes(b));
@@ -185,6 +186,11 @@ export function warSides(st: GameState, attacker: string, defender: string, goal
     const mc = st.countries[m];
     if (m === attacker || m === st.player || !mc?.alive || attackers.includes(m) || defenders.includes(m) || !(mc.blocMods?.attack) || bound(m, defenders)) continue;
     if (joinWillingness(st, m, defender, attacker) + mc.blocMods.attack > 1) { attackers.push(m); joined.push({ id: m, reason: 'alliance' }); }
+  }
+  // FORM-03: the backers of a unification stand by its leader when it demands a state or lands of its nation (AI; the player decides for itself)
+  if (unificationDemand(st, attacker, goals)) for (const s of unificationSupporters(st, attacker)) {
+    if (s === st.player || attackers.includes(s) || defenders.includes(s) || bound(s, defenders)) continue;
+    attackers.push(s); joined.push({ id: s, reason: 'alliance' });
   }
   // great-power intervention against an aggressive rival
   for (const gp of greatPowers(st)) {
