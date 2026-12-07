@@ -1,3 +1,133 @@
+## 2026-12-07 — SOL-SHOCK-01: failed harvests starve those who live on them; falling living standards radicalise people and anger their interest groups (Claude)
+
+Owner request (2026-12-07): "Ừ làm đi, còn về thái bình thiên quốc thì tác tử haiku nó tìm thông tin". The work continues with the two fixes listed at the end of POL-CAL-01:
+- living standards that respond to harvest and price shocks;
+- interest groups that turn angry.
+
+Haiku research agents gathered the Taiping sources (for REVOLT-02, next) and the comparison figures used below.
+
+### Why (measured on POL-CAL-01, commit e3b22fc)
+
+Historical seed 1, potato blight 1845–49. A counterfactual run cleared the Irish blight every month; the two runs are compared at the end of 1847.
+
+| | With the blight | Without |
+|---|---|---|
+| Connacht output per head | −14% | — |
+| Connacht living standard | 0.89 | 0.94 |
+| Famine | 0 | 0 |
+| Radicalism | equal | equal |
+| Population | 1,600k | 1,602k |
+
+Three causes:
+- **Famine** came only from a market-wide grain shortage, or from a local deficit where market access is poor.
+  - Connacht is coastal and its market (the United Kingdom) had grain, so a 60% crop loss counted as no famine.
+  - The blight record's own note says that mortality should emerge from food shortage. It did not.
+- **Radicalism** counted only a living standard below 0.5. Most of Europe is at 0.6–0.95, so a fall from 0.9 to 0.8 changed nothing.
+- **Interest-group approval** used the national average living standard, the same for every group.
+
+### The rules (`src/engine/systems/hardship.ts`, `SOL_SHOCK`)
+
+1. **Subsistence famine.** In a region whose crop failed (blight or drought), those who eat their own harvest lose that share of their food, whatever the market holds.
+   - These people are the peasants and the farm share (0.3) of the labourers, the same as the economy's farm workforce.
+   - Famine = crop loss × their share × 1.
+   - It is added to the market shortage. Where the old poor-access local deficit is larger, that deficit counts instead (the larger of the two, not both).
+   - Relief (the health budget) still subtracts, as before.
+   - The existing famine effects then apply: deaths, emigration, a lower living standard, radicalism and legitimacy.
+2. **Accustomed living standard** (`Region.solRef`). It follows the actual living standard over 36 months. *Hardship* is how far the living standard is below it.
+3. **Radicalism.** The regional radicalism target rises by 1 × hardship.
+4. **Interest groups.** Approval falls by 40 × the hardship of the group's members.
+   - Members' hardship is weighted by where they live, with the strata weights of the clout formula.
+   - That table (`IG_STRATA`) is now shared with the clout formula. Refactoring it changed no numbers: the state hash after 24 months was identical.
+   - The armed forces are not affected.
+
+These are design parameters, not historical data. The same rules apply in both modes.
+
+Examples:
+- Connacht in the potato blight: famine 0.16–0.18, living standard 0.80 instead of 0.94, radicalism 0.22 instead of 0.17–0.18.
+- A group whose members' living standard is 0.1 below the accustomed level loses 4 approval points.
+
+### Save
+
+`Region.solRef` is optional. The contract checks that it lies in 0..1. Older saves load unchanged: the accustomed level starts at the current living standard.
+
+### UI
+
+- **Politics → Interest groups:** under the approval, "khó khăn −x" shows when a group's members' hardship costs it at least 0.5 points. The note explains the rule.
+- **Society:** the living-standard metric shows "tụt x so với mức quen" when the country's living standard is below the accustomed level.
+
+### Tests
+
+`tests/solShock.test.ts`, 6 tests:
+- the subsistence famine formula;
+- the recorded potato blight now makes famine in Connacht;
+- hardship and the accustomed level;
+- members' hardship by where they live;
+- radicalism and approval react, and the army does not;
+- the save contract.
+
+### Measured
+
+**Excess population loss in the recorded crop shocks.**
+- Method: Historical seed 1, each shock against a counterfactual run with the shocked regions' blight cleared. Population is compared one year after each shock ends; the loss includes deaths, emigration and lost births.
+- The comparison figures come from search summaries gathered by the research agent (Britannica, Wikipedia, disasterhistory.org). They are used for comparison only, not as game data.
+
+| Recorded shock (regions, population at start) | Before | After | For comparison |
+|---|---|---|---|
+| Agra drought 1837 (4 regions, 40.8 M) | 0.10 M | 2.03 M | about 0.8 M deaths, in an area of about 8 M people |
+| Potato blight 1845–49 (9 regions in Ireland, Scotland, Belgium, the Netherlands and Prussia, 18.4 M) | 0.03 M | 1.23 M | Ireland alone: about 1 M excess deaths and 1–2 M emigrants; population 8.4 M (1844) → 6.6 M (1851) |
+| North China 1876–79 (5 provinces, 116.5 M) | 1.94 M | 17.6 M | 9.5–13 M deaths |
+| South India 1876–78 (5 regions, 45.3 M) | 0.30 M | 4.71 M | 5.5–10 M deaths |
+
+- A subsistence factor of 0.5 was also measured (Agra 1.03 M, potato blight 0.57 M, North China 10.2 M, South India 2.35 M). It fits two famines better and two worse.
+- Factor 1 was kept: a lost crop is lost food for the people who live on it.
+- The Agra regions hold five times the population of the historical famine area, so a regional yield loss there overstates the famine.
+
+**Observer runs.** Six runs side by side on four cores. Before = POL-CAL-01 (commit e3b22fc), run from a separate worktree.
+
+| Run | Similarity 1870 / 1900 / 1910 | World population 1900 / 1910 | GDP 1910 | Wars ended | ms/month |
+|---|---|---|---|---|---|
+| Historical seed 1, before → after | 96.8 / 94.2 / 94.1 → 96.6 / 94.1 / 94.1 | 1,723 / 1,887 M → 1,692 / 1,850 M | 3.07 → 3.03 T | 32 → 34 | 403 → 409 |
+| Historical seed 2, before → after | 97.1 / 94.3 / 94.2 → 96.8 / 94.1 / 94.0 | 1,725 / 1,887 M → 1,695 / 1,854 M | 3.09 → 3.04 T | 33 → 32 | 404 → 414 |
+| Sandbox seed 1 (1836–1886), before → after | — | 1880: 1,466 → 1,473 M | 1880: 1.55 → 1.57 T | 21 → 23 | 454 → 488 |
+
+- World population moves toward the reference: Maddison 1900 1,563 M, 1913 1,793 M (from DEMO-02). The 1910 surplus over the reference falls from 5% to 3%.
+- **Speed:** the new code adds about 5,000 small sums a month; the runs took different paths (more revolutions and wars). Not measured on a phone.
+- **Hardship:** the share of the world population living 0.03 or more below its accustomed level was 0–3% a decade, peaking in the 1870s with the droughts.
+- **Sandbox, Ireland:** in Sandbox seed 1 the Irish regions had 14.9 M people in 1880 against 12.0 M before. Neither run had a blight in Ireland.
+  - The earlier run had a grain shortage across the whole British market from 1855 (famine 0.06–0.09 in every Irish region); the new run did not.
+  - That is a divergence between the two runs' economies, not an effect of these rules on Ireland.
+
+**Revolutions** (log entries, deduplicated):
+
+| Run | Before | After |
+|---|---|---|
+| Historical seed 1 (to 1911) | 54 clocks: 38 subsided, 9 without a rising; 7 civil wars: 1 won, 6 crushed | 64 clocks: 46 subsided, 8 without a rising; 10 civil wars, all crushed (Nejd 1837, 1840, 1845; Bukhara 1838; Swiss Confederation 1838; Wallachia 1840; **Austria 1845**; **Brazil 1847, 1853, 1870**) |
+| Historical seed 2 (to 1911) | 61 clocks: 40 subsided, 17 without a rising; 4 civil wars: 1 won, 3 crushed | 72 clocks: 43 subsided, 18 without a rising; 11 civil wars: 4 won, 7 crushed (Nejd 1837, 1839, 1845, 1850, 1855; Swiss Confederation 1838; Tibet 1838, 1841; Siam 1841; **Austria 1849**; **Brazil 1878**) |
+| Sandbox seed 1 (1836–1886) | 59 clocks: 42 subsided, 9 without a rising; 8 civil wars: 5 won, 3 crushed | 75 clocks: 54 subsided, 11 without a rising; 10 civil wars: 4 won, 6 crushed |
+
+- **Britain:** in Historical seed 1 Britain had a revolution clock at 17% in June 1848, during the Irish famine, with its landowners at −1.5. It led to no rising.
+- **Angry groups:** months with an angry large group (at least 5% clout, approval −2 or lower) in the 15 large countries:
+  - Historical seed 1: British landowners 56 → 48, Prussian intelligentsia 98 → 31;
+  - Historical seed 2: British landowners 19 → 62.
+- **Austria:** rises in both Historical seeds: in seed 1 in 1845 (1849 before), and in seed 2 in 1849 (no rising before).
+
+### Checks
+
+- `npm run data` (`tools/build-data.ts`): passes, 30 warnings (unchanged).
+- `npm run typecheck`: clean.
+- `tests/solShock.test.ts`: 6 tests pass.
+- Full suite: 112 files, 649/649 passed.
+
+### Not done
+
+- **Ireland:** Ireland still has no mass famine emigration (the emigration rule gives about 0.2% a year at famine 0.16), and it keeps growing: 20 M in 1910, against 4.4 M in the 1911 census. The emigration and fertility rules need their own slice.
+- **Death tolls:**
+  - North China and Agra lose more people than the historical estimates; South India loses fewer.
+  - The recorded yield losses and the region boundaries decide most of this.
+- **The 1846 European grain failure** is not in the data. The research agent found only search summaries (no primary tables from Vanhaute, Paping and Ó Gráda or from Berger and Spoerer), so nothing was added.
+  - Without it, France in 1848 still cannot come from these rules.
+- **War devastation** lowers harvests but does not starve the subsistence farmers. The Taiping regions will need this.
+- **Large countries:** revolutions are still mostly in small states, Austria and Brazil.
 ## 2026-12-07 — POL-CAL-01: why large countries never revolt; revolutions led by movements and angry elites (Claude)
 
 REVOLT-01 found that large countries never reach the revolution conditions. This slice measured why, then added two V3-like causes of revolution: a strong movement that is ignored, and the anger of the elites. It also added a wave effect when a revolution breaks out next door.

@@ -16,6 +16,7 @@ import { armyFactors, mobCostShare } from './armyComposition';
 import { DISCRIMINATION, discriminatedShare } from './acceptance';
 import { addModifier } from './storyEvents';
 import { institutionCostShare } from './institutions';
+import { subsistenceFamine } from './hardship';
 
 export const OPENNESS: Record<string, number> = { isolationism: 0.03, protectionism: 0.3, free_trade: 0.7 };
 const TARIFF: Record<string, number> = { isolationism: 0.35, protectionism: 0.2, free_trade: 0.04 };
@@ -592,7 +593,9 @@ export function computeEconomy(st: GameState, calibrate = false, iter = 0): void
     // food security: market shortage plus local deficit where transport access is poor
     const access = clamp(0.25 + 0.12 * railCoverage(r) + (r.coastal ? 0.35 : 0) + 0.3 * openness(c, r.coastal), 0, 1);
     const localDef = Math.max(0, 1 - k.grainLocal / Math.max(1, k.grainNeed));
-    const famine = clamp(short.grain + localDef * (1 - access) * 0.9 - (c.budget.health * 0.5), 0, 1);
+    // SOL-SHOCK-01: a failed harvest starves those who eat their own crop, however much the market holds
+    // (they have no money to buy food); poor market access already counts through localDef.
+    const famine = clamp(short.grain + Math.max(localDef * (1 - access) * 0.9, subsistenceFamine(r, st.tick)) - (c.budget.health * 0.5), 0, 1);
     const gdpPc = (value / Math.max(1, r.pop));
     const basket = 200 * p.grain + 12 * p.textiles;
     const laborShare = r.strata[S.slaves] > 0.3 ? 0.45 : 0.72;

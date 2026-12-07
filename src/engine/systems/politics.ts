@@ -18,6 +18,7 @@ import { ideologyStance } from './igLeaders';
 import { governmentBonus, governmentPush } from './government';
 import { DISCRIMINATION, discriminatedShare } from './acceptance';
 import { eraWave, overseasColonial } from './independence';
+import { IG_STRATA, SOL_SHOCK, adaptSolRef, hardship, igHardship } from './hardship';
 /** DECOL-03: radicalism added in nationalist overseas colonies by the anti-colonial wave. */
 const colonialRadical = (y: number) => 0.25 * eraWave(y);
 
@@ -139,22 +140,24 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
   if (pop <= 0) return;
   const st_ = (i: number) => regs.reduce((s, r) => s + r.pop * r.strata[i] * (0.3 + r.literacy), 0) / pop;
   const sol = regs.reduce((s, r) => s + r.sol * r.pop, 0) / pop;
+  const fromStrata = (g: keyof typeof IG_STRATA) => IG_STRATA[g].reduce((s, [i, k]) => s + st_(i) * k, 0); // SOL-SHOCK-01: one strata table
   const raw: Record<IG, number> = {
-    landowners: st_(S.aristocrats) * 40 + st_(S.peasants) * 0.2,
-    industrialists: st_(S.capitalists) * 50,
-    intelligentsia: st_(S.middle) * 3 * (0.5 + regs.reduce((s, r) => s + r.literacy * r.pop, 0) / pop),
-    petty_bourgeoisie: st_(S.middle) * 2 + st_(S.artisans) * 1.2,
-    clergy: st_(S.clergy) * 30 + st_(S.peasants) * 0.15,
+    landowners: fromStrata('landowners'),
+    industrialists: fromStrata('industrialists'),
+    intelligentsia: fromStrata('intelligentsia') * (0.5 + regs.reduce((s, r) => s + r.literacy * r.pop, 0) / pop),
+    petty_bourgeoisie: fromStrata('petty_bourgeoisie'),
+    clergy: fromStrata('clergy'),
     armed_forces: (c.army.manpower / pop) * 60,
-    rural_folk: st_(S.peasants) * 0.6,
-    trade_unions: c.techs.includes('socialist_thought') ? st_(S.workers) * 1.2 + st_(S.laborers) * 0.3 : 0,
+    rural_folk: fromStrata('rural_folk'),
+    trade_unions: c.techs.includes('socialist_thought') ? fromStrata('trade_unions') : 0,
   };
   const w = POWER_WEIGHTS[c.laws.power] ?? POWER_WEIGHTS.autocracy;
   let tot = 0; for (const g of IGS) { raw[g] *= w[g] * igCloutFactor(c, g); tot += raw[g]; } // IGACT-01
   let legitTarget = 0;
+  const hard = igHardship(regs); // SOL-SHOCK-01: members' living standard below the accustomed level
   for (const g of IGS) {
     const clout = tot > 0 ? raw[g] / tot : 0;
-    const appr = clamp(igApproval(c, g) + (sol - 0.5) * 6 + (c.warExhaustion > 50 ? -2 : 0) + (g === 'clergy' ? mod(c, 'clergy') : 0) + mod(c, `ig_${g}`) + governmentBonus(c, g) + lobbyApproval(st, c, g) + igActionApproval(c, g), -10, 10); // LOBBY-01, IGACT-01
+    const appr = clamp(igApproval(c, g) + (sol - 0.5) * 6 + (c.warExhaustion > 50 ? -2 : 0) + (g === 'clergy' ? mod(c, 'clergy') : 0) + mod(c, `ig_${g}`) + governmentBonus(c, g) + lobbyApproval(st, c, g) + igActionApproval(c, g) - SOL_SHOCK.approval * (hard[g] ?? 0), -10, 10); // LOBBY-01, IGACT-01, SOL-SHOCK-01
     c.igs[g] = { clout, approval: init ? appr : c.igs[g].approval * 0.8 + appr * 0.2 };
     legitTarget += clout * c.igs[g].approval;
   }
@@ -174,12 +177,13 @@ export function updatePolitics(st: GameState, c: Country, init = false) {
     const ideas = (r.literacy * 0.5) * (c.laws.power === 'autocracy' || c.laws.power === 'theocracy' ? 1 : 0.4) * (c.laws.press === 'censorship' ? 0.6 : 1);
     const serf = c.laws.labor === 'serfdom' ? 0.08 : 0;
     const colonialWave = r.nationalism > 0.3 && overseasColonial(st, r) ? colonialRadical(st.date.y) : 0; // DECOL-03
-    const t = clamp(0.02 + Math.max(0, 0.5 - r.sol) * 0.6 + famine * 0.5 + ideas * 0.25 + serf + r.nationalism * 0.2 + (c.legitimacy < 40 ? 0.05 : 0) + colonialWave + DISCRIMINATION.radical * discriminatedShare(st, c, r) + frustration + weary - (suppressed(st, r) ? DECREE.radical : 0), 0, 0.9); // CULT-01, MOVE-01, DECREE-01
+    const t = clamp(0.02 + Math.max(0, 0.5 - r.sol) * 0.6 + SOL_SHOCK.radical * hardship(r) + famine * 0.5 + ideas * 0.25 + serf + r.nationalism * 0.2 + (c.legitimacy < 40 ? 0.05 : 0) + colonialWave + DISCRIMINATION.radical * discriminatedShare(st, c, r) + frustration + weary - (suppressed(st, r) ? DECREE.radical : 0), 0, 0.9); // CULT-01, MOVE-01, DECREE-01
     const tt = clamp(t + mod(c, 'radicalism'), 0, 0.95) * (1 - mod(c, 'police')); // PB-01 police coordination
     r.radical = init ? tt : r.radical + (tt - r.radical) * 0.04;
     radPop += r.radical * r.pop;
   }
   c.radicalism = radPop / pop;
+  for (const r of regs) adaptSolRef(r, init); // SOL-SHOCK-01: people get used to their living standard
   c.stats.pop = pop; c.stats.sol = sol; c.stats.literacy = regs.reduce((s, r) => s + r.literacy * r.pop, 0) / pop;
   // industry: share of the population employed in manufacturing buildings (2,000 workers per level, as LEVEL_WORKERS in economy)
   c.stats.industry = regs.reduce((s, r) => s + (r.buildings.textile_mill + r.buildings.ironworks + r.buildings.tool_works + r.buildings.arms_works + r.buildings.luxury_workshop) * 2000, 0) / pop;

@@ -245,6 +245,8 @@ export interface Region {
   prodRel?: number;
   /** Value added last month at constant 1836 base prices (real); absent in older saves. */
   outputReal?: number;
+  /** SOL-SHOCK-01: the living standard people are used to (follows `sol` over three years); absent in older saves. */
+  solRef?: number;
   /** Absolute employed population and monthly wage per worker, indexed by STRATA. Optional for legacy saves. */
   employment?: number[];
   wages?: number[];

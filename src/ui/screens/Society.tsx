@@ -7,6 +7,7 @@ import { Sec, Metric, LineChart, QualityMark, HBars, Donut, useWidth, useSort } 
 import { STRATA_VI, GOOD_VI, fmt, pct, compact, money } from '../i18n/vi';
 import type { Good } from '../../engine/types';
 import { ACCEPT_VI, DISCRIMINATION, acceptanceOf } from '../../engine/systems/acceptance';
+import { hardship } from '../../engine/systems/hardship';
 import { lawVi } from '../i18n/vi';
 import { viewedId, monthYear, focusRegion, regionName, STRATA_COL, YoY } from './common';
 import { ui } from '../game/ui';
@@ -32,12 +33,13 @@ export function SocietyScreen({ st, tab }: { st: GameState; tab: string }) {
   const solB = bins(regs.map((r) => ({ pop: r.pop, v: r.sol })), solEdges);
   const litEdges = [0, 0.1, 0.25, 0.5, 0.75, 1.0001]; const litB = bins(regs.map((r) => ({ pop: r.pop, v: r.literacy })), litEdges);
   const radical = regs.reduce((s, r) => s + r.radical * r.pop, 0) / pop; const unrest = regs.reduce((s, r) => s + r.unrest * r.pop, 0) / pop;
+  const hard = regs.reduce((s, r) => s + hardship(r) * r.pop, 0) / pop; // SOL-SHOCK-01
   return (
     <div class="pad">
       <div class="metrics">
         <Metric label="Dân số" icon="population" value={compact(c.stats.pop)} d={<YoY h={h} k="pop" />} spark={h.map((x) => x.pop)} q={e ? { quality: e.population.quality, sources: e.population.sources as any, method: e.population.method } : null} tip={{ title: 'Dân số', lines: e ? [['Khởi đầu 1836 (CSDL)', compact((e.population as any).value ?? 0)], ['Hiện tại (mô phỏng)', compact(c.stats.pop)]] : [['Hiện tại', compact(c.stats.pop)]], note: `Số liệu ${monthYear(st)}. Ký hiệu cạnh nhãn: độ tin cậy của số liệu khởi đầu.` }} />
         <Metric label="Biết chữ" icon="literacy" value={pct(c.stats.literacy)} d={<YoY h={h} k="literacy" />} spark={h.map((x) => x.literacy)} />
-        <Metric label="Mức sống TB" icon="society" value={fmt(c.stats.sol, 2)} d={<span class="dim">chỉ số mô phỏng</span>} />
+        <Metric label="Mức sống TB" icon="society" value={fmt(c.stats.sol, 2)} d={hard >= 0.005 ? <span class="neg">tụt {fmt(hard, 2)} so với mức quen</span> : <span class="dim">chỉ số mô phỏng</span>} />
         <Metric label="Cực đoan · bất ổn" icon="radical" value={`${pct(radical)} · ${pct(unrest)}`} d={c.famine > 0.01 ? <span class="neg">thiếu lương thực {pct(c.famine)}</span> : <span class="dim">không có nạn đói</span>} />
       </div>
       <Sec title="Cơ cấu tầng lớp" icon="people" x={`${regs.length} vùng`}>

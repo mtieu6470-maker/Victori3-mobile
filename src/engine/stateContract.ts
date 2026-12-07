@@ -43,6 +43,7 @@ export function validateRegionRecord(v: unknown, path: string): void {
   if (strata.length !== STRATA.length) fail(`${path}.strata`, `must have ${STRATA.length} entries`);
   strata.forEach((x, i) => nonNeg(x, `${path}.strata[${i}]`));
   for (const k of ['literacy', 'sol', 'devastation'] as const) unit(r[k], `${path}.${k}`);
+  if (r.solRef !== undefined) unit(r.solRef, `${path}.solRef`); // SOL-SHOCK-01
   for (const k of ['unrest', 'radical', 'nationalism'] as const) nonNeg(r[k], `${path}.${k}`);
   numRecord(r.buildings, `${path}.buildings`, nonNeg);
   strings(r.res, `${path}.res`);

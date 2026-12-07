@@ -23,6 +23,8 @@ import { viewedId, canCommand, send, IG_COL, leaderName } from './common';
 import { ui } from '../game/ui';
 import { AGIT, MOVE, MOVEMENTS } from '../../engine/systems/movements';
 import { IGACT, IGACT_VI, authorityOf, authorityUsed, type IgAction } from '../../engine/systems/decrees';
+import { SOL_SHOCK, igHardship } from '../../engine/systems/hardship';
+import { regionsOf } from '../../engine/cache';
 
 const mood = (a: number): [string, string] => (a >= 5 ? ['Hài lòng', 'up'] : a <= -5 ? ['Phẫn nộ', 'down'] : a < -1 ? ['Bất mãn', 'warn'] : ['Trung lập', 'flat']);
 const LAW_COLS: [string, LawGroup[]][] = [['Cơ cấu quyền lực', ['governance', 'power', 'bureaucracy', 'internal_security', 'policing', 'army']], ['Kinh tế', ['economy', 'trade', 'taxation', 'labor', 'colonization']], ['Xã hội', ['church', 'press', 'education', 'citizenship', 'migration', 'welfare', 'health', 'women', 'children']]];
@@ -218,6 +220,7 @@ function InstitutionsTab({ st }: { st: GameState }) {
 function IGTab({ st }: { st: GameState }) {
   const id = viewedId(st); const c = st.countries[id]; const [ref, w] = useWidth<HTMLDivElement>(); const mine = canCommand(st, id);
   const igs = [...IGS].sort((a, b) => c.igs[b].clout - c.igs[a].clout); const wide = w >= 560;
+  const hard = igHardship(regionsOf(st, id)); // SOL-SHOCK-01
   const free = authorityOf(c) - authorityUsed(c);
   // IGACT-01: bolster or suppress with authority
   const act = (g: IG, a: IgAction) => { const on = c.igActions?.[g] === a; void send({ type: 'ig_action', ig: g, action: on ? null : a }, `${IG_VI[g]}: ${on ? `bỏ ${IGACT_VI[a].toLowerCase()}` : IGACT_VI[a].toLowerCase()}`); };
@@ -229,12 +232,12 @@ function IGTab({ st }: { st: GameState }) {
           <tr key={g} style="cursor:default">
             <td><span class="cell-ic"><span class="sw" style={`background:${IG_COL[g]}`} /><span><div class="nm">{IG_VI[g]}</div>{c.igLeaders?.[g] && <div class="sub"><Tip c={leaderTip(c.igLeaders[g]!)}><span>Lãnh đạo: {c.igLeaders[g]!.name}{c.igLeaders[g]!.historical ? ' (lịch sử)' : ''} · <b>{IDEOLOGIES[c.igLeaders[g]!.ideology]?.vi}</b></span></Tip></div>}{!wide && <div class="sub" style="white-space:normal">+ {pro} · − {con}</div>}{(mine || c.igActions?.[g]) && <div class="row" style="gap:4px;margin-top:4px">{(['bolster', 'suppress'] as const).map((a) => { const on = c.igActions?.[g] === a; return <button key={a} class={`btn sm${on ? ' on' : ''}`} disabled={!mine || (!on && !c.igActions?.[g] && free < IGACT.cost)} onClick={() => act(g, a)}>{IGACT_VI[a]}{on ? ' ✓' : ''}</button>; })}</div>}</span></span></td>
             <td style="min-width:92px"><div class="bal"><span class="bar" style="width:52px"><i style={`width:${ig.clout * 100}%;background:${IG_COL[g]}`} /></span><span class="num">{pct(ig.clout)}</span></div></td>
-            <td class="r"><span class={`tag ${cls}`}>{m}</span><div class="sub num">{ig.approval >= 0 ? '+' : '−'}{fmt(Math.abs(ig.approval), 1)}</div></td>
+            <td class="r"><span class={`tag ${cls}`}>{m}</span><div class="sub num">{ig.approval >= 0 ? '+' : '−'}{fmt(Math.abs(ig.approval), 1)}</div>{(hard[g] ?? 0) * SOL_SHOCK.approval >= 0.5 && <div class="sub num neg">khó khăn −{fmt((hard[g] ?? 0) * SOL_SHOCK.approval, 1)}</div>}</td>
             {wide && <td class="muted" style="white-space:normal;font-size:13px">{pro}</td>}
             {wide && <td class="muted" style="white-space:normal;font-size:13px">{con}</td>}
           </tr>); })}</tbody>
       </table>
-      <div class="note">Ảnh hưởng phụ thuộc cơ cấu dân cư và luật quyền lực; thái độ (−10…+10) tính theo luật hiện hành và mức sống. Ủng hộ/phản đối là sở thích luật của nhóm trong mô phỏng. Củng cố (ảnh hưởng ×{IGACT.bolster}, thái độ +{IGACT.bolsterApproval}) hoặc đàn áp (ảnh hưởng ×{IGACT.suppress}, thái độ {IGACT.suppressApproval}) mỗi nhóm giữ {IGACT.cost} quyền lực; còn trống {fmt(free)}/{fmt(authorityOf(c))}.</div>
+      <div class="note">Ảnh hưởng phụ thuộc cơ cấu dân cư và luật quyền lực; thái độ (−10…+10) tính theo luật hiện hành và mức sống; khi mức sống nơi thành viên của nhóm sinh sống tụt dưới mức họ đã quen, nhóm mất thêm thái độ (dòng «khó khăn»). Ủng hộ/phản đối là sở thích luật của nhóm trong mô phỏng. Củng cố (ảnh hưởng ×{IGACT.bolster}, thái độ +{IGACT.bolsterApproval}) hoặc đàn áp (ảnh hưởng ×{IGACT.suppress}, thái độ {IGACT.suppressApproval}) mỗi nhóm giữ {IGACT.cost} quyền lực; còn trống {fmt(free)}/{fmt(authorityOf(c))}.</div>
     </div>
   );
 }
