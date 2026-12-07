@@ -8,6 +8,7 @@ import { IGS } from '../../engine/types';
 import { adminCoverage } from '../../engine/systems/bureaucracy';
 import { influenceCapacity, influenceUse } from '../../engine/systems/influence';
 import { lowestWarSupport } from '../../engine/systems/warSupport';
+import { formablesOf, formationBlocker } from '../../engine/systems/formation';
 import { IG_VI } from '../i18n/vi';
 
 export type AlertLevel = 'danger' | 'warn' | 'info';
@@ -41,6 +42,8 @@ export function alertsFor(st: GameState, c: Country | undefined): Alert[] {
   if (u.total > influenceCapacity(st, c) + 1e-9)
     out.push({ id: 'influence', icon: 'diplomacy', level: 'warn', title: 'Vượt ảnh hưởng ngoại giao', go: ['diplomacy', 'relations'], text: 'Cam kết ngoại giao vượt khả năng: không thể nhận thêm cam kết mới cho tới khi bỏ bớt một số cam kết.' });
   // idle levers
+  for (const f of formablesOf(st, c)) if (!formationBlocker(st, c, f)) // FORM-01
+    out.push({ id: `form_${f.id}`, icon: 'crown', level: 'info', title: `Có thể thống nhất nước ${f.name_vi}`, go: ['chronicle', 'decisions'], text: 'Đã nắm đủ vùng đất của dân tộc: có thể tuyên bố thống nhất (Biên niên → Nhiệm vụ & quyết định).' });
   if (c.budget.construction > 0 && !st.constructionProjects.some((p) => p.countryId === c.id && p.funding === 'state'))
     out.push({ id: 'construction', icon: 'construction', level: 'info', title: 'Hàng đợi xây dựng nhà nước trống', go: ['economy', 'construction'], text: 'Ngân sách xây dựng đang chi mà không có công trình nào. Đặt xây công trình mà thị trường đang thiếu.' });
   return out;

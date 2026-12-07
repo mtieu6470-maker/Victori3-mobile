@@ -42,6 +42,7 @@ import { powerBlocsMonth } from './systems/powerBlocs';
 import { leagueMonth } from './systems/league';
 import { blocsMonth } from './systems/blocs';
 import { settlementsMonth } from './systems/settlements';
+import { formationMonth } from './systems/formation';
 import { leaders20Month } from './systems/leaders20';
 import { regimesMonth } from './systems/regimes';
 import { worldWarsMonth } from './systems/worldWars';
@@ -99,6 +100,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'growth', run: growthMonth },
   { name: 'world-wars', run: worldWarsMonth },
   { name: 'settlements', run: settlementsMonth },
+  { name: 'formation', run: formationMonth }, // FORM-01
   { name: 'blocs', run: blocsMonth },
   { name: 'power-blocs', run: powerBlocsMonth },
   { name: 'interests', run: interestsMonth },

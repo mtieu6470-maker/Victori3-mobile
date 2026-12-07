@@ -1,5 +1,6 @@
 // Player command API. Every command calls the SAME functions the AI uses, so the player plays by the AI's rules.
 // The UI layer must only issue these commands (no rule logic in the UI).
+import { formNation, formableById } from './systems/formation';
 import { reshuffleGovernment } from './systems/government';
 import { releaseNation } from './systems/independence';
 import { setTradePolicy, tradePolicyBlocker } from './systems/tradePolicy';
@@ -84,6 +85,7 @@ export type Command =
   | { type: 'interest'; region: string; on: boolean }
   | { type: 'ig_action'; ig: IG; action: 'bolster' | 'suppress' | null }
   | { type: 'reshuffle_government'; igs: IG[] }
+  | { type: 'form_nation'; formable: string }
   | { type: 'decree'; region: string; decree: DecreeType; on: boolean }
   | { type: 'invite_agitator'; id: string }
   | { type: 'offer_white_peace'; war: string }
@@ -144,6 +146,7 @@ export function validateCommand(st: GameState, me: { id: string }, cmd: Command)
     case 'subsidize': return (BUILDINGS as readonly string[]).includes(cmd.building) && typeof cmd.on === 'boolean' ? null : 'Invalid subsidy';
     case 'consumption_tax': return (HOUSEHOLD_GOODS as readonly string[]).includes(cmd.good) && typeof cmd.on === 'boolean' ? null : 'Invalid consumption tax';
     case 'release_nation': return typeof cmd.nation === 'string' && typeof cmd.subject === 'boolean' ? null : 'Invalid release';
+    case 'form_nation': return typeof cmd.formable === 'string' ? null : 'Invalid nation';
     case 'reshuffle_government': return Array.isArray(cmd.igs) && cmd.igs.every((x) => typeof x === 'string') ? null : 'Invalid government';
     case 'ig_action': return typeof cmd.ig === 'string' && (cmd.action === null || cmd.action === 'bolster' || cmd.action === 'suppress') ? null : 'Invalid interest-group action';
     case 'trade_policy': return typeof cmd.good === 'string' && (cmd.stance === null || cmd.stance === 'protect' || cmd.stance === 'open') ? null : 'Invalid trade policy';
@@ -232,6 +235,7 @@ export function execute(st: GameState, cmd: Command): CommandResult {
     case 'set_doctrine': me.army.doctrine = cmd.doctrine === 'balanced' ? undefined : cmd.doctrine; if (!me.army.doctrine) delete me.army.doctrine; return { ok: true };
     case 'propose_pact': { if (!st.countries[cmd.target]) return { ok: false, reason: 'Unknown country' }; const why = proposePact(st, me.id, cmd.target, cmd.articles, cmd.years); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'decree': { if (!cmd.on) { revokeDecree(me, cmd.region, cmd.decree); return { ok: true }; } const why = issueDecree(st, me, cmd.region, cmd.decree); return why ? { ok: false, reason: why } : { ok: true }; }
+    case 'form_nation': { const f = formableById(cmd.formable); if (!f) return { ok: false, reason: 'No such nation' }; const why = formNation(st, me, f); return why ? { ok: false, reason: why } : { ok: true }; } // FORM-01
     case 'reshuffle_government': { const why = reshuffleGovernment(st, me, cmd.igs); return why ? { ok: false, reason: why } : { ok: true }; } // GOV-02
     case 'ig_action': { const why = setIgAction(me, cmd.ig, cmd.action); return why ? { ok: false, reason: why } : { ok: true }; }
     case 'interest': { if (!cmd.on) { revokeInterest(me, cmd.region); return { ok: true }; } const why = declareInterest(st, me, cmd.region); return why ? { ok: false, reason: why } : { ok: true }; }

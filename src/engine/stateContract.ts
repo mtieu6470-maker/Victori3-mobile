@@ -332,6 +332,7 @@ export function validateNestedState(st: GameState): void {
     if (!['active', 'completed', 'expired', 'abandoned'].includes(j.status as string)) fail(`${p}.status`, 'unknown journal status');
     if (!['regime', 'decolonisation', 'call_to_arms', 'bloc_invite', 'subject_request', 'independence_movement'].includes(j.kind as string)) fail(`${p}.kind`, 'unknown journal kind');
   });
+  if (s.formedNations !== undefined) for (const [k, v] of Object.entries(obj(s.formedNations, 'formedNations'))) str(v, `formedNations.${k}`); // FORM-01
   if (s.regimesApplied !== undefined) arr(s.regimesApplied, 'regimesApplied').forEach((x, i) => str(x, `regimesApplied[${i}]`));
   if (s.worldWars !== undefined) for (const [k, v] of Object.entries(obj(s.worldWars, 'worldWars'))) { const r = obj(v, `worldWars.${k}`); if (r.war !== null) str(r.war, `worldWars.${k}.war`); bool(r.ended, `worldWars.${k}.ended`); for (const [m, c] of Object.entries(obj(r.joined, `worldWars.${k}.joined`))) str(c, `worldWars.${k}.joined.${m}`); }
   if (s.un !== undefined) {

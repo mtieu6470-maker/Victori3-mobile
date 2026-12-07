@@ -16,6 +16,7 @@ import { game } from '../game/controller';
 import type { LawGroup } from '../../engine/data/dbTypes';
 import { journalGoals, regimeEvent, regimeEntryKind } from '../../engine/systems/regimes';
 import { decolRecord } from '../../engine/systems/decolonisation';
+import { FORM, formablesOf, formationBlocker, formedBy, homelandOf } from '../../engine/systems/formation';
 import { PRINCIPLE_VI, JoinPreview } from './PowerBlocs';
 import { MOVEMENT_ACTIONS, MovementDetail } from './SubjectsPanel';
 import { lawUnlocked, LAW_TECH } from '../../engine/laws';
@@ -179,6 +180,25 @@ function Missions({ st, id, mine }: { st: GameState; id: string; mine: boolean }
   );
 }
 
+/** FORM-01: the nation this country can unify, how much of its homeland it holds and who holds the rest. */
+const FORM_WHY: Record<string, string> = { 'A subject cannot form a nation': 'một chư hầu không thể tuyên bố thống nhất', 'Holds too little of the homeland': 'chưa nắm đủ vùng đất của dân tộc', 'No government': 'không có chính quyền' };
+function FormationSection({ st, id, mine }: { st: GameState; id: string; mine: boolean }) {
+  const c = st.countries[id]; if (!c?.alive || c.decentralized) return null;
+  return <>{formablesOf(st, c).map((f) => {
+    const by = formedBy(st, f); const h = homelandOf(st, id, f.nation); const why = formationBlocker(st, c, f);
+    return (
+      <section class="journal" key={f.id}>
+        <header><Icon name="crown" /><h4>Thống nhất nước {f.name_vi}</h4><span class="ctx">{by ? 'đã thành lập' : `${pct(h.share)} / ${pct(FORM.minShare)}`}</span></header>
+        {by ? <div class="s">{by === id ? `${c.nameVi} đã thống nhất ${nationVi(f.nation)} thành nước ${f.name_vi}.` : `${shortName(st, by)} đã thống nhất nước ${f.name_vi}.`}</div> : <>
+          <div class="s">Nắm {pct(h.share)} dân số vùng đất của {nationVi(f.nation)} (trực tiếp {pct(h.own / Math.max(1, h.total))}, qua chư hầu {pct(h.subjects / Math.max(1, h.total))}); cần {pct(FORM.minShare)}. Chinh phục, bắt làm chư hầu hoặc thu phục các nước cùng dân tộc để đạt ngưỡng.</div>
+          <div class="s dim">Phần còn lại: {h.holders.slice(0, 6).map((x) => `${shortName(st, x.id)} ${pct(x.pop / Math.max(1, h.total))}`).join(' · ')}</div>
+          <div class="s dim">Khi thống nhất: đổi tên thành {f.name_vi}, sáp nhập các chư hầu cùng dân tộc, +{FORM.prestige} uy tín, +{FORM.legitimacy} chính danh, tuyên bố chủ quyền phần đất còn lại (trừ thủ đô nước khác).</div>
+          {mine && <div style="margin-top:6px"><button class="btn sm primary" disabled={!!why} onClick={() => send({ type: 'form_nation', formable: f.id }, `Đã tuyên bố thống nhất nước ${f.name_vi}`)}>{why ? `Chưa thể: ${FORM_WHY[why] ?? why}` : `Tuyên bố thống nhất nước ${f.name_vi}`}</button></div>}
+        </>}
+      </section>);
+  })}</>;
+}
+
 function Decisions({ st }: { st: GameState }) {
   const id = viewedId(st); const pend = st.pendingPlayerDecisions; const mine = canCommand(st, id);
   const windows = data().db.decision_windows.filter((w) => w.entity === id);
@@ -188,6 +208,7 @@ function Decisions({ st }: { st: GameState }) {
     <div class="pad">
       <StoryJournalSection st={st} id={id} />
       <Missions st={st} id={id} mine={mine} />
+      <FormationSection st={st} id={id} mine={mine} />
       {st.mode === 'sandbox' && <div class="banner"><Icon name="scroll" /><div class="grow">Sandbox không có cửa sổ quyết định lịch sử; biến cố xuất hiện theo cùng hệ thống mô phỏng.</div></div>}
       {pend.map((p) => { const w = data().db.decision_windows.find((x) => x.id === p.windowId); if (!w) return null; return (
         <section class="journal" key={p.id}>

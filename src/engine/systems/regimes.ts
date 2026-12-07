@@ -27,6 +27,7 @@ import { dateStr, dateToTick, log, newId, rand } from '../core';
 import { createNation } from '../world';
 import { setLaw, govLabelFor, leaderTitle, generatedName } from './politics';
 import { isColonialRegion } from './growth';
+import { markFormedByRegime } from './formation';
 import { answerCallToArms, refuseCallToArms } from './diplomacy';
 import { DECOL_PARAMS, decolRecord, playerDecolonisation, grantIndependence, refuseIndependence } from './decolonisation';
 import type { LawGroup } from '../data/dbTypes';
@@ -125,6 +126,7 @@ export function applyRegimeEvent(st: GameState, e: RegimeEvent, c: Country): voi
   const oldVi = c.nameVi;
   if (e.rename) {
     c.name = e.name_en; c.nameVi = e.name_vi;
+    markFormedByRegime(st, e.id, c.id); // FORM-01
     c.leader = newLeader(st, c, e); c.heir = null;
   }
   c.govLabel = govLabelFor(c);

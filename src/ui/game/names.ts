@@ -16,9 +16,19 @@ export function fullName(st: GameState | null, id: string): string {
   const c = st?.countries[id]; if (c?.nameVi) return c.nameVi;
   return data().entity.get(id)?.vi ?? c?.name ?? id;
 }
+/**
+ * Short names after a rename during play (a unification, FORM-01, or a regime change of the record), by the new full
+ * name. A renamed country that is not listed keeps the short name above (France stays “Pháp” in every republic).
+ */
+const RENAMED: Record<string, string> = {
+  'Đức': 'Đức', 'Ý': 'Ý', 'Romania': 'Romania', 'Vương quốc Ý': 'Ý', 'Cộng hòa Ý': 'Ý', 'Đế quốc Đức': 'Đức', 'Cộng hòa Weimar': 'Đức', 'Đế chế Đức (Quốc xã)': 'Đức',
+  'Trung Hoa Dân Quốc': 'Trung Hoa Dân Quốc', 'Cộng hòa Nhân dân Trung Hoa': 'Trung Quốc', 'Cộng hòa Thổ Nhĩ Kỳ': 'Thổ Nhĩ Kỳ', 'Nước Nga Xô viết': 'Nga Xô viết',
+  'Liên bang Cộng hòa Xã hội chủ nghĩa Xô viết': 'Liên Xô', 'Liên bang Nga': 'Nga', 'Iran triều Pahlavi': 'Iran', 'Cộng hòa Hồi giáo Iran': 'Iran',
+};
 /** Short names that changed during 1836–1936, by the first year of each name (sources in historical_data/identity/local_names.json). */
 const DATED: Record<string, [number, string][]> = { VNM: [[1804, 'Việt Nam'], [1839, 'Đại Nam']] };
 export function shortName(st: GameState | null, id: string): string {
+  const renamed = st?.countries[id]?.nameVi; if (renamed && RENAMED[renamed]) return RENAMED[renamed];
   const dated = DATED[id];
   if (dated) { const y = st?.date.y ?? 1836; return [...dated].reverse().find(([from]) => y >= from)?.[1] ?? dated[0][1]; }
   if (SHORT[id]) return SHORT[id];

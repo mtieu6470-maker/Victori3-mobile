@@ -397,6 +397,8 @@ export interface GameState {
   journal?: JournalEntry[];
   /** REGIME-01a: Historical Mode regime changes already applied (or found not applicable). */
   regimesApplied?: string[];
+  /** FORM-01: formable nation id -> the state that formed it. */
+  formedNations?: Record<string, string>;
   /** WW-01b: progress of the historical world wars (Historical Mode). */
   worldWars?: Record<string, { war: string | null; ended: boolean; joined: Record<string, string> }>;
   /** DIPLO-PLAY-01: active diplomatic plays (crises before a war). Absent in older saves. */

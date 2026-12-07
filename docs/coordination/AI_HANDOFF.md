@@ -1,3 +1,75 @@
+## 2026-12-07 — FORM-01: forming Germany, Italy and Romania (Claude)
+
+V3 reference: a country of a divided nation proclaims the united nation once it holds enough of the nation's homeland. The rules and numbers here are original.
+
+**Gap this closes:**
+- The political-entity registry already said "GER: formable through unification mechanics in both modes", but no such mechanism existed.
+- A player playing Prussia or Sardinia in Historical Mode is exempt from the recorded unification (`noPlayerActor`), so they could never unify their nation.
+- In Sandbox nothing unified at all.
+
+**New `src/engine/systems/formation.ts`:**
+- `FORMABLES`: Germany (german), Italy (italian), Romania (romanian), as in the registry.
+- `homelandOf(st, id, nation)`: the population of every region whose culture belongs to the nation. It reports the share held directly and through subjects, and the other holders.
+- Who can form, `formationBlocker`:
+  - a sovereign country whose capital culture belongs to the nation;
+  - not a subject and not decentralised;
+  - holding ≥ 50% of the homeland population (`FORM.minShare`), with subjects counting.
+- What forming does, `formNation`:
+  - renames the country to Đức / Ý / Romania;
+  - annexes its subjects of the same nation;
+  - prestige +20, legitimacy +10;
+  - claims on the rest of the homeland, never on another state's capital;
+  - logs the event.
+- A nation forms once. `formedBy` counts it as formed while the forming state is alive, or while a state with the nation's tag exists. Example: `ROM` created by the 1859 Romanian union decision window.
+- **AI:** `formationMonth` runs as a monthly system after the settlements. The AI forms as soon as it can, in Sandbox only. In Historical Mode the record drives AI unifications. `regimes.ts` marks the nation formed when a unification regime change of the record renames its holder (GER-1871-01, ITA-1861-03).
+
+**Other changes:**
+- `form_nation {formable}` command.
+- Optional `GameState.formedNations`, validated in `stateContract.ts`.
+- **Journal → Nhiệm vụ & quyết định:** "Thống nhất nước X" shows:
+  - the share against 50%, split into direct and through subjects;
+  - the other holders with their shares;
+  - the effects;
+  - a button that gives the exact reason when forming is blocked.
+- **ALERTS-01:** an info alert "Có thể thống nhất nước X" when forming is possible.
+- **Fixed a pre-existing display bug in `src/ui/game/names.ts`:**
+  - A renamed country kept its short name on the map and in lists. Prussia still showed "Phổ" after the German Empire of 1871, Sardinia "Sardegna" after the Kingdom of Italy, the Qing "Đại Thanh" after 1912, and the Ottomans "Ottoman" after 1922.
+  - `RENAMED` maps the new full names to short names, e.g. "Đế quốc Đức" → "Đức".
+  - Unlisted renamed countries keep their curated short name, so France stays "Pháp".
+
+**Tests:** `tests/formation.test.ts` (3 tests):
+- **Prussia:**
+  - 37% of the homeland is refused, as is a nation that is not its own or an unknown one;
+  - with Hanover, Saxony and Württemberg as subjects it reaches ≥ 50%, the alert appears, and forming succeeds;
+  - after forming: name, short name "Đức", the subjects merged, prestige and legitimacy, claims on every non-capital German region it does not hold, nobody else may form, and save/validate round-trips.
+- **Who forms:**
+  - a subject cannot form;
+  - with Two Sicilies and Tuscany as subjects, the AI Sardinia forms Italy in Sandbox but not in Historical Mode.
+- **Already formed:**
+  - a state created with the ROM tag counts as Romania formed;
+  - the 1871 and 1861 regime changes mark Germany and Italy formed and show "Đức" and "Ý".
+
+**Checks:**
+- `tsc` clean; `npm run build` passes;
+- regimes, settlements and post-war regime tests (19) pass;
+- screenshots of the journal (Prussia in Sandbox at 37%/50%; Sardinia in Historical Mode at 18%/50%) show no page errors.
+- full suite: 103 files, 603/603 tests passed.
+
+**Measured** (observer runs, `fm.mts`):
+- **Historical seed 1, 1836–1876:**
+  - Italy is marked formed by Sardinia in 1861 and Germany by Prussia in 1871, both from the record's regime changes;
+  - the AI's formation rule does not run in this mode;
+  - Romania was not formed by 1876. The 1857–62 union decision window did not merge the principalities in this run; that window is pre-existing behaviour.
+- **Sandbox seeds 1 and 2, 1836–1896:**
+  - Prussia formed Germany in 1861 (seed 1) and 1860 (seed 2), by conquering German regions through its ordinary wars;
+  - Italy never formed: Sardinia stayed at 17–18% and the Two Sicilies at 33–36% of the Italian homeland;
+  - Romania never formed: Wallachia and Moldavia remain Ottoman subjects.
+  - The AI has no war goal to take a whole state of its nation; FORM-02 addresses this.
+
+**Not done:**
+- no V3 "leadership" contest between candidates (Prussia against Austria);
+- the formed country keeps its old flag and map colour;
+- Romania in Historical Mode depends on the 1857–62 decision window;
 ## 2026-12-07 — GOV-02: the player forms the government (Claude)
 
 V3 reference: the player chooses which interest groups form the government. The rules and numbers here are original.
