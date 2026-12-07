@@ -13,7 +13,8 @@ import { Icon } from '../components/icons';
 import { lawUnlocked, LAW_TECH } from '../../engine/laws';
 import { LAW_MODS } from '../../engine/lawsExtended';
 import { IDEOLOGIES, type IGLeader } from '../../engine/systems/igLeaders';
-import { GOV, RESHUFFLE, coupRisk, partyName, reshuffleBlocker, revolutionRisk, voteShareOf } from '../../engine/systems/government';
+import { GOV, RESHUFFLE, coupRisk, partyName, reshuffleBlocker, voteShareOf } from '../../engine/systems/government';
+import { civilWarOf, revolutionBackers, revolutionPressure, revolutionSpeed } from '../../engine/systems/revolution';
 import { useState } from 'preact/hooks';
 import { INSTITUTIONS, INSTITUTION_IDS, institutionCap, institutionCostShare, institutionLevel } from '../../engine/systems/institutions';
 import { leaderTitle } from '../../engine/systems/politics';
@@ -166,7 +167,10 @@ function ReshuffleBox({ st, c }: { st: GameState; c: GameState['countries'][stri
 function GovernmentSec({ st, c }: { st: GameState; c: GameState['countries'][string] }) {
   const g = c.government; if (!g) return null;
   const votes = g.votes ? Object.entries(g.votes).sort((a, b) => b[1] - a[1]) : [];
-  const rev = revolutionRisk(c), coupP = coupRisk(st, c);
+  const coupP = coupRisk(st, c);
+  // REVOLT-01: the revolution clock, its monthly progress and backers, or the civil war under way
+  const cw = civilWarOf(st, c.id), clock = c.revolution, press = revolutionSpeed(c), backers = revolutionPressure(c) > 0 ? revolutionBackers(c) : [];
+  const running = press > 0 && backers.length > 0;
   const yrs = (t: number) => `${Math.floor(t / 12) + 1836}`;
   return (
     <Sec title="Chính phủ" x={g.elections ? `bầu cử kế tiếp ${yrs(g.nextElection)}` : 'không có bầu cử'} icon="politics">
@@ -174,9 +178,11 @@ function GovernmentSec({ st, c }: { st: GameState; c: GameState['countries'][str
       {g.party && <div class="kv"><span class="k">Đảng lãnh đạo</span><span class="v">{partyName(st, c, g.party)}</span></div>}
       {votes.length > 0 && <div style="margin:6px 0"><div class="sub">Kết quả bầu cử {yrs(g.since)}</div>{votes.map(([p, v]) => <div class="gauge" key={p}><span>{partyName(st, c, p)}</span><Bar frac={v} /><b class="num">{pct(v)}</b></div>)}</div>}
       {canCommand(st, c.id) && <ReshuffleBox st={st} c={c} />}
-      <div class="kv"><span class="k">Nguy cơ cách mạng</span><span class={`v num ${rev > 0.01 ? 'neg' : ''}`}>{rev > 0 ? `${fmt(rev * 100, 1)}%/tháng` : 'thấp'}</span></div>
+      {cw ? <div class="kv"><span class="k">Nội chiến</span><span class="v neg">{cw.name}</span></div>
+        : <div class="kv"><span class="k">Đồng hồ cách mạng</span><span class={`v num ${clock || running ? 'neg' : ''}`}>{clock ? `${fmt(clock.progress * 100, 0)}% ${running ? `(+${fmt(press * 100, 1)}%/tháng)` : '(đang lắng xuống)'}` : running ? `bắt đầu chạy (+${fmt(press * 100, 1)}%/tháng)` : press > 0 ? 'chưa nhóm lợi ích nào ủng hộ' : 'không chạy'}</span></div>}
+      {!cw && running && <div class="kv"><span class="k">Nhóm ủng hộ cách mạng</span><span class="v">{backers.map((g) => IG_VI[g]).join(', ')}</span></div>}
       <div class="kv"><span class="k">Nguy cơ đảo chính</span><span class={`v num ${coupP > 0 ? 'neg' : ''}`}>{coupP > 0 ? `${fmt(coupP * 100, 1)}%/tháng` : 'thấp'}</span></div>
-      <div class="note">Nhóm trong chính phủ hài lòng hơn (+1,5) và đẩy nhanh cải cách họ ủng hộ; nhóm đối lập kìm lại. {g.elections ? 'Bầu cử 4 năm một lần: phiếu theo ảnh hưởng và thái độ của từng nhóm; đảng của nhóm được tạo từ hệ tư tưởng lãnh đạo.' : 'Không có bầu cử: người cầm quyền dựa vào các nhóm mạnh nhất không chống đối.'} Quân đội bất mãn, mạnh mà bị gạt khỏi chính phủ có thể đảo chính.</div>
+      <div class="note">Nhóm trong chính phủ hài lòng hơn (+1,5) và đẩy nhanh cải cách họ ủng hộ; nhóm đối lập kìm lại. {g.elections ? 'Bầu cử 4 năm một lần: phiếu theo ảnh hưởng và thái độ của từng nhóm; đảng của nhóm được tạo từ hệ tư tưởng lãnh đạo.' : 'Không có bầu cử: người cầm quyền dựa vào các nhóm mạnh nhất không chống đối.'} Quân đội bất mãn, mạnh mà bị gạt khỏi chính phủ có thể đảo chính. Cách mạng: khi cực đoan cao, chính danh dưới 50 và có nhóm lợi ích bất mãn ủng hộ, đồng hồ cách mạng chạy; đầy 100% thì phe cách mạng chiếm các vùng cực đoan nhất, kéo theo một phần quân đội, và nội chiến nổ ra. Cải cách, hạ cực đoan hoặc nâng chính danh làm đồng hồ lùi lại.</div>
     </Sec>
   );
 }

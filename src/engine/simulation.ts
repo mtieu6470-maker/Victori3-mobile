@@ -56,6 +56,7 @@ import type { Cadence, GameState } from './types';
 import { computeEconomy } from './systems/economy';
 import { populationMonth } from './systems/population';
 import { politicsMonth, secessionCheck } from './systems/politics';
+import { revolutionMonth } from './systems/revolution';
 import { technologyMonth } from './systems/technology';
 import { diplomacyMonth, declareWar } from './systems/diplomacy';
 import { militaryMonth } from './systems/military';
@@ -90,6 +91,7 @@ export const SYSTEMS: SimSystem[] = [
   { name: 'decrees', run: decreesMonth },
   { name: 'movements', run: movementsMonth },
   { name: 'politics', run: politicsMonth },
+  { name: 'revolution', run: revolutionMonth }, // REVOLT-01
   { name: 'government', run: governmentMonth },
   { name: 'decolonisation', run: decolonisationMonth },
   { name: 'independence', run: independenceMonth },

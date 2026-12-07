@@ -93,6 +93,8 @@ export function validateCountryRecord(id: string, v: unknown, path: string): voi
   if (c.pm !== undefined) for (const [b, m] of Object.entries(obj(c.pm, `${path}.pm`))) str(m, `${path}.pm.${b}`);
   if (c.pmManual !== undefined) for (const [b, m] of Object.entries(obj(c.pmManual, `${path}.pmManual`))) bool(m, `${path}.pmManual.${b}`);
   if (c.truce !== undefined) { const t = obj(c.truce, `${path}.truce`); str(t.with, `${path}.truce.with`); tick(t.until, `${path}.truce.until`); }
+  if (c.revolution !== undefined) { const v = obj(c.revolution, `${path}.revolution`); num(v.progress, `${path}.revolution.progress`); tick(v.since, `${path}.revolution.since`); } // REVOLT-01
+  if (c.rebelOf !== undefined) str(c.rebelOf, `${path}.rebelOf`);
   unit(c.famine, `${path}.famine`);
   for (const [g, x] of Object.entries(obj(c.igs, `${path}.igs`))) { const ig = obj(x, `${path}.igs.${g}`); num(ig.clout, `${path}.igs.${g}.clout`); num(ig.approval, `${path}.igs.${g}.approval`); }
   numRecord(c.budget, `${path}.budget`, nonNeg);

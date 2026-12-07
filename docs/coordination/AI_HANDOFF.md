@@ -1,3 +1,130 @@
+## 2026-12-07 — REVOLT-01: revolutions are fought: a revolution clock, a revolutionary state and a civil war (Claude)
+
+Owner request (2026-12-07): "Làm giống victori 3 nhé, victori 3 nổi dậy có event với cả đánh nhau ấy": risings should come with events and real fighting, as in V3.
+
+**Before:** a revolution was one dice roll a month (`revolutionCheck`, chance (radicalism − 0.14) × (55 − legitimacy) × 0.003). It either changed the laws at once or was "crushed" at once: no war, no rebel army, no choice for the player.
+
+**V3 reference** (rules and numbers here are original): a movement that turns revolutionary, backed by an interest group, starts a revolution clock; when the clock runs out, the revolutionaries take states and fight a civil war for the regime.
+
+### The rules
+
+In `src/engine/systems/revolution.ts`, `REVOLT`. These are design parameters, not historical data.
+
+**Clock (`Country.revolution`)**
+- It runs while the old monthly chance is above zero and an interest group with at least 0.5% clout has approval −2 or lower.
+- Each month it gains the old chance × 10: two to three years in a clear crisis (for example radicalism 0.24 and legitimacy 42 gives 26 months).
+- Without that pressure it loses 2 points a month, and the movement "subsides" at zero.
+- Halfway, the government is asked what to do (event below).
+
+**Outbreak (clock full)**
+- A revolutionary state of the country's own nation (`kind 'rebel'`, `rebelOf`) takes control of the most radical home regions, up to radicalism × 1.5 of the home population (8–50%). It never takes the capital or a colony, and owners do not change.
+- Its programme is set by the interest group that leads it:
+  - labour: a socialist one-party state once socialism is known, otherwise wider suffrage;
+  - liberals: wider suffrage, a freer press, the end of serfdom, perhaps a republic;
+  - the peasantry: the end of serfdom and a census vote;
+  - landowners, clergy and officers: reaction.
+- If nothing would change, or there is no region besides the capital, the movement breaks up without a rising.
+- The army splits. Soldiers defect in proportion to the rebel share of the home population × (1.2 − loyalty); loyalty comes from the armed forces' approval and army quality. 1% of the radicals in the rebel regions take up arms.
+- The revolutionary state declares an `overthrow` civil war; nobody is called to either side.
+
+**The rebel state**
+- It recruits up to 2% of the population it controls, pays no upkeep, fights at 0.8 of the government army's quality, and runs no AI but its army budget.
+- It is supplied from the regions it holds. The government is not supplied from its own regions while rebels hold them (`landless` in `military.ts`).
+- This also fixes secession and independence rebels: since MIL-SUPPLY-01 they fought at the 0.1 supply floor because they own no land.
+
+**Fighting and the end**
+- Battles are the usual ones. The rebels' stronghold (their capital) cannot be taken until their war exhaustion reaches 50, counted against the population they control.
+- The government wins once the rebels hold no region; the rebels win through the usual war score.
+- Civil wars have no white peace. After twelve years they go to the government unless the rebels lead.
+- **Triumph:** the programme becomes law (`setLaw`, reason 'revolution') and the rebel leader takes power; legitimacy 55, radicalism × 0.4, and neighbours' radicalism +0.04.
+- **Defeat:** radicalism × 0.6, legitimacy −5.
+
+**Events** (`historical_data/events/story/generic_revolution.json`, original text)
+- The engine raises them through the story-event system (`fireStoryEvent`). An `instance` role lets each revolution fire its own events. The player answers in the journal; the AI picks by weight.
+- `rev_agitation` (halfway): crack down (clock −20 points, legitimacy −3, the leading group angrier), promise reforms (clock −10, the leading group happier), or let them talk.
+- `rev_outbreak`: call up the loyal reserves (army +5%, legitimacy −2) or offer an amnesty (rebel army −25%, legitimacy −4).
+- `rev_triumph` and `rev_crushed`: timed modifiers (a new order, revolutionary fervour, reaction) or a pardon.
+- New story effect: `revolution_progress`. The schema document is updated.
+
+**UI (`Politics.tsx`):** instead of the old monthly risk, the panel shows the revolution clock with its monthly gain and backers, or the civil war under way.
+
+### The 1836 civil wars
+
+The First Carlist War, the Texas Revolution and the Ragamuffin War were broken: they never ended (still running in 1846). After the first version of this change, they ended in their first month, because their rebels started with no army and fought at the supply floor.
+- **Data (`historical_events.json`):** recorded end and winner from CoW Intra-State War Data v4.1 (`cow_intrastate_v41`, already in the repo):
+  - Carlist: 1840-07-15, government;
+  - Texas: 1836-04-22, Texans;
+  - Farroupilha: 1845-03-01, government.
+  - `build-data` checks that the end follows the start and has a winner.
+- **Historical Mode:** these wars end on the recorded date with the recorded winner, with no AI peace before. Seed 1: Texas independent in April 1836 (annexed by the USA in December 1845); the Carlists defeated in July 1840; the Ragamuffins in March 1845.
+- **Both modes:** the rebels start with 2% of the population of the region they hold (Carlists 15,000, Texans 700, Ragamuffins 3,500).
+- **Sandbox seed 1:** the wars are fought out. The government wins all three: Texas in June 1837, the Carlists in August 1837, the Ragamuffins in October 1837.
+  - Each rebel stronghold held for 17–21 months of monthly battles against government armies 12 to 100 times larger (Spain 175,000 against 14,000 Carlists).
+  - Before this change these wars ran until the twelve-year limit (in Sandbox seed 1 the Texas Revolution ended in January 1848). The first version of this change ended them in their first month.
+
+### Save
+
+`Country.revolution` ({progress, since}) and `Country.rebelOf` are optional, and the state contract checks them. Older saves load unchanged. `WarSeed` gains optional `end` and `winner`.
+
+### Tests
+
+`tests/revolution.test.ts`, 11 tests:
+- the clock: pressure, the halfway event answered in the journal, subsiding, a full clock starting the revolution;
+- the programme;
+- the outbreak: regions, army split, a civil war with no allies, supply;
+- home regions only;
+- the stronghold rule and the crushed outcome;
+- the triumph;
+- the 1836 rebel armies;
+- Texas as recorded; the Carlists fought out in Sandbox;
+- the save contract.
+
+### Measured
+
+Observer runs. Baseline = DEMO-02 (commit 31e1608), run side by side from a separate worktree with its own data.
+
+| Run | Similarity 1870 | 1900 | 1910 | Wars ended | Owner of Tomsk |
+|---|---|---|---|---|---|
+| Historical seed 1, before → after | 96.7% → 96.9% | 94.2% → 94.2% | 94.1% → 94.1% | 31 → 33 | Qing → Russia |
+| Historical seed 2, before → after* | 96.9% → 96.9% | 94.2% → 94.2% | 94.1% → 94.2% | 34 → 34 | Russia → Russia |
+
+\* Seed 2 "after" was measured on the build just before the last fix (the "let them talk" option had no effects yet); the other "after" runs are on the final code.
+
+Revolutions (log entries, deduplicated):
+
+| Run | Before | After |
+|---|---|---|
+| Historical seed 1 (to 1911) | 3 instant regime changes (Haiti 1836, Peru 1837, Kandahar 1851), 3 crushed rolls | 31 clocks: 15 subsided, 9 filled without a rising; 6 civil wars (Nejd 1837, 1840, 1845, 1853; Bukhara 1838; Tibet 1838): 1 won, 5 crushed |
+| Historical seed 2 (to 1911)* | 2 regime changes (Egypt 1838, Kandahar 1847), 2 crushed rolls | 34 clocks: 16 subsided, 14 without a rising; 4 civil wars (Nejd 1837, 1840, 1846; Tibet 1838): 1 won, 3 crushed |
+| Sandbox seed 1 (1836–1886) | 1 regime change (Nejd 1837), 2 crushed rolls | 35 clocks: 19 subsided, 8 without a rising; 8 civil wars (Bukhara 1836, 1849; Nejd 1837, 1840, 1846; Tibet 1839, 1843; Egypt 1855, in the Sudan): 2 won, 6 crushed |
+
+- Sandbox seed 1: wars ended 25 → 21; world GDP in 1880 1.53 → 1.57 trillion.
+- Speed: side by side with the baseline (six runs in parallel on four cores, on the build before the last fix): 419–421 → 430–433 ms/month in Historical Mode, 468 → 469 in Sandbox. The final-code runs, made while the test suite ran, took 406 (Historical) and 451 (Sandbox). No clear cost beyond the run-to-run noise; it was not measured on a phone.
+
+**Calibration made during the measurements.** The first version used the old chance per month as the clock's speed, lost 5 points a month and required a backer with 5% clout. It started clocks in every run, but no revolution broke out in 75 years (Historical Mode) or 50 years (Sandbox). The clock counts of that first measurement are not given here: the script counted some log entries more than once, which was fixed before the runs in the tables above. Two causes:
+- **The angry groups are small.** Sandbox seed 1, 1836–1848: the intelligentsia under autocracy (Russia, Austria, the Qing, the Ottoman Empire) had 0–3% clout at approval −2 to −7.
+- **The clock was too slow.** In the countries under pressure (Nejd, the Swiss Confederation, Kandahar) it gained 0.3–0.4 points a month, so it needed 20–30 years.
+
+**Found, not fixed: large countries never come near a revolution.**
+- In Sandbox seed 1, after 1845 only 1–7 countries had radicalism ≥ 0.16 and legitimacy ≤ 50, and none were large: the Swiss Confederation, Kandahar, Khiva, Bukhara, Nejd, Sindh, Peru, Egypt.
+- Median radicalism was 0.08–0.09 and median legitimacy 54–59 (1840–1870).
+- The content groups hold the clout: in 1848 the armed forces had 55–73% clout in Russia, the Ottoman Empire and the Qing, at approval +8.8 to +10.
+- For comparison, the CoW data in the repo (`cow_wars_1816_1914.json`) lists 69 intra-state wars beginning 1836–1886, in Spain, Mexico, Argentina, Colombia, Venezuela, Peru, France (1848, 1871), Austria (1848) and the USA (1861), among others.
+- This is the politics model's calibration (radicalism from living standards, legitimacy, interest-group clout) and needs its own slice.
+
+### Checks
+
+- `npm run data`: passes, 30 warnings (unchanged).
+- `npm run typecheck`: clean.
+- `tests/revolution.test.ts` (11 tests) and the story-event tests pass.
+- Full suite: 111 files, 639/639 passed. The first full run failed one story-pack check (every option needs an effect; "let them talk" had none). The option got its effects and the next full run passed.
+
+### Not done
+
+- Revolutions are led by interest groups, not yet by a movement and its demanded law (MOVE-01 movements exist).
+- Secession and independence risings keep their `independence` wars. They now share the rebel-state supply, recruitment and stronghold rules.
+- The Taiping Rebellion is still only story events (next slice, REVOLT-02). The research agent could not open source pages (DNS errors on fetch), so no new data was added for it.
+- One region still falls in one battle; there are no fronts inside a region.
 ## 2026-12-07 — DEMO-02: medical progress reaches people by schooling; world population back on the historical path (Claude)
 
 Problem (found while checking MIL-CAL-01's Qing outlier): the world grew far too fast. Historical seed 1 at the previous commit (64c8a44):

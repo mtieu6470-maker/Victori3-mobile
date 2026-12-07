@@ -247,47 +247,10 @@ export function politicsMonth(st: GameState) {
         c.ai.cooldowns[`reform:${c.reform.group}`] = st.tick + 60; c.reform = null; c.legitimacy = clamp(c.legitimacy - 3, 0, 100);
       }
     }
-    revolutionCheck(st, c);
   }
 }
 
-/** Revolutions emerge from radicalism and low legitimacy (same rule in both modes). */
-function revolutionCheck(st: GameState, c: Country) {
-  if (c.decentralized || c.radicalism < 0.16 || c.legitimacy > 50) return;
-  const p = (c.radicalism - 0.14) * (55 - c.legitimacy) * 0.003;
-  if (!chance(st, p)) return;
-  const armyLoyalty = c.igs.armed_forces.approval;
-  const crushChance = clamp(0.45 + armyLoyalty * 0.05 + (c.army.quality - 1) * 0.3 - c.radicalism, 0.1, 0.9);
-  if (rand(st) < crushChance) {
-    log(st, { type: 'revolution', text: `A revolution in ${c.name} is crushed.`, textVi: `Cách mạng ở ${c.nameVi} bị dập tắt.`, actors: [c.id] });
-    for (const r of regionsOf(st, c.id)) { r.radical *= 0.6; r.pop *= 0.998; }
-    c.legitimacy = clamp(c.legitimacy - 5, 0, 100);
-    return;
-  }
-  // regime change towards the demands of the strongest liberal/radical groups
-  const before = { ...c.laws };
-  const liberal = c.igs.intelligentsia.clout + c.igs.petty_bourgeoisie.clout + c.igs.industrialists.clout;
-  const changes: [LawGroup, string][] = [];
-  // REGIME-01b: where organised labour dominates the revolution and socialist ideas are known, it installs a
-  // one-party state with a command economy (V3-style); otherwise the liberal path below applies.
-  const socialist = lawUnlocked(c, 'one_party_state') && c.igs.trade_unions.clout > Math.max(0.2, liberal * 0.6) && rand(st) < 0.6;
-  if (socialist) changes.push(['power', 'one_party_state'], ['economy', 'command_economy'], ['press', 'censorship'], ['governance', 'republic']);
-  else if (c.laws.power === 'autocracy' || c.laws.power === 'oligarchy' || c.laws.power === 'theocracy') changes.push(['power', liberal > 0.45 && rand(st) < 0.4 ? 'universal_male_suffrage' : 'census_suffrage']);
-  else if (c.laws.power === 'census_suffrage' && rand(st) < 0.5) changes.push(['power', 'universal_male_suffrage']);
-  if (!socialist && c.laws.press === 'censorship') changes.push(['press', 'limited_press']);
-  if (c.laws.labor === 'serfdom') changes.push(['labor', 'traditional_tenancy']);
-  if (!socialist && c.laws.governance === 'monarchy' && rand(st) < 0.35 + liberal * 0.3) changes.push(['governance', 'republic']);
-  for (const [g, v] of changes) setLaw(st, c, g, v, 'revolution');
-  c.regimeChangedAt = st.tick;
-  c.govLabel = govLabelFor(c);
-  c.leader = { name: generatedName(st, c, leaderTitle({ ...c, leader: { ...c.leader, title: undefined } })), born: st.date.y - 45 - Math.floor(rand(st) * 15), since: st.date.y, historical: false };
-  c.heir = null;
-  c.legitimacy = 55; c.reform = null;
-  for (const r of regionsOf(st, c.id)) r.radical *= 0.4;
-  log(st, { type: 'revolution', text: `Revolution in ${c.name}: the old regime falls.`, textVi: `Cách mạng ở ${c.nameVi}: chế độ cũ sụp đổ.`, actors: [c.id] });
-  // contagion: neighbours with radical populations become more restless
-  for (const oid of bordersOf(st, c.id)) for (const r of regionsOf(st, oid)) r.radical = clamp(r.radical + 0.04, 0, 0.9);
-}
+// REVOLT-01: revolutions now follow a clock and are fought as civil wars (systems/revolution.ts).
 
 export function sharesBorder(st: GameState, a: string, b: string): boolean { return bordersOf(st, a).has(b); }
 

@@ -79,6 +79,8 @@ export interface RegionRecord {
 export interface WarSeed {
   id: string; name: string; attackers: string[]; defenders: string[]; start: string; kind: string;
   war_goals: { by: string; type: string; target: string; regions?: string[] }[]; supporters?: Record<string, string[]>;
+  /** REVOLT-01: recorded end and winner; in Historical Mode the war ends then, as recorded. */
+  end?: string; winner?: 'attackers' | 'defenders';
 }
 
 export interface AllianceSeed { id: string; type: string; members: string[]; start: string; end: string | null; defense: boolean; entente: boolean }

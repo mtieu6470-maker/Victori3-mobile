@@ -650,7 +650,8 @@ function financeMonth(st: GameState, c: Country, gdpYear: number, pop: number, i
   c.tariffIncome = tariff;
   const consumption = consumptionTaxIncome(c, pop); // TAX-CONS-01
   const income = tax + tariff + consumption;
-  const armyCost = (c.army.manpower * SOLDIER_COST(gdpPc, !!c.decentralized)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1) * (1 + mobCostShare(c)); // MIL-03, MOB-02
+  // REVOLT-01: rebel levies live off the land they hold (no upkeep from a treasury)
+  const armyCost = c.kind === 'rebel' ? 0 : (c.army.manpower * SOLDIER_COST(gdpPc, !!c.decentralized)) / 12 * armyFactors(c).cost * (c.army.mobilized ? 1.4 : 1) * (1 + mobCostShare(c)); // MIL-03, MOB-02
   const navyCost = (c.navy.strength * SHIP_COST) / 12;
   const instCost = income * institutionCostShare(c); // INST-01
   const civil = income * (c.budget.admin + c.budget.education + c.budget.health) + instCost;

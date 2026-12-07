@@ -1,0 +1,267 @@
+{
+ "schema": "story_events_v1",
+ "country": "$any",
+ "note": "REVOLT-01 (Claude): events the engine raises for revolutions (systems/revolution.ts); their own trigger never holds. Original text; mechanics inspired by Victoria 3. Roles: $self (the government), $backer (the interest group leading the movement), $rebel (the revolutionary state).",
+ "events": [
+  {
+   "country": "$any",
+   "mode": "both",
+   "trigger": {
+    "conditions": [
+     {
+      "type": "journal_active",
+      "id": "__never__"
+     }
+    ]
+   },
+   "id": "rev_agitation",
+   "title_vi": "Phong trào cách mạng lan rộng",
+   "title_en": "Revolutionary agitation",
+   "text_vi": "Những buổi họp kín đã thành mít tinh công khai. Truyền đơn kêu gọi lật đổ chính phủ dán khắp các phố, và một nhóm lợi ích có thế lực đứng sau phong trào. Nếu không làm gì, sớm muộn sẽ có khởi nghĩa.",
+   "text_en": "Secret meetings have become open rallies. Leaflets calling for the government's overthrow cover the walls, and a powerful interest group stands behind the movement. Left alone, it will end in a rising.",
+   "options": [
+    {
+     "id": "crackdown",
+     "label_vi": "Cho cảnh sát giải tán các cuộc tụ họp",
+     "label_en": "Send the police to break up the meetings",
+     "effects": [
+      {
+       "type": "revolution_progress",
+       "entity": "$self",
+       "delta": -0.2
+      },
+      {
+       "type": "legitimacy",
+       "entity": "$self",
+       "delta": -3
+      },
+      {
+       "type": "ig_approval",
+       "entity": "$self",
+       "ig": "$backer",
+       "delta": -2
+      }
+     ],
+     "ai_weight": 1
+    },
+    {
+     "id": "promise",
+     "label_vi": "Hứa hẹn cải cách",
+     "label_en": "Promise reforms",
+     "effects": [
+      {
+       "type": "revolution_progress",
+       "entity": "$self",
+       "delta": -0.1
+      },
+      {
+       "type": "ig_approval",
+       "entity": "$self",
+       "ig": "$backer",
+       "delta": 3
+      }
+     ],
+     "ai_weight": 1
+    },
+    {
+     "id": "ignore",
+     "label_vi": "Để mặc họ nói",
+     "label_en": "Let them talk",
+     "effects": [
+      {
+       "type": "ig_approval",
+       "entity": "$self",
+       "ig": "$backer",
+       "delta": 1
+      },
+      {
+       "type": "revolution_progress",
+       "entity": "$self",
+       "delta": 0.05
+      }
+     ],
+     "ai_weight": 0.5
+    }
+   ]
+  },
+  {
+   "country": "$any",
+   "mode": "both",
+   "trigger": {
+    "conditions": [
+     {
+      "type": "journal_active",
+      "id": "__never__"
+     }
+    ]
+   },
+   "id": "rev_outbreak",
+   "title_vi": "Cách mạng!",
+   "title_en": "Revolution!",
+   "text_vi": "Phe cách mạng đã cầm vũ khí, chiếm những vùng sục sôi nhất và lập chính quyền riêng. Một phần quân đội đã theo họ. Nội chiến bắt đầu; thành trì của họ sẽ cầm cự cho đến khi lực lượng của họ kiệt quệ.",
+   "text_en": "The revolutionaries have taken up arms, seized the most restless regions and set up their own government. Part of the army has gone over to them. Civil war has begun; their stronghold will hold out until their strength is spent.",
+   "options": [
+    {
+     "id": "crush",
+     "label_vi": "Gọi quân dự bị trung thành để dập tắt cuộc nổi dậy",
+     "label_en": "Call up the loyal reserves and crush the rising",
+     "effects": [
+      {
+       "type": "army",
+       "entity": "$self",
+       "delta_share": 0.05
+      },
+      {
+       "type": "legitimacy",
+       "entity": "$self",
+       "delta": -2
+      }
+     ],
+     "ai_weight": 1
+    },
+    {
+     "id": "amnesty",
+     "label_vi": "Ân xá cho những ai hạ vũ khí",
+     "label_en": "Offer an amnesty to all who lay down their arms",
+     "effects": [
+      {
+       "type": "army",
+       "entity": "$rebel",
+       "delta_share": -0.25
+      },
+      {
+       "type": "legitimacy",
+       "entity": "$self",
+       "delta": -4
+      }
+     ],
+     "ai_weight": 1
+    }
+   ]
+  },
+  {
+   "country": "$any",
+   "mode": "both",
+   "trigger": {
+    "conditions": [
+     {
+      "type": "journal_active",
+      "id": "__never__"
+     }
+    ]
+   },
+   "id": "rev_triumph",
+   "title_vi": "Cách mạng thắng lợi",
+   "title_en": "The revolution triumphs",
+   "text_vi": "Chế độ cũ đã sụp đổ. Những người từng bị truy nã nay nắm quyền và ban hành luật mới. Cả nước chờ xem trật tự mới sẽ ra sao.",
+   "text_en": "The old regime has fallen. Men who were wanted by the police now hold power and proclaim new laws. The country waits to see what the new order will bring.",
+   "options": [
+    {
+     "id": "consolidate",
+     "label_vi": "Củng cố chính quyền mới",
+     "label_en": "Secure the new government",
+     "effects": [
+      {
+       "type": "modifier",
+       "entity": "$self",
+       "id": "rev_new_order",
+       "name_vi": "Trật tự mới",
+       "name_en": "The new order",
+       "months": 60,
+       "decaying": true,
+       "effects": {
+        "legitimacy": 5,
+        "radicalism": -0.02
+       }
+      }
+     ],
+     "ai_weight": 1
+    },
+    {
+     "id": "inspire",
+     "label_vi": "Kêu gọi các dân tộc khác noi theo",
+     "label_en": "Call on other peoples to follow",
+     "effects": [
+      {
+       "type": "prestige",
+       "entity": "$self",
+       "delta": 5
+      },
+      {
+       "type": "modifier",
+       "entity": "$self",
+       "id": "rev_fervour",
+       "name_vi": "Nhiệt huyết cách mạng",
+       "name_en": "Revolutionary fervour",
+       "months": 36,
+       "decaying": true,
+       "effects": {
+        "legitimacy": 3
+       }
+      }
+     ],
+     "ai_weight": 0.5
+    }
+   ]
+  },
+  {
+   "country": "$any",
+   "mode": "both",
+   "trigger": {
+    "conditions": [
+     {
+      "type": "journal_active",
+      "id": "__never__"
+     }
+    ]
+   },
+   "id": "rev_crushed",
+   "title_vi": "Cách mạng bị dập tắt",
+   "title_en": "The revolution is crushed",
+   "text_vi": "Phe cách mạng đã thua. Những người cầm đầu bị bắt hoặc chạy ra nước ngoài, nhưng những gì họ đòi hỏi vẫn chưa được giải quyết.",
+   "text_en": "The revolutionaries have lost. Their leaders are captured or flee abroad, but what they demanded has not gone away.",
+   "options": [
+    {
+     "id": "reaction",
+     "label_vi": "Siết chặt trật tự",
+     "label_en": "Tighten the reins",
+     "effects": [
+      {
+       "type": "modifier",
+       "entity": "$self",
+       "id": "rev_reaction",
+       "name_vi": "Thời kỳ phản động",
+       "name_en": "Reaction",
+       "months": 60,
+       "decaying": true,
+       "effects": {
+        "police": 0.08,
+        "radicalism": -0.02,
+        "legitimacy": -2
+       }
+      }
+     ],
+     "ai_weight": 1
+    },
+    {
+     "id": "pardon",
+     "label_vi": "Ân xá để hàn gắn đất nước",
+     "label_en": "Pardon them and heal the country",
+     "effects": [
+      {
+       "type": "legitimacy",
+       "entity": "$self",
+       "delta": 3
+      },
+      {
+       "type": "radicalism",
+       "entity": "$self",
+       "delta": 0.01
+      }
+     ],
+     "ai_weight": 1
+    }
+   ]
+  }
+ ]
+}

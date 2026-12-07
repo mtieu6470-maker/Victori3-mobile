@@ -248,7 +248,8 @@ export function declareWar(st: GameState, attacker: string, defender: string, go
   // PB-03b defensive cooperation: members of one bloc cannot attack each other
   if (a.bloc && a.bloc === dC.bloc && a.blocMods?.noInternalWar) return null;
   if (nonAggression(st, attacker, defender)) return null; // TREATY-01
-  const sides = warSides(st, attacker, defender, goals);
+  // REVOLT-01: a civil war is fought by the government and its rebels alone (no calls to arms, no infamy)
+  const sides = kind === 'civil' ? { attackerLeader: attacker, defenderLeader: defender, attackers: [attacker], defenders: [defender], joined: [] as ReturnType<typeof warSides>['joined'], refused: [] as string[], called: [] as string[], infamy: 0, attackerName: a.name } : warSides(st, attacker, defender, goals);
   const w: War = { id: newId(st, 'war'), name: name ?? `${a.name}–${dC.name} War`, kind, attackers: { leader: attacker, members: sides.attackers }, defenders: { leader: sides.defenderLeader, members: sides.defenders }, goals, start: st.tick, score: 0, occupied: [], battles: 0, exhaustion: { a: 0, d: 0 } };
   // INTEREST-01: a war outside one's interests (against a non-neighbour) costs more infamy
   const outside = !interestedIn(st, attacker, defender) && !sharesBorder(st, attacker, defender) ? 1 + INTEREST.infamy : 1;

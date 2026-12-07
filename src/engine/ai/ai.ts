@@ -28,6 +28,7 @@ import { coreNationOf } from '../systems/population';
 import { INDEP, releasableNations } from '../systems/independence';
 import { regionsOf, bordersOf } from '../cache';
 import { isColonialRegion } from '../systems/growth';
+import { REVOLT, controlledPop } from '../systems/revolution';
 import { inPlay, startPlay } from '../systems/diplomaticPlays';
 import { EXT_LAW_GROUPS, EXT_LAWS, isExtGroup } from '../lawsExtended';
 
@@ -52,6 +53,7 @@ export function aiMonth(st: GameState) {
 function aiMonthInner(st: GameState) {
   for (const c of Object.values(st.countries)) {
     if (!c.alive || c.id === st.player) continue;
+    if (c.kind === 'rebel') { budgetAI(st, c); continue; } // REVOLT-01: a rebel state only fights its civil war
     budgetAI(st, c);
     privateInvestment(st, c);
     if (!c.decentralized) constructionAI(st, c);
@@ -106,6 +108,8 @@ function homeBorders(st: GameState, c: Country): Set<string> {
 export const ARMY_AI = { deficitHold: true, revenueGdp: 0.05, homeThreat: true };
 
 export function budgetAI(st: GameState, c: Country) {
+  // REVOLT-01: a rebel state keeps the army the population it controls can field, and no navy
+  if (c.kind === 'rebel') { c.army.target = controlledPop(st, c.id) * REVOLT.armyShare; c.navy.target = 0; return; }
   const war = atWar(st, c.id);
   const threat = c.decentralized ? 0 : threatLevel(st, c, ARMY_AI.homeThreat);
   const milShare = clamp(0.18 + c.personality.aggression * 0.2 + threat * 0.12 + (war ? 0.2 : 0), 0.1, 0.75);

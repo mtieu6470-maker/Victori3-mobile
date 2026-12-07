@@ -5,7 +5,8 @@ import { mod } from '../mods';
 import { postwarNorm, POST_1945_NORM } from './diplomacy';
 import { data, seaOpen } from '../data/db';
 import type { Country, GameState, War, WarGoal } from '../types';
-import { clamp, log, rand, addRel, setRel, dateStr } from '../core';
+import { clamp, log, rand, addRel, setRel, dateStr, dateToTick } from '../core';
+import { MODES } from '../modes';
 import { techEffect } from './economy';
 import { setLaw } from './politics';
 import { transferRegion, createNation, makeSubject, killCountry, annexCountry } from '../world';
@@ -13,6 +14,8 @@ import { casualtyFactor, generalFactor, leadGeneral, recordBattle } from './comm
 import { MOB, MOBILIZE, aiMobOptions, armyFactors, mobActive, mobCasualties } from './armyComposition';
 import { ORDER, orderOf } from './fronts';
 import { blockadeScore, endInvasion, invasionTarget, NAVY, planInvasion } from './navalWar';
+import { REVOLT, controlledPop, revolutionCrushed, revolutionTriumphs } from './revolution';
+import { regionsOf } from '../cache';
 
 const ARMY_LAW: Record<string, number> = { feudal_levies: 0.75, professional_army: 1.15, mass_conscription: 1.05 };
 const MOBILIZATION: Record<string, number> = { feudal_levies: 0.02, professional_army: 0.012, mass_conscription: 0.035 };
@@ -41,13 +44,14 @@ export function militaryMonth(st: GameState) {
     if (c.id !== st.player) c.army.mobilized = war || (st.plays ?? []).some((p) => p.attackers.includes(c.id) || p.defenders.includes(c.id)) || undefined;
     if (!c.army.mobilized) delete c.army.mobilized;
     if (c.id !== st.player) { const o = aiMobOptions(c); if (o) c.army.mobOptions = o; else delete c.army.mobOptions; } // MOB-02
-    c.army.quality = (ARMY_LAW[c.laws.army] ?? 1) * (1 + techEffect(c, 'army_quality') + mod(c, 'army')) * (c.decentralized ? 0.55 : 1);
+    c.army.quality = (ARMY_LAW[c.laws.army] ?? 1) * (1 + techEffect(c, 'army_quality') + mod(c, 'army')) * (c.decentralized ? 0.55 : 1) * (c.kind === 'rebel' ? REVOLT.quality : 1); // REVOLT-01: rebel levies
     const p = st.marketPrices[c.customsUnion ?? c.id] ?? st.worldPrices;
     c.army.supply = clamp(1.4 - p.arms * 0.35, 0.35, 1) + (mobActive(c, 'rail_transport') ? MOB.supply : 0); // MOB-02
     c.army.morale = clamp(0.45 + c.legitimacy / 200 - c.warExhaustion / 250 - WS.morale * Math.max(0, -lowestWarSupport(st, c.id)) / 100 + (mobActive(c, 'rations') ? MOB.morale : 0), 0.2, 1); // WS-01
-    const cap = c.stats.pop * (MOBILIZATION[c.laws.army] ?? 0.015) * (war ? 2 : c.army.mobilized ? MOBILIZE.manpowerCap : 1);
+    const basePop = c.kind === 'rebel' ? controlledPop(st, c.id) : c.stats.pop; // REVOLT-01: rebels recruit where they rule
+    const cap = basePop * (MOBILIZATION[c.laws.army] ?? 0.015) * (war ? 2 : c.army.mobilized ? MOBILIZE.manpowerCap : 1);
     const target = Math.min(c.army.target, cap);
-    c.army.manpower += clamp(target - c.army.manpower, -c.army.manpower * 0.04, Math.max(500, c.stats.pop * 0.002 * (war ? 2 : 1)));
+    c.army.manpower += clamp(target - c.army.manpower, -c.army.manpower * 0.04, Math.max(500, basePop * 0.002 * (war ? 2 : 1)));
     c.army.manpower = Math.max(0, c.army.manpower);
     c.navy.strength += clamp(c.navy.target - c.navy.strength, -c.navy.strength * 0.03, 0.5 + c.navy.strength * 0.02);
     c.navy.quality = clamp(0.4 + techEffect(c, 'navy_quality') * 0.5 + (c.techs.includes('steamships') ? 0.3 : 0), 0.3, 2.5);
@@ -70,9 +74,14 @@ function sideStrength(st: GameState, members: string[], enemyCount: (id: string)
  */
 export const SUPPLY = { freeKm: 500, scaleKm: 1500, seaWeight: 0.25, floor: 0.1, maxKm: 4000 };
 let reachCache: { st: GameState | null; tick: number; m: Map<string, number> } = { st: null, tick: -1, m: new Map() };
-/** Distance in km from region `start` to the nearest region `member` owns (Infinity beyond SUPPLY.maxKm). */
+/** REVOLT-01: a state that owns no land (rebels, provisional governments) is supplied from the regions it holds; a
+ * region such a state holds does not supply its owner. */
+export function landless(st: GameState, id: string): boolean { return st.countries[id]?.kind === 'rebel' || !regionsOf(st, id).length; }
+/** Distance in km from region `start` to the nearest region that supplies `member` (Infinity beyond SUPPLY.maxKm). */
 export function supplyKm(st: GameState, member: string, start: number, sea: boolean): number {
-  if (st.regions[start].owner === member) return 0;
+  const base = landless(st, member);
+  const supplies = (i: number) => { const r = st.regions[i]; return base ? r.controller === member : r.owner === member && (r.controller === member || !landless(st, r.controller)); };
+  if (supplies(start)) return 0;
   const d = data(), y = st.date.y;
   const best = new Map<number, number>([[start, 0]]);
   const heap: [number, number][] = [[0, start]];
@@ -97,7 +106,7 @@ export function supplyKm(st: GameState, member: string, start: number, sea: bool
   while (heap.length) {
     const [km, i] = pop();
     if (km > (best.get(i) ?? Infinity)) continue;
-    if (st.regions[i].owner === member) return km;
+    if (supplies(i)) return km;
     if (km > SUPPLY.maxKm) break;
     const ns = d.landNeighbors[i], ks = d.landKm[i];
     for (let k = 0; k < ns.length; k++) { const j = d.regionIndex.get(ns[k])!; const nk = km + ks[k]; if (nk < (best.get(j) ?? Infinity)) { best.set(j, nk); push(nk, j); } }
@@ -221,7 +230,7 @@ function warMonth(st: GameState, w: War) {
     let lossTotal = 0;
     // MIL-SUPPLY-01: losses fall on the armies that fought here, in proportion to the part of each that is supplied here
     const fought = (id: string, sea: boolean) => st.countries[id].army.manpower * supplyReach(st, id, ti, sea);
-    const cas = (ids: string[], sea: boolean, f: number) => { lossTotal = 0; const all = Math.max(1, ids.reduce((s, x) => s + fought(x, sea), 0)); for (const id of ids) { const c = st.countries[id]; const loss = (fought(id, sea) / all) * engaged * f * mobCasualties(c); /* MOB-02 */ c.army.manpower = Math.max(0, c.army.manpower - loss); lossTotal += loss; const normX = postwarNorm(st) && (w.kind === 'conquest' || w.kind === 'colonial') && w.attackers.members.includes(id) ? POST_1945_NORM.exhaustion : 1; c.warExhaustion = clamp(c.warExhaustion + ((loss / Math.max(1, c.stats.pop)) * 4000 + 0.3) * normX, 0, 100); } };
+    const cas = (ids: string[], sea: boolean, f: number) => { lossTotal = 0; const all = Math.max(1, ids.reduce((s, x) => s + fought(x, sea), 0)); for (const id of ids) { const c = st.countries[id]; const loss = (fought(id, sea) / all) * engaged * f * mobCasualties(c); /* MOB-02 */ c.army.manpower = Math.max(0, c.army.manpower - loss); lossTotal += loss; const normX = postwarNorm(st) && (w.kind === 'conquest' || w.kind === 'colonial') && w.attackers.members.includes(id) ? POST_1945_NORM.exhaustion : 1; c.warExhaustion = clamp(c.warExhaustion + ((loss / Math.max(1, c.kind === 'rebel' ? controlledPop(st, c.id) : c.stats.pop)) * 4000 + 0.3) * normX, 0, 100); } }; // REVOLT-01: rebels by the population they hold
     cas(off, seaO, (win ? 0.6 : 1.2) * casualtyFactor(ga?.g) * oOff.casualties); const offLoss = lossTotal;
     cas(dfn, seaD, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g) * oDef.casualties); const defLoss = lossTotal;
     w.battles++;
@@ -230,7 +239,9 @@ function warMonth(st: GameState, w: War) {
       endInvasion(w, sideK);
       if (st.player && (off.includes(st.player) || dfn.includes(st.player))) log(st, { type: 'war', text: `Naval invasion of ${data().region.get(reg.id)?.name ?? reg.id} ${win ? 'succeeds' : 'is repulsed'}.`, textVi: `Đổ bộ ${data().region.get(reg.id)?.name ?? reg.id} ${win ? 'thành công' : 'bị đẩy lùi'}.`, actors: [off[0], dfn[0]] });
     }
-    if (win) {
+    // REVOLT-01: a rebel stronghold (the rebels' capital) holds out until the rebellion is worn down
+    const holder = st.countries[reg.controller];
+    if (win && !(holder?.kind === 'rebel' && reg.id === holder.capital && holder.warExhaustion < REVOLT.stand)) {
       reg.controller = off[0];
       reg.devastation = clamp(reg.devastation + 0.08, 0, 0.6);
       if (!w.occupied.includes(reg.id)) w.occupied.push(reg.id);
@@ -259,6 +270,14 @@ function warMonth(st: GameState, w: War) {
   const months = st.tick - w.start;
   // WW-01b: a historical world war has no AI peace; it ends on its historical date (systems/worldWars.ts)
   if (w.scripted) return;
+  // REVOLT-01: in Historical Mode a war present at the start that has a recorded end ends then, with the recorded winner
+  const rec = w.historicalSeed && MODES[st.mode].datedExogenousEvents ? d.db.wars.find((x) => x.id === w.id && x.end && x.winner) : undefined;
+  if (rec) { if (st.tick >= dateToTick(rec.end!)) endWar(st, w, rec.winner!, 'as recorded'); return; }
+  // REVOLT-01: a civil war has no white peace; the rebels are beaten once they control no region
+  if (w.kind === 'civil') {
+    const rebels = w.attackers.members.filter((m) => st.countries[m]?.kind === 'rebel');
+    if (rebels.length && !st.regions.some((r) => rebels.includes(r.controller) || rebels.includes(r.owner))) return endWar(st, w, 'defenders', 'the rebels hold no ground');
+  }
   // peace logic (AI acceptance thresholds; player wars resolve the same way unless the player negotiates)
   if (w.score > 55 || (w.score > 25 && exD > 60) || (w.score > 10 && exD > 85)) return endWar(st, w, 'attackers', 'capitulation');
   // exhaustion alone never forces capitulation: an exhausted side gives up only while it is also losing
@@ -266,8 +285,8 @@ function warMonth(st: GameState, w: War) {
   separatePeaces(st, w); // WS-02
   // WS-01: a side whose war support has collapsed gives up while it is losing
   const collapse = supportCollapse(w); if (collapse) return endWar(st, w, collapse, 'collapse of war support');
-  if (months > 72 && Math.abs(w.score) < 20) return endWar(st, w, 'white', 'stalemate');
-  if (months > 144) return endWar(st, w, w.score > 0 ? 'attackers' : w.score < 0 ? 'defenders' : 'white', 'exhaustion after twelve years');
+  if (months > 72 && Math.abs(w.score) < 20 && w.kind !== 'civil') return endWar(st, w, 'white', 'stalemate');
+  if (months > 144) return endWar(st, w, w.score > 0 ? 'attackers' : w.score < 0 || w.kind === 'civil' ? 'defenders' : 'white', 'exhaustion after twelve years');
 }
 
 /**
@@ -382,10 +401,11 @@ function applyGoal(st: GameState, w: War, g: WarGoal, attackersWon: boolean) {
       } else if (by.kind === 'rebel' || st.regions.every((r) => r.owner !== by.id)) killCountry(st, by.id, 'rebellion defeated');
       break;
     case 'overthrow':
-      if (success && target) {
+      if (success && target && by.kind === 'rebel' && by.rebelOf === target.id) revolutionTriumphs(st, target, by); // REVOLT-01
+      else if (success && target) {
         for (const grp of Object.keys(by.laws) as (keyof typeof by.laws)[]) if (target.laws[grp] !== by.laws[grp]) setLaw(st, target, grp, by.laws[grp], 'civil war');
         target.leader = { ...by.leader }; target.regimeChangedAt = st.tick;
-      }
+      } else if (target && by.kind === 'rebel' && by.rebelOf === target.id) revolutionCrushed(st, target, by.id);
       if (by.kind === 'rebel' || st.regions.every((r) => r.owner !== by.id)) killCountry(st, by.id, success ? 'took power' : 'defeated');
       break;
     case 'unify_state': // FORM-02: the whole state joins the unifier

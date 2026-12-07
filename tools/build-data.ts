@@ -440,7 +440,11 @@ for (const a of allianceFile.records) {
 // ---------------------------------------------------------------- events
 const ev = readJson('events/historical_events.json');
 const checkEnt = (id: string, where: string) => { if (!allEntityIds.has(id) && !regById.has(id)) err(`${where}: unknown entity ${id}`); };
-for (const w of ev.initial_wars) { normRefs(w.sources, `war ${w.id}`); [...w.attackers, ...w.defenders].forEach((x: string) => checkEnt(x, `war ${w.id}`)); for (const g of w.war_goals) for (const r of g.regions ?? []) if (!regionById.has(r)) err(`war ${w.id}: region ${r}`); }
+for (const w of ev.initial_wars) { normRefs(w.sources, `war ${w.id}`); [...w.attackers, ...w.defenders].forEach((x: string) => checkEnt(x, `war ${w.id}`)); for (const g of w.war_goals) for (const r of g.regions ?? []) if (!regionById.has(r)) err(`war ${w.id}: region ${r}`);
+  // REVOLT-01: a recorded end needs its winner, and comes after the start
+  if ((w.end === undefined) !== (w.winner === undefined)) err(`war ${w.id}: end and winner go together`);
+  if (w.end !== undefined && !(/^\d{4}-\d{2}-\d{2}$/.test(w.end) && w.end > w.start)) err(`war ${w.id}: end ${w.end}`);
+  if (w.winner !== undefined && w.winner !== 'attackers' && w.winner !== 'defenders') err(`war ${w.id}: winner ${w.winner}`); }
 for (const x of ev.exogenous) { normRefs(x.sources, `exo ${x.id}`); for (const r of x.regions) if (!regionById.has(r)) err(`exo ${x.id}: unknown region ${r}`); }
 for (const d of ev.decision_windows) { normRefs(d.sources, `dw ${d.id}`); checkEnt(d.entity, `dw ${d.id}`); if (!(d.window[0] < d.window[1])) err(`dw ${d.id}: window order`); if (!d.options.some((o: any) => o.historical)) err(`dw ${d.id}: no historical option`); }
 for (const r of ev.structural_rules) normRefs(r.sources, `rule ${r.id}`);

@@ -10,6 +10,7 @@ import { updatePolitics } from './systems/politics';
 import { sampleYear } from './metrics';
 import { createPopulationState } from './systems/populationCohorts';
 import { DEMO2 } from './systems/population';
+import { REVOLT } from './systems/revolution';
 import { EXT_LAW_GROUPS, defaultExtLaws } from './lawsExtended';
 
 export interface NewGameOptions { mode: GameMode; seed: number; player: string | null }
@@ -183,6 +184,13 @@ export function createGame(opts: NewGameOptions): GameState {
       goals: w.war_goals, start: dateToTick(w.start) < 0 ? -1 : 0, score: 0, occupied: [], battles: 0, exhaustion: { a: 10, d: 10 }, historicalSeed: true,
     });
     for (const a of att) for (const dd of def) st.relations[relKey(a, dd)] = -80;
+    // REVOLT-01: rebels own no land, so they get no army from their population; they raise one from the regions they hold
+    if (w.kind === 'civil') for (const a of att) {
+      const c = st.countries[a]; let held = 0;
+      for (const r of st.regions) if (r.controller === a && r.owner !== a) held += r.pop;
+      const levy = Math.round(held * REVOLT.armyShare);
+      if (levy > c.army.manpower) { c.army.manpower = levy; c.army.target = levy; }
+    }
   }
 
   computeEconomy(st, true);

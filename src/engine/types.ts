@@ -120,6 +120,10 @@ export interface Country {
   pm?: Record<string, string>; pmManual?: Record<string, boolean>;
   /** DECOL-01: truce from an independence treaty: no war between this state and `with` until the tick. */
   truce?: { with: string; until: number };
+  /** REVOLT-01: the revolution clock (progress 0..1; at 1 a civil war breaks out); absent when no movement is revolutionary. */
+  revolution?: { progress: number; since: number };
+  /** REVOLT-01: for a rebel state, the country it rose against. */
+  rebelOf?: string;
   overlord: string | null; subjectType: string | null;
   capital: string;
   laws: Laws; reform: Reform | null; regimeChangedAt: number | null; govLabel: string;

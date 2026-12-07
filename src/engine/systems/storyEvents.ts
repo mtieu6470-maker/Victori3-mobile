@@ -92,7 +92,17 @@ function candidateBindings(st: GameState, e: StoryEvent, self: Country): Binding
   if (/\$subject/.test(text)) return Object.values(st.countries).filter((x) => x.alive && x.overlord === self.id).map((x) => ({ ...base, subject: x.id }));
   return [base];
 }
-const bindKey = (b: Bindings) => [b.self, b.nation, b.subject].filter(Boolean).join('|');
+const bindKey = (b: Bindings) => [b.self, b.nation, b.subject, b.instance].filter(Boolean).join('|');
+
+/** REVOLT-01: fire an event the engine raises itself (its own trigger never holds), once per binding; an `instance`
+ * role tells repeated occurrences apart (e.g. each revolution). The player chooses in the journal; the AI at once. */
+export function fireStoryEvent(st: GameState, id: string, b: Bindings): boolean {
+  const e = events().find((x) => x.id === id); if (!e) return false;
+  const key = `${e.id}|${bindKey(b)}`;
+  if ((st.storyFired ?? []).includes(key)) return false;
+  fire(st, e, b, key);
+  return true;
+}
 
 function available(st: GameState, e: StoryEvent): boolean {
   if (e.mode === 'historical' && st.mode !== 'historical') return false;
@@ -227,6 +237,7 @@ export function applyEffect(st: GameState, e: Record<string, any>, source: strin
     case 'declare_war': if (C(st, e.attacker)?.alive && C(st, e.defender)?.alive) declareWar(st, e.attacker, e.defender, [{ by: e.attacker, type: e.goal ?? 'conquer', target: e.defender, regions: regionsOf(e) }], undefined, e.goal === 'independence' ? 'independence' : 'conquest'); break;
     case 'set_flag': if (!(st.flags ??= []).includes(e.flag)) st.flags.push(e.flag); break;
     case 'clear_flag': st.flags = (st.flags ?? []).filter((f) => f !== e.flag); break;
+    case 'revolution_progress': { const c = C(st, e.entity); if (c?.revolution) c.revolution.progress = clamp(c.revolution.progress + n(e.delta), 0, 1); break; } // REVOLT-01
     case 'army': { const c = C(st, e.entity); if (c) c.army.manpower = Math.max(0, Math.round(c.army.manpower * (1 + n(e.delta_share)))); break; }
     case 'trade': { const c = C(st, e.entity); if (c) c.embargoed = clamp((c.embargoed ?? 0) - n(e.delta), 0, 0.5); break; }
     case 'modifier': addModifier(st, e.entity, { id: e.id, name_vi: e.name_vi, name_en: e.name_en, months: n(e.months), decaying: !!e.decaying, effects: e.effects ?? {}, source }); break;

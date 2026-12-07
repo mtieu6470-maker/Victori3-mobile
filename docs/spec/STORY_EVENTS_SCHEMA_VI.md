@@ -115,6 +115,7 @@ Example trigger: `{ "type": "movement_strength_above", "owner": "$self", "value"
 | **`modifier`** | `entity`, `id`, `name_vi`, `name_en`, `months`, `decaying` (bool), `effects` {key: value} | **a timed buff/debuff, V3-style** (e.g. "The Heroic Era, 2 years, decaying") |
 | `start_journal` | `entity`, `id` | opens a story journal (below) |
 | `trigger_event` | `entity`, `id` | fires a follow-up event now (chains) |
+| `revolution_progress` | `entity`, `delta` (±0–1) | moves the revolution clock, if one is running (REVOLT-01) |
 
 ### Modifier keys (`effects` of `modifier`)
 
@@ -154,6 +155,7 @@ In the same file, put `"journals": [ … ]`:
 - **Exact dates and the monthly clock:** an event with `fire_date` is dispatched on the first monthly tick (the 1st) on or after that date, and a country gets at most one story event per month. Keep `window` and any `year_between` open for at least two months after `fire_date`; a December date needs the window to run into the next year. `tests/story-journals-once.test.ts` checks this for every pack.
 - A journal opens by its `trigger`, or by a `start_journal` effect.
 - Use `trigger_event` in `on_complete` / `on_fail` for outcome events.
+- **Events the engine raises (REVOLT-01):** an event whose trigger never holds (`journal_active` `__never__`) can be fired by the engine with `fireStoryEvent(st, id, bindings)`; an `instance` role keeps repeated occurrences apart (each fires once). Revolutions use `rev_agitation` (roles `$self`, `$backer`), `rev_outbreak` (`$self`, `$rebel`), `rev_triumph` and `rev_crushed` (`$self`), in `historical_data/events/story/generic_revolution.json`.
 - **Interest-group petitions** are a journal with a deadline: "Expect law X within 5 years" → kept: approval buff; broken: debuff.
 - See `historical_data/events/story/generic_politics.json` (written by Claude, `tools/data/build-story-generic.py`) for working examples: petitions, 1848, strikes, epidemics, inventors.
 
