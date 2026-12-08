@@ -1,3 +1,106 @@
+## 2026-12-08 — WAR-DEV-01: battles devastate the land, and devastation starves its farmers (Claude)
+
+Owner request (2026-12-08): "Tiếp tục", the next slice proposed after REVOLT-02. War devastation makes wars, above all the Taiping Rebellion, cost lives.
+
+### The rules (`src/engine/systems/devastation.ts`)
+
+1. **Every battle devastates the region where it is fought.**
+   - Each battle adds 0.01, plus 5 × the battle's losses (both sides) ÷ the region's population, at most 0.05.
+   - A region's devastation stays at most 0.6.
+   - Before this change only a region that changed hands was devastated (+0.08, kept). Eleven years of fighting at Nanjing left Jiangsu undevastated.
+2. **Devastation destroys part of the subsistence farmers' crop**, as a blight does.
+   - Half the devastation counts as crop lost (`hardship.ts` `subsistenceFamine`). When a blight is also running, the larger loss counts.
+   - Famine then works as before: it raises deaths, lowers living standards and raises radicalism.
+3. **Unchanged:**
+   - devastation cuts farm and factory output;
+   - it adds 0.02 × devastation to the yearly death rate;
+   - it decays by 0.01 a month.
+4. The numbers are design parameters, not historical data. The rules are the same in both modes.
+5. No new state fields and no new random draws.
+6. The map's devastation lens and the region card already show devastation.
+
+### Measured
+
+**Taiping Rebellion, Historical Mode.** Before = REVOLT-02 (commit e849fc0), run from a separate worktree.
+
+| | Seed 1, before → after | Seed 2, before → after |
+|---|---|---|
+| Jiangsu population 1853 → 1871 | 42.0 → 43.5 M → 42.0 → 21.1 M | 41.8 → 42.9 M → 41.9 → 21.1 M |
+| Jiangsu devastation | at most 0.08 → 0.6 from 1855 to 1864, back to 0 by 1869 | the same |
+| Jiangsu famine, 1855–1864 | 0 → 0.21–0.23 | 0 → 0.21–0.23 |
+| Jiangsu living standard, 1857–1864 | 0.44 → 0.05 | 0.41 → 0.04–0.05 |
+| Qing population 1871 | 444.2 → 422.3 M (−21.9 M) | 439.7 → 418.5 M (−21.2 M) |
+| World population 1871 | 1,351 → 1,332 M | 1,344 → 1,327 M |
+
+- **Comparison only, not game data:** search summaries of Wikipedia's Taiping Rebellion article give 20–30 million deaths, mostly from famine and disease.
+  - Provincial figures (Ho Ping-ti 1959) could not be found in the summaries; no Jiangsu figure is claimed.
+  - Research notes: a Haiku research agent, through web-search summaries only.
+- **Where the deaths fall:** almost all in Jiangsu, the rebels' capital. In the game the rebels hold no other region from 1853, while the real war ravaged Zhejiang, Anhui, Jiangxi and Hubei too.
+- **Guangxi:** devastation peaks at 0.29 in 1852–53, famine at 0.08; population 8.3 → 7.9 M.
+
+**Observer runs**, Historical Mode, 1836–1911, before → after:
+
+| Run | Similarity 1870 / 1900 / 1910 | World population 1910 | GDP 1910 | Wars ended | ms/month |
+|---|---|---|---|---|---|
+| Seed 1 | 97.0 / 94.1 / 94.0 → 96.9 / 94.0 / 93.9 | 1,841 → 1,821 M | 3.03 → 3.02 T | 33 → 32 | 390 → 387 |
+| Seed 2 | 96.4 / 93.8 / 93.7 → 96.6 / 93.9 / 93.8 | 1,836 → 1,812 M | 3.02 → 3.01 T | 34 → 33 | 390 → 387 |
+
+- The four runs ran side by side on four cores (hence about 390 ms/month).
+- **Revolutions** (log entries, apart from the Taiping):
+  - seed 1: 11 outbreaks, 4 triumphs, 8 crushed → 10 outbreaks, 2 triumphs, 9 crushed;
+  - seed 2: 9 outbreaks, 4 triumphs, 6 crushed → 10 outbreaks, 4 triumphs, 7 crushed.
+- **Share of the world's population in famine above 5%:** 1860 1.8 → 3.7% (seed 1), 2.2 → 3.9% (seed 2); 1870 1.2 → 2.8%, 1.3 → 2.9%. This is Jiangsu.
+
+**Sandbox Mode**, seed 1, 1836–1911, before → after:
+- world population 1870: 1,367 → 1,364 M; 1910: 1,885 → 1,885 M;
+- GDP 1910: 3.10 → 3.03 T;
+- wars ended: 23 → 24;
+- ms/month: 418 → 422 (two runs side by side).
+- The state hash after 60 months changes, as expected: 47af0a08a7f6bec8 → 3f3964a3154f2bf1. Two runs give the same hash.
+
+### Finding: Historical Mode fights almost no recorded war after 1836
+
+A census of every war in Historical seed 1, 1836–1914:
+- **Fought:**
+  - the eight wars running in 1836 (`db.wars`);
+  - REVOLT-01 revolutions and colonial uprisings;
+  - the Taiping Rebellion: 454 of the run's 806 battles, 395 of them in Jiangsu;
+  - World War I from 1914.
+- **Not fought:** no Crimean War, American Civil War, Austro-Prussian War, Franco-Prussian War or Russo-Turkish War.
+  - `db.wars` holds only the eight wars running in 1836, and nothing starts the later wars.
+  - The CoW war list in the repo (`cow_wars_1816_1914.json`) is not used to start wars.
+- In Historical Mode, WAR-DEV-01 therefore matters almost only for the Taiping, the revolutions and the 1836 civil wars. In Sandbox Mode it applies to every war.
+- **Proposed next slice:** recorded interstate wars, which break out on their recorded dates between the recorded sides, are fought by the ordinary war and end as recorded (as REVOLT-02 did for the Taiping).
+
+### Save
+
+No new state fields: devastation is the existing `Region.devastation`.
+
+### Tests
+
+`tests/warDevastation.test.ts`, 4 tests:
+- the devastation of a battle: flat part, part scaled by losses, cap per battle, cap per region;
+- in the Taiping war, every battle of a month devastates the region where it was fought, and Nanjing stays with the rebels as recorded;
+- the famine from devastation, and a worse blight counting instead;
+- `computeEconomy` gives Jiangsu at devastation 0.6 a famine of at least devastation × harvest × subsistence share.
+
+### Checks
+
+- `npm run data`: passes, 30 warnings (unchanged).
+- `npm run typecheck` (`tsc --noEmit`): clean.
+- Targeted: `tests/warDevastation.test.ts`, `tests/solShock.test.ts` and `tests/risings.test.ts`, 21/21.
+- Full suite: 114 files, 664/664 passed (1,439 s).
+
+### Not done
+
+- **Battle deaths do not reduce the population.**
+  - Army losses come off army manpower, which refills from the population without taking people from it.
+  - The census gives 21.8 million losses for both sides in the Taiping war (seed 1).
+  - The casualty scale in short European wars also looks high: in Sandbox seed 1, the Prussia–Hanover war of 1841–42 has 1.3 million losses in 12 battles.
+  - Both need a calibration of casualties before battle deaths are taken from the population.
+- **The Taiping deaths fall on Jiangsu alone:** Jiangsu loses half its people, and the other provinces of the war none.
+- **Refugees:** people do not flee devastated regions, apart from the existing famine emigration from coastal regions.
+- **Recorded wars after 1836 are not fought in Historical Mode** (see the finding above).
 ## 2026-12-07 — REVOLT-02: the Taiping Rebellion as a recorded civil war (Claude)
 
 Owner request (2026-12-07): "Ừ làm đi, còn về thái bình thiên quốc thì tác tử haiku nó tìm thông tin". After SOL-SHOCK-01, this is the second part: the Taiping Rebellion, with Haiku research agents gathering the sources.

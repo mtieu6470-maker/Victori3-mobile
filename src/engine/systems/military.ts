@@ -16,6 +16,7 @@ import { ORDER, orderOf } from './fronts';
 import { blockadeScore, endInvasion, invasionTarget, NAVY, planInvasion } from './navalWar';
 import { REVOLT, controlledPop, revolutionCrushed, revolutionTriumphs } from './revolution';
 import { regionsOf } from '../cache';
+import { devastateByBattle } from './devastation';
 
 const ARMY_LAW: Record<string, number> = { feudal_levies: 0.75, professional_army: 1.15, mass_conscription: 1.05 };
 const MOBILIZATION: Record<string, number> = { feudal_levies: 0.02, professional_army: 0.012, mass_conscription: 0.035 };
@@ -235,6 +236,7 @@ function warMonth(st: GameState, w: War) {
     cas(dfn, seaD, (win ? 1.2 : 0.6) * casualtyFactor(gd?.g) * oDef.casualties); const defLoss = lossTotal;
     w.battles++;
     recordBattle(st, w, { tick: st.tick, region: reg.id, att: off[0], def: dfn[0], attGen: ga?.g.name, defGen: gd?.g.name, attLoss: Math.round(offLoss), defLoss: Math.round(defLoss), winner: win ? 'a' : 'd' }, ga?.g, gd?.g);
+    devastateByBattle(reg, offLoss + defLoss); // WAR-DEV-01: every battle devastates the region where it is fought
     if (landing) {
       endInvasion(w, sideK);
       if (st.player && (off.includes(st.player) || dfn.includes(st.player))) log(st, { type: 'war', text: `Naval invasion of ${data().region.get(reg.id)?.name ?? reg.id} ${win ? 'succeeds' : 'is repulsed'}.`, textVi: `Đổ bộ ${data().region.get(reg.id)?.name ?? reg.id} ${win ? 'thành công' : 'bị đẩy lùi'}.`, actors: [off[0], dfn[0]] });

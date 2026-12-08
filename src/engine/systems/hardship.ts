@@ -12,6 +12,7 @@
  */
 import { S, type IG, type Region } from '../types';
 import { clamp } from '../core';
+import { devastatedHarvest } from './devastation';
 
 export const SOL_SHOCK = {
   /** Famine per unit of crop lost, among those who live off their own fields. */
@@ -27,9 +28,11 @@ export const SOL_SHOCK = {
 /** Share of a region's people who eat their own harvest: the peasants and the farm labourers (as agriWorkers in economy.ts). */
 export const subsistenceShare = (r: Pick<Region, 'strata'>) => r.strata[S.peasants] + 0.3 * r.strata[S.laborers];
 
-/** Famine among the subsistence farmers of a region whose crop failed (blight or drought). */
-export function subsistenceFamine(r: Pick<Region, 'strata' | 'blight'>, tick: number): number {
-  const loss = r.blight && r.blight.until > tick ? r.blight.severity : 0;
+/** Famine among the subsistence farmers of a region whose crop failed (blight or drought) or was destroyed by war
+ * (WAR-DEV-01: devastation; the larger of the two losses counts). */
+export function subsistenceFamine(r: Pick<Region, 'strata' | 'blight'> & { devastation?: number }, tick: number): number {
+  const blight = r.blight && r.blight.until > tick ? r.blight.severity : 0;
+  const loss = Math.max(blight, devastatedHarvest(r));
   return clamp(loss * subsistenceShare(r) * SOL_SHOCK.subsistence, 0, 1);
 }
 
